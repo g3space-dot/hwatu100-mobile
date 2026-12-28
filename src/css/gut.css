@@ -1,0 +1,170 @@
+/* 굿판 연출 (src/battle/gut.js) — 신내림 연쇄, 고의 촛불과 그림자, 백 개의 눈 */
+#gut { --go: 0; --spd: 1; position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+
+/* 그림자: 패와 초상 밑, 판 위에만 드리운다. 고 하나에 한 걸음씩 안으로 들어온다 */
+#gut-shade, #gut-shade > * { position: absolute; inset: 0; }
+#gut-shade b { inset: -45%; background: radial-gradient(ellipse 31% 27% at 50% 50%, transparent 40%, rgba(4,1,9,.52) 60%, rgba(3,0,7,.88) 82%, rgba(3,0,7,.96) 120%); opacity: min(1, var(--go) * .6); transform: scale(calc(1.62 - var(--go) * .125)); }
+/* 그림은 양옆에 선 사람들이다. 좌우를 나눠, 고 하나에 한 걸음씩 백귀 칸 뒤에서 판 안으로 들어온다 */
+#gut-shade i { --at: 0 0; --rim: 3px; display: none; inset: 0 auto 0 0; width: 340px; opacity: min(1, .3 + var(--go) * .35); transform-origin: 138px 290px; transform: translate(calc(32px + var(--go) * 26px), 122px) scale(calc(.86 + var(--go) * .09)); }
+#gut-shade i::after { content: ''; position: absolute; inset: 0; background: url('../../assets/gut/shadow.png') var(--at) / 1280px 720px no-repeat; image-rendering: pixelated; }
+/* 붉은 테: 같은 그림을 안쪽으로 조금 밀어 뒤에 깐다. 사람이 선 자리에만 */
+#gut-shade i::before { content: ''; position: absolute; inset: 0; translate: var(--rim) -2px; opacity: min(1, var(--go) * .3); background: radial-gradient(ellipse 130px 270px at 130px 440px, #d8281a 70%, transparent 100%); mask: url('../../assets/gut/shadow.png') var(--at) / 1280px 720px no-repeat; image-rendering: pixelated; }
+#gut-shade i:not(.r)::before { clip-path: inset(0 0 0 130px); } #gut-shade i.r::before { clip-path: inset(0 150px 0 0); } /* 몸의 바깥쪽 테는 화면 구석에 붉은 기둥으로 샌다 */
+#gut-shade i.r::before { background: radial-gradient(ellipse 130px 240px at 190px 480px, #d8281a 70%, transparent 100%); }
+#gut-shade s { position: absolute; z-index: 1; width: 40px; height: 16px; margin: -8px 0 0 -20px; background: #ff5030 url('../../assets/ghosts99/009.png') -32px -34px / 102px no-repeat; background-blend-mode: multiply; mask: radial-gradient(closest-side, #000 70%, transparent); opacity: calc(var(--go) - var(--n) + 1); filter: brightness(1.5) drop-shadow(0 0 5px #ff2a10); }
+#gut.live #gut-shade s { transition: opacity calc(.3s / var(--spd)) calc(.7s / var(--spd)); }
+div#gut-shade.on b { opacity: min(.62, var(--go) * .3); }
+#gut-shade i.r { --at: 100% 0; --rim: -3px; inset: 0 0 0 auto; transform-origin: 148px 330px; transform: translate(calc(16px - var(--go) * 24px), 84px) scale(calc(.86 + var(--go) * .09)); }
+#gut-shade i.on { display: block; }
+#gut.live #gut-shade > * { transition: transform calc(1s / var(--spd)) cubic-bezier(.3,0,.15,1), opacity calc(.9s / var(--spd)) ease-out; }
+#gut.live.still #gut-shade > * { transition: opacity calc(.9s / var(--spd)) ease-out; }
+
+/* 촛불 */
+#gut u { position: absolute; width: 68px; height: 68px; margin: -34px 0 0 -34px; background: url('../../assets/icons/i06.png') center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255,170,60,.8)); }
+#gut.live u { transition: filter calc(.45s / var(--spd)) ease-out; }
+#gut u.off { filter: grayscale(1) brightness(.36) drop-shadow(0 0 0 transparent); }
+#gut u.wick { left: 204px; top: 520px; width: 210px; height: 230px; margin: -115px 0 0 -105px; background: none; filter: none; opacity: 0; backdrop-filter: brightness(.34) saturate(.35); mask: radial-gradient(closest-side, #000 45%, transparent); }
+#gut.live u.wick { transition: opacity calc(.6s / var(--spd)) ease-out; }
+#gut u.wick.off { filter: none; opacity: 1; }
+
+/* 연쇄: 북소리에 맞춰 판 가장자리가 숨 쉰다. 1·2연쇄에는 아무것도 없다 */
+#gut-beat { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 58% 60% at 50% 54%, transparent 58%, rgba(190,60,20,.55) 100%); transition: opacity .3s; }
+#gut[data-gut="1"] #gut-beat { opacity: .3; } #gut[data-gut="2"] #gut-beat { opacity: .5; } #gut[data-gut="3"] #gut-beat { opacity: 1; background: radial-gradient(ellipse 56% 58% at 50% 54%, transparent 46%, rgba(70,150,190,.4) 100%); }
+#gut:not(.calm):is([data-gut="1"], [data-gut="2"], [data-gut="3"]) #gut-beat { animation: gutbeat calc(var(--beat, 1s) / var(--spd)) ease-in-out infinite; }
+@keyframes gutbeat { 50% { opacity: .22; } }
+
+/* 신내린 할머니: 말풍선 자리. 바닥패와 부적을 가리지 않는다 */
+#gut-granny, .gut-off { position: absolute; z-index: 7; right: 200px; top: 92px; width: clamp(156px, var(--side, 220px), 230px); height: 136px; pointer-events: none; }
+:is(#gut-granny, .gut-off)::before { content: ''; position: absolute; left: 50%; top: 0; width: 134px; height: 134px; margin-left: -67px; box-sizing: border-box; --frame-w: 14px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; filter: drop-shadow(0 0 12px rgba(110,200,235,.75)); }
+:is(#gut-granny, .gut-off) i { position: absolute; left: 50%; top: 8px; width: 118px; height: 118px; margin-left: -59px; background: 50% 62% / 118% no-repeat; image-rendering: pixelated; }
+:is(#gut-granny, .gut-off).gut-sub i { filter: grayscale(.75) sepia(.35) hue-rotate(150deg) saturate(1.5) contrast(1.35) brightness(.86); }
+#gut-granny { animation: gutcome calc(.5s / var(--spd, 1)) cubic-bezier(.5,0,.3,1) 1; } #gut-granny.still { animation: fadein .3s 1; }
+#gut-granny:not(.still) i { animation: guttremble .16s linear infinite; }
+@keyframes gutcome { from { opacity: 0; transform: translateY(-16px) scale(.84); } }
+@keyframes guttremble { 25% { translate: 1px 0; } 75% { translate: -1px 0; } }
+:is(#gut-granny, .gut-off) b { position: absolute; left: 50%; bottom: 0; translate: -50% 0; font-size: 29px; font-weight: 900; line-height: 1.1; letter-spacing: -.04em; white-space: nowrap; color: #eafaff; text-shadow: 0 2px 0 #06222e, 0 0 4px #000, 0 0 8px #000, 0 0 16px rgba(70,170,220,.9); opacity: 0; }
+#gut-granny b.on { opacity: 1; animation: gutcall calc(.22s / var(--spd, 1)) ease-out 1; } #gut-granny.still b.on { animation: none; }
+@keyframes gutcall { from { opacity: 0; scale: 1.5; } }
+.gut-off { opacity: 0; transition: opacity calc(.35s / var(--spd, 1)); }
+#scr-battle.gut-on #granny-bubble { opacity: 0; }
+
+/* 처음 내리는 순간: 판 가운데에 크게 */
+#gut-come { position: absolute; inset: 0; z-index: 62; pointer-events: none; }
+#gut-come .gc-veil { position: absolute; inset: 0; background: radial-gradient(ellipse 44% 62% at 50% 50%, rgba(3,16,26,.82) 30%, rgba(2,4,12,.9) 100%); animation: fadein calc(.12s / var(--spd, 1)) 1; }
+#gut-come i { position: absolute; left: 440px; top: 118px; width: 400px; height: 400px; background: center / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 26px rgba(90,200,240,.85)); }
+#gut-come.gut-sub i { filter: grayscale(.75) sepia(.35) hue-rotate(150deg) saturate(1.5) contrast(1.35) brightness(.86); }
+#gut-come h2 { position: absolute; left: 0; right: 0; top: 500px; margin: 0; text-align: center; font-family: var(--head); font-size: 64px; line-height: 1; color: #eafaff; text-shadow: 0 4px 0 #06222e, 0 0 6px #000, 0 0 22px rgba(70,170,220,.95); }
+#stage#stage.m-come :is(#chain-num, #toast) { visibility: hidden; } /* 가려진 알림은 얼굴이 물러난 뒤 gut.js 가 다시 띄운다 */
+#gut-come.go :is(.gc-veil, h2) { opacity: 0; transition: opacity calc(.18s / var(--spd, 1)); }
+
+/* 백 개의 눈 */
+#gut-eyes { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+#gut-eyes i { position: absolute; background: center / 100% 100% no-repeat; image-rendering: pixelated; opacity: 0; }
+#gut-eyes.on i { opacity: 1; animation: gutlid calc(.16s / var(--spd, 1)) ease-out calc(var(--at) / var(--spd, 1)) 1 backwards; }
+#gut-eyes b { position: absolute; left: 380px; top: 216px; width: 520px; height: 281px; image-rendering: pixelated; background: url('../../assets/gut/eyes_yeomra.png') center / 100% 100% no-repeat; opacity: 0; }
+#gut-eyes.on b { opacity: 1; animation: gutlid calc(.2s / var(--spd, 1)) cubic-bezier(.2,.8,.3,1) calc(.44s / var(--spd, 1)) 1 backwards; }
+#gut-eyes.gone :is(i, b) { animation: gutshut calc(.15s / var(--spd, 1)) ease-in 1 forwards; } #gut-eyes.still :is(i, b) { animation-name: fadein; } #gut-eyes.still.gone :is(i, b) { animation: none; opacity: 0; }
+@keyframes gutlid { from { opacity: 0; transform: scaleY(.04); } 30% { opacity: 1; } } @keyframes gutshut { to { opacity: 0; transform: scaleY(.04); } }
+#gut-dark { position: absolute; inset: 0; z-index: 3; background: rgba(5,2,9,.93); pointer-events: none; animation: fadein calc(.2s / var(--spd, 1)) 1; transition: background calc(.5s / var(--spd, 1)); }
+#gut-dark.gaze { background: rgba(9,2,8,.86); } #gut-dark.gone { opacity: 0; transition: opacity calc(.25s / var(--spd, 1)); }
+#scr-battle .gcell img.gut-back { position: absolute; inset: 0; z-index: 4; width: 100%; height: 100%; object-fit: cover; filter: brightness(.62) saturate(.8); background: #0b0711; }
+#scr-battle .gcell img.gut-back.gut-sub { filter: grayscale(1) brightness(.13); }
+#scr-battle.gut-hundred :is(#hand, #floor .card, #talisman-bar, #cap-row, #score-plate, #threat, #round-plate, #granny-bubble) { visibility: hidden; }
+#scr-battle.gut-hundred .gcell:not(.out) .gbar { opacity: 0; }
+#scr-battle.gut-hundred .gcell.out { opacity: .3; }
+
+/* 백귀의 고: 판 가장자리가 한 번 조여든다 */
+#gut-tense { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 50% 52% at 50% 54%, transparent 46%, rgba(120,8,14,.8) 100%); }
+.gut-go { position: absolute; z-index: 64; translate: -50% -50%; white-space: nowrap; pointer-events: none; font-family: var(--head); font-size: 64px; line-height: 1; color: #ffd23f; text-shadow: 0 3px 0 #5a0408, 0 0 5px #000, 0 0 14px rgba(255,50,20,.95); animation: gutgo calc(.9s / var(--spd, 1)) ease-out 1 both; }
+.gut-go.more { font-size: 68px; color: #ff8a4a; } .gut-go.lot { font-size: 46px; } .gut-go.many { font-size: 46px; }
+@keyframes gutgo { 0% { opacity: 0; scale: 2.1; } 22% { opacity: 1; scale: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 백귀가 났다 · 고박 */
+:is(#gut-win, #gut-bak, .gw-off) { position: absolute; inset: 0; z-index: 60; pointer-events: none; }
+.gw-off { opacity: 0; transition: opacity calc(.18s / var(--spd, 1)); }
+.gw-veil { position: absolute; inset: 46px 0 0; background: radial-gradient(ellipse 60% 62% at 50% 50%, rgba(6,1,5,.93) 60%, rgba(6,1,5,.6) 100%); animation: fadein calc(.18s / var(--spd, 1)) 1; }
+.gw-face { width: 214px; height: 322px; background: url('../../assets/ui/itemcard.png') center / 100% 100% no-repeat; filter: drop-shadow(0 12px 14px rgba(0,0,0,.8)); }
+.gw-face img { position: absolute; left: 25px; top: 37px; width: 164px; height: 174px; object-fit: cover; object-position: 50% 20%; image-rendering: pixelated; }
+.gw-face b { position: absolute; left: 22px; right: 22px; top: 237px; height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--head); font-size: 25px; line-height: 1.05; color: #ffe2a8; text-shadow: 0 2px 0 #000; }
+#gut-win .gw-face, .gw-off > .gw-face { position: absolute; left: 201px; top: 196px; }
+.gw-sheet { --frame-w: 18px; position: absolute; left: 424px; top: 126px; width: 640px; height: 464px; box-sizing: border-box; padding: 0 14px; display: flex; flex-direction: column; filter: drop-shadow(0 12px 14px rgba(0,0,0,.8)); }
+.gw-sheet h3 { margin: 0; text-align: center; font-family: var(--head); font-size: 32px; line-height: 40px; color: #ffd23f; text-shadow: 0 3px 0 #4a0408, 0 0 8px #000; }
+.gw-sheet ul { margin: 0; padding: 0; list-style: none; } .gw-sheet li { display: flex; align-items: center; }
+.gw-sheet li span { width: 134px; font-size: 21px; font-weight: 900; color: #ffe9cf; text-shadow: 0 2px 0 #000; white-space: nowrap; } .gw-sheet li p { margin: 0; width: 350px; display: flex; align-items: center; } .gw-sheet li i { flex: none; background: center / 100% 100% no-repeat; image-rendering: auto; filter: drop-shadow(0 2px 2px rgba(0,0,0,.8)); } .gw-sheet li i.book { background-image: url('../../assets/icons/bk_pi.png'); image-rendering: pixelated; }
+.gw-sheet li b { margin-left: auto; font-family: var(--head); font-size: 28px; color: #ffb04a; text-shadow: 0 2px 0 #3d0508, 0 0 5px #000; }
+.gw-end { margin-top: auto; position: relative; padding-right: 226px; min-height: 74px; display: flex; flex-direction: column; justify-content: center; } .gw-end p { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.35; color: #f3dfcb; text-shadow: 0 1px 0 #000; } .gw-end p em { font-style: normal; color: #ffd23f; } .gw-end .gw-more { color: #ff9a7a; }
+.gw-end strong { position: absolute; right: 0; top: 8px; font-family: var(--head); font-size: 36px; line-height: 1.1; color: #ff5a44; text-shadow: 0 3px 0 #2a0204, 0 0 8px #000; white-space: nowrap; } .gw-end small { position: absolute; right: 0; top: 50px; font-size: 16px; font-weight: 800; color: #d9c39a; }
+.gw-seal { position: absolute; width: 190px; height: 128px; mask: radial-gradient(closest-side, #000 97%, transparent); rotate: -12deg; background: url('../../assets/icons/i16.png') 0 100% / 340px 340px no-repeat; image-rendering: pixelated; display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 3px 2px rgba(0,0,0,.7)); } .gw-seal b { font-family: var(--head); font-size: 58px; line-height: 1; color: #fff0dc; text-shadow: 0 3px 0 #5a0408, 0 0 5px #7a0a10, 0 0 12px #a00c14; }
+#gut-win .gw-seal { left: 214px; top: 158px; }
+#gut-bak h3, .gw-off > h3 { position: absolute; left: 0; right: 0; top: 116px; margin: 0; text-align: center; font-family: var(--head); font-size: 44px; line-height: 1.1; color: #ffd23f; text-shadow: 0 4px 0 #4a0408, 0 0 10px #000, 0 0 22px rgba(255,90,20,.8); } :is(#gut-bak, .gw-off) h4 { position: absolute; left: 0; right: 0; top: 540px; margin: 0; text-align: center; font-size: 22px; color: #ffe2a8; text-shadow: 0 2px 0 #000; }
+.gb-row { position: absolute; left: 0; right: 0; top: 196px; display: flex; justify-content: center; gap: 34px; } .gb-one { position: relative; } .gb-one .gw-seal { left: 12px; top: 92px; }
+#gut-loot { position: absolute; z-index: 66; left: 50%; top: 498px; translate: -50% -50%; padding: 4px 22px 8px; --frame-w: 12px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; white-space: nowrap; pointer-events: none; font-family: var(--head); font-size: 34px; line-height: 1.1; color: #ffd23f; text-shadow: 0 3px 0 #4a0408, 0 0 6px #000, 0 0 16px rgba(255,120,30,.95); animation: gutcall calc(.24s / var(--spd, 1)) ease-in 1; } #gut-loot.still { animation: fadein .2s 1; }
+
+/* 뒤집어 나온 내 보너스: 판이 숨을 죽인다 */
+#gut-hush { position: absolute; inset: 46px 0 0; z-index: 58; pointer-events: none; background: radial-gradient(circle 420px at 50% 44%, rgba(4,1,8,.3) 20%, rgba(4,1,8,.72) 100%); animation: fadein calc(.14s / var(--spd, 1)) 1; } .flycard.gut-turn { z-index: 61; }
+
+/* 연쇄의 단: 둘은 작게, 셋은 노을, 다섯은 불, 여덟은 신이 내린 푸른 불 */
+#chain-num[data-tier="1"] b { font-size: 32px; } #chain-num[data-tier="2"] b { font-size: 44px; } #chain-num[data-tier="3"] b { font-size: 62px; } #chain-num[data-tier="4"] b { font-size: 84px; }
+#chain-num[data-tier="2"] { --c: #ffb04a; --g: rgba(255,90,20,.95); } #chain-num[data-tier="3"] { --c: #ff6a3a; --g: rgba(255,40,10,1); } #chain-num[data-tier="4"] { --c: #e4fbff; --g: rgba(50,170,255,1); }
+#chain-num:is([data-tier="3"], [data-tier="4"]) i { font-size: 34px; }
+#chain-num:is([data-tier="2"], [data-tier="3"], [data-tier="4"]) b { text-shadow: 0 4px 0 #2a0308, 0 0 3px #000, 0 0 5px #000, 0 0 9px #000, 0 0 22px var(--g); } #chain-num[data-tier="4"] b { text-shadow: 0 4px 0 #06222e, 0 0 3px #000, 0 0 6px #000, 0 0 12px #04293c, 0 0 28px var(--g); }
+
+/* 백귀 차례: 위험한 셋의 수만 크게, 나머지는 작게 흘러간다 (view.js lapFloor) */
+#floor .card.lapsmall { scale: .56; opacity: .82; }
+.lapline { position: absolute; z-index: 20; height: 5px; margin-top: -2.5px; transform-origin: 0 50%; pointer-events: none; background: linear-gradient(90deg, rgba(255,60,30,0), rgba(255,90,40,.95) 40%, #ffe08a); mask: linear-gradient(transparent, #000 45% 55%, transparent); }
+
+/* 연쇄 숫자: 5부터 판 가운데. 어느 그림 위에서도 읽히게 먹이 번진 바탕을 깐다. 8·11·14에서 더 뜨거워진다 */
+#chain-num::before { content: ''; position: absolute; z-index: -1; inset: -16px -46px; background: radial-gradient(closest-side, rgba(8,3,8,.86) 45%, rgba(8,3,8,.55) 72%, transparent); }
+#chain-num.mid[data-tier] b { font-size: calc(46px + var(--k) * 4.6px); } #chain-num.mid[data-tier] i { font-size: calc(24px + var(--k) * 1.2px); }
+#chain-num.mid[data-heat="1"] { --c: #fff0b0; --g: rgba(255,150,20,1); } #chain-num.mid[data-heat="1"] b { text-shadow: 0 4px 0 #6a1a04, 0 0 3px #000, 0 0 6px #000, 0 0 26px var(--g); }
+#chain-num.mid[data-heat="2"] { --c: #e4fbff; --g: rgba(50,170,255,1); } #chain-num.mid[data-heat="3"] { --c: #f3dcff; --g: rgba(190,70,255,1); }
+/* 4고부터 현판이 붉게 떤다 */
+#banner.gohot .banner-main { line-height: .8; background: none; -webkit-text-fill-color: #ff3d22; animation: guttremble .09s linear infinite; } #banner.gohot .banner-sub { color: #ffc9b8; }
+/* 여섯째 연쇄부터 튀어나오는 얼굴. 연쇄 숫자(61) 바로 뒤 */
+.gut-surge { position: absolute; z-index: 60; left: 440px; top: 118px; width: 400px; height: 400px; background: center / 100% 100% no-repeat; image-rendering: pixelated; pointer-events: none; will-change: transform, opacity; -webkit-mask-image: linear-gradient(#000 74%, transparent 97%); mask-image: linear-gradient(#000 74%, transparent 97%); }
+/* 손패를 고르는 동안의 연쇄 글자: 0.45배로 작아져 보너스 더미 옆에 선다. 뒤의 어둠도 걷는다 */
+#chain-num.rest { transform: translate(var(--rx, 0), var(--ry, 0)) scale(.7); transition: transform calc(.2s / var(--spd, 1)) cubic-bezier(.3,.7,.3,1); } #chain-num.mid.rest { transform: translate(var(--rx, 0), var(--ry, 0)) scale(.45); }
+#chain-num.rest::before { opacity: 0; } #chain-num.mid[data-tier].rest i { font-size: 38px; }
+
+/* ── 긴 연쇄 (chain.js) ── 카드가 주인공이라 수는 판 왼쪽 아래 한자리에서만 자란다 */
+.linkcard { z-index: 59; }
+#floor .card.linkaim { filter: brightness(1.18); box-shadow: 0 0 0 3px var(--gold), 0 0 20px 4px rgba(255,210,80,.95); }
+.linking #hand .card { cursor: default; }
+#link-num, .link-off { position: absolute; z-index: 56; left: 14px; top: 570px; translate: 0 -50%; transform-origin: 0 50%; min-width: 204px; text-align: center; white-space: nowrap; pointer-events: none; font-family: var(--head); --k: 0; --c: #ffe08a; --g: rgba(255,150,40,.95); }
+#link-num b, .link-off b { display: block; font-size: calc(48px + var(--k) * 18px); line-height: 1; color: var(--c); text-shadow: 0 4px 0 #3d0508, 0 0 4px #000, 0 0 8px #000, 0 0 calc(12px + var(--k) * 16px) var(--g); }
+#link-num.one, .link-off.one { visibility: hidden; }
+#stage#stage:is(.linking, .m-num) #key-hint { visibility: hidden; } /* 고리 수가 서는 자리다. 연쇄가 걷히면 자판 안내가 돌아온다 */
+#link-num i, .link-off i { display: block; font-style: normal; font-size: calc(26px + var(--k) * 10px); line-height: 1.15; color: #fff; text-shadow: 0 2px 0 #000, 0 0 5px #000, 0 0 8px #000; }
+#link-num u, .link-off u { position: absolute; left: 0; right: 0; bottom: 100%; display: block; white-space: pre; line-height: 1.25; text-decoration: none; font-family: var(--body, inherit); font-size: 15px; font-weight: 800; color: #ffe9b8; text-shadow: 0 1px 0 #000, 0 0 5px #000, 0 0 5px #000; }
+#link-num u:not(:empty), .link-off u:not(:empty) { left: 50%; right: auto; translate: -50% 0; margin-bottom: 3px; padding: 4px 12px 6px; background: linear-gradient(#1b1115, #0c0709); box-shadow: 0 0 0 2px #0a0507, 0 0 0 3px #7a5a2a, 0 3px 8px #000; } /* 초상과 자리 번호 위에 놓이므로 검은 칠기 바탕을 깐다 */
+#link-num[data-heat="1"] { --c: #ffb04a; --g: rgba(255,90,20,1); } #link-num[data-heat="2"] { --c: #ff6a3a; --g: rgba(255,40,10,1); } #link-num[data-heat="3"] { --c: #e4fbff; --g: rgba(50,170,255,1); } #link-num[data-heat="4"] { --c: #f3dcff; --g: rgba(190,70,255,1); }
+.link-word { position: absolute; z-index: 62; translate: -50% -50%; white-space: nowrap; pointer-events: none; font-family: var(--head); color: #ffe89e; text-shadow: 0 3px 0 #4a0406, 0 -1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 0 8px #000, 0 0 18px rgba(255,120,20,.92); }
+.link-word::before { content: ''; position: absolute; z-index: -1; inset: -10px -34px; background: radial-gradient(closest-side, rgba(8,3,8,.88) 48%, rgba(8,3,8,.52) 76%, transparent); pointer-events: none; }
+/* 고비: 화면이 어두워져도 점수판은 밝다. 글은 엽전과 불꽃(#fx) 위에 */
+#stage#stage.linking:where(.m-hush) #score-plate { z-index: 63; } #stage.linking :is(#link-num, #gut-granny, .float-num) { z-index: 61; }
+/* 연쇄가 끝나야 다시 세는 수(첫 파산 · 스톱하면 · 순위)는 그동안 물러난다 */
+#stage#stage#stage:where(.linking, .m-end) :is(.rp-kill, .hud-item:where(.hi-rank)) { opacity: .28; } .rp-kill, #hud .hi-rank { transition: opacity .25s; }
+#link-hush { position: absolute; inset: 46px 0 0; z-index: 55; pointer-events: none; background: radial-gradient(circle 460px at 50% 46%, rgba(4,1,8,0) 30%, rgba(4,1,8,.74) 100%); }
+#stage#stage.linking.m-heat #granny-bubble { opacity: 0; } /* 열 고리부터는 말풍선도 물러난다 */
+#link-end { transform-origin: 50% 50%; position: absolute; z-index: 66; left: 230px; top: 176px; width: 820px; height: 340px; box-sizing: border-box; text-align: center; pointer-events: none; font-family: var(--head); background: url('../../assets/ui/banner_gold.png') center / 100% 100% no-repeat; }
+#link-end h2 { position: absolute; left: 0; right: 0; bottom: 206px; margin: 0; font-size: 62px; line-height: 1; color: #ffe9a8; text-shadow: 0 4px 0 #4a0408, 0 0 4px #000, 0 0 10px #000, 0 0 26px rgba(255,90,20,1); } #link-end h2 b { font-size: 104px; color: #fff3c4; } #link-end[data-heat="3"] h2 b, #link-end[data-heat="4"] h2 b { font-size: 132px; }
+#link-end .le-sum { position: absolute; left: 90px; right: 90px; top: 172px; height: 82px; display: flex; align-items: center; justify-content: center; } #link-end .le-sum span { white-space: nowrap; line-height: 1; font-size: 82px; } #link-end .le-sum small { font-size: .42em; color: #5a2408; vertical-align: .22em; } #link-end .le-sum strong { display: inline-block; transform-origin: 0 60%; font-weight: 400; color: #a30b00; text-shadow: 0 2px 0 rgba(255,240,180,.9); }
+#link-end p { position: absolute; left: 100px; right: 100px; top: 252px; display: flex; justify-content: center; gap: 26px; margin: 0; white-space: nowrap; font-size: var(--z, 28px); line-height: 1.2; } #link-end p small { font-size: .74em; color: #5a2408; } #link-end p b { font-weight: 400; color: #7a1200; text-shadow: 0 1px 0 rgba(255,240,180,.8); }
+#link-end p i { font-style: normal; color: #b00d00; }
+/* 배수가 뛴 까닭: 점수판 바로 위에 작게. 큰 글과 자리를 다투지 않는다 */
+#mult-why { position: absolute; right: 8px; bottom: 128px; width: 280px; text-align: right; pointer-events: none; } #mult-why span { display: inline-block; font-size: 19px; line-height: 24px; font-weight: 900; white-space: nowrap; color: #f4e6c6; text-shadow: 0 2px 0 #000, 0 0 6px #000, 0 0 10px #000; } #mult-why b { color: #ffd25e; } #stage.deciding #mult-why { visibility: hidden; }
+/* 접은 정산 창에는 배수 까닭 한 줄만, 펴면 전체가 나온다 */
+#panend-body:not(.folded) .pe-one { display: none; } #panend-body .pe-row > b { white-space: nowrap; } .pe-short em { font-style: normal; color: #ffd98a; }
+
+/* 백귀야행 시범판. 펼쳐진 보자기와 빌려준 패가 먼저 보인다. */
+#hud-left.hunt { font: 800 16px/1.2 var(--body, sans-serif); color: #fff0d4; text-shadow: 0 2px 3px #090405; }
+#hud-left.hunt strong, #hud-left.hunt b { font-weight: 900; color: #ffdb87; }
+.grace-call { position: absolute; z-index: 67; pointer-events: none; left: 214px; top: 200px; width: 852px; height: 300px; display: flex; align-items: center; justify-content: center; gap: 18px; background: url('../../assets/ui/banner_gold.png') center/100% 100% no-repeat; filter: drop-shadow(0 10px 15px #040205); }
+.grace-call > img { width: 176px; height: 202px; object-fit: contain; filter: drop-shadow(0 0 10px #ffc66f70); }
+.grace-call.halmae-grace > img { width: 244px; height: 214px; margin-left: -18px; object-fit: contain; object-position: center bottom; image-rendering: pixelated; filter: drop-shadow(0 0 14px #ffe08a98); }
+.grace-call > div:first-of-type { display: grid; justify-items: center; gap: 8px; text-align: center; white-space: nowrap; color: #ffebbb; text-shadow: 0 2px 3px #100308, 0 0 7px #120505, 0 0 12px #170000; }
+.grace-call small { font: 800 23px/1.2 var(--head); letter-spacing: .09em; }
+.grace-call strong { font: 900 43px/1.24 var(--head); color: #fff3ce; text-shadow: 0 4px 0 #531007, 0 0 8px #250205, 0 0 16px #5c1200; }
+.grace-call span { font-size: 19px; font-weight: 800; color: #fff; }
+#link-num.blessing b { font-size: 36px; color: #fff1b0; text-shadow: 0 3px 1px #591505, 0 0 12px #b35916, 0 0 4px #000; }
+#link-num u:not(:empty) { font-size: 16px; line-height: 1.35; }

@@ -1,0 +1,233 @@
+// 부적 뽑기 · 보너스패 뽑기 공용 60fps Canvas VFX (구린 CSS/PNG 회전 광선 전면 교체)
+// - 회전 무속 부적 진법(이중 금빛 룬 링) + 볼류메트릭 가산 광선 + 수렴 입자 + 개봉 충격파 & 금빛 불티
+import { vfx } from '../core.js';
+
+const THEMES = {
+  1: { rgb: [120, 198, 255], core: '#e6f6ff', spark: ['#93c5fd', '#e0f2fe', '#fcd34d'] },
+  2: { rgb: [255, 96, 62], core: '#ffe8d6', spark: ['#ff7849', '#fde047', '#ff3b30'] },
+  3: { rgb: [255, 202, 74], core: '#fff9db', spark: ['#fde047', '#fbbf24', '#fffbeb', '#ff7b29'] },
+};
+
+export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {}) {
+  const cv = document.createElement('canvas');
+  cv.className = 'gacha-vfx-cv';
+  cv.width = 1280;
+  cv.height = 720;
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+  container.prepend(cv);
+
+  const ctx = cv.getContext('2d');
+  const th = THEMES[rarity] || THEMES[3];
+  const [R, G, B] = th.rgb;
+  const calm = !!(vfx?.calm || vfx?.reduced);
+
+  let raf = 0, alive = true, phase = 'charge'; // charge -> burst -> idle
+  let charge = 0.25, burstT = 0, t = 0, last = performance.now();
+  const particles = [];
+  const rings = [];
+
+  function spawnCharge(n = 3) {
+    for (let i = 0; i < n && particles.length < 110; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 210 + Math.random() * 240;
+      particles.push({
+        mode: 'in',
+        x: cx + Math.cos(ang) * dist,
+        y: cy + Math.sin(ang) * dist,
+        ang, dist,
+        spd: 240 + Math.random() * 200,
+        r: 1.6 + Math.random() * 2.6,
+        col: th.spark[(Math.random() * th.spark.length) | 0],
+        life: 0.75 + Math.random() * 0.45,
+        age: 0,
+      });
+    }
+  }
+
+  function spawnBurst() {
+    rings.push({ r: 18, maxR: 460, a: 0.95, lw: 10 });
+    rings.push({ r: 10, maxR: 320, a: 0.78, lw: 4 });
+    const count = calm ? 22 : 68;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 140 + Math.random() * 440;
+      particles.push({
+        mode: 'out',
+        x: cx, y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        r: 2.0 + Math.random() * 3.8,
+        col: th.spark[(Math.random() * th.spark.length) | 0],
+        life: 0.7 + Math.random() * 0.9,
+        age: 0,
+      });
+    }
+  }
+
+  function drawSealRing(c, radius, rot, alpha, ticks) {
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(rot);
+    c.strokeStyle = `rgba(${R},${G},${B},${alpha.toFixed(3)})`;
+    c.lineWidth = 1.8;
+    c.beginPath();
+    c.arc(0, 0, radius, 0, Math.PI * 2);
+    c.stroke();
+
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(0, 0, radius - 10, 0, Math.PI * 2);
+    c.stroke();
+
+    // 무속 팔괘/부적 눈금
+    for (let i = 0; i < ticks; i++) {
+      const a = (i / ticks) * Math.PI * 2;
+      const x1 = Math.cos(a) * (radius - 10), y1 = Math.sin(a) * (radius - 10);
+      const x2 = Math.cos(a) * (radius + (i % 2 ? 4 : 11)), y2 = Math.sin(a) * (radius + (i % 2 ? 4 : 11));
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  function frame(now) {
+    if (!alive || !cv.isConnected) { alive = false; return; }
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+    last = now;
+    t += dt;
+
+    if (phase === 'charge') {
+      charge = Math.min(1, charge + dt * 0.65);
+      if (!calm && Math.random() < 0.7) spawnCharge(2);
+    } else if (phase === 'burst') {
+      burstT += dt;
+      if (burstT > 0.65) phase = 'idle';
+    } else if (!calm && Math.random() < 0.35) {
+      // 개봉 후 잔잔히 피어오르는 금빛 불티
+      particles.push({
+        mode: 'float',
+        x: cx + (Math.random() - 0.5) * 340,
+        y: cy + 120 + Math.random() * 80,
+        vx: (Math.random() - 0.5) * 24,
+        vy: -(38 + Math.random() * 64),
+        r: 1.5 + Math.random() * 2.4,
+        col: th.spark[(Math.random() * th.spark.length) | 0],
+        life: 1.1 + Math.random() * 0.8,
+        age: 0,
+      });
+    }
+
+    ctx.clearRect(0, 0, 1280, 720);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1) 중심 신광(Soft Volumetric Halo)
+    const power = phase === 'charge' ? (0.35 + charge * 0.55) : phase === 'burst' ? (1.25 - burstT * 0.45) : (0.82 + 0.08 * Math.sin(t * 2.6));
+    const haloR = (210 + power * 170) * (calm ? 0.75 : 1);
+    const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, haloR);
+    grad.addColorStop(0, `rgba(255,252,235,${Math.min(0.92, 0.45 * power).toFixed(3)})`);
+    grad.addColorStop(0.28, `rgba(${R},${G},${B},${Math.min(0.62, 0.38 * power).toFixed(3)})`);
+    grad.addColorStop(0.68, `rgba(${R},${G},${B},${Math.min(0.22, 0.14 * power).toFixed(3)})`);
+    grad.addColorStop(1, `rgba(${R},${G},${B},0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2) 유기적 볼류메트릭 광선 (PNG/CSS conic-gradient 전면 대체)
+    if (phase !== 'charge' || charge > 0.45) {
+      const rayVis = phase === 'charge' ? (charge - 0.45) * 0.7 : Math.min(1, 0.85);
+      const rayCount = 14;
+      for (let i = 0; i < rayCount; i++) {
+        const baseA = (i / rayCount) * Math.PI * 2 + t * (i % 2 ? 0.22 : -0.15);
+        const shimmer = 0.55 + 0.45 * Math.sin(t * 3.1 + i * 1.9);
+        const spread = (0.045 + (i % 3) * 0.018) * (calm ? 0.65 : 1);
+        const len = (280 + (i % 4) * 75) * (0.85 + power * 0.28);
+        const rg = ctx.createRadialGradient(cx, cy, 24, cx, cy, len);
+        const a0 = 0.20 * rayVis * shimmer * (calm ? 0.55 : 1);
+        rg.addColorStop(0, `rgba(${R},${G},${B},${a0.toFixed(3)})`);
+        rg.addColorStop(0.55, `rgba(${R},${G},${B},${(a0 * 0.35).toFixed(3)})`);
+        rg.addColorStop(1, `rgba(${R},${G},${B},0)`);
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, len, baseA - spread, baseA + spread);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 3) 회전 무속 진법 링 (이중 역회전)
+    const ringAlpha = phase === 'charge' ? (0.18 + charge * 0.32) : 0.36;
+    drawSealRing(ctx, 168 + (phase === 'burst' ? (1 - burstT / 0.65) * 32 : 0), t * 0.32, ringAlpha, 16);
+    drawSealRing(ctx, 224 + (phase === 'burst' ? (1 - burstT / 0.65) * 44 : 0), -t * 0.22, ringAlpha * 0.68, 24);
+
+    // 4) 개봉 충격파 링
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const rg = rings[i];
+      rg.r += (rg.maxR - rg.r) * Math.min(1, dt * 8.5);
+      rg.a -= dt * 1.55;
+      if (rg.a <= 0.01) { rings.splice(i, 1); continue; }
+      ctx.strokeStyle = `rgba(255,245,210,${rg.a.toFixed(3)})`;
+      ctx.lineWidth = rg.lw * rg.a;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 5) 개봉 섬광 플래시
+    if (phase === 'burst' && burstT < 0.28 && !calm) {
+      const fa = (1 - burstT / 0.28) * 0.55;
+      ctx.fillStyle = `rgba(255,250,230,${fa.toFixed(3)})`;
+      ctx.fillRect(0, 0, 1280, 720);
+    }
+
+    // 6) 입자 업데이트
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.age += dt;
+      if (p.age >= p.life) { particles.splice(i, 1); continue; }
+      const u = p.age / p.life;
+      if (p.mode === 'in') {
+        p.dist = Math.max(8, p.dist - p.spd * dt);
+        p.ang += dt * 1.6;
+        p.x = cx + Math.cos(p.ang) * p.dist;
+        p.y = cy + Math.sin(p.ang) * p.dist;
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        if (p.mode === 'out') { p.vx *= 0.94; p.vy = p.vy * 0.94 + 140 * dt; }
+      }
+      const al = p.mode === 'in' ? Math.sin(u * Math.PI) : (1 - u);
+      ctx.globalAlpha = Math.max(0, al);
+      ctx.fillStyle = p.col;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.45 + 0.55 * (1 - u)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  raf = requestAnimationFrame(frame);
+
+  return {
+    pulse(level = 0.5) {
+      charge = Math.min(1, Math.max(charge, 0.35 + level * 0.65));
+      rings.push({ r: 22, maxR: 180 + level * 120, a: 0.55, lw: 3 });
+      if (!calm) spawnCharge(6);
+    },
+    burst() {
+      phase = 'burst';
+      burstT = 0;
+      spawnBurst();
+    },
+    stop() {
+      alive = false;
+      if (raf) cancelAnimationFrame(raf);
+      cv.remove();
+    },
+  };
+}

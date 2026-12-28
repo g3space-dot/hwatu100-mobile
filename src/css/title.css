@@ -1,0 +1,103 @@
+/* ── ① 타이틀 ── */
+#scr-title { background-image: radial-gradient(ellipse 34% 40% at 50% 48%, rgba(20,6,10,.42), rgba(20,6,10,.18) 70%, transparent), url('../../assets/bg/title.jpg'); }
+.lobby-grid { position: absolute; top: 34px; display: grid; grid-template-columns: repeat(5, 52px); grid-auto-rows: 60px; gap: 7px 7px; }
+/* 칸 사이로 병풍과 등불이 새지 않게 묶음 뒤를 어둡게 덮는다. 안쪽 끝은 칸의 테두리와 맞는다 */
+.lobby-grid::before { content: ''; position: absolute; inset: -2px; background: rgba(12,4,7,.9); }
+.lobby-grid.left { left: 26px; }
+.lobby-grid.right { right: 26px; }
+.lobby-cell { position: relative; width: 52px; height: 60px; background: #2a0d10; border: 2px solid #561418; box-shadow: 0 0 0 2px #120608, inset 0 0 8px rgba(0,0,0,.7); overflow: hidden; animation: bob 3.2s ease-in-out infinite; transition: border-color .25s, box-shadow .25s; }
+/* 바탕의 붉은빛만 가라앉힌다. 얼굴이 있는 가운데는 거의 그대로 둔다. 쳐다보는 놈은 밝아진다 */
+.lobby-cell::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 58% 60% at 50% 54%, rgba(12,3,8,.1) 45%, rgba(12,3,8,.6) 100%); transition: opacity .25s; } .lobby-cell.stare::after { opacity: 0; }
+.lobby-cell b { z-index: 1; position: absolute; right: 0; bottom: 0; min-width: 14px; font-size: 12px; font-weight: 900; line-height: 13px; text-align: center; color: #e9d9b8; background: #1a0709; border-left: 1px solid #6b1a1e; border-top: 1px solid #6b1a1e; }
+.lobby-cell img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .16s steps(3), filter .35s, opacity .35s; }
+.lobby-cell.blink img { animation: eyeglow 2.2s ease-in-out infinite; }
+.lobby-cell.turn img { transform: translateX(2px) scale(1.04); }
+.lobby-cell.stare { border-color: #ff5a3c; box-shadow: 0 0 0 2px #120608, 0 0 12px rgba(255,80,40,.75); z-index: 1; } .lobby-cell.stare img { transform: scale(1.14); filter: brightness(1.4) saturate(1.35); animation: none; }
+.lobby-cell.away img { filter: grayscale(.8) brightness(.95); opacity: .5; transform: translateY(5px); animation: none; } /* 초상이 불투명해서 까맣게 하면 그림이 빠진 칸으로 보인다. 흐려지게 한다 */
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes eyeglow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35) saturate(1.3); } }
+#title-logo { position: absolute; left: 0; right: 0; top: 87px; margin: 0; text-align: center; font-family: var(--brush); font-weight: 900; line-height: 1.18; pointer-events: none; color: #ff6e58; -webkit-text-stroke: 4px #3a0206; paint-order: stroke fill; text-shadow: 0 3px 0 #2a0000, 0 0 14px rgba(255,60,40,.85), 0 0 28px rgba(255,40,20,.5); animation: logoglow 2.6s ease-in-out infinite; }
+#title-logo .l1 { display: block; font-size: 31px; letter-spacing: -.02em; }
+#title-logo .l2 { display: block; font-size: 38px; letter-spacing: -.055em; }
+@keyframes logoglow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+#lobby-plate { position: absolute; left: 50%; top: 226px; transform: translateX(-50%); white-space: nowrap; font-size: 16px; padding: 4px 22px; }
+#title-status { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); gap: 18px; padding: 2px 16px; font-size: 15px; white-space: nowrap; } #title-status .ic { width: 22px; height: 22px; vertical-align: -5px; }
+#btn-skin-quick { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; } #btn-skin-quick:hover b { color: #fff4c8; text-decoration: underline; }
+
+/* 할머니가 이따금 거는 말 */
+#title-say { position: absolute; left: 716px; top: 292px; width: 236px; padding: 4px 8px 6px; font-size: 16px; font-weight: 800; line-height: 1.42; color: #f6ead0; text-shadow: 0 2px 0 #000; word-break: keep-all; opacity: 0; transform: translate(-14px, 8px) scale(.94); transform-origin: 0 60%; transition: opacity .28s, transform .28s cubic-bezier(.2,1.5,.4,1); pointer-events: none; z-index: 3; }
+#title-say.on { opacity: 1; transform: none; }
+
+/* 단추 */
+#title-dock { position: absolute; left: 50%; bottom: 8px; width: 640px; margin-left: -320px; display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 4; }
+#title-menu, #title-sub { display: flex; gap: 8px; justify-content: center; } #title-sub { gap: 6px; }
+#title-menu .btn { min-width: 0; width: 142px; height: 50px; padding: 0 0 2px; font-size: 16px; letter-spacing: -.05em; }
+#title-menu #btn-start { width: 188px; font-size: 17px; }
+/* 작은 단추 여섯은 글자만 남긴다. 큰 단추 넷이 먼저 보이고 상과 화투가 산다. 고른 것만 틀이 나온다 */
+#title-sub { background: radial-gradient(ellipse 50% 60% at 50% 50%, rgba(8,3,6,.86) 55%, rgba(8,3,6,0) 100%); }
+#title-sub .btn:not(:hover, :focus) { background-image: none; } #title-sub .btn:is(:hover, :focus) { background-image: url('../../assets/ui/btn_dark.png'); }
+#title-sub .btn { width: 116px; height: 38px; min-height: 0; padding: 0 4px 2px; color: #e6d3ae; font-size: 14px; line-height: 17px; letter-spacing: -.03em; } #title-sub small { margin: 0; font-size: 12px; line-height: 14px; color: #e8cfa6; }
+#btn-daily.fresh small { color: #ffe07a; } #btn-stake.shut { filter: saturate(.5) brightness(.8); }
+#btn-continue { width: 452px; height: 66px; padding: 0 0 3px; font-size: 21px; line-height: 24px; animation: contglow 1.5s ease-in-out infinite; } #btn-continue small { margin: 0; font-size: 14px; font-weight: 800; line-height: 18px; opacity: 1; }
+@keyframes contglow { 50% { filter: brightness(1.18) drop-shadow(0 0 12px rgba(255,205,90,.85)); } }
+#scr-title:not(.saved) #btn-start { animation: pulse 1.6s ease-in-out infinite; }
+#title-hint { position: absolute; bottom: 100%; margin-bottom: 6px; width: max-content; max-width: 632px; padding: 2px 14px; font-size: 14px; text-wrap: balance; word-break: keep-all; opacity: 0; transition: opacity .14s; pointer-events: none; } #title-hint.on { opacity: 1; } #title-hint.warn { color: #ffb0a0; }
+.btn.armed { filter: brightness(1.3) drop-shadow(0 0 10px #ff5a3c); }
+#title-dock .btn:focus { outline: 0; } #scr-title:not(.mouse) #title-dock .btn:focus-visible { transform: translateY(-2px) scale(1.05); } #scr-title.keys #title-dock .btn:focus { transform: translateY(-2px) scale(1.05); filter: brightness(1.3) drop-shadow(0 0 9px #ffd466); animation: none; }
+
+/* 처음 켠 사람: 입장 단추만 밝다 */
+#title-dim { display: none; } .first #title-dim { display: block; position: absolute; inset: 0; z-index: 2; background: radial-gradient(ellipse 300px 90px at 640px 642px, transparent 60%, rgba(6,2,6,.35) 100%), radial-gradient(ellipse 46% 72% at 50% 56%, transparent 52%, rgba(6,2,6,.7)); pointer-events: none; }
+.first #title-logo { z-index: 3; }
+.first #title-status, .first #title-menu .btn:not(#btn-start), .first #title-sub .btn:not(#btn-settings, #btn-help) { display: none; }
+.first #title-menu #btn-start { width: 380px; height: 76px; font-size: 27px; } #title-sub :is(#btn-settings, #btn-help) { width: 73px; } .first #title-sub :is(#btn-settings, #btn-help) { width: 104px; height: 32px; } .first #title-sub small { display: none; } .first #title-dock { gap: 8px; }
+
+/* ── 몸주신 고르기 ── */
+#guardian { position: absolute; inset: 0; z-index: 50; overflow: hidden; background: #0a0508; animation: gdin .22s ease-out; }
+@keyframes gdin { from { opacity: 0; } }
+#gd-bg { position: absolute; inset: 0; background: url('../../assets/bg/shop.jpg') center / cover; filter: brightness(.38) saturate(.85); }
+#gd-light { position: absolute; inset: 0; background: url('../../assets/bg/shop.jpg') center / cover; -webkit-mask-image: radial-gradient(ellipse 380px 440px at var(--x) 240px, #000 16%, transparent 74%); mask-image: radial-gradient(ellipse 380px 440px at var(--x) 240px, #000 16%, transparent 74%); opacity: 0; }
+#gd-light.lit { opacity: 1; animation: gdcandle 2.4s ease-in-out infinite, gdlit .4s ease-out; }
+@keyframes gdcandle { 0%,100% { filter: brightness(1.05) saturate(1.1); } 38% { filter: brightness(1.32) saturate(1.2); } 46% { filter: brightness(1.12); } 54% { filter: brightness(1.36) saturate(1.2); } }
+@keyframes gdlit { from { opacity: 0; } 55% { opacity: .55; } 66% { opacity: .3; } to { opacity: 1; } }
+#gd-title { position: absolute; left: 0; right: 0; top: 14px; margin: 0; text-align: center; font-family: var(--head); font-size: 32px; line-height: 40px; color: var(--gold-hi); -webkit-text-stroke: 4px #2a0608; paint-order: stroke fill; text-shadow: 0 3px 0 #000, 0 0 18px rgba(255,150,50,.5); }
+#gd-cards { position: absolute; left: 0; right: 0; top: 108px; height: 330px; }
+.gd-card { position: absolute; left: 50%; top: 0; width: 186px; height: 288px; margin-left: -93px; padding: 0; display: flex; flex-direction: column; align-items: center; background: none; cursor: pointer; transform-origin: 50% 100%; transform: translate(calc(var(--o) * 196px), calc(var(--a) * var(--a) * 4px)) rotate(calc(var(--o) * 2.2deg)); filter: brightness(.62) saturate(.8); transition: transform .24s cubic-bezier(.2,1.5,.4,1), filter .2s; animation: gddeal .34s cubic-bezier(.2,1.3,.4,1) backwards; animation-delay: calc(var(--i) * 45ms); }
+@keyframes gddeal { from { transform: translate(0, 460px) rotate(0); } }
+.gd-card:hover { filter: brightness(.88); }
+.gd-card.sel { z-index: 3; transform: translate(calc(var(--o) * 196px), 0) scale(1.13); filter: brightness(1.08) drop-shadow(0 0 16px rgba(255,190,80,.75)); }
+.gd-pic { width: 158px; height: 200px; object-fit: cover; object-position: 50% 20%; display: block; }
+.gd-name { margin-top: 3px; font-family: var(--head); font-weight: 900; font-size: 20px; line-height: 26px; color: #ffe9b8; text-shadow: 0 2px 0 #000; white-space: nowrap; } .gd-name .ic { vertical-align: -3px; }
+.gd-sub { font-size: 13px; font-weight: 700; line-height: 16px; color: #dcc9a6; text-shadow: 0 1px 0 #000; padding: 0 12px; text-align: center; word-break: keep-all; } .gd-sub .ic { width: 16px; height: 16px; vertical-align: -3px; }
+.gd-card.shut .gd-pic { filter: grayscale(1) contrast(1.3) brightness(.62); image-rendering: pixelated; } .gd-card.shut::after { content: ''; position: absolute; left: 50%; top: 84px; width: 56px; height: 56px; margin-left: -28px; background: url('../../assets/icons/i08.png') center / contain no-repeat; image-rendering: pixelated; } .gd-card.shut .gd-name { margin-top: 0; font-size: 16px; line-height: 20px; color: #cbbdb4; }
+.gd-card.shut.sel { filter: brightness(1) drop-shadow(0 0 12px rgba(150,110,200,.6)); }
+#gd-info { position: absolute; z-index: 4; left: 50%; top: 440px; width: 860px; height: 128px; margin-left: -430px; padding: 2px 10px; }
+.gd-head { display: flex; align-items: baseline; gap: 14px; justify-content: center; white-space: nowrap; } .gd-head b { font-family: var(--head); font-size: 23px; line-height: 32px; color: var(--gold-hi); text-shadow: 0 2px 0 #000; } .gd-head span { font-size: 16px; font-weight: 700; color: #eadcc0; }
+.gd-deals { display: flex; margin-top: 6px; } .gd-deal { flex: 1; display: flex; gap: 10px; align-items: center; padding: 2px 14px; min-width: 0; } .gd-deal.give { flex: 1.35; } .gd-deal.pay { border-left: 2px dashed #7a5a3c; } .gd-deal.how { justify-content: center; }
+.gd-deal .ic { width: 38px; height: 38px; margin: 0; flex: none; } .gd-deal em { display: block; font-style: normal; font-size: 14px; font-weight: 800; line-height: 18px; color: #c9b48e; } .gd-deal b { display: block; font-size: 18px; line-height: 24px; color: #fff3d6; text-shadow: 0 2px 0 #000; word-break: keep-all; } .gd-deal.pay b { color: #ffb9a4; }
+#gd-row { position: absolute; left: 50%; top: 574px; width: 860px; height: 62px; margin-left: -430px; display: flex; align-items: center; justify-content: center; gap: 26px; }
+#gd-keep { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; line-height: 20px; text-shadow: 0 2px 0 #000; } #gd-keep:empty { display: none; } #gd-keep b { color: var(--gold-hi); } #gd-keep small { display: block; font-size: 14px; color: #dcc9a6; } #gd-keep .tali { zoom: .8; flex: none; }
+#gd-stake { display: flex; align-items: center; gap: 4px; } #gd-stake .btn { width: 44px; height: 44px; padding: 0 0 2px; font-size: 16px; } #gd-stake-text { width: 296px; justify-content: center; text-align: center; font-size: 17px; line-height: 21px; padding: 0 4px; } #gd-stake-text small { display: block; font-size: 13px; font-weight: 700; line-height: 17px; color: #dcc9a6; }
+#gd-menu { position: absolute; left: 50%; bottom: 10px; width: 860px; margin-left: -430px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; } #gd-back { justify-self: start; width: 130px; height: 46px; font-size: 16px; } #gd-go { width: 330px; height: 66px; font-size: 24px; } #gd-go:not(:disabled) { animation: pulse 1.6s ease-in-out infinite; } #gd-keys { justify-self: end; font-size: 14px; font-weight: 700; line-height: 25px; color: #dcc9a6; text-align: right; }
+.solo #gd-row, .solo #gd-keys { display: none; } .solo .gd-card.sel { transform: scale(1.13); }
+
+/* 도감 단추의 새것 도장, 후계자 현판 */
+#title-menu #btn-codex { line-height: 19px; } #btn-codex small { margin: 0; font-size: 13px; line-height: 15px; color: #ffe07a; }
+.codex-new { position: absolute; right: 1px; top: -13px; min-width: 28px; height: 27px; padding: 0 5px; font-style: normal; font-size: 14px; font-weight: 900; line-height: 25px; text-align: center; letter-spacing: 0; color: #fff; background: url('../../assets/ui/btn_red.png') center / 100% 100%; transform: rotate(6deg); }
+#title-heir { pointer-events: none; } .th-plate { position: absolute; left: 324px; top: 84px; width: 58px; height: 172px; display: flex; flex-direction: row-reverse; justify-content: center; align-items: center; filter: drop-shadow(0 4px 6px #000) drop-shadow(0 0 9px rgba(255,200,80,.6)); }
+.th-plate::before { content: ''; position: absolute; left: 50%; top: 50%; width: 172px; height: 58px; margin: -29px 0 0 -86px; transform: rotate(90deg); background: url('../../assets/ui/btn_gold.png') center / 100% 100%; } .th-plate b { position: relative; writing-mode: vertical-rl; font-family: var(--head); font-size: 20px; font-weight: 900; line-height: 26px; white-space: nowrap; color: #4a0a08; text-shadow: 0 1px 0 rgba(255,240,180,.8); }
+.th-card { position: absolute; left: 898px; top: 112px; width: 60px; height: 90px; background: center / 100% 100%; transform: rotate(4deg); filter: drop-shadow(0 4px 6px #000) drop-shadow(0 0 9px rgba(255,200,80,.6)); }
+/* 자판으로 옮길 때는 고른 표시가 곧바로 옮겨 간다 */
+#scr-title:not(.mouse) #title-dock .btn { transition: none; }
+#dlg-seed { text-align: center; } #dlg-seed header { padding-left: 44px; } #dlg-seed h2 { flex: 1; } #dlg-seed .x { margin-left: 0; }
+.sd-row { display: flex; gap: 8px; align-items: center; } .sd-row #seed-input { flex: 1; min-width: 0; margin: 0; } #btn-seed-copy { width: 84px; height: 48px; flex: none; font-size: 16px; }
+#dlg-seed #seed-warn { margin: 0; min-height: 22px; font-size: 14px; line-height: 22px; color: #ff9a8a; }
+#seed-boss { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 6px; } #dlg-seed #seed-boss p { grid-column: 1 / -1; margin: 0 0 4px; font-size: 14px; line-height: 20px; color: #dcc9a6; }
+#seed-boss img { display: block; width: 68px; height: 68px; margin: 0 auto; object-fit: cover; border: 2px solid #7a5a3c; } #seed-boss b { display: block; font-size: 14px; line-height: 19px; color: #ffe9b8; white-space: nowrap; } #seed-boss small { display: block; font-size: 12px; line-height: 15px; color: #cdbb98; }
+#seed-boss .veil img { filter: grayscale(1) brightness(.42); }
+#seed-old { display: flex; align-items: center; gap: 8px; margin: 10px 0; } #seed-old b { flex: none; font-size: 14px; color: #dcc9a6; } #seed-old span { flex: 1; min-width: 0; display: flex; gap: 6px; } #seed-old .btn { flex: 1 1 0; min-width: 0; height: 38px; padding: 0 10px 2px; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#btn-seed-go { width: 340px; height: 62px; padding: 0 0 3px; font-size: 21px; }
+/* 어둑시니는 온몸이 검어 작은 칸에서 빈칸처럼 보인다. 그 얼굴만 바탕과 눈빛을 밝힌다 (정산의 벽과 순위표도 함께) */
+.lobby-cell:not(.away) img[src*="g09.png"], .lobby-cell:not(.away) img[src*="g25.png"], .lobby-cell:not(.away) img[src*="g41.png"], .lobby-cell:not(.away) img[src*="boss_eoduksini.png"] { filter: brightness(1.6) saturate(1.1); animation: none; }
+.lobby-cell:not(.away):has(img[src*="g09.png"], img[src*="g25.png"], img[src*="g41.png"], img[src*="boss_eoduksini.png"]) { border-color: #c2553c; }
+.rcell:not(.out) img[src*="g09.png"], .rcell:not(.out) img[src*="g25.png"], .rcell:not(.out) img[src*="g41.png"], .rcell:not(.out) img[src*="boss_eoduksini.png"] { filter: brightness(1.4); }
+#result-top-list img[src*="g09.png"], #result-top-list img[src*="g25.png"], #result-top-list img[src*="g41.png"], #result-top-list img[src*="boss_eoduksini.png"] { filter: brightness(1.8); }

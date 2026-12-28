@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0709">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="assets/icons/i05.png">
+<title>할머니의 비밀 화투방: 100인 백귀야행 고스톱</title>
+<link rel="stylesheet" href="src/css/base.css">
+<link rel="preload" href="assets/ghosts99.json" as="fetch" crossorigin="anonymous">
+<link rel="modulepreload" href="src/app.js">
+<link rel="modulepreload" href="src/core.js">
+<link rel="modulepreload" href="src/engine.js">
+<link rel="modulepreload" href="src/battle/view.js">
+<link rel="modulepreload" href="src/ui/title.js">
+<link rel="stylesheet" href="src/css/boot.css">
+<link rel="stylesheet" href="src/css/talisman.css">
+<link rel="stylesheet" href="src/css/battle.css">
+<link rel="stylesheet" href="src/css/overlays.css">
+<link rel="stylesheet" href="src/css/title.css">
+<link rel="stylesheet" href="src/css/shop.css">
+<link rel="stylesheet" href="src/css/result.css">
+<link rel="stylesheet" href="src/css/dialogs.css">
+<link rel="stylesheet" href="src/css/bonus.css">
+<link rel="stylesheet" href="src/css/gut.css">
+<link rel="stylesheet" href="src/css/lend.css">
+<link rel="stylesheet" href="src/css/night.css">
+<link rel="stylesheet" href="src/css/people.css">
+<link rel="stylesheet" href="src/css/bomb.css">
+<link rel="stylesheet" href="src/css/journal.css">
+<link rel="stylesheet" href="src/css/shrine.css">
+<link rel="stylesheet" href="src/css/yeomra-duel.css">
+<link rel="stylesheet" href="src/css/true-yeomra.css">
+<link rel="stylesheet" href="src/css/mobile.css">
+</head>
+<body>
+<!-- 빈 껍데기만 둔다. 각 화면의 내용은 그 화면 모듈이 넣는다 (src/ui, src/battle) -->
+<div id="stage-wrap">
+<div id="stage">
+  <section id="scr-title" class="screen"></section>
+  <section id="scr-battle" class="screen" hidden></section>
+  <section id="scr-shop" class="screen" hidden></section>
+  <section id="scr-result" class="screen" hidden></section>
+  <div id="hurt"></div><div id="wipe"></div>
+  <canvas id="fx" width="1280" height="720"></canvas>
+  <div id="flash"></div>
+  <div id="toast" hidden></div>
+  <div id="tut" hidden></div>
+  <div id="dialogs"></div>
+  <!-- 첫 화면. 프로그램이 실리기 전에도 보여야 해서 이것만 여기에 적는다 (src/ui/boot.js) -->
+  <div id="door" class="load">
+    <div class="leaf l"></div><div class="leaf r"></div><div id="door-glow"></div><div id="door-light"></div>
+    <div id="door-text"><b id="door-say">할머니가 화투패를 고르고 있다</b><span id="door-key"></span><span id="door-candles"></span></div>
+    <p id="door-note">진짜 돈은 오가지 않는 놀이다. 번쩍이는 빛이 불편하면 설정에서 줄일 수 있다.</p>
+  </div>
+</div>
+</div>
+<div id="rotate-gate" aria-live="polite">
+  <div class="rg-icon" aria-hidden="true"></div>
+  <h2>화면을 가로로 돌려 주세요</h2>
+  <p>100인 백귀야행 고스톱은 가로 화면에 맞춰 설계되어 있습니다. 폰을 옆으로 돌리면 훨씬 시원하게 즐길 수 있습니다.</p>
+  <div class="rg-actions">
+    <button type="button" id="btn-rot-full">전체화면 가로로 시작</button>
+    <button type="button" id="btn-rot-skip">세로로 계속 보기</button>
+  </div>
+</div>
+<script type="module" src="src/app.js" onerror="document.getElementById('door-say').textContent='문이 걸렸다. 게임을 껐다가 다시 켜 다오.'"></script>
+</body>
+</html>

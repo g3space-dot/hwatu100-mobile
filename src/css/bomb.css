@@ -1,0 +1,68 @@
+/* ── 폭탄과 보자기 고르기 ── 틀과 바탕은 dialogs.css 의 .dlg 를 쓴다. index.html 에서 dialogs.css 뒤에 싣는다 */
+.dlg.bomb-dlg { width: 900px; height: fit-content; max-height: 680px; }
+.bomb-dlg .x { font-size: 18px; } .bomb-dlg kbd { font-size: 18px; line-height: 22px; }
+.dlg.bomb-dlg p { margin: 0; font-size: 20px; line-height: 1.5; } .bomb-dlg p b { color: var(--gold-hi); }
+.bm-card { display: block; flex: none; width: 92px; height: 138px; background: center / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
+
+/* 폭탄: 왼쪽에 손패, 오른쪽에 바닥 */
+.bm-table { display: flex; justify-content: center; gap: 34px; padding: 6px 0 14px; }
+.bm-table h3 { margin: 0 0 10px; font-size: 20px; text-align: center; color: var(--gold); text-shadow: 0 2px 0 #000; }
+.bm-row { display: flex; justify-content: center; gap: 8px; }
+.bm-tile { width: 112px; display: flex; flex-direction: column; align-items: center; gap: 6px; } .bm-tile span { font-size: 18px; font-weight: 800; line-height: 24px; letter-spacing: -.04em; white-space: nowrap; }
+.bm-tile.me .bm-card { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--gold)); } .bm-tile.me span { color: var(--gold-hi); }
+
+/* 보자기: 바닥패가 곧 단추다 */
+.bm-lead { display: flex; align-items: center; justify-content: center; gap: 16px; padding-bottom: 8px; } .bm-lead .bm-card { width: 64px; height: 84px; background-size: contain; }
+.bm-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-height: 420px; padding: 8px 4px; overflow: hidden auto; }
+.bm-pick { width: 114px; border: 0; padding: 4px 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 4px; touch-action: manipulation; transition: transform .1s; }
+.bm-pick span { font-size: 18px; font-weight: 800; line-height: 22px; letter-spacing: -.05em; white-space: nowrap; } .bm-pick b { display: block; color: var(--gold); }
+.bm-pick:hover, .bm-pick:focus-visible { transform: translateY(-4px); } .bm-pick:hover { filter: brightness(1.15); } .bm-pick:active { transform: translateY(1px); }
+.dlg.bomb-dlg .bm-none { padding: 26px 0; text-align: center; color: var(--gold-hi); }
+
+.bm-foot { display: flex; justify-content: center; align-items: stretch; gap: 12px; padding: 10px 0 4px; }
+.bm-foot .btn { min-width: 170px; min-height: 76px; font-size: 22px; touch-action: manipulation; } .bm-foot .btn small { font-size: 18px; line-height: 24px; }
+
+/* 세로로 긴 화면: 창을 좁히고 위아래로 쌓는다. 배율은 bomb.js 가 화면 폭에 맞춘다 */
+@media (max-aspect-ratio: 1/1) {
+  .dlg.bomb-dlg { width: 480px; max-height: 860px; }
+  .bm-table { flex-direction: column; gap: 12px; } .bm-foot { flex-direction: column; } .bm-foot .btn { min-height: 66px; }
+}
+
+/* 다음 패를 보기 전에 같은 달 네 장을 나란히 비교한다. */
+.bomb-dlg .bm-intro {display:flex;align-items:center;justify-content:center;gap:18px;}
+.bomb-dlg .bm-intro p {font-size:18px;line-height:1.42;}
+.bm-intro .bm-card {width:42px;height:63px;}
+.bm-study {display:flex;align-items:center;gap:18px;justify-content:center;margin:10px auto 8px;padding:9px 8px;min-height:152px;border-block:1px solid #b78c58a8;background:linear-gradient(90deg,transparent,#28130e80 30% 70%,transparent);}
+.bm-study:empty {display:none;}
+.bm-study>i {font:900 25px/1 var(--head);color:#edbc79;}
+.bm-study .bm-card {width:55px;height:82px;}
+.bm-three,.bm-one,.bm-face {display:flex;flex-direction:column;align-items:center;font-size:16px;font-weight:800;gap:4px;}
+.bm-three>div {display:flex;gap:6px;}
+.bm-three b,.bm-one b {color:#ffda87;}
+.bm-face small {font-size:15px;line-height:18px;}
+.bm-read {display:grid;text-align:center;gap:5px;margin:0 auto 12px;line-height:1.25;word-break:keep-all;}
+.bm-read strong {font:900 25px/1.25 var(--head);color:#ffdb88;}
+.bm-read span {color:#a0f6d4;font-weight:850;font-size:18px;}
+.bm-read small {color:#dfc9af;font-size:16px;font-weight:700;}
+.bm-study .bm-read {border-left:1px solid #b78c58a8;padding:6px 0 6px 25px;margin:0;width:392px;}
+.bomb-dlg .bm-options {gap:7px;padding:12px 0 6px;max-height:190px;}
+.bm-options .bm-pick {width:93px;color:#ffeace;font-size:16px;line-height:20px;gap:2px;position:relative;font-weight:850;letter-spacing:-.04em;white-space:nowrap;}
+.bm-options .bm-card {width:68px;height:102px;margin-bottom:4px;}
+.bm-options .bm-pick span {font-size:15px;line-height:19px;}
+.bm-options .bm-plus {color:#a0f6d4;}
+.bm-options .reading .bm-card {filter:drop-shadow(0 0 6px #eba233);outline:2px solid #ffda87;outline-offset:2px;}
+.bm-options .reading b {color:#ffdc93;}
+.bm-options .bm-pick:focus-visible {filter:none;}
+.bm-options .bm-pick:focus-visible .bm-card {outline:3px solid #fff5c2;outline-offset:3px;}
+.bm-decide {align-items:center;gap:42px;padding:8px 0 0;}
+.bm-decide span {color:var(--paper);font-size:16px;font-weight:750;line-height:1.45;}
+.bm-decide .btn {min-height:64px;}
+@media(max-aspect-ratio:1/1){
+  .bm-study {gap:9px;flex-wrap:wrap;}
+  .bm-study .bm-read {border:0;width:100%;padding:6px 0 0;}
+  .bomb-dlg .bm-options {max-height:302px;}
+  .bm-options .bm-pick {width:84px;}
+  .bm-options .bm-card {width:51px;height:76px;}
+  .bm-decide {gap:8px;}
+  .bm-decide span {text-align:center;}
+}

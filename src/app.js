@@ -1,0 +1,150 @@
+// 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 시작점: 공통 버튼 소리, 키보드, 선로딩
+import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, activeCardSkin, onSkinChanged } from './core.js';
+import { prepareArt, preparePortraits, loadArt } from './load-art.js';
+import { skinCardPath } from './skins.js';
+import { FACE } from './granny.js';
+import * as V from './battle/view.js';
+import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js';
+import { queued, onPlay } from './battle/events.js';
+import { openTitle } from './ui/title.js';
+import { openSettings } from './ui/meta.js';
+import { talismanArt } from './ui/talisman.js';
+import { boot } from './qa-hooks.js';
+import { door, tableArt } from './ui/boot.js';
+import { Game } from './engine.js';
+import { openResult } from './ui/result.js';
+import { CARDS, SPECIAL_CARDS } from './data/cards.js';
+import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js';
+import './ui/tutorial.js';
+import './ui/pad.js';
+import './battle/night.js';
+import './ui/marks.js';
+
+runReady();
+for (const b of $$('[data-close]')) b.addEventListener('click', () => { audio.ui(); b.closest('dialog').close(); });
+// 창 바깥을 누르고 바깥에서 뗐을 때만 닫는다. 창 안의 두 곳에 걸쳐 누르고 떼면 클릭이 창의 것(target)이 되고, 테두리와 여백도 창의 것이라 target 만 봐서는 저절로 닫힌다
+for (const d of $$('dialog')) {
+  let from = false; const outside = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); };
+  d.addEventListener('pointerdown', (ev) => { from = outside(ev); }, true); d.addEventListener('click', (ev) => { if (from && outside(ev)) d.close(); from = false; });
+}
+for (const b of $$('.btn')) b.addEventListener('pointerenter', () => audio.hover());
+
+// ── 키보드: 전투 화면 (타이틀·굿당·결과·창은 각자 맡는다) ──
+mount('#scr-battle', '<div id="key-hint"><div class="kh-all"><kbd>←</kbd><kbd>→</kbd> 고르기 <kbd>엔터</kbd> 내기 <kbd>스페이스</kbd> 추천 패<br><kbd>탭</kbd> 패 읽기 <kbd>V</kbd> 백귀 <span class="kh-b"><kbd>B</kbd> 보너스 </span><kbd>ESC</kbd> 설정</div><button type="button" id="btn-keys"><kbd>?</kbd><span>접기</span></button></div>');
+$('#btn-keys').addEventListener('click', (ev) => { V.toggleKeys(); ev.currentTarget.blur(); });
+const shown = (q) => { const n = $(q); return n && !n.hidden ? n : null; };
+/** 지금 떠 있는 고르기 창의 단추들. 왼쪽부터 */
+const choices = () => (shown('#ov-gostop') ? [$('#btn-go'), $('#btn-stop')] : shown('#ov-choice') ? [$('#btn-fight'), $('#btn-sell')] : []).filter((x) => !x.disabled && x.offsetParent);
+// 판 요약에서 스페이스: 치던 손으로 이어 누른 것은 받지 않는다. 진 판의 요약은 엔터나 클릭으로만 넘긴다
+let spaceAt = 0, boxAt = 0;
+for (const q of ['#ov-panend']) new MutationObserver(() => { if (shown(q)) boxAt = performance.now(); }).observe($(q), { attributes: true, attributeFilter: ['hidden'] });
+function spaceOk(ok) {
+  const now = performance.now(), gap = now - spaceAt; spaceAt = now; if (!ok) return true; if (hurryUp()) { boxAt = now; return false; }
+  const lost = shown('#ov-panend') && game.pan?.result?.type !== 'stop'; if (!lost && now - boxAt > 800 && gap > 800) return true;
+  ok.animate([{ transform: 'none' }, { transform: 'scale(1.07)' }, { transform: 'none' }], { duration: 260 }); return false;
+}
+window.addEventListener('keydown', (ev) => {
+  if (!game || $('#scr-battle').hidden || $('dialog[open]') || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const c = ev.code, dir = c === 'ArrowLeft' ? -1 : c === 'ArrowRight' ? 1 : 0, enter = c === 'Enter' || c === 'NumpadEnter', space = c === 'Space', phase = game.pan && game.pan.phase;
+  if (dir || enter || space || c === 'Tab') ev.preventDefault(); if (ev.repeat && !dir) { if (space) spaceAt = performance.now(); return; }
+  if (space && !spaceOk((shown('#ov-panend') && $('#btn-panend-ok')))) return;
+  if (c === 'Escape') { if ($('#month-read').classList.contains('open')) { V.toggleRead?.(false); audio.ui(); } else if (!busy) openSettings(); return; }
+  if(c==='KeyR'&&shown('#ov-panend')&&shown('#btn-pan-review')){
+    ev.preventDefault();$('#btn-pan-review').click();return;
+  }
+  if(c==='KeyD'&&shown('#ov-panend')){
+    const action=shown('#btn-pan-credits')||shown('#btn-pan-review');
+    if(action){ev.preventDefault();action.click();return;}
+  }
+  if (c==='KeyD'&&shown('#ov-gostop')&&$('#gostop-risk.open #risk-switch')&&!$('#stage').classList.contains('inspect-board')){
+    ev.preventDefault();$('#risk-switch').click();return;
+  }
+  if (c === 'Tab') { if (shown('#ov-gostop')) toggleRisk(); else if (shown('#ov-panend')) { toggleSum(); return; } else V.toggleRead?.(); audio.ui(); return; }
+  // 연출이 도는 중: 재촉하거나, 떠 있는 확인 단추를 누르거나, 다음 패를 예약한다
+  if ((enter || space) && hurryUp() && !shown('#ov-panend')) return;
+  if (enter || space) { const ok = (shown('#ov-panend') && $('#btn-panend-ok')); if (ok) { ok.click(); return; } }
+  if (shown('#ov-panend') || shown('#ov-count')) return;
+  if (c === 'KeyB') { V.togglePile?.(); return; } // 내 보너스 더미의 목록
+  if (c === 'KeyV') { V.nextDanger(); return; } // 위험한 백귀를 하나씩 들여다본다. 고를 묻는 동안에도
+  const bs = choices();
+  if (bs.length) {
+    if (busy) return; const at = bs.findIndex((b) => b.classList.contains('kfocus'));
+    if (dir) { focusBtn(bs[at < 0 ? (dir < 0 ? 0 : bs.length - 1) : (at + dir + bs.length) % bs.length]); audio.hover(); }
+    else if (enter || space) { if (at >= 0) bs[at].click(); else { focusBtn(bs[bs.length - 1]); audio.hover(); } }
+    else if (shown('#ov-gostop') && (c === 'KeyG' || c === 'KeyS')) $(c === 'KeyG' ? '#btn-go' : '#btn-stop').click();
+    return;
+  }
+  if (c === 'Slash') { V.toggleKeys(); return; } // 물음표 글쇠: 자판 안내를 펴고 접는다
+  if (phase !== 'play') return;
+  if (c === 'KeyK' && !busy && !ev.repeat) { V.askCoveredBomb(); return; }
+  if (dir) { if (!busy) V.moveFocus?.(dir); }
+  else if (V.handIndex(c)>=0) { const card = game.pan.hand[V.handIndex(c)]; if (card) onPlay(card.uid); }
+  else if (enter || space) { if (busy && queued != null) return; const u = space || busy ? null : V.focusedUid?.(); const card = u != null ? { uid: u } : V.bestPick(); if (card) onPlay(card.uid); }
+});
+// 마우스가 단추 위로 오면 키보드 표시는 비켜 준다
+stage.addEventListener('pointerover', (ev) => { if (ev.target.closest && ev.target.closest('#ov-gostop .btn, #ov-choice .btn')) focusBtn(null); });
+
+// ───────────────────────── 에셋 선로딩 & 시작 ─────────────────────────
+function preload() {
+  const portraitReady=preparePortraits(GHOSTS);
+  const skin = activeCardSkin();
+  const cpath = (p) => skinCardPath(p, skin);
+  const lobby=new Set(['assets/bg/title.jpg','assets/bg/shop.jpg',cpath('assets/cards/back.png'),
+    'assets/ui/panel.png','assets/ui/btn_red.png','assets/ui/btn_gold.png','assets/ui/btn_dark.png',
+    'assets/ui/btn_iron.png','assets/ui/banner_gold.png','assets/ui/scroll.png',...Object.values(FACE)]);
+  for(const x of GHOSTS)lobby.add(x.img);
+  for(let i=1;i<=16;i++)lobby.add('assets/icons/i'+String(i).padStart(2,'0')+'.png');
+  const table=new Set(['assets/bg/battle.jpg','assets/bg/yeomra_buckshot_25d.jpg','assets/bg/yeomra_cavern_only.jpg','assets/bg/yeomra_table_only.png','assets/bg/yeomra_hell_cliff.jpg','assets/bg/yeomra_tunnel_wall.jpg','assets/bg/yeomra_tunnel_roof.jpg','assets/bg/yeomra_true_table.png','assets/bg/victory.jpg',cpath('assets/cards/pb_blank.png'),
+    'assets/boss/yeomra_hand_palm.png','assets/boss/yeomra_canon_buckshot.png','assets/boss/yeomra_canon_sal.png','assets/boss/yeomra_canon_obangfire.png','assets/boss/yeomra_true_fall.png','assets/boss/table_crack.png','assets/boss/halmae_block.png',
+    'assets/ui/banner_ink.png','assets/ui/banner_scroll.png','assets/ui/itemcard.png','assets/ui/scoreplate.png','assets/ui/lotto_frame.png']);
+  for(const c of [...CARDS,...SPECIAL_CARDS])table.add(cpath(c.img));
+  for(const b of BOSSES.filter(Boolean))table.add(b.portrait);
+  const archive=new Set();
+  for(let i=0;i<PORTRAIT_COUNT;i++)archive.add(portraitPath(i));
+  // 옛 저장에 얼굴 번호만 남은 백귀와 그림 대체가 필요한 경우까지 보장한다.
+  if(meta.save)for(const url of archive)table.add(url);
+  for(const url of talismanArt())table.add(url);
+  const full=QA || !door.shut;
+  const [title,play,all]=prepareArt([lobby,table,archive],missing,(part,value)=>{
+    if(full)door.tick((part+value)/3);
+    else if(!part)door.tick(value);
+    if(part===1)tableArt.tick(value);
+  },portraitReady);
+  tableArt.watch(play);
+  const font=document.fonts?.load('900 20px Hwatu').catch(()=>{});
+  const ready=Promise.all([all,font]);
+  ready.then(()=>{boot.ready=true;});
+  // 정산은 타이틀 없이 나타나므로 해당 저장은 전부 준비한 뒤 연다. ?yeomra= 직행 시에도 테이블·터널 에셋 완료 후 진입!
+  const saved=meta.save&&Game.load(meta.save);
+  const hasYm=!!new URLSearchParams(location.search).get('yeomra');
+  return Promise.all([full||saved?.over ? ready : (hasYm ? play : title),font]).then(()=>{
+    if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
+    door.ready(()=>{
+      const ym = new URLSearchParams(location.search).get('yeomra');
+      if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }
+      if(saved?.over){setGame(saved);openResult();}else openTitle();
+    });
+  });
+}
+import { initBossBeatFx } from './battle/beatFx.js';
+import { syncYeomraEnemyTray } from './battle/yeomraCards.js';
+const candle=el('div','candle-heat');
+$('#scr-battle').prepend(candle);
+initBossBeatFx();
+preload();
+// 스킨 전환 시 해당 스킨의 카드 이미지를 백그라운드 선로딩하고 열려 있는 전투판을 즉시 갱신한다
+const loadedSkins = new Set([activeCardSkin()]);
+onSkinChanged((skin) => {
+  if (!loadedSkins.has(skin)) {
+    loadedSkins.add(skin);
+    const urls = [skinCardPath('assets/cards/back.png', skin), skinCardPath('assets/cards/pb_blank.png', skin), ...[...CARDS, ...SPECIAL_CARDS].map((c) => skinCardPath(c.img, skin))];
+    loadArt(urls, missing, () => {});
+  }
+  if (game && game.pan && !$('#scr-battle').hidden) {
+    V.resetFloor?.();
+    V.renderBattle?.();
+    syncYeomraEnemyTray();
+  }
+});
+// 화면이나 창이 바뀌면 떠 있던 말풀이 쪽지를 닫는다
+new MutationObserver((l) => { const t = $('#term-tip'); if (t && !t.hidden && l.some((m) => /^(ov|scr)-/.test(m.target.id))) t.hidden = true; }).observe(stage, { subtree: true, attributes: true, attributeFilter: ['hidden'] });

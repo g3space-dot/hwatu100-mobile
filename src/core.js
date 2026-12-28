@@ -1,0 +1,159 @@
+import { displayPath, setArtSkin } from './load-art.js';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js';
+import { legacyWins, keepWins } from './shrine.js';
+import { previousGuardians } from './data/guardians.js';
+// 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
+// game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
+import { Vfx } from './vfx.js';
+import { AudioSys } from './audio.js';
+import { facesFromKinds } from './data/ghosts.js';
+import { readMeta, writeMeta, onNotice } from './profile.js';
+
+export const $ = (s, r = document) => r.querySelector(s);
+export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+/** 큰 수는 만·억·조·경·해로 줄여 쓴다 (무한 백귀야행에서도 화면이 넘치지 않게) */
+const big = (v) => (Math.abs(v) >= 1e6 ? v.toExponential(1).replace('e+', '×10^') : Math.abs(v) >= 10 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1));
+export const fmt = (n) => { n = Math.round(n * 100) / 100; const a = Math.abs(n); if (a >= 1e20) return big(n / 1e20) + '해'; if (a >= 1e16) return big(n / 1e16) + '경'; if (a >= 1e12) return big(n / 1e12) + '조'; if (a >= 1e8) return (a >= 1e9 ? Math.round(n / 1e8).toLocaleString('ko-KR') : (n / 1e8).toFixed(1)) + '억'; if (a >= 1e6) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만'; return n.toLocaleString('ko-KR'); };
+// 지갑에 줄여 쓴 값이 실제 보유금과 달라질 때만 표시한다. 계산과 연출의 입력은 항상 냥 단위의 수다.
+export function walletText(n) {
+  const a = Math.abs(n);
+  const step = a >= 1e13 ? 1e12 : a >= 1e12 ? 1e11 : a >= 1e9 ? 1e8 : a >= 1e8 ? 1e7 : a >= 1e6 ? 1e4 : 1;
+  return (a % step ? '약 ' : '') + fmt(n);
+}
+export const params = new URLSearchParams(location.search);
+export const QA = params.get('qa') === '1';
+export const isMobile = params.get('mobile') === '1' || (!!window.matchMedia?.('(pointer: coarse)').matches && (navigator.maxTouchPoints > 0 || window.innerWidth <= 1024));
+document.documentElement.classList.toggle('is-mobile', isMobile);
+export const stage = $('#stage');
+/** 화면 모듈이 자기 HTML을 index.html 빈 껍데기에 넣는다 */
+export const mount = (sel, html, where = 'beforeend') => $(sel).insertAdjacentHTML(where, html);
+/** 다른 모듈이 그린 요소에 손을 댈 때 쓴다. 모든 모듈이 실린 뒤 app.js 가 한 번에 실행한다 (모듈이 실리는 순서에 기대지 않기 위해) */
+const readyQ = [];
+export const whenReady = (fn) => { readyQ.push(fn); };
+export const runReady = () => { for (const f of readyQ.splice(0)) f(); };
+
+// ───────────────────────── 메타 저장 ─────────────────────────
+export const META_KEY = 'hwatu100_meta_v1';
+/** 윈도우에서 '동작 줄이기'를 켠 사람은 번쩍임을 줄인 채로 시작한다 */
+const calmOS = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
+  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
+export let meta = defMeta();
+try {
+  const raw = readMeta(META_KEY), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  if (raw) {
+    const m = obj(JSON.parse(raw)), d = defMeta(), sn = obj(m.seen);
+    meta = { ...d, ...m, perma: obj(m.perma), guardians: obj(m.guardians), deeds: obj(m.deeds), deedSets: obj(m.deedSets), deedStat: obj(m.deedStat), stats: { ...d.stats, ...obj(m.stats) }, seen: { ...d.seen, ...sn, cards: obj(sn.cards), relics: obj(sn.relics), jokbo: obj(sn.jokbo), kinds: obj(sn.kinds), bosses: obj(sn.bosses), specials: obj(sn.specials) }, settings: { ...d.settings, ...obj(m.settings) }, unlocked: obj(m.unlocked) };
+    meta.wonTalismans = m.wonTalismans==null ? legacyWins() : obj(m.wonTalismans);
+    meta.talismanPrefs = obj(m.talismanPrefs);
+    meta.guardianLegacy = m.guardianLegacy == null ? previousGuardians(meta) : obj(m.guardianLegacy);
+  }
+} catch (e) { /* 새 기록 */ }
+// 백귀 도감이 16종에서 99명으로 바뀌었다. 옛 종 k 는 새 번호 k+1 이다. 기본값에 faces 를 넣으면 옛 기록이 옮겨지지 않는다
+if (!meta.seen.faces) { meta.seen.faces = facesFromKinds(meta.seen.kinds); const o = meta.seenNew?.ghosts; if (o) meta.seenNew.ghosts = Object.fromEntries(Object.keys(o).map((k) => [+k + 1, 1])); }
+const savers = []; /** 저장할 때마다 부른다 (업적 판정이 쓴다) */
+export const onSaved = (fn) => { savers.push(fn); };
+export const saveMeta = () => { if (window.__HOLD__) return; keepWins(meta,game); try { writeMeta(META_KEY, JSON.stringify(meta)); } catch (e) { /* 저장 불가 환경 */ } for (const f of savers) f(); };
+export const saveRun = () => { meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
+
+// ───────────────────────── 시스템 ─────────────────────────
+export const vfx = new Vfx($('#fx'));
+export const audio = new AudioSys({ muted: params.get('mute') === '1', silent: params.get('silent') === '1' });
+export let game = null; export function setGame(g) { game = g; return g; }
+export let busy = false; export function setBusy(v) { busy = v; }
+export let scale = 1;
+let speedBoost = 1;
+export function setSpeedBoost(v) { speedBoost = v > 0 ? v : 1; vfx.speed = spd(); }
+export const spd = () => (QA ? 5 : (+meta.settings.speed || 1) * speedBoost);
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms / spd()));
+let urlSkinParam = normalizeSkin(params.get('skin'));
+export function activeCardSkin() {
+  return urlSkinParam || normalizeSkin(meta.settings.cardSkin) || defaultCardSkin();
+}
+export function setCardSkin(skin) {
+  const valid = normalizeSkin(skin);
+  if (!valid) return;
+  urlSkinParam = null;
+  meta.settings.cardSkin = valid;
+  applySettings();
+  saveMeta();
+}
+export function cardBackUrl() { return cardBackPath(activeCardSkin()); }
+const skinListeners = [];
+export const onSkinChanged = (fn) => { skinListeners.push(fn); };
+/** 설정값을 실제 장치에 반영한다. 설정 화면이 값을 바꾼 뒤 부른다 */
+export function applySettings() {
+  const s = meta.settings;
+  const skin = activeCardSkin();
+  setArtSkin(skin);
+  stage.dataset.cardSkin = skin;
+  const backHref = new URL(cardBackPath(skin), document.baseURI).href;
+  document.documentElement.style.setProperty('--card-back', `url("${backHref}")`);
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash; stage.classList.toggle('big-text', !!s.bigText);
+  for (const fn of skinListeners) fn(skin);
+}
+applySettings();
+
+export function fit() {
+  const vv = window.visualViewport;
+  const vw = vv ? vv.width : window.innerWidth;
+  const vh = vv ? vv.height : window.innerHeight;
+  scale = Math.min(vw / 1280, vh / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  document.documentElement.style.setProperty('--dlg-scale', String(scale));
+  document.documentElement.classList.toggle('portrait-warn', isMobile && vh > vw);
+}
+window.addEventListener('resize', fit);
+window.visualViewport?.addEventListener('resize', fit);
+window.addEventListener('orientationchange', () => setTimeout(fit, 120));
+fit();
+$('#btn-rot-full')?.addEventListener('click', async () => {
+  audio.unlock();
+  try { await document.documentElement.requestFullscreen?.(); } catch {}
+  try { await screen.orientation?.lock?.('landscape'); } catch {}
+  setTimeout(fit, 180);
+});
+$('#btn-rot-skip')?.addEventListener('click', () => {
+  audio.unlock();
+  document.documentElement.classList.add('portrait-bypass');
+  fit();
+});
+window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capture: true });
+window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.unlock(); });
+window.addEventListener('keydown', () => audio.unlock(), { capture: true });
+/** 전체 화면. 윈도우 게임처럼 알트+엔터로도 바뀐다 */
+export const isFull = () => !!document.fullscreenElement;
+export const toggleFull = () => { const p = isFull() ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };
+window.addEventListener('keydown', (ev) => { if (ev.altKey && ev.code === 'Enter' && !ev.repeat) { ev.preventDefault(); ev.stopImmediatePropagation(); toggleFull(); } }, { capture: true });
+
+/** 스테이지 좌표계 기준 사각형 */
+export function lrect(node) {
+  const s = stage.getBoundingClientRect(), r = node.getBoundingClientRect();
+  return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale, cx: (r.left - s.left + r.width / 2) / scale, cy: (r.top - s.top + r.height / 2) / scale };
+}
+let rumble = null; /** 게임패드 진동을 잇는다 (src/ui/pad.js) */
+export const setRumble = (f) => { rumble = f; };
+export function shake(hard = false) {
+  rumble?.(hard); if (!meta.settings.shake) return;
+  stage.classList.remove('shake', 'shake-hard'); void getComputedStyle(stage).animationName; stage.classList.add(hard ? 'shake-hard' : 'shake');
+}
+export const flashAt = { r: 0, w: 0 };
+export function flash(red = false) { const now = performance.now(); const key = red ? 'r' : 'w'; if (now - flashAt[key] < (red ? 420 : 150) || !meta.settings.flash) return; flashAt[key] = now; const f = $('#flash'); f.className = red ? 'red' : ''; void getComputedStyle(f).animationName; f.classList.add('on'); }
+/** 히트스톱: 타격 순간 화면과 입자를 잠깐 얼린다 */
+export async function hitstop(ms) { if (window.__HOLD__) return; const s = vfx.speed; vfx.speed = 0; stage.classList.add('hitstop'); await new Promise((r) => setTimeout(r, ms)); vfx.speed = s || spd(); stage.classList.remove('hitstop'); }
+export function toast(msg, ms = 1600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, ms); }
+onNotice((msg) => toast(msg, 5000));
+export function floatNum(text, x, y, cls = '') { const f = el('div', 'float-num ' + cls, text); f.style.left = x + 'px'; f.style.top = y + 'px'; stage.appendChild(f); setTimeout(() => f.remove(), 950); }
+export function show(id) { const cur = $$('.screen').find((s) => !s.hidden); if (!QA && cur && cur.id !== id) { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } $('#tut').hidden = true; for (const s of $$('.screen')) s.hidden = s.id !== id; vfx.clear(); $('#toast').hidden = true; for (const f of $$('.float-num, .flycard')) f.remove(); }
+export function rollNumber(node, from, to, ms = 600, suffix = '') {
+  const t0 = performance.now(); const d = ms / spd();
+  const step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / d)); const e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(Math.round(from + (to - from) * e)) + suffix; if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+/** 선로딩에서 못 찾은 그림. app.js 의 preload 가 채운다 */
+export const missing = new Set();
+/** 아직 없는 그림이면 대신 그림을 돌려준다 */
+export const art = (p, fallback = 'assets/icons/i12.png') => displayPath(missing.has(p) ? fallback : p);
+export const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];

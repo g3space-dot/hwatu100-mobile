@@ -1,0 +1,472 @@
+/* ── 1:1 염라대왕 손패 · 획득패 트레이 (1차 염라 2페이즈 & 진 염라 2페이즈 공용) ── */
+#ym-enemy-tray {
+  position: absolute;
+  right: 14px;
+  top: 112px;
+  width: 244px;
+  z-index: 12;
+  padding: 8px 10px 10px;
+  background: linear-gradient(180deg, rgba(24, 9, 12, 0.92), rgba(12, 5, 8, 0.94));
+  border: 2px solid #9d5e2e;
+  box-shadow: 0 0 0 1px #000, 0 8px 22px rgba(0, 0, 0, 0.72), inset 0 0 18px rgba(180, 32, 18, 0.24);
+  transition: transform 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out;
+  pointer-events: none;
+}
+#ym-enemy-tray.acting {
+  border-color: #ff6b35;
+  box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 76, 36, 0.72);
+  transform: scale(1.02);
+}
+#ym-enemy-tray.got {
+  border-color: #ffd166;
+  box-shadow: 0 0 0 1px #000, 0 0 20px rgba(255, 200, 74, 0.75);
+}
+.yme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #f4d8b0;
+  text-shadow: 0 1px 0 #000;
+}
+.yme-title b { color: #ff9c7a; }
+.yme-score {
+  padding: 1px 7px;
+  background: rgba(145, 26, 18, 0.78);
+  border: 1px solid #d48c45;
+  color: #ffe39e;
+  font-variant-numeric: tabular-nums;
+}
+.yme-hand {
+  position: relative;
+  height: 46px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.yme-back {
+  display: block;
+  width: 28px;
+  height: 42px;
+  margin-left: -10px;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  border: 1px solid #3d1216;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  transform: rotate(calc((var(--i) - (var(--n) - 1) / 2) * 3.5deg));
+}
+.yme-back:first-child { margin-left: 0; }
+.yme-cap-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.yme-slot {
+  background: rgba(10, 4, 7, 0.78);
+  border: 1px solid #593524;
+  padding: 3px 5px 4px;
+  min-height: 62px;
+  overflow: hidden;
+}
+.yme-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 800;
+  color: #cfb796;
+  margin-bottom: 3px;
+}
+.yme-lbl b { color: #ffd67a; }
+.yme-cards {
+  position: relative;
+  height: 40px;
+  width: 100%;
+}
+.yme-mini {
+  position: absolute;
+  top: 0;
+  width: 27px;
+  height: 40px;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+}
+.yme-fly {
+  position: absolute;
+  width: 72px;
+  height: 108px;
+  z-index: 44;
+  background: center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.85);
+}
+.yme-fly.glow {
+  filter: drop-shadow(0 0 14px rgba(255, 76, 36, 0.95));
+}
+
+/* ── 1차 염라대왕 2페이즈 · 2.5D 벅샷 룰렛 정면 대치 & 블록버스터 시네마틱 (r206) ── */
+
+#scr-battle.yeomra-p2 {
+  background: #070406;
+  --yp-x: 0;
+  --yp-y: 0;
+  --saja-creep: 0;
+}
+
+/* ★ 치명 버그 수정: #night(.n-own)와 #gut이 2페이즈 배경을 덮어쓰던 현상 완전 제거! */
+#scr-battle.yeomra-p2 #night,
+#scr-battle.yeomra-p2 #gut {
+  display: none !important;
+}
+
+/* 2.5D 벅샷 룰렛 화염 협곡 + 원근 테이블 배경 (테이블·염라 1:1 고정 패럴랙스 → 밀림 0%) */
+#scr-battle.yeomra-p2::before,
+#scr-battle.yeomra-p2.n-own::before {
+  display: block !important;
+  left: -8px; top: -5px; width: 1296px; height: 730px;
+  background: url('../../assets/bg/yeomra_buckshot_25d.jpg') center / 100% 100% no-repeat;
+  filter: brightness(1.02) contrast(1.06);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  transform: translate3d(calc(var(--yp-x) * -7px), calc(var(--yp-y) * -4px), 0);
+  will-change: transform;
+}
+#scr-battle.yeomra-p2::after {
+  display: none !important;
+}
+
+/* 1대1 대결 중 백귀 99칸·중복 현판·할머니 말풍선(구원 컷신 전 스포일러/겹침 방지) 숨김 */
+#scr-battle.yeomra-p2 .ghost-grid,
+#scr-battle.yeomra-p2 #round-plate,
+#scr-battle.yeomra-p2 #granny-bubble,
+#scr-battle.yeomra-p2 #threat,
+#scr-battle.yeomra-p2 #btn-memory,
+#scr-battle.yeomra-p2 #btn-tactics,
+#scr-battle.yeomra-p2 #lend-badge,
+#scr-battle.yeomra-p2 .lend-badge {
+  display: none !important;
+}
+
+/* 부적 줄은 좌측 상단에 깔끔하게 한 줄로만 배치 */
+#scr-battle.yeomra-p2 #talisman-bar {
+  left: 16px; top: 54px;
+  transform: scale(.66);
+  transform-origin: top left;
+  max-width: none;
+  flex-wrap: nowrap;
+}
+
+/* 60fps 픽셀아트 협곡 화염(flame.png) · 불티 · 어둠 화염 반사광 캔버스 (삼각형 도형 0%) */
+#yeomra-amb {
+  position: absolute; inset: 0; width: 1280px; height: 720px;
+  pointer-events: none; z-index: 2; opacity: 0;
+  transition: opacity .35s ease-out;
+}
+#scr-battle.yeomra-p2 #yeomra-amb {
+  opacity: 1;
+}
+
+/* 벅샷 룰렛 정면 대치 염라대왕: 테이블 먼쪽 나무 턱(y=308~348)에 두 주먹을 정확히 밀착 (배경과 동일 패럴랙스 → 밀림 0%) */
+#yeomra-arena {
+  position: absolute; left: 0; top: 0; width: 1280px; height: 420px;
+  overflow: visible;
+  pointer-events: none; z-index: 3;
+  transform: translate3d(calc(var(--yp-x) * -7px), calc(var(--yp-y) * -4px), 0);
+  will-change: transform;
+}
+/* ── 저승사자 2명 관중: 패배 시 데려가려는 듯 양옆에서 노려보며 비트에 맞춰 들썩이고, 살(煞)이 쌓일수록 서서히 다가온다 ── */
+.ym-saja {
+  position: absolute;
+  top: 112px;
+  width: 136px;
+  height: 262px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 1;
+  transition: opacity .45s ease-out, transform .22s ease-out, filter .14s ease-out;
+}
+.ym-saja.left {
+  left: 142px;
+  transform: translate3d(calc(var(--saja-creep, 0) * 34px), calc(var(--boss-beat, 0) * -9px + var(--saja-creep, 0) * 8px), 0) scale(calc(0.94 + var(--saja-creep, 0) * 0.14 + var(--boss-beat, 0) * 0.04));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .94)) drop-shadow(0 0 calc(6px + var(--boss-beat, 0) * 18px) rgba(255, 86, 28, calc(0.28 + var(--boss-beat, 0) * 0.55)));
+}
+.ym-saja.right {
+  right: 262px;
+  transform: translate3d(calc(var(--saja-creep, 0) * -34px), calc(var(--boss-beat, 0) * -9px + var(--saja-creep, 0) * 8px), 0) scale(calc(0.94 + var(--saja-creep, 0) * 0.14 + var(--boss-beat, 0) * 0.04));
+  filter: drop-shadow(0 12px 16px rgba(0, 0, 0, .94)) drop-shadow(0 0 calc(6px + var(--boss-beat, 0) * 18px) rgba(255, 86, 28, calc(0.28 + var(--boss-beat, 0) * 0.55)));
+}
+#scr-battle.yeomra-p2 .ym-saja {
+  opacity: 0.94;
+}
+#scr-battle.yeomra-p2.yeomra-entering .ym-saja {
+  opacity: 0 !important;
+}
+#scr-battle.yeomra-p2.yeomra-halmae .ym-saja.left {
+  opacity: 0.42;
+  transform: translate3d(-44px, 6px, 0) scale(0.84) rotate(-6deg);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .88)) brightness(0.65);
+}
+#scr-battle.yeomra-p2.yeomra-halmae .ym-saja.right {
+  opacity: 0.42;
+  transform: translate3d(44px, 6px, 0) scale(0.84) rotate(6deg);
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .88)) brightness(0.65);
+}
+#yeomra-boss {
+  position: absolute; left: 50%; top: 26px;
+  width: 576px; height: 324px;
+  transform: translateX(-50%) scale(calc(1 + var(--boss-beat, 0) * 0.028));
+  z-index: 2;
+  opacity: 0; pointer-events: none;
+  transition: opacity .25s ease-out, transform .14s ease-out, filter .14s ease-out;
+  /* 두 주먹 아래 나무 턱 접지 그림자 + 비트 연동 지옥불 역광 대비 */
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .96)) drop-shadow(0 0 calc(8px + var(--boss-beat, 0) * 26px) rgba(255, 78, 26, calc(0.18 + var(--boss-beat, 0) * 0.58))) contrast(calc(1.06 + var(--boss-beat, 0) * 0.08));
+}
+#scr-battle.yeomra-p2 #yeomra-boss {
+  opacity: 1;
+  animation: y-boss-breathe 3.6s ease-in-out infinite;
+}
+#scr-battle.yeomra-p2.yeomra-overdrive #yeomra-boss {
+  animation: y-boss-overdrive-tremble .11s linear infinite !important;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .98)) drop-shadow(0 0 26px rgba(255, 168, 56, .78)) brightness(1.12) contrast(1.12);
+}
+@keyframes y-boss-overdrive-tremble {
+  0%   { transform: translateX(calc(-50% - var(--y-tremble, 4px))) translateY(calc(var(--y-tremble, 4px) * -0.45)) rotate(-0.6deg); }
+  25%  { transform: translateX(calc(-50% + var(--y-tremble, 4px))) translateY(calc(var(--y-tremble, 4px) * 0.45)) rotate(0.6deg); }
+  50%  { transform: translateX(calc(-50% - var(--y-tremble, 4px) * 0.8)) translateY(calc(var(--y-tremble, 4px) * 0.55)) rotate(-0.5deg); }
+  75%  { transform: translateX(calc(-50% + var(--y-tremble, 4px) * 0.9)) translateY(calc(var(--y-tremble, 4px) * -0.5)) rotate(0.55deg); }
+  100% { transform: translateX(calc(-50% - var(--y-tremble, 4px))) translateY(calc(var(--y-tremble, 4px) * -0.45)) rotate(-0.6deg); }
+}
+#scr-battle.yeomra-p2.yeomra-entering #yeomra-boss {
+  opacity: 0 !important;
+  transition: none !important;
+  animation: none !important;
+}
+#yeomra-boss img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; image-rendering: pixelated;
+}
+#yeomra-boss-crack {
+  opacity: 0;
+  transition: opacity .16s ease-out;
+}
+#yeomra-boss.casting {
+  animation: none !important;
+  transform: translateX(-50%) translateY(12px) scale(1.06);
+  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, .98)) drop-shadow(0 0 26px rgba(215, 56, 24, .78)) brightness(1.16) contrast(1.12);
+}
+#yeomra-boss.recoil {
+  animation: none !important;
+  transform: translateX(-50%) translateY(-10px) scale(.94);
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .95)) brightness(.72);
+}
+#yeomra-boss.hitting {
+  animation: none !important;
+  filter: drop-shadow(0 0 28px rgba(235, 178, 72, .85)) brightness(1.22) contrast(1.14);
+}
+#yeomra-boss.shattered {
+  opacity: 0 !important;
+  transition: none !important;
+  animation: none !important;
+}
+@keyframes y-boss-breathe {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-3px) scale(1.012); }
+}
+
+/* 2.5D 벅샷 룰렛식 1인칭 원근 테이블: 붉은 담요 위에 화투패가 3D로 눕혀지고 마우스 시선에 반응 */
+#scr-battle.yeomra-p2 #table {
+  z-index: 4;
+  transform-origin: 50% 476px;
+  transform: perspective(740px) rotateX(calc(39deg + var(--yp-y) * -2.2deg)) rotateY(calc(var(--yp-x) * 2.2deg)) translateY(58px) scale(.9);
+  transform-style: preserve-3d;
+}
+#scr-battle.yeomra-p2 #table::before {
+  display: none;
+}
+#scr-battle.yeomra-p2 #floor {
+  left: 292px;
+  top: 214px;
+  width: 696px;
+  height: 292px;
+  --floor-s: .87;
+}
+#scr-battle.yeomra-p2 #floor .card {
+  box-shadow: 0 8px 14px rgba(0, 0, 0, .78), 0 0 calc(4px + var(--boss-beat, 0) * 18px) rgba(255, 118, 42, calc(0.14 + var(--boss-beat, 0) * 0.52));
+  transform: translateY(calc(var(--boss-beat, 0) * -5px)) scale(calc(1 + var(--boss-beat, 0) * 0.032)) rotate(var(--rot, 0deg));
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+#scr-battle.yeomra-p2 #floor .card:hover,
+#scr-battle.yeomra-p2 #floor .card.target {
+  transform: translateY(-10px) translateZ(24px) scale(1.09) rotate(var(--rot, 0deg));
+}
+#scr-battle.yeomra-p2 #deck {
+  left: 234px; top: 274px;
+  filter: drop-shadow(0 0 calc(4px + var(--boss-beat, 0) * 16px) rgba(255, 112, 38, calc(0.16 + var(--boss-beat, 0) * 0.45)));
+}
+
+/* 1인칭 전경 손패 미세 패럴랙스 + 비트 리액티브 바운스 */
+#scr-battle.yeomra-p2 #hand {
+  z-index: 9;
+  transform: translate3d(calc(var(--yp-x) * 5px), calc(var(--yp-y) * 2px + var(--boss-beat, 0) * -4px), 0);
+}
+#scr-battle.yeomra-p2 #hand .card:not(.lit):not(.drag) {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .82)) drop-shadow(0 0 calc(2px + var(--boss-beat, 0) * 14px) rgba(255, 138, 48, calc(0.12 + var(--boss-beat, 0) * 0.48)));
+}
+#scr-battle.yeomra-p2 #hand .card:nth-child(odd):not(.lit):not(.drag) {
+  margin-top: calc(var(--boss-beat, 0) * -5px);
+}
+#scr-battle.yeomra-p2 #hand .card:nth-child(even):not(.lit):not(.drag) {
+  margin-top: calc(var(--boss-beat, 0) * -2.5px);
+}
+#scr-battle.yeomra-p2 #cap-row { z-index: 9; }
+
+/* 우측 상단 전통 나무 현판 (단일 룰 안내 · 중복 현판 없음) */
+#yeomra-rule-badge {
+  position: absolute; right: 14px; top: 52px; width: 244px;
+  padding: 5px 10px 7px;
+  border-width: 10px; --frame-w: 10px;
+  z-index: 7;
+  color: var(--paper);
+  opacity: 0; transform: translateY(-6px);
+  transition: opacity .35s, transform .35s;
+}
+#scr-battle.yeomra-p2 #yeomra-rule-badge {
+  opacity: 1; transform: none;
+}
+#yeomra-rule-badge strong {
+  display: block; font-family: var(--head); font-size: 17px; line-height: 1.25;
+  color: var(--gold-hi); text-shadow: 0 2px 0 #000;
+}
+#yeomra-rule-badge span {
+  display: block; margin-top: 3px; font-size: 12px; line-height: 1.38;
+  color: var(--paper); text-shadow: 0 1px 0 #000;
+}
+
+/* 삼신할매 황금 실타래 결계 (손패 위) */
+#halmae-ward-arc {
+  position: absolute; left: 248px; right: 248px; bottom: 158px; height: 22px;
+  border-top: 2px solid rgba(222, 188, 108, .62);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -6px 18px rgba(222, 188, 108, .28);
+  opacity: 0; pointer-events: none; z-index: 7;
+  transition: opacity .45s ease-out;
+}
+#scr-battle.yeomra-p2.yeomra-halmae #halmae-ward-arc {
+  opacity: 1;
+}
+#halmae-ward-arc.flash {
+  border-top-color: var(--gold-hi);
+  box-shadow: 0 -10px 32px rgba(235, 198, 108, .92), inset 0 8px 18px rgba(235, 198, 108, .45);
+}
+
+/* 풀 캔버스 블록버스터 시네마틱 층 */
+#yeomra-cine {
+  position: absolute; inset: 0; width: 1280px; height: 720px;
+  pointer-events: none; z-index: 82; overflow: hidden;
+}
+#yc-canvas {
+  position: absolute; inset: 0; width: 1280px; height: 720px;
+  pointer-events: none;
+}
+
+/* 2.35:1 극장 레터박스 */
+#yc-bar-top, #yc-bar-bot {
+  position: absolute; left: 0; right: 0; height: 64px;
+  background: #050204;
+  pointer-events: none; z-index: 84;
+  transition: transform .3s cubic-bezier(.22, .85, .32, 1);
+}
+#yc-bar-top { top: 0; transform: translateY(-66px); }
+#yc-bar-bot { bottom: 0; transform: translateY(66px); }
+#yeomra-cine.letterbox #yc-bar-top { transform: translateY(0); }
+#yeomra-cine.letterbox #yc-bar-bot { transform: translateY(0); }
+
+/* 염라대왕 등장 대사 + 확인 버튼 (클릭 / 엔터로 2페이즈 시작) */
+#yc-confirm {
+  position: absolute; left: 0; right: 0; bottom: 72px;
+  display: flex; justify-content: center; align-items: center;
+  pointer-events: auto; z-index: 86;
+  animation: ycc-in .28s cubic-bezier(.2, .85, .3, 1);
+}
+#yc-confirm[hidden] { display: none !important; }
+.ycc-panel {
+  width: 100%;
+  padding: 20px 40px 22px;
+  background: linear-gradient(180deg, rgba(8, 2, 4, 0) 0%, rgba(10, 2, 5, .90) 18%, rgba(10, 2, 5, .92) 82%, rgba(8, 2, 4, 0) 100%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.ycc-line {
+  display: inline-flex; align-items: center; gap: 16px;
+}
+#ycc-text {
+  font-family: HwatuBrush, var(--head), serif;
+  font-size: 40px; font-weight: 900; line-height: 1.18;
+  color: #f8e6c8;
+  text-shadow: 0 3px 0 #000, 0 0 24px rgba(196, 36, 22, .92);
+  letter-spacing: .02em;
+}
+.ycc-stamp {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px;
+  background: rgba(154, 24, 20, .95);
+  border: 2px solid #f2c89b;
+  color: #f8e6c8; font-style: normal;
+  font-family: HwatuBrush, serif; font-size: 19px; font-weight: 900;
+  transform: rotate(-5deg);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .75);
+}
+.ycc-sub {
+  margin: 0;
+  font-size: 15px; font-weight: 700;
+  color: #e8c48c;
+  text-shadow: 0 2px 0 #000;
+}
+#yc-confirm-btn {
+  margin-top: 4px;
+  min-width: 176px; padding: 10px 28px;
+  font-size: 20px; font-weight: 900;
+  box-shadow: 0 0 0 2px rgba(242, 200, 122, .75), 0 8px 24px rgba(0, 0, 0, .82);
+}
+#yc-confirm-btn kbd {
+  margin-left: 8px; font-size: 13px; opacity: .88;
+}
+#yc-confirm.gold #ycc-text {
+  color: #fff6d8;
+  text-shadow: 0 3px 0 #000, 0 0 26px rgba(226, 168, 52, .92);
+}
+#yc-confirm.gold .ycc-stamp {
+  background: rgba(168, 118, 28, .96);
+  border-color: #fff0be;
+  color: #fff8e2;
+}
+#yc-confirm.gold .ycc-sub {
+  color: #f4d898;
+}
+@keyframes ycc-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* 5고 결정타 버튼 강조 */
+#btn-go.yeomra-finisher {
+  box-shadow: 0 0 0 3px var(--gold-hi), 0 0 28px 8px rgba(224, 166, 62, .85) !important;
+  animation: y-finisher-pulse .72s ease-in-out infinite alternate;
+}
+@keyframes y-finisher-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+/* 백귀 강제 붕괴 이탈 */
+.gcell.yeomra-blown {
+  transition: transform .72s cubic-bezier(.16, .76, .24, 1), opacity .62s ease-in !important;
+  pointer-events: none;
+  z-index: 40 !important;
+}

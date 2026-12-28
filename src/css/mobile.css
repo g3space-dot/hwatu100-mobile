@@ -1,0 +1,255 @@
+/* ── 모바일 웹 가로(Landscape) 전용 터치 UX · 노치 Safe-Area · 7일 출석 UI (r242) ── */
+
+/* 터치 기기에서 더블탭 줌·길게 눌러 텍스트 선택·당겨서 새로고침 완전 차단 */
+html.is-mobile,
+html.is-mobile body {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+html.is-mobile #hand {
+  touch-action: none;
+}
+
+/* 스크롤 영역은 모바일 네이티브 관성 스크롤 활성화 */
+html.is-mobile .cx-bosses,
+html.is-mobile .cx-ghosts,
+html.is-mobile .tx-grid,
+html.is-mobile #souls-notes,
+html.is-mobile #souls-grid,
+html.is-mobile #codex-body {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* 모바일에서는 데스크톱 키보드 단축키(<kbd>)·자판 안내·손패 숫자키(1~0) 깔끔하게 숨김 */
+html.is-mobile kbd,
+html.is-mobile #key-hint,
+html.is-mobile #btn-keys,
+html.is-mobile #shop-keys,
+html.is-mobile #hand .card .no {
+  display: none !important;
+}
+
+/* 모바일 터치 영역 확대 (엄지 오터치 방지) */
+html.is-mobile .btn {
+  min-height: 48px;
+}
+html.is-mobile .dlg .x {
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+}
+html.is-mobile #btn-battle-menu {
+  min-width: 42px;
+  min-height: 36px;
+}
+html.is-mobile #hand .card.lit::after {
+  content: '한 번 더 탭 · 위로 내기';
+  position: absolute;
+  inset: auto;
+  left: 50%;
+  top: -30px;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
+  padding: 3px 9px;
+  background: rgba(18, 6, 8, 0.96);
+  border: 1.5px solid #f2c14e;
+  color: #ffe9a3;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 1 !important;
+  animation: none !important;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단) */
+#btn-mob-full {
+  display: none;
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  z-index: 30;
+  height: 36px;
+  padding: 0 12px;
+  border: 2px solid #8c6a38;
+  background: rgba(20, 9, 12, 0.92);
+  color: #ffe7a8;
+  font-size: 13px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+}
+html.is-mobile #btn-mob-full {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* 세로 화면 감지 시 가로 회전 안내 게이트 (발라트로 모바일 스타일) */
+#rotate-gate {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  padding: env(safe-area-inset-top, 16px) 24px env(safe-area-inset-bottom, 16px);
+  background: radial-gradient(circle at 50% 38%, rgba(48, 12, 16, 0.97), rgba(8, 3, 6, 0.99));
+  color: #f6e7c8;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
+  display: flex;
+}
+.rg-icon {
+  width: 78px;
+  height: 50px;
+  border: 3px solid #f2c14e;
+  border-radius: 10px;
+  position: relative;
+  animation: rg-tilt 2.2s ease-in-out infinite;
+  box-shadow: 0 0 24px rgba(242, 193, 78, 0.35);
+}
+.rg-icon::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 4px;
+  height: 16px;
+  margin-top: -8px;
+  background: #f2c14e;
+  border-radius: 2px;
+}
+@keyframes rg-tilt {
+  0%, 100% { transform: rotate(-90deg); }
+  45%, 70% { transform: rotate(0deg); }
+}
+#rotate-gate h2 {
+  margin: 4px 0 0;
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffe59e;
+  text-shadow: 0 2px 0 #000;
+}
+#rotate-gate p {
+  margin: 0;
+  max-width: 340px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e3d3b6;
+  word-break: keep-all;
+}
+.rg-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+#btn-rot-full {
+  min-width: 230px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 2px solid #f2c14e;
+  background: linear-gradient(180deg, #a61c22, #5e0c12);
+  color: #fff6dc;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+}
+#btn-rot-skip {
+  border: 0;
+  background: none;
+  color: #b7a68a;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: underline;
+  padding: 6px 12px;
+}
+
+/* ── 타이틀 출석 · 행운복권 버튼 미수령 알림 배지 ── */
+#btn-lotto {
+  position: relative;
+}
+#btn-lotto .lotto-new {
+  position: absolute;
+  right: -6px;
+  top: -9px;
+  padding: 2px 7px;
+  background: #c81e1e;
+  border: 1.5px solid #ffe08a;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  font-style: normal;
+  line-height: 1.2;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 2px 8px rgba(255, 60, 40, 0.75);
+  animation: lotto-pop 1.4s ease-in-out infinite;
+}
+@keyframes lotto-pop {
+  50% { transform: scale(1.1) rotate(-3deg); }
+}
+
+/* ── 7일 연속 출석 도장 바 (#dlg-lotto 내부 상단) ── */
+#dlotto-streak {
+  position: absolute;
+  left: 66px;
+  right: 66px;
+  top: 94px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  z-index: 3;
+}
+.dst {
+  background: rgba(16, 7, 10, 0.88);
+  border: 1.5px solid #6b4c2a;
+  padding: 4px 3px 5px;
+  text-align: center;
+  line-height: 1.2;
+  color: #d8c6a6;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
+}
+.dst b {
+  display: block;
+  font-size: 11px;
+  color: #f2c14e;
+}
+.dst span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff2d4;
+  white-space: nowrap;
+}
+.dst.done {
+  background: rgba(42, 22, 12, 0.92);
+  border-color: #c9973b;
+  opacity: 0.72;
+}
+.dst.done span::after {
+  content: ' ✓';
+  color: #8dff98;
+}
+.dst.today {
+  background: linear-gradient(180deg, rgba(138, 28, 22, 0.94), rgba(66, 12, 14, 0.96));
+  border-color: #ffe08a;
+  box-shadow: 0 0 12px rgba(255, 200, 74, 0.7);
+}
+.dst.big b {
+  color: #ff9c7a;
+}

@@ -1,0 +1,31 @@
+/* ── 첫 화면: 닫힌 창호지 문 (src/ui/boot.js) ── */
+#door { position: absolute; inset: 0; z-index: 90; overflow: hidden; cursor: pointer; text-align: center; }
+#door .leaf { position: absolute; top: 0; width: 640px; height: 720px; background: #0b0709 url('../../assets/bg/door.jpg') 0 0 / 1280px 720px no-repeat; will-change: transform; }
+#door .leaf.l { left: 0; box-shadow: 4px 0 18px rgba(0,0,0,.75); } #door .leaf.r { left: 640px; background-position: -640px 0; box-shadow: -4px 0 18px rgba(0,0,0,.75); }
+#door-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 420px 300px at 50% 46%, rgba(255,176,80,.3), transparent 72%); animation: doorcandle 3.4s ease-in-out infinite; }
+@keyframes doorcandle { 0%,100% { opacity: .55; } 22% { opacity: .85; } 31% { opacity: .6; } 47% { opacity: 1; } 58% { opacity: .7; } 76% { opacity: .92; } }
+#door-light { position: absolute; left: 50%; top: 0; width: 240px; height: 100%; margin-left: -120px; opacity: 0; transform: scaleX(.02); background: linear-gradient(90deg, transparent, rgba(255,190,96,.5) 32%, rgba(255,240,200,.95) 50%, rgba(255,190,96,.5) 68%, transparent); }
+#door-text { position: absolute; left: 0; right: 0; bottom: 62px; height: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+#door-say { font-family: var(--head); font-weight: 900; font-size: 28px; line-height: 36px; color: #ffe6b4; -webkit-text-stroke: 5px #1a0608; paint-order: stroke fill; text-shadow: 0 3px 0 #000; }
+#door-key { font-size: 16px; font-weight: 800; line-height: 22px; color: #e6cfa2; text-shadow: 0 2px 0 #000, 0 0 8px #000; } #door-key:empty { display: none; }
+#door-candles { display: flex; gap: 6px; } #door-candles i { width: 38px; height: 38px; background: url('../../assets/icons/i06.png') center / contain; image-rendering: pixelated; filter: grayscale(1) brightness(.34); transition: filter .22s; } #door-candles i.on { filter: brightness(1.12) drop-shadow(0 0 7px rgba(255,170,70,.85)); }
+#door-note { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; font-size: 14px; font-weight: 700; line-height: 20px; color: #b7a489; text-shadow: 0 1px 0 #000; }
+#door:not(.load) #door-candles { display: none; }
+#door.wait #door-say { animation: doorsay .5s ease-out; } #door.wait #door-key { animation: doorkey 1.5s ease-in-out infinite; }
+@keyframes doorsay { from { opacity: 0; transform: translateY(8px); } }
+@keyframes doorkey { 50% { opacity: .45; } }
+#door.knock { cursor: default; } #door.knock #door-text, #door.knock #door-note { opacity: 0; transition: opacity .18s; }
+#door.knock .leaf { animation: doorknock .5s linear; }
+@keyframes doorknock { 0%,16%,38%,54%,100% { transform: none; } 4% { transform: translate(3px, 1px) scale(1.004); } 8% { transform: translate(-2px, 0); } 26% { transform: translate(3px, 1px) scale(1.005); } 31% { transform: translate(-2px, 0); } 42% { transform: translate(4px, 1px) scale(1.007); } 48% { transform: translate(-2px, 0); } }
+#door.open .leaf { animation: none; transition: transform 1.15s cubic-bezier(.62,.02,.2,1); } #door.open .leaf.l { transform: translateX(-656px); } #door.open .leaf.r { transform: translateX(656px); }
+#door.open #door-glow { animation: none; opacity: 0; transition: opacity .7s; } #door.open #door-light { animation: doorlight 1.15s ease-out; }
+@keyframes doorlight { 0% { opacity: 0; transform: scaleX(.02); } 14% { opacity: 1; transform: scaleX(.1); } 55% { opacity: .7; transform: scaleX(2.4); } 100% { opacity: 0; transform: scaleX(6); } }
+/* 동작 줄이기: 흔들림과 빛 없이 문만 스르르 */
+#door.calm .leaf, #door.calm #door-glow, #door.calm #door-key { animation: none; } #door.calm.open #door-light { animation: none; } #door.calm.open .leaf { transition: opacity .8s; transform: none; opacity: 0; }
+
+
+dialog.table-deal {width:422px;max-width:92vw;padding:16px 20px;text-align:center;color:#ffe8b6;}
+dialog.table-deal h2 {font:22px/1.25 var(--head);color:#ffdfa3;margin:0 0 16px;}
+dialog.table-deal progress {width:94%;height:14px;accent-color:#e5983b;}
+dialog.table-deal p {font-size:17px;margin:12px 0 16px;}
+dialog.table-deal .btn {min-width:142px;}

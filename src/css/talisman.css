@@ -1,0 +1,68 @@
+/* 부적 카드 부품 — 전투·굿당·도감·정산 공용. 총괄만 고친다. */
+.tali { --tw: 50px; position: relative; flex: none; width: var(--tw); height: calc(var(--tw) * 1.5); background: center / 100% 100% no-repeat; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,.65)); transition: transform .12s, filter .12s; }
+.tali-s { --tw: 50px; } .tali-m { --tw: 64px; } .tali-l { --tw: 112px; }
+.tali-pic { position: absolute; left: 14%; right: 14%; top: 20%; height: 50%; background: center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+.tali-name { position: absolute; left: 6%; right: 6%; bottom: 13%; text-align: center; font-size: 13px; font-weight: 900; letter-spacing: -.06em; line-height: 1.15; color: #fff; text-shadow: 0 1px 0 #000, 0 0 4px #000; }
+.tali-ed { position: absolute; inset: 3%; background: center / 100% 100% no-repeat; pointer-events: none; mix-blend-mode: screen; opacity: .85; }
+.tali.ed-foil { filter: drop-shadow(0 0 6px rgba(255,205,90,.85)); }
+.tali.ed-holo { filter: drop-shadow(0 0 6px rgba(130,220,255,.85)); }
+.tali.ed-jusa { filter: drop-shadow(0 0 6px rgba(255,60,50,.9)); }
+.tali.ed-holo .tali-ed { animation: tali-holo 3.4s linear infinite; }
+@keyframes tali-holo { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
+.tali-n { position: absolute; right: 4%; top: 5%; font-size: 12px; font-weight: 900; line-height: 1; padding: 1px 3px; color: #ffe9a3; background: rgba(10,4,6,.86); border: 1px solid #7a5a2a; }
+.tali.asleep { filter: grayscale(1) brightness(.5); }
+.tali-zz { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font-size: 12px; font-weight: 900; color: #c9b6ff; text-shadow: 0 1px 0 #000, 0 0 5px #000; }
+.tali .echo-mark {position:absolute;left:50%;transform:translateX(-50%);bottom:5%;min-width:82%;padding:1px 3px 2px;background:#092923f2;border:1px solid #8cdabb;color:#c1ffe8;font-size:13px;line-height:1.08;white-space:nowrap;text-align:center;font-weight:900;letter-spacing:-.035em;pointer-events:none;text-shadow:0 1px 1px #000;}
+.tali .echo-mark.idle {background:#3b1712f5;border-color:#d48c4a;color:#ffcd8d;}
+#shop-mine .echo-mark {bottom:auto;top:2%;font-size:14px;}
+#shop-mine .tali:has(.echo-mark) .tali-pic {top:24%;}
+#tali-tip .tt-echo {padding:4px 6px;background:#0c372c80;border-left:3px solid currentColor;line-height:1.31;}
+#tali-tip .tt-echo.bad {background:#431c1c80;}
+/* 설명을 읽을 때 백귀의 번호와 파산 목표를 가리지 않는다. */
+#stage#stage.m-battle.m-battle:not(.m-over):has(#tali-tip:not([hidden])) #toast {top:var(--tali-toast-top,376px);max-width:980px;white-space:nowrap;}
+/* 같은 스톱 경고가 두 군데 뜰 때는 경계칸에 모은다. 일반 알림이나 경계칸 없는 판은 그대로 둔다. */
+#stage.m-battle:not(.m-over):has(#tali-tip:not([hidden])):has(#btn-tactics.urgent:not([hidden])) #toast:has(.danger-guide) {display:none;}
+#stage.m-battle:not(.m-over):has(#tali-tip:not([hidden])):has(#toast:not([hidden]) .danger-guide) #btn-tactics.urgent>div {background:#6c1f18;box-shadow:inset 0 0 0 1px #ef6756;padding-inline:3px;}
+#stage.m-battle:not(.m-over):has(#tali-tip:not([hidden])):has(#toast:not([hidden]) .danger-guide) #btn-tactics.urgent em {font-size:0;}
+#stage.m-battle:not(.m-over):has(#tali-tip:not([hidden])):has(#toast:not([hidden]) .danger-guide) #btn-tactics.urgent em::before {content:'스톱 주의';font-size:15px;color:#fff1be;white-space:nowrap;}
+#tali-tip .tt-fold {cursor:pointer;padding:1px 7px;font:800 14px/18px var(--head);white-space:nowrap;color:#ffe1a4;background:#2b1c12;border:1px solid #ac844c;}
+#tali-tip .tt-fold:is(:hover,:focus-visible) {color:#fff;border-color:#ffe59d;}
+#stage #tali-tip.mine-guide {width:254px;}
+#stage #tali-tip.mine-guide .tt-act {gap:4px;flex-wrap:wrap;}
+#stage #tali-tip.mine-guide .tt-act .btn {padding-inline:8px;}
+#stage #tali-tip.mine-guide.wide-guide {width:568px;line-height:1.32;}
+#stage #tali-tip.mine-guide.wide-guide.beside-boss {width:418px;}
+#stage #tali-tip.mine-guide.wide-guide.on-say {padding-block:3px;}
+#stage:has(#tali-tip.on-say:not([hidden])) #shop-say {visibility:hidden;}
+#tali-tip .tt-columns {display:grid;grid-template-columns:1.1fr 1fr;gap:12px;}
+#tali-tip .tt-columns>div {min-width:0;}
+#tali-tip .tt-columns>div+div {padding-left:10px;border-left:1px solid #99703a;}
+#tali-tip .tt-columns>div>:first-child {margin-top:0;}
+#stage #tali-tip.mine-guide.tight-guide {line-height:1.18;border-width:9px;}
+#stage #tali-tip.tight-guide :is(.tt-shift,.tt-desc .rl+.rl,.tp-link,.tt-more,.tt-calc) {line-height:1.2;margin-top:1px;}
+#tali-tip .tt-echo small {display:block;color:#ffe8b3;margin-top:3px;font-size:15px;}
+.tali.locked .tali-pic { filter: brightness(0) drop-shadow(0 0 1px #6b5a4a); }
+.tali.empty { filter: none; opacity: .62; }
+/* 발동 순간: 카드가 튀어 오르며 달아오른다 */
+.tali.fire { animation: tali-fire .34s cubic-bezier(.2,1.6,.4,1) 1; z-index: 3; }
+@keyframes tali-fire { 0% { transform: none; } 35% { transform: translateY(-9px) scale(1.34) rotate(-5deg); filter: brightness(1.7) drop-shadow(0 0 12px #ffb13b); } 60% { transform: translateY(-4px) scale(1.16) rotate(4deg); } 100% { transform: none; } }
+.tali.r3.fire { animation-name: tali-fire-gold; } .tali.r4.fire { animation-name: tali-fire-dark; }
+@keyframes tali-fire-gold { 0% { transform: none; } 35% { transform: translateY(-12px) scale(1.5) rotate(-5deg); filter: brightness(1.9) drop-shadow(0 0 16px #ffe28a); } 60% { transform: translateY(-5px) scale(1.2) rotate(4deg); } 100% { transform: none; } }
+@keyframes tali-fire-dark { 0% { transform: none; } 35% { transform: translateY(-12px) scale(1.5) rotate(6deg); filter: brightness(1.5) drop-shadow(0 0 16px #a44dff); } 60% { transform: translateY(-5px) scale(1.2) rotate(-4deg); } 100% { transform: none; } }
+
+#tali-tip { position: absolute; z-index: 80; word-break: keep-all; width: 262px; padding: 4px 8px 6px; font-size: 14px; font-weight: 700; line-height: 1.45; color: #f6ead0; --frame-w: 11px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; pointer-events: none; }
+#tali-tip.has-act { pointer-events: auto; }
+.tt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.tt-head b { font-size: 17px; font-weight: 900; color: #fff; }
+.tt-head em { font-style: normal; font-size: 12px; font-weight: 900; padding: 1px 9px 2px; color: #fff; background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat; text-shadow: 0 1px 0 #000; white-space: nowrap; }
+.tt-head.r2 em { background-image: url('../../assets/ui/btn_red.png'); } .tt-head.r3 em { background-image: url('../../assets/ui/btn_gold.png'); color: #2a1300; text-shadow: 0 1px 0 rgba(255,240,180,.8); } .tt-head.r4 em { background-image: url('../../assets/ui/btn_red.png'); filter: hue-rotate(-88deg) brightness(.98); color: #eedcff; }
+.tt-ed { margin-top: 4px; font-size: 13px; color: #ffe9a3; } .tt-ed.ed-holo { color: #a8ecff; } .tt-ed.ed-jusa { color: #ff9a8a; }
+.tt-n, .tt-sell { margin-top: 3px; font-size: 13px; color: #d9c8a8; } .tt-n b, .tt-sell b { color: var(--gold); }
+.tt-zz { margin-top: 3px; font-size: 13px; color: #c9b6ff; }
+.tt-syn { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(190,150,90,.35); font-size: 13px; line-height: 1.4; }
+.tt-syn span { display: block; } .tt-syn .ts-set { color: #9dffb0; } .tt-syn .ts-kin { color: #ffe08a; } .tt-syn .ts-lk { color: #bfe6a8; } .tt-syn .ts-fuse { color: #ffb47a; }
+.tt-syn b { color: #fff; }
+.tt-act { display: flex; gap: 6px; justify-content: center; margin-top: 6px; } .tt-act .btn { font-size: 13px; padding: 4px 12px 6px; min-height: 32px; }
+.tt-head.r5 em { background-image: url('../../assets/ui/btn_gold.png'); color: #2a1300; text-shadow: 0 1px 0 rgba(255,240,180,.8); } .tali.r5 { filter: drop-shadow(0 0 5px rgba(255,205,90,.75)); } .tali.r5.fire { animation-name: tali-fire-gold; }
+/* 규칙이 셋을 넘는 설명: 한 줄에 하나씩, 첫 줄이 으뜸 */
+.tt-desc .rl { display: block; } .tt-desc .rl:first-child { font-weight: 900; color: #fff; } .tt-desc .rl + .rl { position: relative; margin-top: 4px; padding-left: 11px; } .tt-desc .rl + .rl::before { content: '·'; position: absolute; left: 1px; font-weight: 900; color: var(--gold); }

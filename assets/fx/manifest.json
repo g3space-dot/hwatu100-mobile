@@ -1,0 +1,34 @@
+{
+ "files": [
+  "comet_red.png",
+  "comet_gold.png",
+  "ring.png",
+  "glyph.png"
+ ],
+ "night": [
+  "r1.jpg",
+  "r2.jpg",
+  "r3.jpg",
+  "r4.jpg",
+  "r5.jpg",
+  "r6.jpg",
+  "veil1.png",
+  "veil2.png",
+  "veil3.png",
+  "veil4.png",
+  "veil5.png",
+  "veil6.png"
+ ],
+ "boss": [
+  "dalgyal.png",
+  "dokkaebi.png",
+  "dueoksini.png",
+  "eoduksini.png",
+  "gumiho.png",
+  "jangsan.png",
+  "mulgwi.png",
+  "reaper.png",
+  "taxman.png",
+  "yeomra.png"
+ ]
+}
