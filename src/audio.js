@@ -166,74 +166,94 @@ export class AudioSys {
     return fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab.slice(0)) : null)).catch(() => null);
   }
   _stopBufTrack(e) {
-    if (!e?.nodes) return;
-    for (const s of e.nodes) { try { s.stop(); } catch (_) {} try { s.disconnect(); } catch (_) {} }
-    e.nodes = [];
+    if (!e) return;
+    if (e.fadeTimer) { clearTimeout(e.fadeTimer); e.fadeTimer = null; }
+    if (e.nodes) {
+      for (const s of e.nodes) { try { s.stop(); } catch (_) {} try { s.disconnect(); } catch (_) {} }
+      e.nodes = [];
+    }
+    for (const d of e.decks || []) { try { d.el.pause(); } catch (_) {} }
+  }
+  _stopOtherTracks(keepKey) {
+    for (const [k, x] of Object.entries(this.tracks)) {
+      if (k === keepKey) continue;
+      if (x.fadeTimer) { clearTimeout(x.fadeTimer); x.fadeTimer = null; }
+      clearTimeout(x.swap); x.swap = null; x.going = 0;
+      if (this.ctx && x.g) this._ramp(x.g.gain, 0, 0.35);
+      x.fadeTimer = setTimeout(() => {
+        x.fadeTimer = null;
+        if (this.cur !== x) this._stopBufTrack(x);
+      }, 380);
+    }
   }
   _track(key) {
     if (this.tracks[key]) return this.tracks[key];
-    const T = TRACKS[key]; if (!T) return null; const c = this.ctx; const e = this.tracks[key] = { key, T, act: 0, decks: [] };
+    const T = TRACKS[key]; if (!T) return null; const c = this.ctx; const e = this.tracks[key] = { key, T, act: 0, decks: [], bufMode: true, nodes: [] };
     e.g = c.createGain(); e.g.gain.value = 0; let out = e.g; e.level = T.gain || 1;
     if (T.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = T.lp; f.Q.value = 0.5; f.connect(out); out = f; }
     if (T.low) { const f = c.createBiquadFilter(); f.type = 'lowshelf'; f.frequency.value = 130; f.gain.value = T.low; f.connect(out); out = f; }
     e.g.connect(this.gap);
-    // WebAudio 0ms 샘플 정확도 갭리스 INTRO → LOOP 모드 (V15 일반 보스전)
+    e.out = out;
+    // 전 트랙 단일 WebAudio AudioBufferSourceNode 0ms 갭리스 루프 (듀얼 <audio> 덱 동시 재생·ROADS 점프 어긋남·_strata 2중 겹침 원천 차단)
     if (T.loop) {
-      e.bufMode = true; e.out = out; e.nodes = [];
       const loadLoop = () => this._decodeUrl(T.loop).then((b) => b || (T.fallbackLoop ? this._decodeUrl(T.fallbackLoop) : null));
       const loadIntro = () => (T.intro ? this._decodeUrl(T.intro).then((b) => b || (T.fallbackIntro ? this._decodeUrl(T.fallbackIntro) : null)) : Promise.resolve(null));
       e.ready = Promise.all([loadIntro(), loadLoop()]).then(([ib, lb]) => { e.introBuf = ib; e.loopBuf = lb; });
       return e;
     }
-    for (let i = 0; i < 2; i++) { const el = new Audio(); el.preload = 'auto'; el.preservesPitch = false; el.defaultPlaybackRate = el.playbackRate = T.rate || 1; const g = c.createGain(); g.gain.value = i ? 0 : 1; c.createMediaElementSource(el).connect(g); g.connect(out); e.decks.push({ el, g }); }
-    // 한 번만 받아 두 재생기가 나눠 쓴다: 되감기가 바로 되고, 그림 받는 통로를 막지 않는다
-    e.ready = this._file(T.src || key).then((u) => { for (const d of e.decks) d.el.src = u; });
+    const mp3 = `bgm_${T.src || key}.mp3`;
+    e.ready = this._decodeUrl(mp3).then((lb) => { e.introBuf = null; e.loopBuf = lb; });
     return e;
   }
-  _file(name) { const u = `${DIR}bgm_${name}.mp3`; this.files = this.files || {}; return this.files[name] || (this.files[name] = Promise.race([fetch(u).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : u)).catch(() => u), new Promise((r) => setTimeout(r, 2000, u))])); } // 2초 안에 못 받으면 흘려 받으며 튼다
+  _file(name) { const u = `${DIR}bgm_${name}.mp3`; this.files = this.files || {}; return this.files[name] || (this.files[name] = Promise.race([fetch(u).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : u)).catch(() => u), new Promise((r) => setTimeout(r, 2000, u))])); }
   bgm(key) {
     if (this.muted || this.curKey === key) return;
     if (!this.unlocked) { this.pendingBgm = key; return; }
     this._ensure(); if (!this.ctx) return;
-    const t = this.ctx.currentTime;
+    const gen = (this._bgmGen = (this._bgmGen || 0) + 1);
     if (!key || CALM.has(key)) { this.heat(0); if (this.beatBpm) this.heartbeat(0); if (this.lay) { this.lay.want = this.lay.now = 0; this._danger(0); } }
-    if (this.cur) { const old = this.cur; this._ramp(old.g.gain, 0, 0.9); clearTimeout(old.swap); old.swap = null; old.going = 0; setTimeout(() => { if (this.cur !== old) { if (old.bufMode) this._stopBufTrack(old); else for (const d of old.decks || []) d.el.pause(); } }, 1000); }
-    this.curKey = key; clearInterval(this.loopIv); this.loopIv = null; if (!key) { this.cur = null; return; }
+    clearInterval(this.loopIv); this.loopIv = null;
+    this._stopOtherTracks(key);
+    this.curKey = key;
+    if (!key) { this.cur = null; return; }
     const e = this._track(key); if (!e) { this.cur = null; return; }
     this.cur = e;
-    if (e.bufMode) {
+    this._stopBufTrack(e);
+    e.ready.then(() => {
+      if (this._bgmGen !== gen || this.cur !== e || !this.ctx || !e.loopBuf) return;
       this._stopBufTrack(e);
-      e.ready.then(() => {
-        if (this.cur !== e || !this.ctx || !e.loopBuf) return;
-        const c = this.ctx, t0 = c.currentTime + 0.04;
-        let loopAt = t0;
-        if (e.introBuf && (e.T.fresh || !e.used)) {
-          const introSrc = c.createBufferSource();
-          introSrc.buffer = e.introBuf;
-          introSrc.connect(e.out);
-          introSrc.start(t0);
-          e.nodes.push(introSrc);
-          loopAt = t0 + e.introBuf.duration;
-        }
-        const loopSrc = c.createBufferSource();
-        loopSrc.buffer = e.loopBuf;
-        loopSrc.loop = true;
-        loopSrc.loopStart = 0;
-        loopSrc.loopEnd = e.loopBuf.duration;
-        loopSrc.connect(e.out);
-        loopSrc.start(loopAt);
-        e.nodes.push(loopSrc);
-        e.used = true;
-      });
-      this._ramp(e.g.gain, e.level, 0.35);
-      e.beat = null; e.cut = null; e.bar = -1; this._air();
-      return;
-    }
-    const d = e.decks[e.act]; d.g.gain.cancelScheduledValues(t); d.g.gain.setValueAtTime(1, t); const o = e.decks[1 - e.act]; o.el.pause(); o.g.gain.cancelScheduledValues(t); o.g.gain.setValueAtTime(0, t); e.cued = false;
-    e.ready.then(() => { if (this.cur !== e) return; if (e.T.fresh || !e.used) try { d.el.currentTime = e.T.start || 0; } catch (x) { /* 탐색 불가 */ } e.used = true; if (!this.asleep) d.el.play().catch(() => {}); });
-    this._ramp(e.g.gain, e.level, (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.18 : (key === 'boss' || key === 'tension') ? 0.5 : key === 'title' ? 1.5 : 1.2);
-    e.beat = null; e.cut = null; e.bar = -1; this._air(); this.loopIv = setInterval(() => { this._loop(e); this._follow(e); }, 200);
-    if (key === 'battle') this._track('tension'); // 고 2단계에서 바로 울리게 미리 받아 둔다
+      // 다른 모든 트랙이 완전히 멈췄는지 최종 확인 (2곡 동시 재생 0% 보장)
+      for (const [k, x] of Object.entries(this.tracks)) {
+        if (k !== key) this._stopBufTrack(x);
+      }
+      const c = this.ctx, t0 = c.currentTime + 0.04;
+      let loopAt = t0;
+      if (e.introBuf && (e.T.fresh || !e.used)) {
+        const introSrc = c.createBufferSource();
+        introSrc.buffer = e.introBuf;
+        introSrc.connect(e.out);
+        introSrc.start(t0);
+        e.nodes.push(introSrc);
+        loopAt = t0 + e.introBuf.duration;
+      }
+      const loopSrc = c.createBufferSource();
+      loopSrc.buffer = e.loopBuf;
+      loopSrc.playbackRate.value = e.T.rate || 1;
+      loopSrc.loop = true;
+      const dur = e.loopBuf.duration;
+      const hasLoopSpan = typeof e.T.a === 'number' && typeof e.T.b === 'number' && e.T.a >= 0 && e.T.b > e.T.a + 1 && e.T.b <= dur + 0.5;
+      loopSrc.loopStart = hasLoopSpan ? e.T.a : 0;
+      loopSrc.loopEnd = hasLoopSpan ? Math.min(dur, e.T.b) : dur;
+      loopSrc.connect(e.out);
+      loopSrc.start(loopAt, e.T.start || 0);
+      e.nodes.push(loopSrc);
+      e.used = true;
+    });
+    const fadeSec = (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.22 : (key === 'boss' || key === 'tension') ? 0.35 : key === 'title' ? 0.85 : 0.55;
+    this._ramp(e.g.gain, e.level, fadeSec);
+    e.beat = null; e.cut = null; e.bar = -1; this._air();
+    if (key === 'title') this._track('battle');
+    if (key === 'battle') this._track('tension');
   }
   /** 반복: 두 번째 재생기를 a+1초에 대기시켰다가, 첫 재생기가 b+1초(같은 소리)에 닿을 때 짧게 겹쳐 넘긴다 */
   _loop(e) {

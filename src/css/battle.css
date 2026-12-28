@@ -27,7 +27,7 @@
 @property --dw { syntax: '<number>'; inherits: false; initial-value: 1; } @property --dh { syntax: '<number>'; inherits: false; initial-value: 1; } /* 피를 뜯긴 초상이 홀쭉해지는 정도(gut.js drain) */
 .gcell img { scale: var(--dw) var(--dh); position: relative; z-index: -1; width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.95) brightness(.9); transition: filter .2s; }
 .gcell:hover img { filter: brightness(1.15); }
-.gcell .gseat { position:absolute; z-index:2; top:-1px; right:-1px; min-width:15px; padding:0 2px 1px; font:inherit; font-size:12px; font-weight:800; line-height:14px; font-variant-numeric:tabular-nums; color:#ffe4ab; background:rgba(19,10,8,.9); box-shadow:-1px 1px 0 #866039; text-align:center; border-bottom-left-radius:3px; text-shadow:0 1px #000; }
+.gcell .gseat { position:absolute; z-index:2; top:0; right:0; min-width:10px; padding:0 2px; font:inherit; font-size:8.5px; font-weight:700; line-height:10px; font-variant-numeric:tabular-nums; color:rgba(255,232,185,.86); background:rgba(16,8,6,.68); text-align:center; border-bottom-left-radius:2px; text-shadow:0 1px #000; }
 .gcell:hover .gseat, .gcell:is(.d1, .d2, .pibak, .warn, .bossnow, .goer) .gseat, .few .gcell .gseat, .midfew .gcell .gseat, .numlit .gcell .gseat { opacity: 1; }
 .gcell .gbar { position: absolute; left: 0; bottom: 0; height: 8px; width: calc(var(--pi, 0) * 5.72px); background: repeating-linear-gradient(90deg, transparent 0 4.6px, #0b0508 4.6px 5.72px), url('../../assets/ui/btn_red.png') 50% 50% / 170px auto; /* 붉은 칸과 검은 틈. 화투 뒷면을 줄여 쓰면 무늬가 글자처럼 읽힌다 */ box-shadow: 0 -1px 0 #000; transition: width .3s; }
 .gcell i, .gcell .g-stop { display: none; position: absolute; pointer-events: none; }
