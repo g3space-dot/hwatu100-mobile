@@ -205,7 +205,15 @@ export class AudioSys {
       if (this.ctx && x.g) this._ramp(x.g.gain, 0, 0.35);
       x.fadeTimer = setTimeout(() => {
         x.fadeTimer = null;
-        if (this.cur !== x) this._stopBufTrack(x);
+        if (this.cur !== x) {
+          this._stopBufTrack(x);
+          // 대형 보스 BGM PCM 버퍼(최대 ~54MB)는 보스전 이탈 시 즉시 해제해 저사양 모바일 RAM 보호
+          if (k === 'boss' || k === 'boss_yeomra' || k === 'boss_hidden') {
+            x.loopBuf = null;
+            x.introBuf = null;
+            if (this.tracks[k] === x) delete this.tracks[k];
+          }
+        }
       }, 380);
     }
   }

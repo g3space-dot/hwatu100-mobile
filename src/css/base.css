@@ -1,7 +1,7 @@
 /* 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 스타일 (1280×720 기준 스테이지) */
-@font-face { font-family: 'Hwatu'; src: url('../../assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'HwatuHead'; src: url('../../assets/fonts/NotoSansKR-VF.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'HwatuBrush'; src: url('../../assets/fonts/NanumMyeongjoExtraBold.ttf') format('truetype'); font-weight: 100 900; font-display: swap; } /* 큰 제목 붓맛. 작은 글과 숫자에는 쓰지 않는다 */
+@font-face { font-family: 'Hwatu'; src: url('../../assets/fonts/NotoSansKR-VF.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'HwatuHead'; src: url('../../assets/fonts/NotoSansKR-VF.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'HwatuBrush'; src: url('../../assets/fonts/NanumMyeongjoExtraBold.woff2') format('woff2'); font-weight: 100 900; font-display: swap; } /* 큰 제목 붓맛. 작은 글과 숫자에는 쓰지 않는다 */
 :root {
   --ink: #0b0709; --lacquer: #17101a; --blood: #b3121d; --blood-hi: #ff3b3b; --gold: #f2c14e; --gold-hi: #ffe9a3; --paper: #efe2c2; --ash: #a89a8c;
   --frame: url('../../assets/ui/panel.png'); --frame-slice: 146 134; --frame-w: 14px; --head: 'HwatuHead', 'Hwatu', sans-serif; --brush: 'HwatuBrush', 'HwatuHead', 'Hwatu', serif;
