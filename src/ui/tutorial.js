@@ -316,6 +316,7 @@ let cur = null, tick = 0, shape = '';
 export function checkSituationalTut() {
   const seen = (meta.tutSeen = meta.tutSeen || {});
   if (OFF || seen.off || !playing() || cur) return;
+  if (tutOn() && !seen.match) return;
   for (const key of ['threeStack', 'bonusCard', 'bombTut', 'breakTut']) {
     if (seen[key] || tutQ.includes(key)) continue;
     if (STEPS[key].when()) {

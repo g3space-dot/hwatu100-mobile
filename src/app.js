@@ -111,16 +111,17 @@ function preload() {
     if(part===1)tableArt.tick(value);
   },portraitReady);
   tableArt.watch(play);
-  const font=document.fonts?.load('900 20px Hwatu').catch(()=>{});
-  const ready=Promise.all([all,font]);
-  ready.then(()=>{boot.ready=true;});
-  // 정산은 타이틀 없이 나타나므로 해당 저장은 전부 준비한 뒤 연다. ?yeomra= 직행 시에도 테이블·터널 에셋 완료 후 진입!
+  // 폰트는 font-display: swap으로 비동기 로드해 모바일 LTE 첫 문 열림 지연(15초→4초)을 제거한다
+  document.fonts?.load('900 20px Hwatu').catch(()=>{});
+  all.then(()=>{boot.ready=true;});
+  // 정산은 타이틀 없이 나타나므로 해당 저장은 전부 준비한 뒤 연다. ?yeomra= 데모는 QA 모드에서만 허용한다.
   const saved=meta.save&&Game.load(meta.save);
-  const hasYm=!!new URLSearchParams(location.search).get('yeomra');
-  return Promise.all([full||saved?.over ? ready : (hasYm ? play : title),font]).then(()=>{
+  const qParams = new URLSearchParams(location.search);
+  const rawYm = QA ? qParams.get('yeomra') : null;
+  const ym = rawYm && (rawYm !== 'hidden' && rawYm !== 'hiddenbgm' || qParams.get('dev') === '1') ? rawYm : null;
+  return Promise.resolve(full||saved?.over ? all : (ym ? play : title)).then(()=>{
     if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
     door.ready(()=>{
-      const ym = new URLSearchParams(location.search).get('yeomra');
       if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }
       if(saved?.over){setGame(saved);openResult();}else openTitle();
     });

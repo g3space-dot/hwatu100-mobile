@@ -78,6 +78,7 @@ window.__HWATU__ = {
   /** 1차/2차 염라대왕·일반보스 연출·전투 즉시 체험 (?yeomra=boss|p1|p2|halmae|true1|true2|true2late|true3|truefin|hidden) */
   bgmBattle,
   yeomraDemo(mode = 'p1') {
+    window.__DEMO_NO_SAVE__ = true;
     meta.tutorialDone = true;
     if (mode === 'boss') {
       const g = new Game({ seed: 'normal-boss-bgm-demo', wins: 1 });

@@ -5,14 +5,14 @@ import { openShrine } from './shrine.js';
 import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js';
 import { resumeTrace } from '../chronicle.js';
 // 타이틀 로비와 런 시작
-import { $, $$, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, toggleFull } from '../core.js';
+import { $, $$, QA, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, toggleFull } from '../core.js';
 import { skinLabel, nextCardSkin } from '../skins.js';
 import { LINES } from '../data/lines.js';
 import { lockedTalismans } from './talisman.js';
 import { TALISMANS } from '../data/relics.js';
 import { buildGhostGrid, resetFloor, renderBattle } from '../battle/view.js';
 import { openChoice, openGoStop } from '../battle/overlays.js';
-import { nextRound, bgmBattle, bgmLayer } from '../battle/events.js';
+import { nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from '../battle/events.js';
 import { syncYeomraP2 } from '../battle/yeomraDuel.js';
 import { openShop } from './shop.js';
 import { codexNew, openHelp } from './meta.js';
@@ -74,7 +74,7 @@ mount('#dialogs', `
 // ───────────────────────── 타이틀 ─────────────────────────
 document.fonts?.load('900 39px HwatuBrush', '백').catch(() => {}); // 큰 제목 글꼴을 미리 부른다
 /** 기록이 하나도 없는 사람 */
-const isFirst = () => !meta.stats.runs && !meta.save && !meta.tutorialDone;
+const isFirst = () => !QA && !meta.stats.runs && !meta.save && !meta.tutorialDone;
 const today = () => { const d = meta.stats.dailyBest; return d && d.date === dailySeed() ? d : null; };
 const roundName = (r) => (r >= CFG.finalRound ? '결승' : `${Math.max(1, r)}라운드`);
 /** 저장된 판을 살짝 들여다본다 (불러오지는 않는다) */
@@ -146,7 +146,7 @@ export function renderTitle() {
 /** 도감 단추의 새것 도장, 로고 옆의 후계자 현판 */
 function renderCodex() {
   const fresh = codexNew(); $('#btn-codex').innerHTML = `족보 도감${fresh ? `<i class="codex-new">${fresh > 99 ? 99 : fresh}</i>` : ''}`;
-  const heir = !!meta.deeds?.heir, h = $('#title-heir'); h.hidden = !heir; if (heir) $('.th-card', h).style.backgroundImage = `url('${cardDef(DEED_BY_ID.heir.card).img}')`;
+  const heir = !!meta.deeds?.heir, h = $('#title-heir'); h.hidden = !heir; if (heir) $('.th-card', h).style.backgroundImage = `url('${art(cardDef(DEED_BY_ID.heir.card).img)}')`;
 }
 onSaved(() => { if (onTitle()) renderCodex(); });
 export function openTitle() {
@@ -299,7 +299,7 @@ $('#btn-continue').addEventListener('click', async () => {
   audio.ui(); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
   resumeTrace(g);
   setGame(g); if (g.over) { import('./result.js').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
-  if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); }
+  if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && game.pan.phase === 'play') runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); }
   else if (game.shop) openShop(); else nextRound();
 });
 

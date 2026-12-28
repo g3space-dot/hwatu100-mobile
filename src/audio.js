@@ -15,7 +15,7 @@ const TRACKS = {   // 일곱 곡 모두 굿 음악으로 다시 엮은 곡(_work
   // Suno v6.1 일반 보스전 마스터 (V15 곡성 드럼 150 BPM): 0초부터 본편 150 BPM 폭발 + WebAudio 0ms 갭리스 무한 루프
   boss: { loop: 'bgm_boss.ogg', fallbackLoop: 'bgm_boss.mp3', fresh: true, gain: 1.48 },
   // Suno v6.1 진보스(염라대왕) 마스터 (V11): 0초 미궁 정적→"염라대왕 납신다!!"→144BPM 폭발 완주 후 68.94→184.06 메인 전투 리듬 루프 (-vn)
-  boss_yeomra: { a: 68.94, b: 184.06, fresh: true, gain: 1.72 },
+  boss_yeomra: { a: 68.94, b: 184.06, fresh: true, gain: 1.52 },
   // Suno v6.1 히든보스(메탈 염라) 마스터 (V8): 0초 도입→"잡귀야 물러가라!!"→7현 메탈 폭발 완주 후 48.12→183.22 루프 (-vn)
   boss_hidden: { a: 48.12, b: 183.22, fresh: true, gain: 1.62 },
   defeat: { a: 0.7, b: 60.7, fresh: true },
@@ -88,10 +88,19 @@ export class AudioSys {
     if (this.asleep) return; this.asleep = true; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
     this.napT = setTimeout(() => { if (!this.asleep) return; const e = this.cur; if (e) { clearTimeout(e.swap); e.swap = null; e.going = 0; e.cued = false; } for (const x of Object.values(this.tracks)) for (const d of x.decks || []) d.el.pause(); this.ctx.suspend().catch(() => {}); }, 340);
   }
+  _restore() {
+    if (this.asleep || !this.ctx || this.offline || this.ctx.state !== 'running') return;
+    if (this.master && !this.silent && this.master.gain.value < 0.8) this._ramp(this.master.gain, 0.92, 0.25);
+    const e = this.cur;
+    if (e && (!e.nodes || e.nodes.length === 0) && e.loopBuf) {
+      const key = e.key;
+      this.curKey = null;
+      this.bgm(key);
+    }
+  }
   wake() {
     if (!this.asleep) return; this.asleep = false; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
-    const up = () => { if (this.asleep) return; const e = this.cur; if (e && !e.bufMode && e.decks?.length) { const t = c.currentTime, A = e.decks[e.act], B = e.decks[1 - e.act]; B.el.pause(); for (const [d, v] of [[A, 1], [B, 0]]) { d.g.gain.cancelScheduledValues(t); d.g.gain.setValueAtTime(v, t); } e.cued = false; e.ready.then(() => { if (this.cur === e && !this.asleep) A.el.play().catch(() => {}); }); } this._ramp(this.master.gain, this.silent ? 0 : 0.92, 0.3); };
-    if (this.unlocked) c.resume().then(up).catch(() => {});
+    if (this.unlocked) c.resume().then(() => this._restore()).catch(() => {});
   }
   _fetch() { this.raw = this.raw || Object.fromEntries(Object.entries(SAMPLES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)])); }
   _ensure() {
@@ -105,6 +114,7 @@ export class AudioSys {
   /** 신호 길을 만든다. 검사 스크립트는 OfflineAudioContext 를 넣어 실제 파형을 뽑는다 */
   _build(ctx) {
     this.ctx = ctx; const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
+    if ('onstatechange' in ctx) ctx.onstatechange = () => { if (ctx.state === 'running' && !this.asleep && this.unlocked) this._restore(); };
     this.master = gain(this.silent ? 0 : 0.92, ctx.destination);
     // 마지막 누름단: 0.75까지는 그대로 두고 그 위만 둥글게 눌러 어떤 겹침에서도 0.97을 넘지 않는다
     this.safety = ctx.createWaveShaper(); const N = 8193, cv = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, m = Math.abs(x); cv[i] = Math.sign(x) * (m <= 0.75 ? m : 0.75 + 0.22 * Math.tanh((m - 0.75) / 0.22)); }
@@ -136,8 +146,21 @@ export class AudioSys {
     // 뜯는 현(가야금 결) 파형
     const H = 14, re = new Float32Array(H), im = new Float32Array(H); for (let n = 1; n < H; n++) im[n] = Math.pow(n, -1.15) * (n % 5 === 0 ? 0.3 : 1); this.string = ctx.createPeriodicWave(re, im);
   }
-  /** 첫 손짓에서 소리 길을 연다(효과음 아님). 부적 해금음은 unlockFx() */
-  unlock() { if (this.muted) return; this._ensure(); if (this.ctx && this.ctx.state === 'suspended' && !this.asleep) this.ctx.resume(); this.unlocked = true; this._bakeAhead(); if (this.pendingBgm) { const k = this.pendingBgm; this.pendingBgm = null; this.bgm(k); } }
+  /** 첫 손짓에서 소리 길을 연다(효과음 아님 · iOS interrupted/suspended 복귀 포함). 부적 해금음은 unlockFx() */
+  unlock() {
+    if (this.muted) return;
+    this._ensure();
+    this.unlocked = true;
+    this._bakeAhead();
+    if (this.ctx && !this.asleep) {
+      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+        this.ctx.resume().then(() => this._restore()).catch(() => {});
+      } else if (this.ctx.state === 'running') {
+        this._restore();
+      }
+    }
+    if (this.pendingBgm) { const k = this.pendingBgm; this.pendingBgm = null; this.bgm(k); }
+  }
   setVolumes(bgm, sfx) { this.bgmVol = bgm; this.sfxVol = sfx; if (this.ctx) { this.bgmGain.gain.value = bgm; this.sfxGain.gain.value = sfx; this.gutGain.gain.value = sfx; this.deep.gain.value = sfx; } }
   /** 실시간 BGM 주파수 분석 (테두리 불길·보스 비트 연출용). 저음·중음·고음·타격(kick) 0~1 반환 */
   beatEnergy() {
@@ -198,11 +221,17 @@ export class AudioSys {
     if (T.loop) {
       const loadLoop = () => this._decodeUrl(T.loop).then((b) => b || (T.fallbackLoop ? this._decodeUrl(T.fallbackLoop) : null));
       const loadIntro = () => (T.intro ? this._decodeUrl(T.intro).then((b) => b || (T.fallbackIntro ? this._decodeUrl(T.fallbackIntro) : null)) : Promise.resolve(null));
-      e.ready = Promise.all([loadIntro(), loadLoop()]).then(([ib, lb]) => { e.introBuf = ib; e.loopBuf = lb; });
+      e.ready = Promise.all([loadIntro(), loadLoop()]).then(([ib, lb]) => {
+        e.introBuf = ib; e.loopBuf = lb;
+        if (!lb && this.tracks[key] === e) delete this.tracks[key];
+      });
       return e;
     }
     const mp3 = `bgm_${T.src || key}.mp3`;
-    e.ready = this._decodeUrl(mp3).then((lb) => { e.introBuf = null; e.loopBuf = lb; });
+    e.ready = this._decodeUrl(mp3).then((lb) => {
+      e.introBuf = null; e.loopBuf = lb;
+      if (!lb && this.tracks[key] === e) delete this.tracks[key];
+    });
     return e;
   }
   _file(name) { const u = `${DIR}bgm_${name}.mp3`; this.files = this.files || {}; return this.files[name] || (this.files[name] = Promise.race([fetch(u).then((r) => (r.ok ? r.blob() : null)).then((b) => (b ? URL.createObjectURL(b) : u)).catch(() => u), new Promise((r) => setTimeout(r, 2000, u))])); }

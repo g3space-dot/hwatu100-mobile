@@ -1,5 +1,13 @@
 /* ── 모바일 웹 가로(Landscape) 전용 터치 UX · 노치 Safe-Area · 7일 출석 UI (r242) ── */
 
+/* 노치 / 홈 인디케이터 Safe-Area CSS 변수 (core.js fit()에서 읽어 손패·하단바 겹침 방지) */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
 /* 터치 기기에서 더블탭 줌·길게 눌러 텍스트 선택·당겨서 새로고침 완전 차단 */
 html.is-mobile,
 html.is-mobile body {
@@ -24,11 +32,12 @@ html.is-mobile #codex-body {
   touch-action: pan-y;
 }
 
-/* 모바일에서는 데스크톱 키보드 단축키(<kbd>)·자판 안내·손패 숫자키(1~0) 깔끔하게 숨김 */
+/* 모바일에서는 데스크톱 키보드 단축키(<kbd>)·자판 안내·설정 자판표·손패 숫자키(1~0) 깔끔하게 숨김 */
 html.is-mobile kbd,
 html.is-mobile #key-hint,
 html.is-mobile #btn-keys,
 html.is-mobile #shop-keys,
+html.is-mobile .set-keys,
 html.is-mobile #hand .card .no {
   display: none !important;
 }

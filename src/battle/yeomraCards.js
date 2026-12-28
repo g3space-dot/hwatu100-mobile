@@ -1,6 +1,5 @@
 // 1:1 염라대왕전(1차 염라 2페이즈 · 진 염라대왕 2페이즈 공용) — 염라 손패 · 자기 차례 패 투하 · 획득패(광·열끗·띠·피) 트레이
-import { $, el, fmt, mount, audio, vfx, game, spd, sleep, lrect } from '../core.js';
-import { skinCardPath } from '../skins.js';
+import { $, el, fmt, mount, audio, vfx, game, spd, sleep, lrect, art } from '../core.js';
 
 let mounted = false;
 
@@ -51,7 +50,7 @@ export function syncYeomraEnemyTray() {
 
   const handBox = $('#yme-hand');
   if (handBox) {
-    const backUrl = skinCardPath('assets/cards/back.png');
+    const backUrl = art('assets/cards/back.png');
     const showN = Math.min(8, handCount);
     handBox.innerHTML = '';
     for (let i = 0; i < showN; i++) {
@@ -63,7 +62,7 @@ export function syncYeomraEnemyTray() {
     }
   }
 
-  const piVal = (cap.pi || []).reduce((a, c) => a + (c.piVal || 1), 0);
+  const piVal = (cap.pi || []).reduce((a, c) => a + (c.piValue ?? c.piVal ?? 1), 0);
   const counts = { gwang: (cap.gwang || []).length, yeol: (cap.yeol || []).length, tti: (cap.tti || []).length, pi: piVal };
   const ids = { gwang: '#yme-cg', yeol: '#yme-cy', tti: '#yme-ct', pi: '#yme-cp' };
   for (const k of ['gwang', 'yeol', 'tti', 'pi']) {
@@ -75,7 +74,7 @@ export function syncYeomraEnemyTray() {
     list.forEach((c, idx) => {
       const cardEl = el('div', 'yme-mini');
       cardEl.style.left = `${idx * step}px`;
-      cardEl.style.backgroundImage = `url('${skinCardPath(c.img)}')`;
+      cardEl.style.backgroundImage = `url('${art(c.img)}')`;
       cardEl.title = c.name || '';
       box.appendChild(cardEl);
     });
@@ -116,7 +115,7 @@ export async function playYeomraPlay(e, renderBattle) {
   const center = { x: 640 + (Math.random() - 0.5) * 90, y: 360 + (Math.random() - 0.5) * 30 };
 
   tray.classList.add('acting');
-  const cardImg = skinCardPath(e.card.img);
+  const cardImg = art(e.card.img);
   audio.flip?.(!!e.matched);
   await flyEnemyCard(cardImg, { x: from.cx, y: from.cy }, center, fast ? 190 : 280, { glow: true, scaleFrom: 0.65, scaleTo: 1.08 });
   audio.slap?.(e.matched ? 0.9 : 0.68);
@@ -127,7 +126,7 @@ export async function playYeomraPlay(e, renderBattle) {
     audio.take?.();
     const jobs = e.captured.slice(0, 4).map((c, idx) =>
       flyEnemyCard(
-        skinCardPath(c.img),
+        art(c.img),
         { x: center.x + (idx - 1) * 26, y: center.y },
         { x: capRect.cx, y: capRect.cy },
         fast ? 170 : 240,

@@ -487,7 +487,7 @@ function fillGoStop(e) {
   const gap=previous?pv.sum-previous.sum:0;
   const changed=previous?pan.go+'고 예상과 같음':'';
   const update=previous&&gap?pan.go+'고 예상보다 '+exactCash(Math.abs(gap))+(gap>0?' 많음':' 적음'):changed;
-  const drop = lock ? '' : short ? '<b class="bad">'+(skipFinal?'결승 자릿세 부족':'다음 자릿세 부족')+'</b>' : skipText || support || entry || (clears ? (game.mode === 'endless' ? '<b>이번 회차 제패 확정</b>' : '<b>지금 제패 확정</b>') : expires ? '<b class="stop-loss">스톱하면 패배</b>' : pv.finalGoal ? '목표까지 ' + choiceMoney(pv.finalGoal.left) + '냥' : deciding ? '연장 ' + nextExtra + '차로' : spillNow || dropNote(sc) || update || (pv.bankrupt > 0 && pv.pibakN > 0 && !allPi ? `피박 ${fmt(pv.pibakN)}명은 두 배` : !game.isFinal && rent0 > 0 && rest0 >= 0 ? '다음 자릿세 통과' : ''));
+  const drop = lock ? '' : short ? '<b class="bad">'+(skipFinal?'결승 자릿세 부족':'다음 자릿세 부족')+'</b>' : skipText || support || entry || (clears ? (y1Win ? '<b>2페이즈 돌입</b>' : game.mode === 'endless' ? '<b>이번 회차 제패 확정</b>' : '<b>지금 제패 확정</b>') : expires ? '<b class="stop-loss">스톱하면 패배</b>' : pv.finalGoal ? '목표까지 ' + choiceMoney(pv.finalGoal.left) + '냥' : deciding ? '연장 ' + nextExtra + '차로' : spillNow || dropNote(sc) || update || (pv.bankrupt > 0 && pv.pibakN > 0 && !allPi ? `피박 ${fmt(pv.pibakN)}명은 두 배` : !game.isFinal && rent0 > 0 && rest0 >= 0 ? '다음 자릿세 통과' : ''));
   $('#btn-stop').classList.add('two');
   $('#stop-sub').innerHTML = lock ? '<span class="fit gs-sum">잠김 · <b>'+ (pan.go+lock)+'고</b>를 부른 뒤</span><span class="fit">족보 점수가 다시 오르면 가능</span>'
     : '<span class="fit gs-sum"><b>+'+(digits?exactCash(pv.sum):choiceCash(pv.sum))+'</b></span>'+

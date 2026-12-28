@@ -113,7 +113,7 @@ function tick() {
   if (!queue.length) { clearInterval(timer); timer = 0; return; }
   calm = no ? 0 : calm + 1; if (calm < 3) return;
   cur = queue.length > 3 ? queue.splice(0) : queue.splice(0, 1); shown = performance.now(); const a = cur[0], n = cur.filter((x) => !x.set).length, many = cur.length > 1, sum = cur.reduce((s, x) => s + x.gift, 0);
-  $('.dp-face', box).style.backgroundImage = `url('${cardDef(a.card).img}')`; $('em', box).textContent = many ? '뒤집힌 화투판' : a.set ? '화투판 족보' : '업적'; $('b', box).textContent = many ? `업적 ${NUM[n] || n + '개를'} 이뤘다` : a.name; $('span', box).innerHTML = `시주함 <strong>+${fmt(sum)}냥</strong>`;
+  $('.dp-face', box).style.backgroundImage = `url('${art(cardDef(a.card).img)}')`; $('em', box).textContent = many ? '뒤집힌 화투판' : a.set ? '화투판 족보' : '업적'; $('b', box).textContent = many ? `업적 ${NUM[n] || n + '개를'} 이뤘다` : a.name; $('span', box).innerHTML = `시주함 <strong>+${fmt(sum)}냥</strong>`;
   box.className = [a.set || many ? 'big' : '', 'at-' + at].join(' '); box.dataset.at = at; box.hidden = false; void box.offsetWidth; box.classList.add('go'); audio.flip?.(); const group=cur; setTimeout(() => { if (cur===group && !blocked()) audio.seal?.(); }, 330);
 }
 whenReady(() => { due = true; setTimeout(judge, 0); }); // 이미 이뤄 놓은 기록도 켜자마자 챙겨 준다
@@ -133,11 +133,11 @@ export function drawDeeds(body, isNew = () => false) {
   const choose = (d) => { sel = d.id; for (const n of $$('.dc', board)) n.classList.toggle('on', n.dataset.id === d.id); const s = DEED_SETS.find((x) => x.need.includes(d.id)); for (const n of $$('.dc', board)) n.classList.toggle('kin', !!s && s.need.includes(n.dataset.id)); for (const n of $$('.ds', sets)) n.classList.toggle('on', !!s && n.dataset.id === s.id); drawSide(side, d); };
   for (const d of DEEDS) {
     const [c, r] = place(d), done = !!meta.deeds?.[d.id], p = progress(d) / d.goal, near = !done && p >= 0.8, b = el('button', `dc${done ? ' done' : near ? ' near' : ''}${lit.has(d.id) ? ' lit' : ''}`); b.dataset.id = d.id; b.dataset.f = 'd' + d.id; b.setAttribute('aria-label', `${d.name}, ${done ? '이뤘다' : '아직'}`);
-    b.style.left = X0 + c * STEP + 'px'; b.style.top = Y0 + r * ROW + 'px'; b.innerHTML = (done || near ? `<i class="face" style="background-image:url('${cardDef(d.card).img}')"></i>` : '') + (done ? '' : '<i class="back"></i>') + (lit.has(d.id) ? '<i class="ic ic-knot"></i>' : '') + (isNew(d.id) ? '<b class="newmark">새</b>' : '');
+    b.style.left = X0 + c * STEP + 'px'; b.style.top = Y0 + r * ROW + 'px'; b.innerHTML = (done || near ? `<i class="face" style="background-image:url('${art(cardDef(d.card).img)}')"></i>` : '') + (done ? '' : '<i class="back"></i>') + (lit.has(d.id) ? '<i class="ic ic-knot"></i>' : '') + (isNew(d.id) ? '<b class="newmark">새</b>' : '');
     b.addEventListener('click', () => { audio.ui(); choose(d); }); b.addEventListener('pointerenter', () => audio.hover()); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) choose(d); }); board.appendChild(b);
   }
   for (const s of DEED_SETS) {
-    const n = s.need.filter((id) => meta.deeds?.[id]).length, all = n === s.need.length, b = el('button', 'ds tex' + (all ? ' full' : ''), `<div class="dsc">${s.need.map((id) => `<i style="background-image:url('${meta.deeds?.[id] ? cardDef(DEED_BY_ID[id].card).img : 'assets/cards/back.png'}')"></i>`).join('')}</div><div class="dst"><b>${s.name}<em>${n} / ${s.need.length}</em></b><p>${s.desc}</p><span>${all ? '받은 덤' : '덤'} <strong>${fmt(s.gift)}냥</strong></span></div>`);
+    const n = s.need.filter((id) => meta.deeds?.[id]).length, all = n === s.need.length, b = el('button', 'ds tex' + (all ? ' full' : ''), `<div class="dsc">${s.need.map((id) => `<i style="background-image:url('${art(meta.deeds?.[id] ? cardDef(DEED_BY_ID[id].card).img : 'assets/cards/back.png')}')"></i>`).join('')}</div><div class="dst"><b>${s.name}<em>${n} / ${s.need.length}</em></b><p>${s.desc}</p><span>${all ? '받은 덤' : '덤'} <strong>${fmt(s.gift)}냥</strong></span></div>`);
     b.dataset.id = s.id; b.dataset.f = 's' + s.id; b.addEventListener('click', () => { audio.ui(); choose(DEED_BY_ID[s.need.find((id) => !meta.deeds?.[id]) || s.need[0]]); }); sets.appendChild(b);
   }
   // 처음에는 다음 목표를 보여 준다: 거의 다 온 것, 없으면 가장 쉬운(덤이 적은) 것
@@ -145,7 +145,7 @@ export function drawDeeds(body, isNew = () => false) {
 }
 function drawSide(side, d) {
   const when = meta.deeds?.[d.id], v = progress(d), [c] = place(d), s = DEED_SETS.find((x) => x.need.includes(d.id));
-  side.innerHTML = `<div class="dv${when ? ' done' : ''}"><i style="background-image:url('${when ? cardDef(d.card).img : 'assets/cards/back.png'}')"></i></div>
+  side.innerHTML = `<div class="dv${when ? ' done' : ''}"><i style="background-image:url('${art(when ? cardDef(d.card).img : 'assets/cards/back.png')}')"></i></div>
     <div class="ts-text"><h3>${d.name}</h3><div class="ts-tag"><b>${c + 1}월 ${MONTH_NAMES[c + 1]}</b>${s ? `<b class="q3">${s.name} 패</b>` : ''}</div><p>${d.desc}</p></div>
     <div class="ts-foot">${when ? `<span><i class="ic ic-seal"></i>${String(when).replace(/-/g, '.')}에 뒤집었다</span>` : `<span>${d.goal > 1 ? `<b>${fmt(v)}</b> / ${fmt(d.goal)}` : '아직 이루지 못했다'}</span><div class="ts-bar"><i style="width:${(v / d.goal) * 100}%"></i></div>`}<span class="dgift">${when ? '받은 냥' : '받을 냥'} <b>${fmt(d.gift)}냥</b></span></div>`;
 }

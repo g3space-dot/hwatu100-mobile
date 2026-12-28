@@ -1387,7 +1387,7 @@ export async function onPlay(uid, opt) { // opt: { take: 먹을 바닥패 }
 }
 let yeomraAutoBusy = false;
 /** 1차 염라대왕 2페이즈 3고 이후: 실제 패 내기·연쇄작용 고속 오토플레이 + 주술/화염 역살 공격 → 5고 격파 */
-async function runYeomraAutoPlay() {
+export async function runYeomraAutoPlay() {
   if (yeomraAutoBusy || !game || !game.pan || game.over) return;
   if (game.yeomraP2?.stage !== 'halmae' || !game.yeomraP2.auto) return;
   yeomraAutoBusy = true;

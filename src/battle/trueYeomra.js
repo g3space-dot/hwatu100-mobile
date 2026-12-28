@@ -48,7 +48,7 @@ mount('#scr-battle', `
     <div id="tyhp-trail"></div>
     <div id="tyhp-fill"></div>
   </div>
-  <div id="tyhp-goal">빛나는 바닥패 치명타(-15%) · 족보 점수 달성 시 자동 대폭발(-18%)</div>
+  <div id="tyhp-goal">빛나는 바닥패 약점 ×1.5 · 그 턴 연쇄 점수로 진 염라 체력 직접 타격</div>
 </div>
 
 <div id="ty-realm-flash" aria-hidden="true">
@@ -408,9 +408,10 @@ function updateTurnTimer(dt) {
   const confirmOpen = !$('#ty-confirm')?.hidden;
   const dialogOpen = !!$('dialog[open]');
   const ovOpen = !$('#ov-gostop')?.hidden || !$('#ov-choice')?.hidden || !$('#ov-panend')?.hidden;
+  const rotBlocked = document.documentElement.classList.contains('portrait-warn') && !document.documentElement.classList.contains('portrait-bypass');
   const canTick = !!(
     g && g.trueYeomraP2?.stage === 'fall' && g.pan && g.pan.phase === 'play' &&
-    !g.over && !busy && !timerPaused && !confirmOpen && !dialogOpen && !ovOpen && !$('#scr-battle')?.hidden
+    !g.over && !busy && !timerPaused && !confirmOpen && !dialogOpen && !ovOpen && !rotBlocked && !$('#scr-battle')?.hidden
   );
   if (!canTick) { el.classList.remove('active', 'urgent'); timerActive = false; return; }
 
@@ -689,7 +690,7 @@ export async function playTrueYeomraEnter(e = {}) {
 
   await waitTrueConfirm({
     text: '산 채로 무간지옥 끝까지 데려가 주마.',
-    sub: '빛나는 바닥패 치명타(-15%) · 족보 점수 자동 대폭발(-18%) · 체력 0% 도달 시 격파!',
+    sub: '빛나는 바닥패 약점 ×1.5 · 그 턴 연쇄 점수로 진 염라 체력을 0까지 깎아라!',
     stamp: '閻',
     btnLabel: '지옥으로 돌입',
   });

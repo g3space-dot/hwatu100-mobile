@@ -2371,10 +2371,7 @@ export class Game {
     const ev = [];
     this._grown = null;
     if (!this.pan || this.pan.phase !== 'gostop' || !this.canStop()) return ev;
-    // 2차 진 염라 3연전(1/2/3차전): 목표 점수·고 달성 스톱 시 다음 심연(새 화투판 리딜!)으로 직행, 3차전은 최종 피날레!
     if (this.trueYeomraP2?.stage === 'fall') {
-      const r = this.trueYeomraP2.realm || 1;
-      if (r < 3) { this._advanceTrueRealm(ev, r + 1); return ev; }
       this._trueYeomraFinale(ev);
       return ev;
     }
@@ -2793,9 +2790,10 @@ export class Game {
   /** 1:1 염라대왕 획득패 분류 및 점수 계산 */
   _yeomraCapCard(cap, c) {
     if (!c) return;
-    if (c.kind === 'gwang') cap.gwang.push(c);
-    else if (c.kind === 'yeol') cap.yeol.push(c);
-    else if (c.kind === 'tti') cap.tti.push(c);
+    const t = c.type || c.kind || cardDef(c.id)?.type;
+    if (t === 'gwang') cap.gwang.push(c);
+    else if (t === 'yeol') cap.yeol.push(c);
+    else if (t === 'tti') cap.tti.push(c);
     else cap.pi.push(c);
   }
   _yeomraScoreOf(cap) {
@@ -2805,9 +2803,10 @@ export class Game {
     if (g >= 5) sc += 15; else if (g === 4) sc += 4; else if (g === 3) sc += hasBi ? 2 : 3;
     if (cap.yeol.length >= 5) sc += cap.yeol.length - 4;
     if (cap.tti.length >= 5) sc += cap.tti.length - 4;
-    const tSet = (sub) => cap.tti.filter((c) => c.sub === sub).length >= 3 ? 3 : 0;
+    const rib = (c) => c.ribbon || c.sub || cardDef(c.id)?.ribbon;
+    const tSet = (sub) => cap.tti.filter((c) => rib(c) === sub).length >= 3 ? 3 : 0;
     sc += tSet('hong') + tSet('cheong') + tSet('cho');
-    const piN = cap.pi.reduce((a, c) => a + (c.piVal || 1), 0);
+    const piN = cap.pi.reduce((a, c) => a + (c.piValue ?? c.piVal ?? cardDef(c.id)?.piValue ?? 1), 0);
     if (piN >= 10) sc += piN - 9;
     return sc;
   }
@@ -2960,17 +2959,23 @@ export class Game {
     }
 
     const dmg = Math.max(6, Math.round(baseDmg));
-    const previewHp = Math.max(0, (ty.bossHp ?? maxHp) - dmg);
-    const hpPct = Math.round((previewHp / maxHp) * 100);
+    const prevHp = ty.bossHp ?? maxHp;
+    const thresh = Math.round(maxHp * 0.45);
+    const hitIntense = !ty.intense && prevHp > thresh && (prevHp - dmg) <= thresh;
+    const nextHp = hitIntense ? thresh : Math.max(0, prevHp - dmg);
+    const actualDmg = Math.max(1, prevHp - nextHp);
+    const hpPct = Math.round((nextHp / maxHp) * 100);
     ev.push({
       t: 'trueYeomraHit',
-      dmg,
+      dmg: actualDmg,
+      rawDmg: dmg,
+      abyssGuard: hitIntense,
       scoreDelta,
       chainHits,
       crit,
       jokboBlast,
       stolenPi: bonusPi,
-      bossHp: previewHp,
+      bossHp: nextHp,
       bossMaxHp: maxHp,
       hpPct,
     });
@@ -3080,8 +3085,9 @@ export class Game {
 
   _victory(ev) {
     if (this.mode === 'endless') {
-      // 무한 백귀야행: 새 백귀 99명이 더 큰 판돈을 들고 몰려온다
+      // 무한 백귀야행: 새 백귀 99명이 더 큰 판돈을 들고 몰려온다 (직전 회차 염라 2페이즈 잔존 상태 완전 초기화)
       this.loop++; this.round = 0; this.overtime = 0; this.last = null; this.dbl = 1;
+      this.yeomraP2 = null; this.trueYeomraP2 = null; this.trueYeomraMode = false; this.trueYeomraFromStake5 = false;
       if (this.trial) this.trial = newTrial();
       this.ghosts = this._makeGhosts();
       for (const g of this.ghosts) g.nyang = Math.min(SAFE, Math.round(g.nyang * this.scale * (1 + this.loop)));
@@ -3398,6 +3404,16 @@ export class Game {
       else if (kept && !kept.free && TALISMAN_BY_ID[kept.id]) kept.price = kept.base = Game.keptPrice(g.charmPrice(TALISMAN_BY_ID[kept.id].price));
     }
     if (g.pan?.hand) for (const c of g.pan.hand) if (isSplitBonus(c.id)) c.piValue = 0;
+    // 무한 모드 2회차 이상에서 잔존한 shatter 염라 2페이즈 상태 정리 + 기존 염라 획득패(cap) type 기준 재분류
+    if (g.loop > 0 && g.yeomraP2?.stage === 'shatter') g.yeomraP2 = null;
+    for (const st of [g.yeomraP2, g.trueYeomraP2]) {
+      if (!st?.yeomraCap) continue;
+      const all = [...(st.yeomraCap.gwang || []), ...(st.yeomraCap.yeol || []), ...(st.yeomraCap.tti || []), ...(st.yeomraCap.pi || [])];
+      const fresh = { gwang: [], yeol: [], tti: [], pi: [] };
+      for (const c of all) g._yeomraCapCard(fresh, c);
+      st.yeomraCap = fresh;
+      st.yeomraScore = g._yeomraScoreOf(fresh);
+    }
     if (g.pan && g.pan.cap) { for (const [k, x] of Object.entries({ luck: 0, lean: 0, broke: 0, hush: false, robbed: int(g.pan.stolenPi), shook: int(g.pan.shakes), tricks: 0, ppuks: 0, tong: 0, dbl: 1, lend: null, owed: false, fallen: 0, rivals: [], aimMode: null, luckyMonth: 0, quake: 0, bribed: 0, doll: 0, reborn: 0, foxNext: false, fuses: [], piX: 1, wine: 0, yut: 0, seat: CFG.seats, bonus: [], bonusUsed: [], chain: 0, chainTop: 0, nextPi: 1, bPlus: 0, bX: 1, laid: [], drawnT: 0, steal0: int(g.pan.steals), wake: [], bOnce: {}, lastBonus: null, bonusT: 0 })) if (g.pan[k] === undefined) g.pan[k] = x; g._sync(); }
     return g;
   }

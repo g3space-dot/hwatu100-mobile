@@ -35,27 +35,66 @@ export const runReady = () => { for (const f of readyQ.splice(0)) f(); };
 
 // ───────────────────────── 메타 저장 ─────────────────────────
 export const META_KEY = 'hwatu100_meta_v1';
+const META_BAK_KEY = 'hwatu100_meta_v1_bak';
 /** 윈도우에서 '동작 줄이기'를 켠 사람은 번쩍임을 줄인 채로 시작한다 */
 const calmOS = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
-  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
+  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
 export let meta = defMeta();
-try {
-  const raw = readMeta(META_KEY), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
-  if (raw) {
+let bootRecoverMsg = '';
+{
+  const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const parseMeta = (raw) => {
+    if (!raw) return null;
     const m = obj(JSON.parse(raw)), d = defMeta(), sn = obj(m.seen);
-    meta = { ...d, ...m, perma: obj(m.perma), guardians: obj(m.guardians), deeds: obj(m.deeds), deedSets: obj(m.deedSets), deedStat: obj(m.deedStat), stats: { ...d.stats, ...obj(m.stats) }, seen: { ...d.seen, ...sn, cards: obj(sn.cards), relics: obj(sn.relics), jokbo: obj(sn.jokbo), kinds: obj(sn.kinds), bosses: obj(sn.bosses), specials: obj(sn.specials) }, settings: { ...d.settings, ...obj(m.settings) }, unlocked: obj(m.unlocked) };
-    meta.wonTalismans = m.wonTalismans==null ? legacyWins() : obj(m.wonTalismans);
-    meta.talismanPrefs = obj(m.talismanPrefs);
-    meta.guardianLegacy = m.guardianLegacy == null ? previousGuardians(meta) : obj(m.guardianLegacy);
+    const out = { ...d, ...m, perma: obj(m.perma), guardians: obj(m.guardians), deeds: obj(m.deeds), deedSets: obj(m.deedSets), deedStat: obj(m.deedStat), seenNew: obj(m.seenNew), tutSeen: obj(m.tutSeen), stats: { ...d.stats, ...obj(m.stats) }, seen: { ...d.seen, ...sn, cards: obj(sn.cards), relics: obj(sn.relics), jokbo: obj(sn.jokbo), kinds: obj(sn.kinds), bosses: obj(sn.bosses), specials: obj(sn.specials) }, settings: { ...d.settings, ...obj(m.settings) }, unlocked: obj(m.unlocked) };
+    if (m.town !== undefined) out.town = obj(m.town);
+    if (m.fixedStats !== undefined) out.fixedStats = obj(m.fixedStats);
+    out.wonTalismans = m.wonTalismans==null ? legacyWins() : obj(m.wonTalismans);
+    out.talismanPrefs = obj(m.talismanPrefs);
+    out.guardianLegacy = m.guardianLegacy == null ? previousGuardians(out) : obj(m.guardianLegacy);
+    return out;
+  };
+  const raw = readMeta(META_KEY);
+  try {
+    const parsed = parseMeta(raw);
+    if (parsed) meta = parsed;
+  } catch (e) {
+    // 손상 원본 보관 후 직전 정상 백업(_bak)으로 자동 복구 시도
+    try { if (raw) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
+    try {
+      const bak = localStorage.getItem(META_BAK_KEY);
+      const recovered = parseMeta(bak);
+      if (recovered) { meta = recovered; bootRecoverMsg = '손상된 저장본을 직전 백업으로 복구했습니다.'; }
+      else bootRecoverMsg = '저장본이 손상되어 원본을 보관하고 새 기록으로 시작합니다.';
+    } catch { bootRecoverMsg = '저장본이 손상되어 새 기록으로 시작합니다.'; }
   }
-} catch (e) { /* 새 기록 */ }
+}
 // 백귀 도감이 16종에서 99명으로 바뀌었다. 옛 종 k 는 새 번호 k+1 이다. 기본값에 faces 를 넣으면 옛 기록이 옮겨지지 않는다
-if (!meta.seen.faces) { meta.seen.faces = facesFromKinds(meta.seen.kinds); const o = meta.seenNew?.ghosts; if (o) meta.seenNew.ghosts = Object.fromEntries(Object.keys(o).map((k) => [+k + 1, 1])); }
+if (!meta.seen.faces) { meta.seen.faces = facesFromKinds(meta.seen.kinds); const o = meta.seenNew?.ghosts; if (o && typeof o === 'object') meta.seenNew.ghosts = Object.fromEntries(Object.keys(o).map((k) => [+k + 1, 1])); }
 const savers = []; /** 저장할 때마다 부른다 (업적 판정이 쓴다) */
 export const onSaved = (fn) => { savers.push(fn); };
-export const saveMeta = () => { if (window.__HOLD__) return; keepWins(meta,game); try { writeMeta(META_KEY, JSON.stringify(meta)); } catch (e) { /* 저장 불가 환경 */ } for (const f of savers) f(); };
-export const saveRun = () => { meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
+let saveWarned = false;
+export const saveMeta = () => {
+  if (window.__HOLD__ || window.__DEMO_NO_SAVE__) return true;
+  keepWins(meta, game);
+  let ok = false;
+  try {
+    const payload = JSON.stringify(meta);
+    writeMeta(META_KEY, payload);
+    try { localStorage.setItem(META_BAK_KEY, payload); } catch {}
+    ok = true;
+  } catch (e) {
+    if (!saveWarned) {
+      saveWarned = true;
+      setTimeout(() => toast('저장 공간이 부족해 기록이 저장되지 않을 수 있습니다.', 4000), 0);
+    }
+  }
+  for (const f of savers) f();
+  return ok;
+};
+export const saveRun = () => { if (window.__DEMO_NO_SAVE__) return; meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
+if (bootRecoverMsg) whenReady(() => setTimeout(() => toast(bootRecoverMsg, 4500), 600));
 
 // ───────────────────────── 시스템 ─────────────────────────
 export const vfx = new Vfx($('#fx'));
@@ -96,11 +135,23 @@ export function applySettings() {
 applySettings();
 
 export function fit() {
+  // 가상 키보드가 올라온 동안(input/textarea 포커스) 뷰포트 높이 급감으로 스테이지가 극소 축소되지 않게 잠근다
+  const ae = document.activeElement;
+  if (isMobile && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
   const vv = window.visualViewport;
   const vw = vv ? vv.width : window.innerWidth;
   const vh = vv ? vv.height : window.innerHeight;
-  scale = Math.min(vw / 1280, vh / 720);
-  stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  const cs = getComputedStyle(document.documentElement);
+  const sat = parseFloat(cs.getPropertyValue('--sat')) || 0;
+  const sab = parseFloat(cs.getPropertyValue('--sab')) || 0;
+  const sal = parseFloat(cs.getPropertyValue('--sal')) || 0;
+  const sar = parseFloat(cs.getPropertyValue('--sar')) || 0;
+  const safeW = Math.max(240, vw - sal - sar);
+  const safeH = Math.max(180, vh - sat - sab);
+  scale = Math.min(safeW / 1280, safeH / 720);
+  const offX = (sal - sar) * 0.5;
+  const offY = (sat - sab) * 0.5;
+  stage.style.transform = `translate(calc(-50% + ${offX}px), calc(-50% + ${offY}px)) scale(${scale})`;
   document.documentElement.style.setProperty('--dlg-scale', String(scale));
   document.documentElement.classList.toggle('portrait-warn', isMobile && vh > vw);
 }
