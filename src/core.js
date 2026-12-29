@@ -119,7 +119,10 @@ export function flushBootRecover() {
 // ───────────────────────── 시스템 ─────────────────────────
 export const vfx = new Vfx($('#fx'));
 export const audio = new AudioSys({ muted: params.get('mute') === '1', silent: params.get('silent') === '1' });
-export let game = null; export function setGame(g) { game = g; return g; }
+export let game = null;
+const gameListeners = [];
+export const onGameChanged = (fn) => { gameListeners.push(fn); };
+export function setGame(g) { game = g; for (const fn of gameListeners) { try { fn(g); } catch {} } return g; }
 export let busy = false; export function setBusy(v) { busy = v; }
 export let scale = 1;
 let speedBoost = 1;

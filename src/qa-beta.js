@@ -1,9 +1,11 @@
 // 베타 전용 실시간 웹 QA 로그 수집기 + 상시 플로팅 피드백 버튼 & 자동 스크린샷 캡처 (r255)
 // 정식 출시 시 아래 BETA_QA 를 false 로 바꾸면 플로팅 버튼·피드백 UI가 즉시 완전히 꺼집니다.
 import { game, meta, isMobile, activeCardSkin, QA, params, toast } from './core.js';
+import { Game } from './engine.js';
+import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r259-beta';
+export const RELEASE_TAG = 'r260-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -53,6 +55,7 @@ export function snapshotState() {
   const g = game;
   return {
     release: RELEASE_TAG,
+    runId: getActiveRunId(),
     screen: currentScreen(),
     skin: activeCardSkin?.() || 'hwatu',
     round: g?.round ?? null,
@@ -83,7 +86,7 @@ function pushRing(arr, item, max) {
 }
 
 function shouldSendAuto() {
-  if (!BETA_QA || params.get('nobeta') === '1') return false;
+  if (!BETA_QA || params.get('nobeta') === '1' || params.get('replay') || window.__REPLAYING__) return false;
   if (QA && params.get('qatest') !== '1') return false;
   return true;
 }
@@ -235,7 +238,7 @@ function promoteTopLayer(btn) {
 }
 
 function installFloatingFeedback() {
-  if (!BETA_QA || params.get('nobeta') === '1') return;
+  if (!BETA_QA || params.get('nobeta') === '1' || params.get('replay')) return;
   if (document.getElementById('beta-fb-btn')) return;
 
   const btn = document.createElement('button');
@@ -311,6 +314,7 @@ function installFloatingFeedback() {
 
   async function openFeedback() {
     if (dlg.open) return;
+    flushReplay('feedback');
     const state = snapshotState();
     const errs = recentErrors.slice(-15);
     const evs = recentEvents.slice(-25);
@@ -470,6 +474,14 @@ export function initBetaQa() {
 
   window.addEventListener('online', flushQueue);
   flushQueue();
+  attachReplayRecorder(Game, {
+    endpoint: QA_ENDPOINT,
+    release: RELEASE_TAG,
+    sessionId: SESSION_ID,
+    detectPlatform,
+    viewportInfo,
+    shouldSend: shouldSendAuto,
+  });
   logQaEvent('boot', `${detectPlatform()} ${viewportInfo()}`);
   installFloatingFeedback();
 }

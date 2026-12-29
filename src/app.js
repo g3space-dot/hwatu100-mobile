@@ -124,11 +124,13 @@ function preload() {
   // 정산은 타이틀 없이 나타나므로 해당 저장은 전부 준비한 뒤 연다. ?yeomra= 데모는 QA 모드에서만 허용한다.
   const saved=meta.save&&Game.load(meta.save);
   const qParams = new URLSearchParams(location.search);
+  const replayId = qParams.get('replay');
   const rawYm = QA ? qParams.get('yeomra') : null;
   const ym = rawYm && (rawYm !== 'hidden' && rawYm !== 'hiddenbgm' || qParams.get('dev') === '1') ? rawYm : null;
-  return Promise.resolve(full||saved?.over ? all : (ym ? play : title)).then(()=>{
+  return Promise.resolve(full||saved?.over||replayId ? all : (ym ? play : title)).then(()=>{
     if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
     door.ready(()=>{
+      if (replayId) { startReplayFromUrl({ runId: replayId, rkey: qParams.get('rkey') || '', endpoint: QA_ENDPOINT }); return; }
       if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }
       if(saved?.over){setGame(saved);openResult();}else openTitle();
       flushBootRecover();
@@ -137,7 +139,8 @@ function preload() {
 }
 import { initBossBeatFx } from './battle/beatFx.js';
 import { syncYeomraEnemyTray } from './battle/yeomraCards.js';
-import { initBetaQa } from './qa-beta.js';
+import { initBetaQa, QA_ENDPOINT } from './qa-beta.js';
+import { startReplayFromUrl } from './qa-replay-player.js';
 const candle=el('div','candle-heat');
 $('#scr-battle').prepend(candle);
 initBossBeatFx();
