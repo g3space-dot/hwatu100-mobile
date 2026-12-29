@@ -453,7 +453,7 @@ export function installTactics(view) {
       (hi.sc.mult!==lo.sc.mult?(hi.sc.mult>lo.sc.mult?' · 배수 상승':' · 배수 하락'):'')+
       (hi.sc.final!==lo.sc.final?' · 끝점수 '+signed(hi.sc.final-lo.sc.final):'');
     const sameKey=rows[0].key===rows[1].key;
-    const label=i=>sameKey?(i?'오른쪽':'왼쪽'):'손패 '+rows[i].key;
+    const label=i=>(isMobile||sameKey)?(i?'오른쪽':'왼쪽'):'손패 '+rows[i].key;
     const more=d?label(d>0?0:1)+via+'　판 점수 +'+number(Math.abs(d))+'점':'두 수의 판 점수가 같습니다.';
     const money=rs[0].cash.sum-rs[1].cash.sum;
     const paid=money?label(money>0?0:1)+' 수금 +'+number(Math.abs(money))+'냥':'수금액 같음';

@@ -337,12 +337,17 @@ html.is-mobile #dlg-codex .cx-jokbo {
 }
 html.is-mobile #dlg-codex .tx-filter {
   width: 174px;
+  overflow-y: auto;
 }
 html.is-mobile #dlg-codex .tx-filter button {
   padding: 0 8px 2px;
+  min-width: 0;
 }
 html.is-mobile #dlg-codex .tx-groups {
   grid-template-columns: repeat(2, 1fr);
+}
+html.is-mobile #dlg-codex .cx-bonus .tx-groups.bx-when {
+  grid-template-columns: 1fr;
 }
 html.is-mobile #dlg-codex .tc .tn,
 html.is-mobile #dlg-codex .tc .tl,
