@@ -59,7 +59,7 @@ export function chooseCoveredBomb(cards, accept) {
   const options=cards.map(c=>`<button type="button" class="bm-pick" data-uid="${c.uid}">${face(c)}<span><b>${monthOf(c)}</b>${nameOf(c)}</span></button>`).join('');
   open('가린 패로 폭탄 시도', `<div class="bm-table"><section><p>낼 패를 고르세요. 가린 패까지 합쳐 같은 달 손패 ${game._bombable(2,1)?2:3}장과 바닥패가 있으면 폭탄이 됩니다.<br>조건이 맞지 않으면 고른 패 한 장만 나갑니다.</p></section></div>
     <div class="bm-list">${options}</div>
-    <div class="bm-foot"><button type="button" class="btn btn-dark" data-no data-first>취소<small>ESC</small></button></div>`,accept);
+    <div class="bm-foot"><button type="button" class="btn btn-dark" data-no data-first>취소<small><kbd>ESC</kbd></small></button></div>`,accept);
 }
 
 // 폭탄과 한 장 내기 모두 공개된 두 짝 중 하나를 선택한다. 가린 패의 월은 조회하지 않는다.

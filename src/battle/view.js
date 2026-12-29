@@ -12,7 +12,7 @@ import { showSouls, renderTalk } from '../ui/people.js';
 import { soul } from '../people.js';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
 import { DG_FAINT, oddsTxt, pctTxt } from './odds.js';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, toast, saveRun, art, missing, QA, params, onSkinChanged } from '../core.js';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged } from '../core.js';
 import { onPlay } from './events.js';
 import { finishScore } from './overlays.js';
 import { syncGo } from './gut.js';
@@ -1367,7 +1367,7 @@ function paintTip({uid,html,node,plain,expandable,trio,pinned}) {
   tip.hidden=false;
   if(detail){
     const title=el('div','hint-detail-title');
-    title.textContent=!expandable?'손패 풀이':pinned?'손패 풀이 · 우클릭으로 닫기':'손패 풀이 · 시프트를 떼면 닫기';
+    title.textContent=!expandable||isMobile?'손패 풀이':pinned?'손패 풀이 · 우클릭으로 닫기':'손패 풀이 · 시프트를 떼면 닫기';
     tip.prepend(title);
     // 획득 패 네 칸을 덮을 만큼 긴 경우에만 아래쪽 용어 풀이를 줄인다. 행동과 위험 문장은 남긴다.
     trimTerms(tip,()=>tip.offsetHeight>452);
@@ -1495,7 +1495,7 @@ function pairUnder(x, y) { return PK.opts ? PK.opts.findIndex((o) => { const r =
 /** 짝이 둘이면 어느 쪽을 먹을지 묻는다. 물었으면 true. 설정 `meta.settings.askPair` 가 false 면 묻지 않는다 */
 export function askPair(uid) {
   uid = +uid; if (game?.tied(uid) || (meta.settings.askPair === false && !game?.pan?.hand.some(h=>h.uid===uid&&h.wildGwang)) || lockedCard() != null || busy || !game || !game.pan || game.pan.phase !== 'play') return false; const l = pairsOf(uid), c = l && game.pan.hand.find((h) => h.uid === uid); if (!c) return false;
-  setFocus(uid); hoverCard(uid, null, true); PK.opts = l; PK.ask = true; $('#scr-battle').classList.add('choosing-pair'); PK.born = performance.now(); tipAt(uid, c.wildGwang?'<b>만능 광</b>　원하는 바닥패를 고르세요 · 같은 달 3장은 전부 획득　<kbd>엔터</kbd> 결정 <kbd>ESC</kbd> 취소':`<b>${c.month}월 ${c.name}</b> — 바닥 두 장 중 하나를 고른다 <kbd>←</kbd><kbd>→</kbd><kbd>엔터</kbd> 취소 <kbd>ESC</kbd>`); aimPair(Math.max(0, l.findIndex((o) => o.best))); audio.ui(); return true;
+  setFocus(uid); hoverCard(uid, null, true); PK.opts = l; PK.ask = true; $('#scr-battle').classList.add('choosing-pair'); PK.born = performance.now(); tipAt(uid, c.wildGwang?(isMobile?'<b>만능 광</b>　원하는 바닥패를 눌러 고르세요 · 같은 달 3장은 전부 획득':'<b>만능 광</b>　원하는 바닥패를 고르세요 · 같은 달 3장은 전부 획득　<kbd>엔터</kbd> 결정 <kbd>ESC</kbd> 취소'):(isMobile?`<b>${c.month}월 ${c.name}</b> — 먹을 바닥패를 눌러 고르세요`:`<b>${c.month}월 ${c.name}</b> — 바닥 두 장 중 하나를 고른다 <kbd>←</kbd><kbd>→</kbd><kbd>엔터</kbd> 취소 <kbd>ESC</kbd>`)); aimPair(Math.max(0, l.findIndex((o) => o.best))); audio.ui(); return true;
 }
 /** 손패를 낸다. 같은 패를 한 번 더 누르면 지금 밝은 짝으로 낸다 */
 export function tryPlay(uid) { if (PK.ask && PK.uid === uid && !busy) { if (performance.now() - PK.born > 300) takePair(PK.at); return; } if (!askPair(uid)) onPlay(uid); }

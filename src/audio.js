@@ -1104,7 +1104,7 @@ export class AudioSys {
   soulHit(n = 0) { if (!this._ok() || this._busy('soul', 18)) return; const u = Math.min(n, 99) / 99; this._wide(rnd(-0.5, 0.5), () => { this._sample('tok', { rate: (0.72 + 0.75 * u) * rnd(0.97, 1.03), g: 0.62, cut: 0.09 }); this._card(0.16, 0.004, 1.2); if (!(n & 3)) this._brass(1.5 + 0.5 * u, 0.05, { cut: 0.12 }); }); }
   /** 징 — 고! */
   gong(level = 1, duck = true) {
-    if (!this._ok()) return; const L = Math.max(0, Math.min(9, Math.round(level) || 0)), u = Math.min(1, Math.max(0, L - 1) / 6), z = Math.sqrt(this._spd()); if (duck) this.duckBgm(0.3 - 0.22 * u, 1.1 + u * 0.7); if (!this.buf.jing) { const base = 112 - L * 4; [1, 2.01, 2.74, 3.76, 5.1, 6.3].forEach((m, i) => this._tone(2.6 - i * 0.3, { f: base * m, f2: base * m * 0.985, g: 0.42 / (i + 1), at: 0.004 })); return; }
+    if (!this._ok()) return; const L = Math.max(0, Math.min(9, Math.round(level) || 0)), u = Math.min(1, Math.max(0, L - 1) / 6), z = Math.sqrt(this._spd()); if (duck) this.duckBgm(0.3 - 0.22 * u, 1.1 + u * 0.7); if (!this.buf.jing) { this._sample('daebuk', { rate: 0.74 - 0.04 * L, g: 0.85 }) || this._sample('buk', { rate: 0.72, g: 0.85 }) || this._sample('cineSlam', { rate: 0.85, g: 0.75 }); return; }
     const all = this.ctx.createGain(); all.gain.value = [0.95, 1, 0.95, 0.84, 1.06, 1.03, 1.02, 1.1, 1.15, 1.2][L]; all.connect(this.sfxGain); this._via(() => this._gong(L, u, z), all);
   }
   _gong(L, u, z) {

@@ -229,7 +229,7 @@ export const PERMA = [
   { id: 'p_purse', name: '두둑한 노잣돈', desc: '시작 냥 +2,500', max: 5, cost: [30, 60, 120, 200, 320] },
   { id: 'p_hand', name: '넓은 손바닥', desc: '손패 +1장', max: 1, cost: [400] },
   { id: 'p_steal', name: '손버릇', desc: '강탈마다 피 +3장', max: 5, cost: [40, 80, 140, 220, 340] },
-  { id: 'p_lotto', name: '복권 눈썰미', desc: '매일 복권 한 장 적중 확률 +2%p', max: 5, cost: [40, 80, 140, 220, 340] },
+  { id: 'p_lotto', name: '복권 눈썰미', desc: '행운복권 한 장 적중 확률 +2%p', max: 5, cost: [40, 80, 140, 220, 340] },
   { id: 'p_rent', name: '저승 연줄', desc: '자릿세 -5%', max: 4, cost: [60, 120, 200, 320] },
   { id: 'p_shop', name: '단골 굿당', desc: '상점 값 -5%', max: 4, cost: [60, 120, 200, 320] },
   { id: 'p_slot', name: '부적 고리', desc: '부적 칸 +1', max: 2, cost: [300, 700] },

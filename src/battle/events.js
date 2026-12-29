@@ -1017,7 +1017,7 @@ export const H = {
     if (!S.prac) renderScore(game.score()); hideOverlays(); calmDown();
     if (e.why === 'gobak') { audio.fail(); shake(true); hurtFlash(); flash(true); granny('gobak', 'angry', 3800, {}, 4); await banner('고박!', '고를 외치고 점수를 못 올렸다 — 수금 없이 판이 깨졌다', { ms: 1500 }); }
     else if (e.why === 'mustGo') { audio.fail(); granny('nagari', 'angry', 3000, {}, 3); await banner('염라의 심판', `${game.needGo ? game.needGo() : 2}고를 채우지 못해 수금이 막혔다`, { ms: 1400 }); }
-    else { granny('nagari', 'calm', 3000, {}, 3); await banner('나가리', e.next > 1 ? `아무도 나지 못했다 — 다음 판은 ${e.next === 2 ? '두' : fmt(e.next)} 배!` : e.gaepyeong > 0 ? `아무도 나지 못했다 — 개평 +${fmt(e.gaepyeong)}냥` : '아무도 나지 못했다', { ms: e.next > 1 ? 1400 : 1100 }); if (e.gaepyeong > 0) { audio.coin(); renderHud(); } }
+    else { audio.gong?.(0); granny('nagari', 'calm', 3000, {}, 3); await banner('나가리', e.next > 1 ? `아무도 나지 못했다 — 다음 판은 ${e.next === 2 ? '두' : fmt(e.next)} 배!` : e.gaepyeong > 0 ? `아무도 나지 못했다 — 개평 +${fmt(e.gaepyeong)}냥` : '아무도 나지 못했다', { ms: e.next > 1 ? 1400 : 1100 }); if (e.gaepyeong > 0) { audio.coin(); renderHud(); } }
   },
   /** 나가리 뒤의 판: 묵은 판돈이 얹혀 배수로 시작한다 */
   async _carryX(e) {

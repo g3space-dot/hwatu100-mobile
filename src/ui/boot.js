@@ -1,6 +1,6 @@
 // 첫 화면: 닫힌 창호지 문. 그림을 싣는 동안 촛불이 하나씩 켜지고, 두드리면 문이 열리며 타이틀이 나온다.
 // 브라우저는 손이 닿기 전에는 소리를 내주지 않는다. 그래서 이 문이 소리를 깨우는 일도 맡는다.
-import { $, el, meta, audio, vfx, params } from '../core.js';
+import { $, el, meta, audio, vfx, params, isMobile } from '../core.js';
 
 const root = $('#door');
 /** 검사 도구로 열면 문을 건너뛴다. 주소에 door=1 을 붙이면 검사할 때도 문부터 본다 */
@@ -39,7 +39,7 @@ export const door = {
   /** 다 실었다. 두드리면 fn 으로 다음 화면을 연다 */
   ready(fn) {
     if (skip) { fn(); return; } enter = fn; this.tick(1); state = 'wait';
-    $('#door-say').textContent = VOICE[Math.floor(Math.random() * VOICE.length)]; $('#door-key').textContent = '아무 키나 누르거나 화면을 눌러라'; root.classList.remove('load'); root.classList.add('wait');
+    $('#door-say').textContent = VOICE[Math.floor(Math.random() * VOICE.length)]; $('#door-key').textContent = isMobile ? '화면을 눌러 문을 두드려라' : '아무 키나 누르거나 화면을 눌러라'; root.classList.remove('load'); root.classList.add('wait');
   },
   /** 게임패드처럼 자판이 아닌 손길 */
   knock,

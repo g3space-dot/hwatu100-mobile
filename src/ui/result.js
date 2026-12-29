@@ -260,7 +260,7 @@ function lossStory(s) {
       : late ? `${PACED} ${key ? keyTip(key) : holdTip()}` : key ? keyTip(key) : gg > 0 ? `고를 부른 놈이라 ${gx}배로 물었다. 고 부른 놈보다 네가 먼저 나면 고박으로 잡는다.` : pib && !game.isFinal ? '피가 모자라 곱절로 물었다. 광보다 피부터 챙겨라, 그래야 져도 산다.' : lines[0]?.kind === 'pi' ? '저놈은 피로 났다. 쪽과 따닥으로 피를 뜯으면 저 점수도 깎인다.' : (go | 0) === 0 && game.round <= 1 ? '첫 판엔 같은 달 짝부터 맞추고, 점수가 나면 미련 없이 스톱해 보거라.' : raceTip();
     return { main: `${josa(n, '이', '가')} <b>${fmt(sc)}점</b>으로 먼저 났다${why}`, more: owe ? `${more}|${owe}` : more, pics: linePics(r, lines[0]), tip, face: dok || (past && w.dokbak) ? 'laugh' : 'calm' };
   }
-  return { main: s.reason, more: `${rn}까지 버텼다`, tip: '혼은 두고 가도 손버릇은 남는다. 한 판 더 치거라.', face: 'calm' };
+  return { main: s.reason || '판이 끝났다', more: `${rn}까지 버텼다`, tip: '혼은 두고 가도 손버릇은 남는다. 한 판 더 치거라.', face: 'calm' };
 }
 /** 자릿세를 못 낸 까닭. 뜯긴 냥만으로 모자란 몫이 메워지면 그 일이 까닭이다. 산 것이 없으면 물건 탓을 하지 않는다 */
 function rentTip(s, short) {

@@ -189,10 +189,19 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capt
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.unlock(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
-// 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인
+// 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)
 if (isMobile && typeof history?.pushState === 'function') {
-  let backArmed = 0;
-  try { history.replaceState({ hwatuRoot: 1 }, ''); history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+  let backArmed = 0, guardPushed = false;
+  const armBackGuard = () => {
+    if (guardPushed && history.state?.hwatuGuard === 1) return;
+    guardPushed = true;
+    try {
+      if (history.state?.hwatuRoot !== 1 && history.state?.hwatuGuard !== 1) history.replaceState({ hwatuRoot: 1 }, '');
+      if (history.state?.hwatuGuard !== 1) history.pushState({ hwatuGuard: 1 }, '');
+    } catch {}
+  };
+  armBackGuard();
+  window.addEventListener('pointerdown', armBackGuard, { once: true, capture: true });
   window.addEventListener('popstate', () => {
     const openDlg = $$('dialog[open]').pop();
     if (openDlg) {

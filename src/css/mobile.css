@@ -87,6 +87,13 @@ html.is-mobile #hand .card.lit::after {
   text-shadow: 0 1px 0 #000;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
 }
+html.is-mobile #hand .card.lit:has(.tag)::after {
+  top: -54px;
+}
+html.is-mobile #stage:is(.deciding, .collecting, .storming, .linking) #hand .card.lit::after,
+html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
+  display: none !important;
+}
 
 /* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단) */
 #btn-mob-full {
