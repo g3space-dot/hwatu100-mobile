@@ -238,7 +238,7 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   gap: 5px;
   z-index: 3;
 }
-.dst {
+#dlotto-streak .dst {
   background: rgba(16, 7, 10, 0.88);
   border: 1.5px solid #6b4c2a;
   padding: 4px 3px 5px;
@@ -247,12 +247,12 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   color: #d8c6a6;
   box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
 }
-.dst b {
+#dlotto-streak .dst b {
   display: block;
   font-size: 11px;
   color: #f2c14e;
 }
-.dst span {
+#dlotto-streak .dst span {
   display: block;
   margin-top: 2px;
   font-size: 11px;
@@ -260,21 +260,21 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   color: #fff2d4;
   white-space: nowrap;
 }
-.dst.done {
+#dlotto-streak .dst.done {
   background: rgba(42, 22, 12, 0.92);
   border-color: #c9973b;
   opacity: 0.72;
 }
-.dst.done span::after {
+#dlotto-streak .dst.done span::after {
   content: ' ✓';
   color: #8dff98;
 }
-.dst.today {
+#dlotto-streak .dst.today {
   background: linear-gradient(180deg, rgba(138, 28, 22, 0.94), rgba(66, 12, 14, 0.96));
   border-color: #ffe08a;
   box-shadow: 0 0 12px rgba(255, 200, 74, 0.7);
 }
-.dst.big b {
+#dlotto-streak .dst.big b {
   color: #ff9c7a;
 }
 
@@ -313,7 +313,7 @@ html.is-mobile #btn-dlotto-spin {
   white-space: nowrap;
   letter-spacing: -0.04em;
 }
-/* 모바일(scale ~0.54) 도감 실렌더 >= 10px 가독성 확보 (r250) */
+/* 모바일(scale ~0.54) 도감 전 9개 탭 실렌더 >= 9.7px 가독성 확보 + 0 가로 오버플로우 (r251) */
 html.is-mobile #dlg-codex .tx-grid {
   grid-template-columns: repeat(4, 1fr);
   gap: 10px 8px;
@@ -322,30 +322,87 @@ html.is-mobile #dlg-codex .cx-ghosts,
 html.is-mobile #dlg-codex .cx-bosses {
   grid-template-columns: repeat(3, 1fr);
 }
+html.is-mobile #dlg-codex .cx-sinmul {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto;
+  overflow-y: auto;
+}
+html.is-mobile #dlg-codex .cx-gods {
+  grid-template-rows: auto;
+  overflow-y: auto;
+}
 html.is-mobile #dlg-codex .cx-jokbo {
-  grid-auto-rows: minmax(86px, auto);
+  grid-auto-rows: minmax(88px, auto);
+  overflow-y: auto;
 }
 html.is-mobile #dlg-codex .tc .tn,
 html.is-mobile #dlg-codex .tc .tl,
-html.is-mobile #dlg-codex .gk p,
-html.is-mobile #dlg-codex .gk span,
-html.is-mobile #dlg-codex .bk p,
-html.is-mobile #dlg-codex .bk em,
+html.is-mobile #dlg-codex .tc .newmark,
+html.is-mobile #dlg-codex .tc .bx-sale,
+html.is-mobile #dlg-codex .bcard .bc-pi,
+html.is-mobile #dlg-codex .bx-head,
+html.is-mobile #dlg-codex .bx-head small,
+html.is-mobile #dlg-codex .bx-set,
+html.is-mobile #dlg-codex .bx-kin b,
+html.is-mobile #dlg-codex .bx-when button,
+html.is-mobile #dlg-codex .cm h4,
+html.is-mobile #dlg-codex .cm h4 small,
+html.is-mobile #dlg-codex .cs h4,
+html.is-mobile #dlg-codex .cw-note p,
+html.is-mobile #dlg-codex .cw-note em,
+html.is-mobile #dlg-codex .sm-lead,
+html.is-mobile #dlg-codex .sm-p span,
+html.is-mobile #dlg-codex .sm-t p,
+html.is-mobile #dlg-codex .cx-sinmul b,
+html.is-mobile #dlg-codex .sg-t p,
+html.is-mobile #dlg-codex .sg-t em,
+html.is-mobile #dlg-codex .sg-t span,
+html.is-mobile #dlg-codex .jt b,
 html.is-mobile #dlg-codex .jk p,
 html.is-mobile #dlg-codex .jk > em,
+html.is-mobile #dlg-codex .gk b,
+html.is-mobile #dlg-codex .gk p,
+html.is-mobile #dlg-codex .gk span,
+html.is-mobile #dlg-codex .gh em,
+html.is-mobile #dlg-codex .gh span,
+html.is-mobile #dlg-codex .bk p,
+html.is-mobile #dlg-codex .bk em,
+html.is-mobile #dlg-codex .db .dm,
+html.is-mobile #dlg-codex .dst b,
+html.is-mobile #dlg-codex .dst em,
+html.is-mobile #dlg-codex .dst p,
+html.is-mobile #dlg-codex .dst span,
+html.is-mobile #dlg-codex .dst strong,
 html.is-mobile #dlg-codex .ts-text p,
 html.is-mobile #dlg-codex .ts-tag,
 html.is-mobile #dlg-codex .ts-foot,
-html.is-mobile #dlg-codex .cw-note p,
+html.is-mobile #dlg-codex .ts-foot .dgift,
 html.is-mobile #dlg-codex .tx-filter button,
 html.is-mobile #dlg-codex .tx-filter button em,
 html.is-mobile #dlg-codex .tx-filter h4,
-html.is-mobile #dlg-codex .tx-vault {
-  font-size: 19px;
-  line-height: 1.36;
+html.is-mobile #dlg-codex .tx-vault,
+html.is-mobile #dlg-codex .tx-vault b {
+  font-size: 18px;
+  line-height: 1.32;
 }
 html.is-mobile #dlg-codex #codex-tabs button {
-  font-size: 17px;
+  font-size: 18px;
+}
+html.is-mobile #shop-tip {
+  pointer-events: auto;
+}
+html.is-mobile #shop-tip .tt-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 5px 12px;
+  border: 1.5px solid #a87e49;
+  background: rgba(42, 18, 12, 0.94);
+  color: #ffe59e;
+  font-size: 15px;
+  font-weight: 900;
+  cursor: pointer;
 }
 /* 모바일 굿당 상품 1탭 미리보기 → 2탭 구매 배지 (r250) */
 html.is-mobile #shop-grid .item.mob-pick {

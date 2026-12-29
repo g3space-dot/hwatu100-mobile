@@ -1,5 +1,5 @@
 // 판세 보기. 손패와 공개된 바닥패, 이미 계산된 확률만 읽는다.
-import { $, mount, game, meta, busy, audio, fmt } from '../core.js';
+import { $, mount, game, meta, busy, audio, fmt, isMobile } from '../core.js';
 import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js';
 import { cardDef } from '../data/cards.js';
 import { covered, movesFor, measure } from '../battle/compare.js';
@@ -43,7 +43,7 @@ export function installTactics(view) {
       const seat=pick.who.i+1;
       const alt=d&&d.i!==pick.who.i;
       const target=!view.narrow()&&view.motive(pick.who,pick.c).match(/오광|사광|삼광|고도리|청단|초단|홍단/);
-      const prefix=(alt?'대신':'손패')+' ['+pick.keys[0]+'] → '+seat+'번 ';
+      const prefix=isMobile?(alt?'대신':'추천')+' → '+seat+'번 ':(alt?'대신':'손패')+' ['+pick.keys[0]+'] → '+seat+'번 ';
       next.textContent=prefix+(target?target[0]+' ':'')+'견제';
       next.classList.toggle('other',!!alt);
       if(target&&next.clientWidth&&next.scrollWidth>next.clientWidth+1)next.textContent=prefix+'견제';

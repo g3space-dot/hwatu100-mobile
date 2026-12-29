@@ -438,18 +438,6 @@ export class AudioSys {
   _alone(build, to = this.gutGain) {
     const t = this.ctx.currentTime + 0.03; for (const x of this.on) try { x.stop(t); } catch (e) { /* 이미 끝난 소리 */ } this.on.clear(); const v = this.vip; this.vip = true; try { this._via(build, to); } finally { this.vip = v; }
   }
-  _noise(dur, { type = 'bandpass', f = 1200, q = 1, g = 0.6, f2 = null, at = 0.002, when = 0 } = {}) {
-    if (this._full()) return;
-    const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
-    const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur); fl.Q.value = q;
-    const a = c.createGain(); this._env(a, t, at, g, dur); s.connect(fl); fl.connect(a); a.connect(this.dst || this.sfxGain); s.start(t, Math.random()); s.stop(t + dur + 0.05); this._end(s, t);
-  }
-  _tone(dur, { f = 220, f2 = null, type = 'sine', g = 0.5, at = 0.003, when = 0, lp = 0 } = {}) {
-    if (this._full()) return;
-    const c = this.ctx, t = this._t() + when; const o = c.createOscillator(); if (type === 'string') o.setPeriodicWave(this.string); else o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-    const a = c.createGain(); this._env(a, t, at, g, dur); let src = o; if (lp) { const fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = lp; o.connect(fl); src = fl; }
-    src.connect(a); a.connect(this.dst || this.sfxGain); o.start(t); o.stop(t + dur + 0.05); this._end(o, t);
-  }
   /** 가야금처럼 뜯는 음: 합성 뿅뿅음 대신 실제 녹음된 가야금(gaya/gayahi) 샘플을 우선 사용한다 */
   _pluck(f, { g = 0.4, dur = 0.4, when = 0 } = {}) {
     if (this._full()) return;
@@ -684,8 +672,8 @@ export class AudioSys {
   reelTick(left) {
     if (!this._ok()) return;
     const end = left === 0, slow = left < 4;
-    this._sample('tok', { rate: (end ? 0.62 : slow ? 0.96 : 1.32) * rnd(0.96, 1.04), g: end ? 0.82 : slow ? 0.52 : 0.34, cut: end ? 0.14 : 0.06 });
-    if (end) { this._sample('cineWoodClick', { rate: 0.78, g: 0.46, cut: 0.14 }); this._sample('buk', { rate: 0.85, g: 0.36, cut: 0.18 }); }
+    this._sample('tok', { off: 0.026, rate: (end ? 0.68 : slow ? 0.98 : 1.28) * rnd(0.96, 1.04), g: end ? 0.9 : slow ? 0.72 : 0.6, cut: end ? 0.16 : 0.14 });
+    if (end) { this._sample('cineWoodClick', { rate: 0.78, g: 0.52, cut: 0.14 }); this._sample('buk', { rate: 0.85, g: 0.36, cut: 0.18 }); }
   }
   xmult(k = 0, big = false) {
     if (!this._ok()) return; if (this._running()) { this._via(() => { this._sample('buk', { rate: 0.95, g: 0.5, cut: 0.3 }); this._sample('kkwaeng', { rate: 0.7, g: 0.12, cut: 0.25, lp: 4200 }); }, this.linkOut); return; } const n = this._step(k), f = ladder(n), w = n / LADDER_TOP, up = Math.pow(2, n / 14), p = big ? 1 : 0.55 + 0.35 * Math.min(1, n / 10); this.duckBgm(0.4 - 0.2 * p, 0.25 + 0.4 * p);
@@ -745,7 +733,7 @@ export class AudioSys {
   /** 순위 상승 (빠른 뿅뿅음 제거 → 바람 + 장구 + 맑은 징) */
   rankUp() {
     if (!this._ok()) return;
-    this._sample('cineWhoosh', { rate: 1.38, g: 0.32, cut: 0.22, hp: 300 });
+    this._sample('cineWhoosh', { off: 0.85, rate: 1.32, g: 0.55, at: 0.02, cut: 0.28, hp: 260 });
     this._sample('janggu', { rate: 1.08, g: 0.52, when: 0.08 });
     this._sample('jing', { rate: 1.18, g: 0.34, when: 0.12, cut: 0.9, lp: 3400 });
     this._gaya(392, { g: 0.36, dur: 0.52, when: 0.12 });
@@ -801,7 +789,7 @@ export class AudioSys {
   }
   yeomraSkyFall() {
     if (!this._ok()) return;
-    this._sample('cineWhoosh', { rate: 1.15, g: 1.15, cut: 0.85 });
+    this._sample('cineWhoosh', { off: 0.72, rate: 1.08, g: 1.05, at: 0.03, cut: 0.95 });
   }
   yeomraQuake(dur = 2.0) {
     if (!this._ok()) return;

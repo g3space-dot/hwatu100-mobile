@@ -1311,7 +1311,7 @@ function briefHint(html,trio,uid){
     if (key && q?.c && !q.unknown) {
       const danger = html.match(/뻑 위험 [^< ·]+|뻑이 난다!|뻑 걱정은 없다|호리병<\/b>이 뻑을 막는다/)?.[0];
       const cue = trio ? '폭탄 · 연계 맨 나중' : PK.opts ? '바닥에서 짝 선택' : danger?.startsWith('호리병') ? '뻑 방어' : danger || q.c.name;
-      return '<b>['+key+'] 단축키</b>　＋ 족보 '+fmt(askNeed())+'점 도달 예상 · '+cue;
+      return (isMobile ? '<b>족보 ' : '<b>['+key+'] 단축키</b>　＋ 족보 ')+fmt(askNeed())+'점 도달 예상'+(isMobile ? '</b>' : '')+' · '+cue;
     }
   }
   const card=game.pan.hand.find(c=>c.uid===uid), b=card&&!card.faceless&&BONUS_BY_ID[card.id];
@@ -1429,7 +1429,7 @@ export function hoverCard(uid, node, quiet = false) {
     for(const id of pv.handUids) $(`#hand .card[data-uid="${id}"]`)?.classList.add('bomb-group');
   }
   if (meta.settings.hint) { const keyNode = cardEl(uid), key = keyNode?.querySelector('.no')?.textContent;
-    const mark = keyNode?.classList.contains('go-point') && key ? '<b class="up">[' + key + '] 단축키 · ＋ 족보 충족 예상</b>　' : '';
+    const mark = keyNode?.classList.contains('go-point') && key ? (isMobile ? '<b class="up">＋ 족보 충족 예상</b>　' : '<b class="up">[' + key + '] 단축키 · ＋ 족보 충족 예상</b>　') : '';
     const w = bestWhy(uid), h0 = mark + jokboHint(uid, tk), h = !w ? h0 : /<\/span>$/.test(h0) ? `${h0.slice(0, -7)} · ${w}</span>` : `${h0}<span class="hint-2">${w}</span>`, two = /<\/span>$/.test(h); tipAt(uid, !PK.opts ? h : `${two ? h.slice(0, -7) + ' · ' : h + '<span class="hint-2">'}<u>짝이 둘, 바닥패를 눌러 고른다</u></span>`, node, pv.handUids?.length===3 && !covered(game.pan)); if (quiet && game.pan.chain > 0) tip.animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], { duration: 500 / spd() }); /* 연쇄 중에 저절로 뜨는 쪽지는 방금 놓인 보너스를 가리지 않게 늦게 온다 */ showPreview(previewPlay(uid, tk)); }
   if (!quiet) audio.hover();
 }

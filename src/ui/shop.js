@@ -824,7 +824,7 @@ function shopJournal(tryFirst){
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
 function leaveShop() { clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
-$('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item')) { clearTouchPick(); hideTip(); } });
+$('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
 export function openShop() {
   openedAt = lastSpace = performance.now(); calm = false; closeGrow(); more = false; clearTouchPick(); if (game.pan?.cap && !lotto()) played = { g: game, pan: game.pan };
@@ -908,7 +908,7 @@ function placeText(it, inf) {
   return add||mul ? '왼쪽 칸부터 계산 · <b>배수 +</b> 뒤에 <b>배수 x</b>를 두면 더한 값도 곱한다.' : '';
 }
 let more = false; // 탭으로 펼쳤는가. 굿당에 들어설 때마다 접힌다
-const moreKey = () => `<div class="tt-more"><kbd>탭</kbd>${more ? '접기' : '자세히'}</div>`;
+const moreKey = () => isMobile ? `<button type="button" class="tt-more">${more ? '접기 ▲' : '자세히 보기 ▼'}</button>` : `<div class="tt-more"><kbd>탭</kbd>${more ? '접기' : '자세히'}</div>`;
 function itemTip(node, i) {
   const it = game.shop.items[i]; if (!it || it.sold) return; const inf = itemInfo(it), mates = kin(it), a = afterBuy(it), full = isT(it) && held().length >= slots() && it.id !== 'soulbond';
   const trade=exchangeNote(it,i);
@@ -928,6 +928,14 @@ function itemTip(node, i) {
 
     + (full ? '<div class="tp-full">새 부적 → 바꿀 부적 → 팔고 산다</div>' : '')
     + (trade ? '<div class="tp-money '+(trade.can?'bok-info':'bad')+'">'+trade.funds+trade.hint+(trade.can&&loss?'<br>'+loss:'')+'</div>' : bok(it) ? (balance(it)<due(it)?`<div class="tp-money bad">${shortFunds(it)}</div>`:`<div class="tp-money bok-info">사고 나면 <b>${fmt(balance(it)-due(it))}복전</b>${riskText}</div>`) : balance(it) < due(it) ? `<div class="tp-money bad">${fmt(it.price - game.nyang)}냥이 모자라 못 산다</div>` : `<div class="tp-money">${compare}</div>`) + (extra ? moreKey() : ''), true);
+  if (isMobile) {
+    $('#shop-tip .tt-more')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      more = !more;
+      audio.ui();
+      itemTip(node, i);
+    });
+  }
   const pal = isT(it) && game.fuseHint?.(it.id); if (pal) for (const t of held()) if (t.id === pal.with) $(`#shop-mine [data-uid="${t.uid}"]`)?.classList.add('kinlit');
   const lk = isT(it) ? new Set(linksOf(it.id).map((l) => l.id)) : new Set(); for (const t of held()) if (mates.includes(t) || lk.has(t.id)) $(`#shop-mine [data-uid="${t.uid}"]`)?.classList.add('kinlit');
 }
