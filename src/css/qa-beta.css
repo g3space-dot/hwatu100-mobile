@@ -9,7 +9,7 @@
   padding: 7px 13px;
   border: 1.5px solid #f2c14e;
   border-radius: 999px;
-  background: rgba(20, 7, 11, 0.88);
+  background: rgba(20, 7, 11, 0.94);
   color: #ffe9a8;
   font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 13px;
@@ -22,9 +22,7 @@
   cursor: pointer;
   user-select: none;
   touch-action: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(242, 193, 78, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.82), 0 0 0 1px rgba(242, 193, 78, 0.28);
   transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
 }
 #beta-fb-btn:hover {
@@ -67,8 +65,7 @@
   z-index: 2147483645;
 }
 #beta-fb-dlg::backdrop {
-  background: rgba(4, 2, 6, 0.76);
-  backdrop-filter: blur(3px);
+  background: rgba(4, 2, 6, 0.84);
 }
 .bfb-head {
   display: flex;

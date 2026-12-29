@@ -39,7 +39,7 @@ const META_BAK_KEY = 'hwatu100_meta_v1_bak';
 /** 윈도우에서 '동작 줄이기'를 켠 사람은 번쩍임을 줄인 채로 시작한다 */
 const calmOS = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
-  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
+  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, lowSpec: false, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
 export let meta = defMeta();
 let bootRecoverMsg = '';
 {
@@ -141,6 +141,44 @@ export function setCardSkin(skin) {
 export function cardBackUrl() { return cardBackPath(activeCardSkin()); }
 const skinListeners = [];
 export const onSkinChanged = (fn) => { skinListeners.push(fn); };
+const lowSpecListeners = [];
+export const onLowSpecChanged = (fn) => { lowSpecListeners.push(fn); };
+const LOWSPEC_DISMISS_KEY = 'hwatu100_lowspec_dismiss';
+/** 프레임 저하 지속 감지 시 비차단 저사양 모드 자동 제안 바 (r259) */
+export function suggestLowSpec(fps = 0, { force = false } = {}) {
+  if (!force) {
+    if (meta.settings.lowSpec || QA || window.__HOLD__) return false;
+    try { if (sessionStorage.getItem(LOWSPEC_DISMISS_KEY) === '1') return false; } catch {}
+    const door = $('#door');
+    if (door && !door.hidden && door.classList.contains('load')) return false;
+  }
+  if ($('#lowspec-bar')) return true;
+  const bar = el('div', 'lowspec-bar',
+    `<span class="ls-msg">화면이 버벅이나요? <b>저사양 모드</b>를 켜면 훨씬 부드러워집니다.</span>` +
+    `<span class="ls-btns">` +
+      `<button type="button" id="btn-lowspec-on" class="btn btn-gold">저사양 모드 켜기</button>` +
+      `<button type="button" id="btn-lowspec-no" class="btn btn-iron">괜찮음</button>` +
+    `</span>`
+  );
+  bar.id = 'lowspec-bar';
+  bar.dataset.fps = String(Math.round(fps || 0));
+  stage.appendChild(bar);
+  $('#btn-lowspec-on', bar)?.addEventListener('click', () => {
+    meta.settings.lowSpec = true;
+    applySettings();
+    saveMeta();
+    audio.ui?.();
+    bar.remove();
+    toast('저사양 모드를 켰습니다 (설정에서 언제든 변경 가능)', 2600);
+  });
+  $('#btn-lowspec-no', bar)?.addEventListener('click', () => {
+    try { sessionStorage.setItem(LOWSPEC_DISMISS_KEY, '1'); } catch {}
+    audio.ui?.();
+    bar.remove();
+  });
+  return true;
+}
+vfx.onLowFps = (fps) => suggestLowSpec(fps);
 /** 설정값을 실제 장치에 반영한다. 설정 화면이 값을 바꾼 뒤 부른다 */
 export function applySettings() {
   const s = meta.settings;
@@ -151,7 +189,12 @@ export function applySettings() {
   const backHref = new URL(backPath, document.baseURI).href;
   document.documentElement.style.setProperty('--card-back', `url("${backHref}")`);
   vfx.setPiBack?.(backPath);
-  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash; stage.classList.toggle('big-text', !!s.bigText);
+  const low = !!s.lowSpec;
+  document.documentElement.classList.toggle('low-spec', low);
+  vfx.setLowSpec?.(low, isMobile);
+  if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText);
+  for (const fn of lowSpecListeners) fn(low);
   for (const fn of skinListeners) fn(skin);
 }
 applySettings();

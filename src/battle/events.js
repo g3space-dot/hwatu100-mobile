@@ -62,7 +62,7 @@ function cast(b,rule,targets) {
 }
 /** 충격점 주변 바닥패를 방사형으로 미세하게 들썩이게 한다 (폭탄·쪽·따닥·보스 공격 손맛) */
 function floorRipple(origin, power = 1) {
-  if (!meta.settings.shake || !origin || window.__HOLD__) return;
+  if (!meta.settings.shake || meta.settings.lowSpec || !origin || window.__HOLD__) return;
   const k = spd();
   for (const elCard of $$('#floor .card')) {
     const r = lrect(elCard); if (!r.w) continue;

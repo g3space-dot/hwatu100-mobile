@@ -427,7 +427,8 @@ export function openHelp(k = 0, only = false) { queueMicrotask(fitHelp); // only
 
 // ───────────────────────── 설정 ─────────────────────────
 const PAIR = [[true, '물어보기'], [false, '자동']]; // 같은 달 바닥패가 둘일 때. false 만 자동이다 (meta.settings.askPair, 읽는 곳은 battle/view.js)
-const TOG = [['shake', '화면 흔들림'], ['flash', '번쩍임'], ['hint', '짝 맞추기 힌트'], ['monthTags', '달 이름표'], ['bigText', '글자 크게'], ['rumble', '패드 진동']];
+const TOG = [['shake', '화면 흔들림'], ['flash', '번쩍임'], ['hint', '짝 맞추기 힌트'], ['monthTags', '달 이름표'], ['bigText', '글자 크게'], ['rumble', '패드 진동'], ['lowSpec', '저사양 모드']];
+const DEF_FALSE = new Set(['bigText', 'lowSpec']);
 // 전체 화면: 게임이 켠 것과 브라우저가 켠 것(F11)을 함께 본다. F11 로 켠 것은 F11 로만 끌 수 있다
 const wide = window.matchMedia('(display-mode: fullscreen)'), fullOn = () => isFull() || wide.matches;
 function drawSettings() {
@@ -436,12 +437,12 @@ function drawSettings() {
   const curSkin = activeCardSkin();
   for (const b of $$('#set-skin button')) { const on = b.dataset.v === curSkin; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
   for (const b of $$('#set-pair button')) { const on = b.dataset.v === String(s.askPair !== false); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
-  for (const b of $$('#set-tog button')) { const on = b.dataset.k === 'full' ? fullOn() : s[b.dataset.k] !== false && !!(s[b.dataset.k] ?? true); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('em', b).textContent = on ? '켬' : '끔'; }
+  for (const b of $$('#set-tog button')) { const k = b.dataset.k, on = k === 'full' ? fullOn() : !!(s[k] ?? !DEF_FALSE.has(k)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('em', b).textContent = on ? '켬' : '끔'; }
 }
 const changed = () => { applySettings(); saveMeta(); drawSettings(); if (game && game.pan && !$('#scr-battle').hidden) markHints(); };
 for (const sk of CARD_SKINS) { const b = el('button', '', sk.name); b.dataset.v = sk.id; b.addEventListener('click', () => { setCardSkin(sk.id); changed(); audio.ui(); }); $('#set-skin').appendChild(b); }
 for (const [v, name] of PAIR) { const b = el('button', '', name); b.dataset.v = v; b.addEventListener('click', () => { meta.settings.askPair = v; changed(); audio.ui(); }); $('#set-pair').appendChild(b); }
-for (const [k, name] of TOG) { const b = el('button', '', `<span>${name}</span><em></em>`); b.dataset.k = k; b.id = 'set-' + k; b.addEventListener('click', () => { meta.settings[k] = (meta.settings[k] ?? true) === false; changed(); audio.ui(); }); $('#set-tog').appendChild(b); }
+for (const [k, name] of TOG) { const b = el('button', '', `<span>${name}</span><em></em>`); b.dataset.k = k; b.id = 'set-' + k; b.addEventListener('click', () => { meta.settings[k] = !(meta.settings[k] ?? !DEF_FALSE.has(k)); changed(); audio.ui(); }); $('#set-tog').appendChild(b); }
 { const b = el('button', '', '<span>전체 화면</span><em></em>'); b.dataset.k = 'full'; b.id = 'set-full'; $('#set-tog').prepend(b);
   b.addEventListener('click', () => { if (wide.matches && !isFull()) { audio.deny(); $('em', b).textContent = 'F11로 끈다'; return; } audio.ui(); toggleFull(); });
   document.addEventListener('fullscreenchange', drawSettings); wide.addEventListener('change', drawSettings); }

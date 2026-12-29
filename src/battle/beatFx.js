@@ -3,7 +3,7 @@
 // - 진 염라대왕(V11): 지옥 심홍·업화 (초반 미궁 정적엔 잔불 → 드롭 폭발 시 전면 점화)
 // - 히든 보스(V8 메탈): 번개 보라·크림슨 록 플레임
 
-import { $, audio, game, vfx } from '../core.js';
+import { $, audio, game, vfx, meta, isMobile, onLowSpecChanged } from '../core.js';
 
 const W = 1280, H = 720;
 const FLAME_SRC = 'assets/fx/flame.png';
@@ -57,7 +57,7 @@ const CORNER_FLAMES = [
   { x: W - 210, y: H + 26, w: 86, h: 82, ph: 0.9, ang: -0.03, big: 0.62 },
 ];
 
-let cv = null, ctx = null, raf = 0, running = false;
+let cv = null, ctx = null, raf = 0, running = false, lastDraw = 0;
 let smoothBass = 0, smoothKick = 0, activeAlpha = 0, t = 0;
 let flameSheet = null;
 const flameSheets = {};
@@ -188,7 +188,7 @@ function drawEdgeFlames(c, pal, palKey, intensity, kick, calm) {
 }
 
 function scheduleTick() {
-  if (raf || !running) return;
+  if (raf || !running || meta.settings.lowSpec) return;
   const battle = $('#scr-battle');
   if (document.hidden || !battle || battle.hidden) return;
   raf = requestAnimationFrame(tick);
@@ -198,7 +198,19 @@ function tick(now) {
   raf = 0;
   if (!cv || !ctx) return;
   const battle = $('#scr-battle');
+  if (meta.settings.lowSpec) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    cv.dataset.on = '0';
+    battle?.style.setProperty('--boss-beat', '0');
+    return;
+  }
   const visible = battle && !battle.hidden && !document.hidden;
+  if (isMobile && visible && now - lastDraw < 32) {
+    raf = requestAnimationFrame(tick);
+    return;
+  }
+  lastDraw = now;
   const e = audio.beatEnergy ? audio.beatEnergy() : { bass: 0, mid: 0, high: 0, kick: 0, key: null };
   const isBossTrack = BOSS_KEYS.has(e.key);
   const isBossBattle = visible && (isBossTrack || !!(game && (game.isFinal || game.yeomraP2 || game.trueYeomraP2)));
@@ -208,7 +220,8 @@ function tick(now) {
 
   if (activeAlpha < 0.01) {
     if (cv.dataset.on === '1') {
-      ctx.clearRect(0, 0, W, H);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
       cv.dataset.on = '0';
       battle?.style.setProperty('--boss-beat', '0');
     }
@@ -242,8 +255,11 @@ function tick(now) {
 
   battle?.style.setProperty('--boss-beat', (smoothKick * 0.7 + smoothBass * 0.3).toFixed(3));
 
-  ctx.clearRect(0, 0, W, H);
+  const sc = cv.width / W;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height);
   ctx.save();
+  ctx.setTransform(sc, 0, 0, sc, 0, 0);
   ctx.globalAlpha = activeAlpha;
   drawEdgeFlames(ctx, pal, palKey, smoothBass, smoothKick, calm);
 
@@ -274,12 +290,24 @@ export function initBossBeatFx() {
   loadFlameSheet();
   cv = document.createElement('canvas');
   cv.id = 'boss-beat-fx';
-  cv.width = W;
-  cv.height = H;
+  cv.width = isMobile ? W / 2 : W;
+  cv.height = isMobile ? H / 2 : H;
+  cv.style.cssText = 'width:100%;height:100%;';
   cv.setAttribute('aria-hidden', 'true');
   battle.appendChild(cv);
   ctx = cv.getContext('2d');
   running = true;
+  onLowSpecChanged((low) => {
+    if (low) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      cv.dataset.on = '0';
+      battle.style.setProperty('--boss-beat', '0');
+    } else {
+      scheduleTick();
+    }
+  });
   new MutationObserver(() => {
     if (!battle.hidden) scheduleTick();
   }).observe(battle, { attributes: true, attributeFilter: ['hidden'] });

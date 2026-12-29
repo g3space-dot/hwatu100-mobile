@@ -45,6 +45,16 @@ export class Vfx {
   rite(kind, at, opts={}) { enqueue(this,kind,at,opts); }
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this._rs = 1; this.lowSpec = false; this._mobile = false;
+    this._rafFrames = 0; this._lowSec = 0; this._lowNotified = false; this._drawAcc = 0;
+    this.onLowFps = null;
+    const rawSetTransform = this.ctx.setTransform.bind(this.ctx);
+    this._rawSetTransform = rawSetTransform;
+    this.ctx.setTransform = (a, b, c, d, e, f) => {
+      if (typeof a === 'object' && a) return rawSetTransform(a);
+      const s = this._rs;
+      return rawSetTransform(a * s, b * s, c * s, d * s, e * s, f * s);
+    };
     this.items = []; this.parts = []; this.embers = []; this.flames = []; this.zones = new Map(); this.shields = new Map(); this._boss = null; this.chain = new ChainFx(this, CELL);
     this.list = {}; this._amb = null; this._ambOn = 0; this._ash = []; this._chillT = 0; this.loaded = null;
     this.fps = 60; this.minFps = 60; this.speed = 1; this.emberRate = 0; this.quality = 1;
@@ -53,7 +63,7 @@ export class Vfx {
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     this.img = {}; this.tex = null; this.heatTex = null; this._piSrc = SRC.pi;
     this._load();
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this._drop(); this._last = this._fpsT = performance.now(); this._frames = 0; });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this._drop(); this._last = this._fpsT = performance.now(); this._frames = 0; this._rafFrames = 0; this._lowSec = 0; });
     this._loop = this._loop.bind(this);
     requestAnimationFrame(this._loop);
   }
@@ -139,7 +149,23 @@ export class Vfx {
   }
 
   // ───────────── 바깥에서 부르는 것 ─────────────
-  clear() { this._boss?.('clear'); this.shields.clear(); this._drop(); this._heat = this._heatTo = this._fire = this._fireTo = 0; this.ctx.setTransform(1, 0, 0, 1, 0, 0); this.ctx.clearRect(0, 0, this.cv.width, this.cv.height); }
+  setResScale(s) {
+    const ns = clamp(+s || 1, 0.45, 1);
+    const w = Math.round(1280 * ns), h = Math.round(720 * ns);
+    if (Math.abs(ns - this._rs) < 0.005 && this.cv.width === w && this.cv.height === h) return;
+    this._rs = ns;
+    this.cv.width = w;
+    this.cv.height = h;
+  }
+  setLowSpec(low, mobile = false) {
+    this.lowSpec = !!low;
+    this._mobile = !!mobile;
+    this.setResScale(this.lowSpec ? 0.55 : this._mobile ? 0.75 : 1);
+    this.quality = this.lowSpec ? 0.35 : this._mobile ? 0.65 : 1;
+    this._lowSec = 0;
+    if (this.lowSpec) { this.embers.length = 0; this._ash.length = 0; }
+  }
+  clear() { this._boss?.('clear'); this.shields.clear(); this._drop(); this._heat = this._heatTo = this._fire = this._fireTo = 0; this._rawSetTransform(1, 0, 0, 1, 0, 0); this.ctx.clearRect(0, 0, this.cv.width, this.cv.height); this.ctx.setTransform(1, 0, 0, 1, 0, 0); }
   _drop() { this.rites.length=0; this.items.length = 0; this.parts.length = 0; this.flames.length = 0; this.embers.length = 0; this._ash.length = 0; this.chain.drop(); this.zones.clear(); }
   /** 지금 살아 있는 물체 수 (검사용) */
   count() { return this.rites.length + this.items.length + this.parts.length + this.flames.length + this.embers.length + this.chain.count(); }
@@ -271,19 +297,46 @@ export class Vfx {
   // ───────────── 그리기 ─────────────
   _loop(now) {
     requestAnimationFrame(this._loop);
-    const gap = now - this._last; this._last = now; this._frames++;
-    if (now - this._fpsT >= 1000) { if (now - this._fpsT < 1500) { this.fps = Math.round((this._frames * 1000) / (now - this._fpsT)); if (this.fps < this.minFps) this.minFps = this.fps; } this._frames = 0; this._fpsT = now; }
+    const gap = now - this._last; this._last = now; this._frames++; this._rafFrames++;
+    if (now - this._fpsT >= 1000) {
+      if (now - this._fpsT < 1500) {
+        this.fps = Math.round((this._rafFrames * 1000) / (now - this._fpsT));
+        if (this.fps < this.minFps) this.minFps = this.fps;
+        if (!document.hidden && !this.lowSpec && !this._lowNotified && !window.__HOLD__ && this.fps > 0 && this.fps < 36) {
+          this._lowSec++;
+          if (this._lowSec >= 3) {
+            const shown = this.onLowFps?.(this.fps);
+            if (shown !== false) this._lowNotified = true;
+            this._lowSec = 0;
+          }
+        } else {
+          this._lowSec = 0;
+        }
+      }
+      this._frames = 0; this._rafFrames = 0; this._fpsT = now;
+    }
     // 느린 컴퓨터에서는 불티부터 줄인다
-    if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, 1); }
-    this._draw(clamp(gap, 0, 120)); // 초당 8장까지는 제 시각에 닿는다. 그보다 길게 멎었던 뒤에는 건너뛰지 않고 이어 간다
+    const maxQ = this.lowSpec ? 0.4 : this._mobile ? 0.72 : 1;
+    if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, maxQ); }
+    const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._heat > 0.02);
+    const minInterval = this.lowSpec ? (active ? 32 : 80) : this._mobile ? (active ? 0 : 42) : 0;
+    this._drawAcc += clamp(gap, 0, 120);
+    if (minInterval > 0 && this._drawAcc < minInterval) return;
+    const stepDt = clamp(this._drawAcc, 0, 120);
+    this._drawAcc = 0;
+    this._draw(stepDt); // 초당 8장까지는 제 시각에 닿는다. 그보다 길게 멎었던 뒤에는 건너뛰지 않고 이어 간다
   }
 
   _draw(dtRaw) {
     const c = this.ctx, dt = dtRaw * this.speed, T = this.tex; this._clock += dtRaw;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, this.cv.width, this.cv.height);
+    this._rawSetTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, this.cv.width, this.cv.height);
+    c.setTransform(1, 0, 0, 1, 0, 0);
     if (!T) return;
     c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
-    this._drawAmbient(c, T, dtRaw); this._drawHeat(c, dtRaw); this._drawEmbers(c, T, dtRaw); this._drawFire(c, T, dtRaw); this._drawFlames(c, dt);
+    if (!this.lowSpec) this._drawAmbient(c, T, dtRaw);
+    this._drawHeat(c, dtRaw);
+    if (!this.lowSpec) this._drawEmbers(c, T, dtRaw);
+    this._drawFire(c, T, dtRaw); this._drawFlames(c, dt);
     this._drawStreams(c, T, dt); this.chain.draw(c, T, dt); this._drawPuffs(c, T, dt); this._drawParts(c, T, dt); drawRites(this,c,dt); this._drawZones(c, T, dt); this._drawShields(c);
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   }
