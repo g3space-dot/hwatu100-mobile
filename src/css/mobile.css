@@ -335,14 +335,24 @@ html.is-mobile #dlg-codex .cx-jokbo {
   grid-auto-rows: minmax(88px, auto);
   overflow-y: auto;
 }
+html.is-mobile #dlg-codex .tx-filter {
+  width: 174px;
+}
+html.is-mobile #dlg-codex .tx-filter button {
+  padding: 0 8px 2px;
+}
+html.is-mobile #dlg-codex .tx-groups {
+  grid-template-columns: repeat(2, 1fr);
+}
 html.is-mobile #dlg-codex .tc .tn,
 html.is-mobile #dlg-codex .tc .tl,
-html.is-mobile #dlg-codex .tc .newmark,
+html.is-mobile #dlg-codex .newmark,
 html.is-mobile #dlg-codex .tc .bx-sale,
 html.is-mobile #dlg-codex .bcard .bc-pi,
 html.is-mobile #dlg-codex .bx-head,
 html.is-mobile #dlg-codex .bx-head small,
 html.is-mobile #dlg-codex .bx-set,
+html.is-mobile #dlg-codex .bx-set small,
 html.is-mobile #dlg-codex .bx-kin b,
 html.is-mobile #dlg-codex .bx-when button,
 html.is-mobile #dlg-codex .cm h4,
@@ -385,7 +395,18 @@ html.is-mobile #dlg-codex .tx-vault b {
   font-size: 18px;
   line-height: 1.32;
 }
+html.is-mobile #dlg-codex #codex-tabs {
+  gap: 3px;
+  max-width: calc(100% - 132px);
+  overflow-x: auto;
+  flex-wrap: nowrap;
+}
 html.is-mobile #dlg-codex #codex-tabs button {
+  font-size: 18px;
+  padding: 6px 10px 8px;
+  flex: none;
+}
+html.is-mobile #dlg-codex #codex-tabs button b {
   font-size: 18px;
 }
 html.is-mobile #shop-tip {

@@ -178,7 +178,7 @@ export function installTactics(view) {
     <img src="${safe(view.art(c))}" alt="">
     <span><b>${who.i+1}번 ${safe(who.name)}　${who.score}점</b>
       <em>${c.month}월 ${kind(c)} · ${safe(view.motive(who,c))}</em>
-      <small>견제할 손패 ${safe(keys.slice(0,3).map(k=>'['+k+']').join(' · '))}${keys.length>3?' 외 '+(keys.length-3)+'장':''}</small></span>
+      <small>${isMobile ? `견제할 손패 ${keys.length}장 · 눌러서 표시` : `견제할 손패 ${safe(keys.slice(0,3).map(k=>'['+k+']').join(' · '))}${keys.length>3?' 외 '+(keys.length-3)+'장':''}`}</small></span>
     <i>›</i></button>`;
   const hands=$('#tac-hands'),voices=$('#tac-voices'),note=$('#tac-note'),original=note.textContent;
   let picks=[],pan,leading=[];
@@ -421,7 +421,7 @@ export function installTactics(view) {
     const field=row.targets.length===1?'바닥 '+row.targets[0].month+'월 '+kind(row.targets[0]):styleOf(row);
     return `<article class="duel-side" data-side="${side}">
       <div class="duel-nav"><button type="button" data-turn="-1" aria-label="${tag} 이전 수">◀</button>
-       <h3>손패 [${safe(row.key)}]　${c.month}월 ${kind(c)} · ${(row.style==='pair'||row.style==='match')?field:styleOf(row)}</h3>
+       <h3>${isMobile ? `${c.month}월 ${kind(c)}` : `손패 [${safe(row.key)}]　${c.month}월 ${kind(c)}`} · ${(row.style==='pair'||row.style==='match')?field:styleOf(row)}</h3>
        <button type="button" data-turn="1" aria-label="${tag} 다음 수">▶</button></div>
       <div class="duel-cards"><div>${h}</div><b>${xs?'+':'→'}</b><div>${xs||'<span>바닥</span>'}</div></div>
       ${stepsFor(r.sc,tag)}
@@ -511,7 +511,7 @@ export function installTactics(view) {
     const face=x=>x.month+'월 '+kind(x);
     const art=x=>'<img src="'+safe(view.art(x))+'" alt="'+safe(face(x))+'">';
     return '<button type="button" class="tac-pair" data-other-pair>'+
-      art(first.c)+'<i>+</i>'+art(f)+'<span><b>손패 ['+safe(first.key)+']로 '+safe(josa(face(f),'을'))+' 고르면</b>'+
+      art(first.c)+'<i>+</i>'+art(f)+'<span><b>'+(isMobile ? safe(face(first.c))+'로 ' : '손패 ['+safe(first.key)+']로 ')+safe(josa(face(f),'을'))+' 고르면</b>'+
       '<em>뒤집기 전 · '+(who.i+1)+'번이 노린 '+safe(josa(face(c),'이'))+' 남습니다.</em>'+
       '<small>두 수의 점수 차이 보기 ›</small></span></button>';
   }
