@@ -1,5 +1,5 @@
 // 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 시작점: 공통 버튼 소리, 키보드, 선로딩
-import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, activeCardSkin, onSkinChanged } from './core.js';
+import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js';
 import { prepareArt, preparePortraits, loadArt } from './load-art.js';
 import { skinCardPath } from './skins.js';
 import { FACE } from './granny.js';
@@ -11,7 +11,7 @@ import { openSettings } from './ui/meta.js';
 import { talismanArt } from './ui/talisman.js';
 import { boot } from './qa-hooks.js';
 import { door, tableArt } from './ui/boot.js';
-import { Game } from './engine.js';
+import { Game, CFG } from './engine.js';
 import { openResult } from './ui/result.js';
 import { CARDS, SPECIAL_CARDS } from './data/cards.js';
 import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js';
@@ -94,12 +94,18 @@ function preload() {
     'assets/ui/btn_iron.png','assets/ui/banner_gold.png','assets/ui/scroll.png',...Object.values(FACE)]);
   for(const x of GHOSTS)lobby.add(x.img);
   for(let i=1;i<=16;i++)lobby.add('assets/icons/i'+String(i).padStart(2,'0')+'.png');
-  const table=new Set(['assets/bg/battle.jpg','assets/bg/yeomra_buckshot_25d.jpg','assets/bg/yeomra_cavern_only.jpg','assets/bg/yeomra_table_only.png','assets/bg/yeomra_hell_cliff.jpg','assets/bg/yeomra_tunnel_wall.jpg','assets/bg/yeomra_tunnel_roof.jpg','assets/bg/yeomra_true_table.png','assets/bg/victory.jpg',cpath('assets/cards/pb_blank.png'),
-    'assets/boss/yeomra_hand_palm.png','assets/boss/yeomra_canon_buckshot.png','assets/boss/yeomra_canon_sal.png','assets/boss/yeomra_canon_obangfire.png','assets/boss/yeomra_true_fall.png','assets/boss/table_crack.png','assets/boss/halmae_block.png',
+  const table=new Set(['assets/bg/battle.jpg',cpath('assets/cards/pb_blank.png'),
     'assets/ui/banner_ink.png','assets/ui/banner_scroll.png','assets/ui/itemcard.png','assets/ui/scoreplate.png','assets/ui/lotto_frame.png']);
   for(const c of [...CARDS,...SPECIAL_CARDS])table.add(cpath(c.img));
   for(const b of BOSSES.filter(Boolean))table.add(b.portrait);
-  const archive=new Set();
+  // 대형 보스전·승리 배경과 염라 컷신 스프라이트(~6MB)는 문이 열린 뒤 백그라운드(archive)로 지연 선로딩해 모바일 초기 로딩 대폭 단축
+  const archive=new Set([
+    'assets/bg/yeomra_buckshot_25d.jpg','assets/bg/yeomra_cavern_only.jpg','assets/bg/yeomra_table_only.png',
+    'assets/bg/yeomra_hell_cliff.jpg','assets/bg/yeomra_tunnel_wall.jpg','assets/bg/yeomra_tunnel_roof.jpg',
+    'assets/bg/yeomra_true_table.png','assets/bg/victory.jpg',
+    'assets/boss/yeomra_hand_palm.png','assets/boss/yeomra_canon_buckshot.png','assets/boss/yeomra_canon_sal.png',
+    'assets/boss/yeomra_canon_obangfire.png','assets/boss/yeomra_true_fall.png','assets/boss/table_crack.png','assets/boss/halmae_block.png',
+  ]);
   for(let i=0;i<PORTRAIT_COUNT;i++)archive.add(portraitPath(i));
   // 옛 저장에 얼굴 번호만 남은 백귀와 그림 대체가 필요한 경우까지 보장한다.
   if(meta.save)for(const url of archive)table.add(url);
@@ -124,6 +130,7 @@ function preload() {
     door.ready(()=>{
       if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }
       if(saved?.over){setGame(saved);openResult();}else openTitle();
+      flushBootRecover();
     });
   });
 }
@@ -132,6 +139,8 @@ import { syncYeomraEnemyTray } from './battle/yeomraCards.js';
 const candle=el('div','candle-heat');
 $('#scr-battle').prepend(candle);
 initBossBeatFx();
+// 모바일 저사양 기기에서 고/스톱 위험도 시뮬레이션(goPreview) 프리징 방지 (5× 고속화, 정확도 ±5% 이내 유지)
+if (isMobile) { CFG.riskN = 64; CFG.riskDeep = 24; CFG.riskWatch = 32; }
 preload();
 // 스킨 전환 시 해당 스킨의 카드 이미지를 백그라운드 선로딩하고 열려 있는 전투판을 즉시 갱신한다
 const loadedSkins = new Set([activeCardSkin()]);

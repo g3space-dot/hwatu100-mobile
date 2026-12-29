@@ -847,8 +847,8 @@ export function handLanding(e){
 }
 let litU = null, seenU = null, press = null; const ptr = { on: false, x: 0, y: 0 };
 const cardEl = (u) => $(`#hand .card[data-uid="${u}"]`);
-// #stage는 화면 가운데에 1280×720을 맞추고, 진동은 안쪽 #table에서만 재생한다.
-const stageXY = ev => [640 + (ev.clientX - window.innerWidth / 2) / scale, 360 + (ev.clientY - window.innerHeight / 2) / scale];
+// #stage는 Safe-Area 이동(offX/offY)과 scale이 적용되므로 실제 화면 사각형 기준으로 좌표를 환산한다.
+const stageXY = (ev) => { const r = stage.getBoundingClientRect(); return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale]; };
 const samePt = (x, y, d = 0.5) => ptr.on && Math.abs(x - ptr.x) < d && Math.abs(y - ptr.y) < d;
 /** 들려 올라간 패가 차지하는 자리 (CSS 의 rotate(--r) translateY(-34px) scale(1.14), 축은 50% 120%). pad 만큼 넉넉히 본다 */
 function raised(u, x, y, pad = 0) {
@@ -890,7 +890,7 @@ function light(u) { if (PK.ask || press != null || u === litU) return; if (u == 
 /** 끝 패는 들리고 내려오는 동안 제자리를 비운다. 그 밑에 전투 바탕만 있으면 손패 상자 밖이어도 손패로 친다 (창·단추 위는 아니다) */
 const onHand = (ev, x, y) => { const t = ev.target; if (!t.closest) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
 window.addEventListener('pointermove', (ev) => { if (!ev.isTrusted || press != null) return; const [x, y] = stageXY(ev); if (samePt(x, y)) return; if (holdU != null && !raised(holdU, x, y)) holdU = null; if (!onHand(ev, x, y)) { ptr.on = false; light(null); return; } ptr.on = true; ptr.x = x; ptr.y = y; light(handAt(x, y)); lean(x, y); }, true); // 패가 움직여서 생긴 신호(커서는 그대로)는 받지 않는다
-document.documentElement.addEventListener('pointerleave', () => { if (press == null) { ptr.on = false; holdU = null; light(null); } });
+document.documentElement.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && press == null) { ptr.on = false; holdU = null; light(null); } });
 /** 누른 순간에 낼 패를 정한다. 터치 기기에서는 첫 탭으로 패를 들어 미리보고, 같은 패를 한 번 더 탭하거나 위로 끌어 낸다 */
 window.addEventListener('pointerdown', (ev) => {
   if (ev.button || press != null) return; const [x, y] = stageXY(ev);

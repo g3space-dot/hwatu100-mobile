@@ -188,7 +188,25 @@ export class AudioSys {
   _decodeUrl(u) {
     return fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab.slice(0)) : null)).catch(() => null);
   }
-  _stopBufTrack(e) {
+  _releaseIdleTrack(k, x) {
+    if (!x || this.cur === x) return;
+    if (k === 'boss' || k === 'boss_yeomra' || k === 'boss_hidden') {
+      x.loopBuf = null;
+      x.introBuf = null;
+      if (this.tracks[k] === x) delete this.tracks[k];
+      return;
+    }
+    // 비보스 BGM도 비활성 캐시가 과도하게 쌓이지 않도록 최대 1곡만 유지(저사양 모바일 RAM 보호)
+    const idle = Object.entries(this.tracks).filter(([tk, tx]) => tx !== this.cur && tx.loopBuf && tk !== 'boss' && tk !== 'boss_yeomra' && tk !== 'boss_hidden');
+    if (idle.length > 2) {
+      for (const [tk, tx] of idle.slice(0, idle.length - 1)) {
+        if (tx === this.cur) continue;
+        tx.loopBuf = null; tx.introBuf = null;
+        if (this.tracks[tk] === tx) delete this.tracks[tk];
+      }
+    }
+  }
+  _stopBufTrack(e, release = false) {
     if (!e) return;
     if (e.fadeTimer) { clearTimeout(e.fadeTimer); e.fadeTimer = null; }
     if (e.nodes) {
@@ -196,6 +214,7 @@ export class AudioSys {
       e.nodes = [];
     }
     for (const d of e.decks || []) { try { d.el.pause(); } catch (_) {} }
+    if (release && this.cur !== e) this._releaseIdleTrack(e.key, e);
   }
   _stopOtherTracks(keepKey) {
     for (const [k, x] of Object.entries(this.tracks)) {
@@ -205,15 +224,7 @@ export class AudioSys {
       if (this.ctx && x.g) this._ramp(x.g.gain, 0, 0.35);
       x.fadeTimer = setTimeout(() => {
         x.fadeTimer = null;
-        if (this.cur !== x) {
-          this._stopBufTrack(x);
-          // 대형 보스 BGM PCM 버퍼(최대 ~54MB)는 보스전 이탈 시 즉시 해제해 저사양 모바일 RAM 보호
-          if (k === 'boss' || k === 'boss_yeomra' || k === 'boss_hidden') {
-            x.loopBuf = null;
-            x.introBuf = null;
-            if (this.tracks[k] === x) delete this.tracks[k];
-          }
-        }
+        if (this.cur !== x) this._stopBufTrack(x, true);
       }, 380);
     }
   }
@@ -257,11 +268,25 @@ export class AudioSys {
     this.cur = e;
     this._stopBufTrack(e);
     e.ready.then(() => {
-      if (this._bgmGen !== gen || this.cur !== e || !this.ctx || !e.loopBuf) return;
+      if (this._bgmGen !== gen || this.cur !== e || !this.ctx) return;
+      if (!e.loopBuf) {
+        // 일시적 네트워크 끊김으로 BGM 로드 실패 시 무음 고착을 막고 자동 재시도(최대 2회)
+        this.curKey = null;
+        this.cur = null;
+        this._bgmRetries = this._bgmRetries || {};
+        const tries = (this._bgmRetries[key] = (this._bgmRetries[key] || 0) + 1);
+        if (tries <= 2) {
+          setTimeout(() => {
+            if (!this.curKey && !this.asleep && !this.muted && this._bgmGen === gen) this.bgm(key);
+          }, tries === 1 ? 1500 : 3500);
+        }
+        return;
+      }
+      if (this._bgmRetries) this._bgmRetries[key] = 0;
       this._stopBufTrack(e);
-      // 다른 모든 트랙이 완전히 멈췄는지 최종 확인 (2곡 동시 재생 0% 보장)
+      // 다른 모든 트랙이 완전히 멈췄는지 최종 확인 + 보스전 이탈 시 PCM 버퍼 확실히 해제
       for (const [k, x] of Object.entries(this.tracks)) {
-        if (k !== key) this._stopBufTrack(x);
+        if (k !== key) this._stopBufTrack(x, true);
       }
       const c = this.ctx, t0 = c.currentTime + 0.04;
       let loopAt = t0;

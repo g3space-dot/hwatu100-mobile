@@ -522,7 +522,7 @@ export function openResult() {
 
   // 단추
   $('#btn-again').innerHTML = m.stake
-    ? `저승 ${m.stake}단계로 바로 도전 ▶<small>난이도 자동 전환 · 타이틀에서 변경 가능</small>`
+    ? `저승 ${m.stake}단계로 도전 ▶<small>저승 ${m.stake}단계 자동 전환</small>`
     : `${daily ? '<kbd>R</kbd>오늘 판 다시 도전' : endless ? '다시 무한 백귀야행' : '다시 100인전 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
   scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.add('three'); drawBonusBtn();
   const nextStake = m.stake ? m.stake : g.stake;

@@ -46,7 +46,11 @@ let bootRecoverMsg = '';
   const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const parseMeta = (raw) => {
     if (!raw) return null;
-    const m = obj(JSON.parse(raw)), d = defMeta(), sn = obj(m.seen);
+    const rawParsed = JSON.parse(raw);
+    if (!rawParsed || typeof rawParsed !== 'object' || Array.isArray(rawParsed)) {
+      throw new Error('corrupt meta: non-object root');
+    }
+    const m = rawParsed, d = defMeta(), sn = obj(m.seen);
     const out = { ...d, ...m, perma: obj(m.perma), guardians: obj(m.guardians), deeds: obj(m.deeds), deedSets: obj(m.deedSets), deedStat: obj(m.deedStat), seenNew: obj(m.seenNew), tutSeen: obj(m.tutSeen), stats: { ...d.stats, ...obj(m.stats) }, seen: { ...d.seen, ...sn, cards: obj(sn.cards), relics: obj(sn.relics), jokbo: obj(sn.jokbo), kinds: obj(sn.kinds), bosses: obj(sn.bosses), specials: obj(sn.specials) }, settings: { ...d.settings, ...obj(m.settings) }, unlocked: obj(m.unlocked) };
     if (m.town !== undefined) out.town = obj(m.town);
     if (m.fixedStats !== undefined) out.fixedStats = obj(m.fixedStats);
@@ -82,7 +86,11 @@ export const saveMeta = () => {
   try {
     const payload = JSON.stringify(meta);
     writeMeta(META_KEY, payload);
-    try { localStorage.setItem(META_BAK_KEY, payload); } catch {}
+    // 빈 초기 기록으로 건강한 직전 백업(_bak)을 덮어쓰지 않도록 보호
+    const hasProgress = (meta.stats?.runs | 0) > 0 || (meta.merit | 0) > 0 || (meta.vault | 0) > 0 || Object.keys(meta.perma || {}).length > 0 || !!meta.save;
+    try {
+      if (hasProgress || !localStorage.getItem(META_BAK_KEY)) localStorage.setItem(META_BAK_KEY, payload);
+    } catch {}
     ok = true;
   } catch (e) {
     if (!saveWarned) {
@@ -94,7 +102,12 @@ export const saveMeta = () => {
   return ok;
 };
 export const saveRun = () => { if (window.__DEMO_NO_SAVE__) return; meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
-if (bootRecoverMsg) whenReady(() => setTimeout(() => toast(bootRecoverMsg, 4500), 600));
+export function flushBootRecover() {
+  if (!bootRecoverMsg) return;
+  const msg = bootRecoverMsg;
+  bootRecoverMsg = '';
+  setTimeout(() => toast(msg, 5000), 250);
+}
 
 // ───────────────────────── 시스템 ─────────────────────────
 export const vfx = new Vfx($('#fx'));

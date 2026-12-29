@@ -220,15 +220,15 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   50% { transform: scale(1.1) rotate(-3deg); }
 }
 
-/* ── 7일 연속 출석 도장 바 (#dlg-lotto 내부 상단) ── */
+/* ── 7일 누적 출석 도장 바 (#dlg-lotto 내부 상단 — 좌우 용 장식 회피) ── */
 #dlotto-streak {
   position: absolute;
-  left: 66px;
-  right: 66px;
-  top: 94px;
+  left: 96px;
+  right: 96px;
+  top: 96px;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 5px;
   z-index: 3;
 }
 .dst {
@@ -269,4 +269,46 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
 }
 .dst.big b {
   color: #ff9c7a;
+}
+
+/* ── r248 모바일 설정·도감·상점 터치 크기 및 가독성 개선 (M6 · L5 · L8) ── */
+html.is-mobile #dlg-settings.small {
+  width: 560px;
+  max-width: 560px;
+}
+html.is-mobile #dlg-settings .set-body {
+  grid-template-columns: 1fr;
+}
+html.is-mobile #set-rumble {
+  display: none !important;
+}
+html.is-mobile #btn-reroll {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 16px;
+}
+html.is-mobile #btn-dlotto-spin {
+  min-height: 46px;
+  font-size: 16px;
+}
+#codex-tabs button .newmark {
+  right: -4px;
+  top: -12px;
+}
+.tx-vault.tx-draw {
+  font-size: 13.5px;
+  white-space: nowrap;
+  letter-spacing: -0.04em;
+}
+html.is-mobile #dlg-codex .tc .tn,
+html.is-mobile #dlg-codex .gk p,
+html.is-mobile #dlg-codex .bk p,
+html.is-mobile #dlg-codex .jk p {
+  font-size: 15px;
+  line-height: 1.35;
+}
+html.is-mobile #dlg-codex .ts-text p,
+html.is-mobile #dlg-codex .cw-note p {
+  font-size: 17px;
+  line-height: 1.45;
 }

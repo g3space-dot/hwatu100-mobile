@@ -565,7 +565,11 @@ export class Game {
   get ironLeft() { return this.trial && this.isFinal && this.stake === 1 ? Math.max(0, 2 - (this.trial.blocks || 0)) : 0; }
   get trialBoss() { return this.trial && this.stake ? FINALISTS[this.stake] : null; }
   tied(uid) { return isTied(this,uid); }
-  bossAt(round) { if (this.hunt && round !== 4 && round !== CFG.finalRound) return null; return BOSS_BY_ID[this.bossPlan[round <= CFG.finalRound ? round : 2 + ((round - 2) % 5)]] || null; }
+  bossAt(round) {
+    if (this.trueYeomraMode && round >= CFG.finalRound) return BOSS_BY_ID.yeomra || null;
+    if (this.hunt && round !== 4 && round !== CFG.finalRound) return null;
+    return BOSS_BY_ID[this.bossPlan[round <= CFG.finalRound ? round : 2 + ((round - 2) % 5)]] || null;
+  }
   get boss() { return this.bossAt(this.round); }
   get bossGhost() { const b = this.boss; return b ? this.ghosts.find((g) => g.bossId === b.id && g.state === 'alive') : null; }
   get bossActive() { return !!this.bossGhost; }
@@ -1255,7 +1259,7 @@ export class Game {
     if (this.hunt) s.hunt = { ...this.hunt }; delete s.practice; s.rng = new Rng(0); s.rng.s = this.rng.s; s.talismans = cp(this.talismans); s.ghosts = cp(this.ghosts); s.specials = this.specials.slice(); s._grown = null;
     s.stats = { ...this.stats, kinds: { ...this.stats.kinds }, faces: { ...this.stats.faces } }; s.feats = Object.fromEntries(Object.entries(this.feats).map(([k, v]) => [k, { ...v }]));
     s.pan = { ...p, hand: cp(p.hand), floor: cp(p.floor), deck: p.deck.slice(), cap: { gwang: p.cap.gwang.slice(), yeol: p.cap.yeol.slice(), tti: p.cap.tti.slice(), pi: p.cap.pi.slice() }, shakeMonths: p.shakeMonths.slice(), fuses: p.fuses.slice(), rivals: p.rivals.slice(), bonus: p.bonus.slice(), bonusUsed: p.bonusUsed.slice(), wake: (p.wake || []).slice(), laid: p.laid.slice(), bOnce: { ...p.bOnce } }; if (p.aimSum) s.pan.aimSum = { ...p.aimSum };
-    if (deep) for (const g of s.ghosts) { if (g.plan) g.plan = { ...g.plan, want: g.plan.want.slice(), need: g.plan.need.slice(), got: g.plan.got.slice() }; if (g.sets) g.sets = g.sets.slice(); } // 백귀 차례까지 돌릴 때
+    if (deep) for (const g of s.ghosts) { if (g.state !== 'alive') continue; if (g.plan) g.plan = { ...g.plan, want: g.plan.want.slice(), need: g.plan.need.slice(), got: g.plan.got.slice() }; if (g.sets) g.sets = g.sets.slice(); } // 백귀 차례까지 돌릴 때 (탈락·파산 백귀 복사 생략)
     s._veil = new Set(p.floor.filter((f) => f.hidden).map((f) => f.uid));
     return s;
   }
@@ -2802,6 +2806,8 @@ export class Game {
     const g = cap.gwang.length, hasBi = cap.gwang.some((c) => c.month === 12);
     if (g >= 5) sc += 15; else if (g === 4) sc += 4; else if (g === 3) sc += hasBi ? 2 : 3;
     if (cap.yeol.length >= 5) sc += cap.yeol.length - 4;
+    const birds = cap.yeol.filter((c) => c.bird || cardDef(c.id)?.bird).length;
+    if (birds >= 3) sc += 5 * Math.floor(birds / 3);
     if (cap.tti.length >= 5) sc += cap.tti.length - 4;
     const rib = (c) => c.ribbon || c.sub || cardDef(c.id)?.ribbon;
     const tSet = (sub) => cap.tti.filter((c) => rib(c) === sub).length >= 3 ? 3 : 0;
@@ -3354,6 +3360,11 @@ export class Game {
     const g = Object.create(Game.prototype);
     const old = d.v === 2; const { v, grown, uid, slots, relics, rng, talismans, ...rest } = d; // 칸 수와 아이디 배열은 부적에서 다시 계산한다
     Object.assign(g, rest);
+    // 출시판(비 dev)에서는 예전 저장본의 미출시 히든 보스 플래그를 일반 진 염라로 정화
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('dev') !== '1') {
+      delete g._hiddenBossFlag;
+      if (g.trueYeomraP2?.hidden) delete g.trueYeomraP2.hidden;
+    }
     // 옛 주머니·진열·저장판은 같은 ID를 유지한다. 이미 얻은 광을 다시 지급하지 않는다.
     if(g.pan){
       g.pan.fuses=[];
