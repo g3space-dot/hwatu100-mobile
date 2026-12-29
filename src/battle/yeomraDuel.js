@@ -493,7 +493,7 @@ function startAmbientLoop() {
     const scr = $('#scr-battle');
     const cv = $('#yeomra-amb');
     if (!scr || scr.hidden || !scr.classList.contains('yeomra-p2') || !cv) {
-      ambRaf = requestAnimationFrame(tick);
+      stopAmbientLoop();
       return;
     }
     if (!document.hidden && !vfx.calm && !vfx.reduced) {

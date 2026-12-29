@@ -187,8 +187,15 @@ function drawEdgeFlames(c, pal, palKey, intensity, kick, calm) {
   }
 }
 
-function tick(now) {
+function scheduleTick() {
+  if (raf || !running) return;
+  const battle = $('#scr-battle');
+  if (document.hidden || !battle || battle.hidden) return;
   raf = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  raf = 0;
   if (!cv || !ctx) return;
   const battle = $('#scr-battle');
   const visible = battle && !battle.hidden && !document.hidden;
@@ -205,8 +212,10 @@ function tick(now) {
       cv.dataset.on = '0';
       battle?.style.setProperty('--boss-beat', '0');
     }
+    if (visible) raf = requestAnimationFrame(tick);
     return;
   }
+  raf = requestAnimationFrame(tick);
   cv.dataset.on = '1';
 
   const dt = Math.min(0.05, (now - (tick._prev || now)) / 1000 || 0.016);
@@ -271,5 +280,9 @@ export function initBossBeatFx() {
   battle.appendChild(cv);
   ctx = cv.getContext('2d');
   running = true;
-  raf = requestAnimationFrame(tick);
+  new MutationObserver(() => {
+    if (!battle.hidden) scheduleTick();
+  }).observe(battle, { attributes: true, attributeFilter: ['hidden'] });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleTick(); });
+  scheduleTick();
 }

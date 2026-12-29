@@ -142,14 +142,14 @@ export function installTactics(view) {
     const cards=(g.took||[]).map(id=>cardDef(id));
     const pi=game.ghostPi(g);
     const step=Math.max(0,Math.min(35,(pi?202:249)/Math.max(1,cards.length-1)));
-    const art=cards.map((c,i)=>'<img style="left:'+Math.round(i*step)+'px" src="'+safe(c.img)+'" alt="'+c.month+'월 '+kind(c)+'">').join('');
+    const pics=cards.map((c,i)=>'<img style="left:'+Math.round(i*step)+'px" src="'+safe(view.art(c))+'" alt="'+c.month+'월 '+kind(c)+'">').join('');
     const pile=pi?'<span>피<br>'+pi+'</span>':'';
     return `<article class="tac-rival tac-hand" data-holder="${g.i}">
       ${focused?`<div class="tac-section"><b>이번 판 보유 패</b><span>현재 ${g.score}점 · 강탈용 피 ${g.pi}장</span></div>`:`<div class="tac-name"><img src="${safe(view.face(g))}" alt=""><div>
         <b>${g.i+1}번　${safe(g.name)}　${g.score}점</b><span>${safe(route(g))}</span>
       </div></div>`}
       ${view.held(g)}
-      <div class="tac-cards">${art||pile?'':'아직 가져온 패가 없습니다.'}${art}${pile}</div>
+      <div class="tac-cards">${pics||pile?'':'아직 가져온 패가 없습니다.'}${pics}${pile}</div>
       <p>${focused?'이번 ':('강탈용 피 '+g.pi+'장　')}판돈 ${Math.floor(g.nyang).toLocaleString('ko-KR')}냥</p>
     </article>`;
   }

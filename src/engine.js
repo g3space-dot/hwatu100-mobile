@@ -2683,8 +2683,11 @@ export class Game {
     this.overtime = 0;
     const yeomra = this.ghosts.find((x) => x.bossRound === CFG.finalRound) || this.ghosts[4];
     if (yeomra) {
+      const yBoss = BOSS_BY_ID.yeomra;
       yeomra.bossId = 'yeomra';
       yeomra.name = '진(眞) 염라대왕';
+      if (yBoss?.portrait) yeomra.portrait = yBoss.portrait;
+      if (yBoss?.name) yeomra.kind = yBoss.name;
       yeomra.state = 'alive';
       yeomra.nyang = Math.min(SAFE, Math.max(yeomra.nyang || 0, Math.round(this._bossWallet(CFG.finalRound) * 50)));
     }

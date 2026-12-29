@@ -34,7 +34,7 @@ mount('#scr-battle', `
   <div id="hud-left">할머니의 비밀 화투방: 100인 백귀야행 고스톱</div>
   <div id="watch-seat" hidden></div>
   <span id="lotto-goal">광값은 스톱 수금에서 제외</span>
-  <button type="button" id="btn-inspect" aria-pressed="false" title="고·스톱 결정 전 패 보기 (I)"><span>바닥과 손패 보기</span><strong>고·스톱으로 돌아가기</strong>　[I] ›</button>
+  <button type="button" id="btn-inspect" aria-pressed="false" title="고·스톱 결정 전 패 보기 (I)"><span>바닥과 손패 보기</span><strong>고·스톱으로 돌아가기</strong><span class="kb-only">　[I]</span> ›</button>
   <div id="jr-cause"></div><div id="jr-action-help"><span>짧게 누르면 다음 고비로</span><b>떼면 원래 속도</b></div>
   <button type="button" id="btn-memory" hidden><img alt=""><b></b><span></span><i>›</i></button>
   <span id="entry-seats" hidden></span>
@@ -184,9 +184,10 @@ function askIf(uid, take) {
   iff.t = setTimeout(() => { if (iff.want !== key || busy) return; if (!game?.pan || game.pan.phase !== 'play' || !game.pan.hand.some(c => c.uid === uid)) return; iff.next = { key, pick: { uid, take: take ?? undefined } }; sendIf(); }, 90); // 훑고 지나가는 패는 묻지 않는다
 }
 /** 일꾼에게는 한 번에 하나만 맡기고, 기다리는 것은 마지막 하나만 남긴다 */
+const riskCfg = () => ({ riskN: CFG.riskN, riskDeep: CFG.riskDeep, riskWatch: CFG.riskWatch });
 function sendIf() {
   if (!game || game.pan?.phase !== 'play' || $('#scr-battle').hidden) { iff.next = null; return; }
-  const q = iff.next, w = q && !iff.sent && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; iff.next = null; iff.sent = q.key; w.postMessage({ ...q, json: game.serialize() }); }
+  const q = iff.next, w = q && !iff.sent && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; iff.next = null; iff.sent = q.key; w.postMessage({ ...q, json: game.serialize(), cfg: riskCfg() }); }
 function gotIf(d) { if (iff.sent === d.key) iff.sent = null; if (d.key.startsWith(iff.base + '|') && !d.bad) iff.memo.set(d.key, d.l); if (d.key === iff.want) paintIf(); sendIf(); }
 function paintIf() {
   const box = $('#threat'), l = (iff.want && !busy && iff.memo.get(iff.want)) || [], cells = $$('.rv', box).filter((c) => !c.classList.contains('off')), of = (k) => cells.map((c) => [c, l.find((d) => d.i === +c.dataset.i && d['sure' + k])]).filter((x) => x[1]); let k = 1, hit = of(1); if (!hit.length) { k = 2; hit = of(2); }
@@ -195,12 +196,12 @@ function paintIf() {
   box.appendChild(el('div', 'if-head', `이 패를 내면 ${k === 2 ? '두 차례 안에 ' : ''}먼저 날 확률`));
 }
 function gotDanger(key, l) { if (key !== dg.ask || key !== dangerKey()) return; dg.ask = ''; dg.key = key; dg.fn = game.dangers; dg.l = sift(l); dg.go = null; paintDanger(); const t = $('#ghost-tip'); if (!t.hidden && tipG != null) showGhostTip(tipG, tipN); }
-function askDanger(key) { dg.ask = key; const w = Object.hasOwn(game, 'dangers') ? null : dangerWorker(); if (w) w.postMessage({ key, json: game.serialize() }); else setTimeout(() => { if (key === dg.ask && key === dangerKey()) gotDanger(key, game.dangers()); }, 60); }
+function askDanger(key) { dg.ask = key; const w = Object.hasOwn(game, 'dangers') ? null : dangerWorker(); if (w) w.postMessage({ key, json: game.serialize(), cfg: riskCfg() }); else setTimeout(() => { if (key === dg.ask && key === dangerKey()) gotDanger(key, game.dangers()); }, 60); }
 /** 고 물음 창의 셈은 0.3초가 넘는다. 패를 낸 연출이 도는 동안 일꾼이 미리 해 두고, 창이 뜰 때 엔진이 그것을 읽는다. 판이 조금이라도 다르면 쓰지 않는다 */
 let riskAsk = '', riskGame = null;
 /** 판을 글로. 연출이 도중에 적는 명장면 기록(stats.hot)은 확률과 상관없으니 뺀다. 넣어 두면 셈을 다시 하느라 창이 뜰 때 멈춘다 */
 function riskText(g) { const t = g.stats, hot = t && t.hot; if (!hot) return g.serialize(); t.hot = undefined; try { return g.serialize(); } finally { t.hot = hot; } }
-function warmRisk() { const w = game && game._riskNow && game.pan && game.pan.phase === 'gostop' && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; const json = riskText(game); if (json === riskAsk && riskGame === game) return; riskAsk = json; riskGame = game; /* 저장한 판을 다시 열면 글은 같아도 새 판이다 */ w.postMessage({ key: json, json, run: true }); }
+function warmRisk() { const w = game && game._riskNow && game.pan && game.pan.phase === 'gostop' && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; const json = riskText(game); if (json === riskAsk && riskGame === game) return; riskAsk = json; riskGame = game; /* 저장한 판을 다시 열면 글은 같아도 새 판이다 */ w.postMessage({ key: json, json, run: true, cfg: riskCfg() }); }
 function gotRisk(key, run) {
   if (key !== riskAsk || game !== riskGame || !game || !game.pan || game.pan.phase !== 'gostop') return; const g = game, now = Object.getPrototypeOf(g)._riskNow;
   Object.defineProperty(g, '_riskNow', { configurable: true, writable: true, enumerable: false, value() { return this === g && g.pan && g.pan.phase === 'gostop' && riskText(g) === key ? run : now.call(this); } });
@@ -1996,7 +1997,7 @@ function priceTip() {
 }
 tipOn($('#table-wager'),priceTip);
 function finalLedgerTip(){
-  const g=game, x=g?.isFinal&&g.finalGoal;
+  const g=game, x=g?.isFinal&&!g.isTrueYeomra&&!g.trueYeomraP2&&g.finalGoal;
   if(!x)return '';
   const money=n=>n.toLocaleString('ko-KR')+'냥';
   const p=g.pan, slot=p?.sealedSlot;
@@ -2008,9 +2009,9 @@ function finalLedgerTip(){
 }
 tipOn($('#hud-left'), finalLedgerTip);
 tipOn($('#hud-nyang').closest('.hud-item'), () => game?.pan
-  ? '<strong>보유금 ' + Math.floor(game.nyang).toLocaleString('ko-KR') + '냥</strong>' + (game.isFinal && game.finalGoal ? finalLedgerTip() : priceTip())
+  ? '<strong>보유금 ' + Math.floor(game.nyang).toLocaleString('ko-KR') + '냥</strong>' + (game.isFinal && game.finalGoal && !game.isTrueYeomra && !game.trueYeomraP2 ? finalLedgerTip() : priceTip())
   : '');
-tipOn($('#round-plate'), () => { const b = game && (game.bossActive || (game.trial && game.isFinal)) ? game.boss : null; const x = game?.isFinal && game.finalGoal;
+tipOn($('#round-plate'), () => { const b = game && (game.bossActive || (game.trial && game.isFinal) || game.isTrueYeomra || game.trueYeomraP2) ? game.boss : null; const x = game?.isFinal && !game.isTrueYeomra && !game.trueYeomraP2 && game.finalGoal;
   const info = x ? '<strong>결승 수금 ' + x.cash.toLocaleString('ko-KR') + '냥</strong><span>목표 ' + x.target.toLocaleString('ko-KR') + '냥 · 남은 금액 ' + x.left.toLocaleString('ko-KR') + '냥</span>' : '';
   return info + (b ? bossRules().map((x) => `<strong>${x.extra ? '추가 능력 · ' + ruleOrigin(x) + '의 ' : `${b.name}의 `}${x.ruleName}</strong><span>${x.ruleDesc}</span>`).join('') : '') + priceTip() + seatShortfall(true) + killTip() + seatTip(); });
 /** 생존 수. 아직 쓰러지지 않은 놈은 더하고, 아직 돌아오지 않은 원귀는 뺀다 */
@@ -2022,7 +2023,15 @@ export function renderHud() {
   renderTalk();
   renderWager();
   const head = $('#hud-left'), gate = game.gate;
-  if (game.trial && game.isFinal) {
+  if (game.isTrueYeomra || game.trueYeomraP2) {
+    head.removeAttribute('aria-label');
+    const label = game.trueYeomraP2
+      ? '<strong>진(眞) 염라 무간 추락전</strong> · 3초 제한'
+      : '<strong>진(眞) 염라대왕</strong> · 1페이즈 스톱 시 2페이즈 돌입';
+    if (head.innerHTML !== label) head.innerHTML = label;
+    head.title = game.trueYeomraP2 ? '연쇄 점수로 진 염라의 체력을 깎아 제패하라.' : '진(眞) 염라대왕 1페이즈 · 30점 이상 스톱 시 2페이즈 돌입';
+    head.classList.add('hunt');
+  } else if (game.trial && game.isFinal) {
     const x = game.finalGoal;
     const gates = game.stake === 5 ? ' · 문 ' + x.gates + '/3' : '';
     const label = '<strong class="trial-meter" style="--progress:' + Math.min(100,Math.floor(x.cash / x.target * 100)) + '%">결승 수금 ' + trialPair(x) + gates + '</strong>';

@@ -429,7 +429,15 @@ export function openResult() {
   }, brush = '900 42px HwatuBrush';
   title(); if (!document.fonts.check(brush, '승')) document.fonts.load(brush, '승').then(() => { if (my === seq) title(); }).catch(() => {}); // 글자 폭을 재서 휘므로 글꼴이 늦게 오면 다시 잰다
   $('#result-stamp').textContent = giveup ? '퇴장' : s.cause?.type === 'dawn' ? '탈락!' : '파산!'; // 첫닭이 울어 진 판은 냥이 남아 있으니 파산이 아니다
-  $('#result-sub').textContent = daily ? '오늘의 도전 제패!' : g.trueYeomraP2?.stage === 'defeated' ? '진(眞) 염라대왕 격파 · 무간 지옥 최종 제패!' : g.yeomraP2?.stage === 'shatter' ? '염라대왕 격파 · 1차 백귀야행 제패!' : g.trial && g.isFinal ? '저승 ' + g.stake + '단계 · ' + (g.finalGoal.won ? '수금 목표 달성' : '전원 파산') : g.stake ? `저승 ${g.stake}단계 제패!` : '백귀야행 제패!';
+  const subEl = $('#result-sub');
+  subEl.textContent = daily ? '오늘의 도전 제패!' : g.trueYeomraP2?.stage === 'defeated' ? '진(眞) 염라대왕 격파 · 무간 지옥 최종 제패!' : g.yeomraP2?.stage === 'shatter' ? '염라대왕 격파 · 1차 백귀야행 제패!' : g.trial && g.isFinal ? '저승 ' + g.stake + '단계 · ' + (g.finalGoal.won ? '수금 목표 달성' : '전원 파산') : g.stake ? `저승 ${g.stake}단계 제패!` : '백귀야행 제패!';
+  const fitSub = () => {
+    subEl.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(subEl).fontSize) || 32;
+    for (let z = Math.round(base); z >= 16 && subEl.scrollWidth > subEl.clientWidth; z--) subEl.style.fontSize = z + 'px';
+  };
+  fitSub();
+  if (!document.fonts.check(brush, '승')) document.fonts.load(brush, '승').then(() => { if (my === seq) fitSub(); }).catch(() => {});
 
   // 통계
   const top = topScore(st), won = top.v, none = !won && top.lost; // 한 번도 거두지 못했으면 못 거둔 점수를 그 이름으로 적는다

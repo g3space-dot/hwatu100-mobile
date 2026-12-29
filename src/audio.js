@@ -78,6 +78,16 @@ export class AudioSys {
   constructor({ muted = false, silent = false } = {}) {
     // silent: 검증용 — 재생 경로는 전부 돌리되 최종 출력만 0
     this.muted = muted; this.silent = silent; this.ctx = null; this.offline = false; this.bgmVol = 0.55; this.sfxVol = 0.8; this.combo = 0;
+    this._rawBytes = new Map(); this._failedBgmKey = null;
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('online', () => {
+        if (!this.curKey && this._failedBgmKey && !this.muted && !this.asleep) {
+          const fk = this._failedBgmKey; this._failedBgmKey = null;
+          if (this._bgmRetries) this._bgmRetries[fk] = 0;
+          this.bgm(fk);
+        }
+      });
+    }
     this.cur = null; this.curKey = null; this.tracks = {}; this.buf = {}; this.heart = null; this.unlocked = false; this.played = 0;
     this.heatLv = 0; this.beatBpm = 0; this.chain = { k: -1, t: -9 }; this.last = {}; this.voices = 0; this.seat = {}; this.gut = null; this.gutHold = 0; this.seamLag = 0.02; this.asleep = false; this.lay = null; this.risk = 0; this.on = new Set(); this.vip = false; this.cards = []; this.bells = []; this.run = { n: 0, t: -1e9, gap: 500, beat: 0, till: 0 };
     if (typeof document !== 'undefined' && !muted) this._fetch(); // 첫 클릭에 문 두드리는 소리가 바로 나도록 샘플 파일은 미리 받아 둔다
@@ -160,6 +170,7 @@ export class AudioSys {
       }
     }
     if (this.pendingBgm) { const k = this.pendingBgm; this.pendingBgm = null; this.bgm(k); }
+    else if (!this.curKey && this._failedBgmKey) { const fk = this._failedBgmKey; this._failedBgmKey = null; if (this._bgmRetries) this._bgmRetries[fk] = 0; this.bgm(fk); }
   }
   setVolumes(bgm, sfx) { this.bgmVol = bgm; this.sfxVol = sfx; if (this.ctx) { this.bgmGain.gain.value = bgm; this.sfxGain.gain.value = sfx; this.gutGain.gain.value = sfx; this.deep.gain.value = sfx; } }
   /** 실시간 BGM 주파수 분석 (테두리 불길·보스 비트 연출용). 저음·중음·고음·타격(kick) 0~1 반환 */
@@ -185,8 +196,19 @@ export class AudioSys {
   _ms() { return this.offline ? this.ctx.currentTime * 1000 : performance.now(); }
 
   // ── 배경음 ──
+  /** 압축 음원 바이트만 미리 받아둔다(PCM 디코드 0MB · 보스 첫 진입 무음 제거) */
+  prefetchBgm(key) {
+    if (this.muted || this.offline || !key || !TRACKS[key] || this.tracks[key]?.loopBuf) return;
+    const T = TRACKS[key];
+    const u = T.loop || `bgm_${T.src || key}.mp3`;
+    if (this._rawBytes.has(u)) return;
+    this._rawBytes.set(u, fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
+  }
   _decodeUrl(u) {
-    return fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab.slice(0)) : null)).catch(() => null);
+    const pre = this._rawBytes?.get(u);
+    if (pre) this._rawBytes.delete(u);
+    const getAb = pre ? pre.then((ab) => ab || fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)) : fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+    return getAb.then((ab) => (ab && this.ctx ? this.ctx.decodeAudioData(ab.slice(0)) : null)).catch(() => null);
   }
   _releaseIdleTrack(k, x) {
     if (!x || this.cur === x) return;
@@ -196,14 +218,15 @@ export class AudioSys {
       if (this.tracks[k] === x) delete this.tracks[k];
       return;
     }
-    // 비보스 BGM도 비활성 캐시가 과도하게 쌓이지 않도록 최대 1곡만 유지(저사양 모바일 RAM 보호)
-    const idle = Object.entries(this.tracks).filter(([tk, tx]) => tx !== this.cur && tx.loopBuf && tk !== 'boss' && tk !== 'boss_yeomra' && tk !== 'boss_hidden');
-    if (idle.length > 2) {
-      for (const [tk, tx] of idle.slice(0, idle.length - 1)) {
-        if (tx === this.cur) continue;
-        tx.loopBuf = null; tx.introBuf = null;
-        if (this.tracks[tk] === tx) delete this.tracks[tk];
-      }
+    // 비보스 BGM도 LRU 기준으로 비활성 캐시를 최대 1곡만 유지(저사양 모바일 RAM 보호)
+    const idle = Object.entries(this.tracks)
+      .filter(([tk, tx]) => tx !== this.cur && tx.loopBuf && tk !== 'boss' && tk !== 'boss_yeomra' && tk !== 'boss_hidden')
+      .sort((a, b) => (a[1].lastUsed || 0) - (b[1].lastUsed || 0));
+    while (idle.length > 1) {
+      const [tk, tx] = idle.shift();
+      if (tx === this.cur) continue;
+      tx.loopBuf = null; tx.introBuf = null;
+      if (this.tracks[tk] === tx) delete this.tracks[tk];
     }
   }
   _stopBufTrack(e, release = false) {
@@ -221,11 +244,11 @@ export class AudioSys {
       if (k === keepKey) continue;
       if (x.fadeTimer) { clearTimeout(x.fadeTimer); x.fadeTimer = null; }
       clearTimeout(x.swap); x.swap = null; x.going = 0;
-      if (this.ctx && x.g) this._ramp(x.g.gain, 0, 0.35);
+      if (this.ctx && x.g) this._ramp(x.g.gain, 0, 0.14);
       x.fadeTimer = setTimeout(() => {
         x.fadeTimer = null;
         if (this.cur !== x) this._stopBufTrack(x, true);
-      }, 380);
+      }, 180);
     }
   }
   _track(key) {
@@ -265,12 +288,13 @@ export class AudioSys {
     this.curKey = key;
     if (!key) { this.cur = null; return; }
     const e = this._track(key); if (!e) { this.cur = null; return; }
+    e.lastUsed = performance.now();
     this.cur = e;
     this._stopBufTrack(e);
     e.ready.then(() => {
       if (this._bgmGen !== gen || this.cur !== e || !this.ctx) return;
       if (!e.loopBuf) {
-        // 일시적 네트워크 끊김으로 BGM 로드 실패 시 무음 고착을 막고 자동 재시도(최대 2회)
+        // 일시적 네트워크 끊김으로 BGM 로드 실패 시 무음 고착을 막고 자동 재시도(최대 2회) + online/unlock 복구
         this.curKey = null;
         this.cur = null;
         this._bgmRetries = this._bgmRetries || {};
@@ -279,14 +303,17 @@ export class AudioSys {
           setTimeout(() => {
             if (!this.curKey && !this.asleep && !this.muted && this._bgmGen === gen) this.bgm(key);
           }, tries === 1 ? 1500 : 3500);
+        } else {
+          this._failedBgmKey = key;
         }
         return;
       }
       if (this._bgmRetries) this._bgmRetries[key] = 0;
+      this._failedBgmKey = null;
       this._stopBufTrack(e);
-      // 다른 모든 트랙이 완전히 멈췄는지 최종 확인 + 보스전 이탈 시 PCM 버퍼 확실히 해제
+      // 페이드 중이 아닌 잔여 트랙 정리 (페이드 중인 트랙은 140ms 부드러운 크로스페이드 후 180ms에 자동 해제)
       for (const [k, x] of Object.entries(this.tracks)) {
-        if (k !== key) this._stopBufTrack(x, true);
+        if (k !== key && !x.fadeTimer) this._stopBufTrack(x, true);
       }
       const c = this.ctx, t0 = c.currentTime + 0.04;
       let loopAt = t0;
@@ -315,7 +342,7 @@ export class AudioSys {
     this._ramp(e.g.gain, e.level, fadeSec);
     e.beat = null; e.cut = null; e.bar = -1; this._air();
     if (key === 'title') this._track('battle');
-    if (key === 'battle') this._track('tension');
+    if (key === 'battle') { this._track('tension'); this.prefetchBgm('shop'); }
   }
   /** 반복: 두 번째 재생기를 a+1초에 대기시켰다가, 첫 재생기가 b+1초(같은 소리)에 닿을 때 짧게 겹쳐 넘긴다 */
   _loop(e) {
@@ -454,9 +481,9 @@ export class AudioSys {
     }
     this._sample('slide', { rate: rnd(0.95, 1.15), g: g * 0.6, cut: Math.min(0.4, dur), when });
   }
-  _sample(key, { rate = 1, g = 1, when = 0, cut = 0, lp = 0, hp = 0, at = 0, from = 0 } = {}) {
+  _sample(key, { rate = 1, g = 1, when = 0, cut = 0, lp = 0, hp = 0, at = 0, from = 0, off = 0 } = {}) {
     const b = this.buf[key]; if (!b) return false; if (this._full()) return true;
-    const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; if (from) { s.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t); s.playbackRate.setTargetAtTime(rate, t + 0.012, 0.022); } /* 아래(또는 위)에서 꺾어 들어온다 */ const a = c.createGain(); if (at) { a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + at); } else a.gain.setValueAtTime(g, t); if (cut) a.gain.exponentialRampToValueAtTime(0.001, t + cut); let o = s; for (const [ty, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const q = c.createBiquadFilter(); q.type = ty; q.frequency.value = f; o.connect(q); o = q; } o.connect(a); a.connect(this.dst || this.sfxGain); s.start(t); if (cut) s.stop(t + cut); this._end(s, t); return true;
+    const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; if (from) { s.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t); s.playbackRate.setTargetAtTime(rate, t + 0.012, 0.022); } /* 아래(또는 위)에서 꺾어 들어온다 */ const a = c.createGain(); if (at) { a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + at); } else a.gain.setValueAtTime(g, t); if (cut) a.gain.exponentialRampToValueAtTime(0.001, t + cut); let o = s; for (const [ty, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const q = c.createBiquadFilter(); q.type = ty; q.frequency.value = f; o.connect(q); o = q; } o.connect(a); a.connect(this.dst || this.sfxGain); s.start(t, off ? Math.min(off, Math.max(0, b.duration - 0.05)) : 0); if (cut) s.stop(t + cut); this._end(s, t); return true;
   }
   /** 연출 속도(설정의 1·1.6·2.4배). core.js 가 speed 를 넣어 주면 그것을, 아니면 굿판(#gut)에 적힌 값을 읽는다 */
   _spd() { let v = this.speed; if (!v && !this.offline && typeof document !== 'undefined') v = parseFloat(document.getElementById('gut')?.style.getPropertyValue('--spd')); return v >= 1 && v <= 4 ? v : 1; }
@@ -550,7 +577,7 @@ export class AudioSys {
     }
     this._card(match ? 0.75 : 0.45, 0.03, 1.08 * v);
   }
-  whoosh() { if (!this._ok()) return; const v = rnd(0.92, 1.12); if (!this._sample('cineWhoosh', { rate: 1.45 * v, g: 0.42, cut: 0.34, hp: 220 })) this._sample('slide', { rate: 1.25 * v, g: 0.55 }); }
+  whoosh() { if (!this._ok()) return; const v = rnd(0.92, 1.12); if (!this._sample('cineWhoosh', { off: 0.85, rate: 1.25 * v, g: 0.85, at: 0.02, cut: 0.48, hp: 200 })) this._sample('slide', { rate: 1.25 * v, g: 0.72 }); }
   tack(k = 0) { if (!this._ok()) return; if (this._running()) { if (this.run.n < 16) this._card(rnd(0.14, 0.2), 0, 1.25); return; } const r = (0.88 + Math.min(k, 12) * 0.045) * rnd(0.97, 1.03); this._card(0.32, 0, 1.1 + Math.min(k, 8) * 0.02); this._sample('tok', { rate: r, g: 0.45, cut: 0.09 }); }
   take() { if (!this._ok()) return; const v = rnd(0.92, 1.08); this._sample('slide', { rate: 1.05 * v, g: 0.72 }); this._card(0.55, 0.045, 0.96 * v); this._sample('deok', { rate: 1.08 * v, g: 0.42, when: 0.05 }); } // 실녹음으로 쓸어 담아 착 내려놓는다
   /** 족보 완성 — 장구·대북·꽹과리 + 따뜻한 가야금 5도 울림 (빠른 5음 뿅뿅 아르페지오 제거) */
@@ -598,9 +625,9 @@ export class AudioSys {
   /** 굿당 리롤: 패를 새로 섞어 펼치는 실녹음 셔플·나무 클릭 */
   rerollFx() {
     if (!this._ok() || this._busy('rerollFx', 140)) return;
-    this._riffle(10, 0.38, { g: 0.68, f: 2200 });
-    this._sample('slide', { rate: 1.18, g: 0.54, cut: 0.18, when: 0.08 });
-    this._sample('cineWoodClick', { rate: 1.12, g: 0.48, cut: 0.1, when: 0.14 });
+    if (!this._sample('shuffle', { off: 0.08, rate: 1.08 * rnd(0.96, 1.04), g: 1.0, cut: 0.56 })) this._riffle(10, 0.42, { g: 0.9, f: 2400 });
+    this._sample('slide', { rate: 1.15, g: 0.78, cut: 0.22, when: 0.06 });
+    this._sample('cineWoodClick', { rate: 1.12, g: 0.72, cut: 0.12, when: 0.14 });
   }
   /** 달 축복: 신당 방울 + 맑은 징 + 따뜻한 가야금 3화음 */
   blessFx() {

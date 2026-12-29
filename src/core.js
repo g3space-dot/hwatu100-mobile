@@ -63,6 +63,13 @@ let bootRecoverMsg = '';
   try {
     const parsed = parseMeta(raw);
     if (parsed) meta = parsed;
+    else {
+      // 메인 키가 비어 있거나 삭제된 경우에도 건강한 백업(_bak)이 남아 있으면 자동 복구한다
+      const bak = localStorage.getItem(META_BAK_KEY);
+      const recovered = parseMeta(bak);
+      const hasProg = recovered && ((recovered.stats?.runs | 0) > 0 || (recovered.merit | 0) > 0 || (recovered.vault | 0) > 0 || Object.keys(recovered.perma || {}).length > 0 || !!recovered.save);
+      if (hasProg) { meta = recovered; bootRecoverMsg = '저장본을 백업에서 복구했습니다.'; }
+    }
   } catch (e) {
     // 손상 원본 보관 후 직전 정상 백업(_bak)으로 자동 복구 시도
     try { if (raw) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
@@ -209,12 +216,21 @@ if (isMobile && typeof history?.pushState === 'function') {
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
       return;
     }
+    const tutEl = $('#tut'), tutOk = $('#btn-tut-ok');
+    if (tutEl && !tutEl.hidden && tutOk && !tutOk.hidden && tutOk.offsetParent) {
+      tutOk.click();
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+      return;
+    }
     const onTitle = !$('#scr-title')?.hidden;
     const now = performance.now();
-    if (!onTitle || now - backArmed > 2400) {
+    if (now - backArmed > 2400) {
       backArmed = now;
+      if (!onTitle && game && !game.over) saveRun();
       toast(onTitle ? '한 번 더 뒤로 가면 게임을 나갑니다' : '뒤로 가기를 한 번 더 누르면 나갑니다 (판은 자동 저장됩니다)', 2200);
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+    } else if (!onTitle && game && !game.over) {
+      saveRun();
     }
   });
 }

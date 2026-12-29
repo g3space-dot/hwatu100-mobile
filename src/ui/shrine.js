@@ -86,7 +86,7 @@ function reveal(play) {
   if (animate) {
     main.classList.add('unfold');
     main.style.position = 'relative';
-    gachaFx = attachGachaVfx(main, { rarity: maxRarity, cx: 560, cy: 235 });
+    gachaFx = attachGachaVfx(main, { rarity: maxRarity, cx: Math.round((main.clientWidth || 1120) / 2), cy: Math.round((main.clientHeight || 466) / 2) });
     gachaFx.burst();
   }
   if (play) { audio.unlockFx?.(); if (maxRarity >= 3) audio.gong?.(1); }

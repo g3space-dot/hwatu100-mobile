@@ -95,19 +95,19 @@ html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
   display: none !important;
 }
 
-/* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단) */
+/* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단 · 백귀 그리드 top:34px 위로 완전 회피) */
 #btn-mob-full {
   display: none;
   position: absolute;
-  right: 14px;
-  top: 12px;
+  right: 26px;
+  top: 2px;
   z-index: 30;
-  height: 36px;
-  padding: 0 12px;
+  height: 30px;
+  padding: 0 11px;
   border: 2px solid #8c6a38;
-  background: rgba(20, 9, 12, 0.92);
+  background: rgba(20, 9, 12, 0.94);
   color: #ffe7a8;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 900;
   text-shadow: 0 1px 0 #000;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
@@ -290,32 +290,85 @@ html.is-mobile #set-rumble {
   display: none !important;
 }
 html.is-mobile #btn-reroll {
-  min-height: 36px;
-  padding: 5px 12px;
-  font-size: 16px;
+  min-height: 54px;
+  padding: 8px 16px;
+  font-size: 18px;
 }
 html.is-mobile #btn-dlotto-spin {
-  min-height: 46px;
-  font-size: 16px;
+  min-height: 70px;
+  padding: 10px 26px;
+  font-size: 22px;
 }
 #codex-tabs button .newmark {
   right: -4px;
   top: -12px;
 }
 .tx-vault.tx-draw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
   font-size: 13.5px;
+  line-height: 1.25;
   white-space: nowrap;
   letter-spacing: -0.04em;
 }
-html.is-mobile #dlg-codex .tc .tn,
-html.is-mobile #dlg-codex .gk p,
-html.is-mobile #dlg-codex .bk p,
-html.is-mobile #dlg-codex .jk p {
-  font-size: 15px;
-  line-height: 1.35;
+/* 모바일(scale ~0.54) 도감 실렌더 >= 10px 가독성 확보 (r250) */
+html.is-mobile #dlg-codex .tx-grid {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 8px;
 }
+html.is-mobile #dlg-codex .cx-ghosts,
+html.is-mobile #dlg-codex .cx-bosses {
+  grid-template-columns: repeat(3, 1fr);
+}
+html.is-mobile #dlg-codex .cx-jokbo {
+  grid-auto-rows: minmax(86px, auto);
+}
+html.is-mobile #dlg-codex .tc .tn,
+html.is-mobile #dlg-codex .tc .tl,
+html.is-mobile #dlg-codex .gk p,
+html.is-mobile #dlg-codex .gk span,
+html.is-mobile #dlg-codex .bk p,
+html.is-mobile #dlg-codex .bk em,
+html.is-mobile #dlg-codex .jk p,
+html.is-mobile #dlg-codex .jk > em,
 html.is-mobile #dlg-codex .ts-text p,
-html.is-mobile #dlg-codex .cw-note p {
+html.is-mobile #dlg-codex .ts-tag,
+html.is-mobile #dlg-codex .ts-foot,
+html.is-mobile #dlg-codex .cw-note p,
+html.is-mobile #dlg-codex .tx-filter button,
+html.is-mobile #dlg-codex .tx-filter button em,
+html.is-mobile #dlg-codex .tx-filter h4,
+html.is-mobile #dlg-codex .tx-vault {
+  font-size: 19px;
+  line-height: 1.36;
+}
+html.is-mobile #dlg-codex #codex-tabs button {
   font-size: 17px;
-  line-height: 1.45;
+}
+/* 모바일 굿당 상품 1탭 미리보기 → 2탭 구매 배지 (r250) */
+html.is-mobile #shop-grid .item.mob-pick {
+  transform: translateY(-6px) scale(1.05);
+  filter: brightness(1.16) drop-shadow(0 0 10px rgba(242, 193, 78, 0.85));
+  z-index: 6;
+}
+html.is-mobile #shop-grid .item.mob-pick::after {
+  content: '한 번 더 탭해 구매';
+  position: absolute;
+  left: 50%;
+  top: -28px;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  background: rgba(18, 6, 8, 0.96);
+  border: 1.5px solid #f2c14e;
+  color: #ffe9a3;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
 }

@@ -46,7 +46,7 @@ function jarDetails() {
   if (state!=='pick' || sellFor>=0 || !jar.classList.contains('has-summary')) return;
   const detailed=jar.classList.toggle('details');
   const b=$('#jar-compare');
-  if (b) { b.textContent=detailed?'부적 비교  D':'전체 효과와 연계  D'; b.setAttribute('aria-pressed',String(detailed)); }
+  if (b) { b.innerHTML=detailed?'부적 비교<span class="kb-only">  D</span>':'전체 효과와 연계<span class="kb-only">  D</span>'; b.setAttribute('aria-pressed',String(detailed)); }
   audio.ui();
 }
 mount('#scr-shop', `
@@ -84,7 +84,7 @@ const btn = (label, cls, on) => { const b = el('button', 'btn ' + cls, label); b
 /** 60fps Canvas 신광·팔괘 룬 진법으로 구 PNG 회전 광선(.gr-rays) 전면 교체 */
 function open(box, glow, rarity = 3) {
   $('#scr-shop').classList.add('hush');
-  const oldRays = $('.gr-rays', box); if (oldRays) oldRays.style.backgroundImage = 'none';
+  const oldRays = $('.gr-rays', box); if (oldRays) { oldRays.style.backgroundImage = 'none'; oldRays.style.display = 'none'; }
   if (growFx) { growFx.stop(); growFx = null; }
   hideTalismanTip(); $('#shop-tip')?.remove(); run++; fast = false; wake = [];
   box.className = 'grow' + (vfx.calm ? ' calm' : ''); box.style.setProperty('--gl', glow); box.hidden = false;
@@ -112,7 +112,7 @@ function foot() {
   const f = $('#jar-foot'); f.innerHTML = ''; skipSure = false;
   f.append(el('span', '', '하나만 가질 수 있다. 나머지는 재가 된다.'), btn('안 고르고 덮는다', 'btn-iron', skip));
   if (jar.classList.contains('has-summary')) {
-    const b=el('button','btn btn-iron',jar.classList.contains('details')?'부적 비교  D':'전체 효과와 연계  D');
+    const b=el('button','btn btn-iron',jar.classList.contains('details')?'부적 비교<span class="kb-only">  D</span>':'전체 효과와 연계<span class="kb-only">  D</span>');
     b.id='jar-compare'; b.type='button'; b.setAttribute('aria-pressed',String(jar.classList.contains('details')));
     b.addEventListener('click',jarDetails); f.appendChild(b);
   }

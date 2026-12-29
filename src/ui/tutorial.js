@@ -401,11 +401,34 @@ function markPair(box,rs) {
   box.prepend(thread);
   return Array.from({length:7},(_,i)=>({x:sx+x*gap*i/6-6,y:sy+y*gap*i/6-6,w:12,h:12}));
 }
+/** 겹치는 구멍 사각형들을 병합해 path(evenodd) 교차 상쇄(검은 섬·옆 패 밝힘)를 원천 차단한다 */
+function mergeRects(list) {
+  const out = list.map((r) => ({ ...r }));
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const a = out[i], b = out[j];
+        if (a.x <= b.x + b.w && a.x + a.w >= b.x && a.y <= b.y + b.h && a.y + a.h >= b.y) {
+          const x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+          out[i] = { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+          out.splice(j, 1);
+          changed = true;
+          break;
+        }
+      }
+      if (changed) break;
+    }
+  }
+  return out;
+}
 /** 밝힐 곳마다 구멍을 내고, 그 어디도 가리지 않는 자리에 말풍선을 놓는다 */
 function place() {
   let rs = cur.st.at().map((q) => (typeof q === 'string' ? $(q) : q)).filter((n) => n && n.offsetWidth).map((n) => { const r = lrect(n); const up = n.classList.contains('rec') ? 20 : 0; /* 추천 딱지까지 밝힌다 */ return { x: r.x - 5, y: r.y - 5 - up, w: r.w + 10, h: r.h + 10 + up }; });
   if (cur.st.join && rs.length > 1) { const x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y)); rs = [{ x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y }]; }
-  const tip = $('#hint-tip'), tr = (cur.st.act || cur.key==='caps') && inBattle() && tip && !tip.hidden && tip.offsetWidth ? lrect(tip) : null, lit = tr ? [...rs, { x: tr.x - 3, y: tr.y - 3, w: tr.w + 6, h: tr.h + 6 }] : rs; /* 패의 설명 글도 밝힌다. 금테는 두르지 않는다 */
+  else if (rs.length > 1) rs = mergeRects(rs);
+  const tip = $('#hint-tip'), tr = (cur.st.act || cur.key==='caps') && inBattle() && tip && !tip.hidden && tip.offsetWidth ? lrect(tip) : null, lit = mergeRects(tr ? [...rs, { x: tr.x - 3, y: tr.y - 3, w: tr.w + 6, h: tr.h + 6 }] : rs); /* 패의 설명 글도 밝힌다. 금테는 두르지 않는다 */
   const detail=cur.key==='gostop'&&!!$('#ov-gostop.first-choice #gostop-risk.open');
   const now = (detail?'detail':'')+JSON.stringify(lit.map((r) => [r.x, r.y, r.w, r.h].map(Math.round))); if (now === shape) return; shape = now;
   $('.tut-dark').style.clipPath = `path(evenodd, "M0 0H1280V720H0Z ${lit.map((r) => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`).join(' ')}")`;

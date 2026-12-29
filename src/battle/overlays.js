@@ -718,7 +718,7 @@ export function toggleRisk(){
   const r=$('#gostop-risk');
   r.classList.toggle('open');r.classList.remove('breakdown');
   const b=$('#risk-switch');
-  if(b){b.setAttribute('aria-pressed','false');b.textContent='배수와 세부 내역　[D]';}
+  if(b){b.setAttribute('aria-pressed','false');b.innerHTML='배수와 세부 내역<span class="kb-only">　[D]</span>';}
 }
 $('#gostop-risk').addEventListener('click', e=>{
   audio.ui();
@@ -728,7 +728,7 @@ $('#gostop-risk').addEventListener('click', e=>{
   const b=e.target.closest('#risk-switch');
   if(!b)return toggleRisk();
   const on=$('#gostop-risk').classList.toggle('breakdown');
-  b.textContent=on?'위험과 고박　[D]':'배수와 세부 내역　[D]';
+  b.innerHTML=on?'위험과 고박<span class="kb-only">　[D]</span>':'배수와 세부 내역<span class="kb-only">　[D]</span>';
   b.setAttribute('aria-pressed',String(on));b.blur();
 });
 const decide = (fn) => async () => { if (stage.classList.contains('inspect-board') || busy || $('#ov-gostop').hidden || !game || !game.pan || game.pan.phase !== 'gostop') return; stopPour(); vfx.keepOut?.('threat', null); vfx.flames.length = 0; audio.heartbeat(0); audio.holdDuck(1); bgmLayer(game.pan.go); focusBtn(null); const evs = fn(); await run(evs); afterTurn(evs); };

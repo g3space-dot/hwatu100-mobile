@@ -7,6 +7,7 @@ import * as V from './battle/view.js';
 import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js';
 import { queued, onPlay } from './battle/events.js';
 import { openTitle } from './ui/title.js';
+import { renderShop } from './ui/shop.js';
 import { openSettings } from './ui/meta.js';
 import { talismanArt } from './ui/talisman.js';
 import { boot } from './qa-hooks.js';
@@ -154,6 +155,9 @@ onSkinChanged((skin) => {
     V.resetFloor?.();
     V.renderBattle?.();
     syncYeomraEnemyTray();
+  }
+  if (game && game.shop && !$('#scr-shop').hidden) {
+    renderShop?.();
   }
 });
 // 화면이나 창이 바뀌면 떠 있던 말풀이 쪽지를 닫는다

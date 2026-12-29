@@ -8,7 +8,7 @@ import { compareOffers } from '../offer.js';
 import { shopBudget, rerollBudget } from './shopBudget.js';
 import { rentPlan } from './rentGuide.js';
 import { missedStop, entryLines, actualPaid } from '../stopReview.js';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing } from '../core.js';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile } from '../core.js';
 import { LINES } from '../data/lines.js';
 import { FACE, onceLine, josa } from '../granny.js';
 import { nextRound } from '../battle/events.js';
@@ -217,7 +217,13 @@ function tell(msg, bad = false, key = '') {
 let cur = 'i:0';        // 지금 고른 것 (data-k)
 let swap = null;        // 칸이 꽉 차 "무엇을 팔까"를 묻는 중이면 진열 번호
 let sure = -1;          // 부적을 팔고 바로 사는 길에서 이미 물어본 진열 번호
+let touchPick = -1;     // 모바일 1탭 미리보기 중인 진열 번호 (2탭 시 실제 구매)
 let act = null;         // 단추 달린 쪽지를 연 부적 uid
+function clearTouchPick() {
+  if (touchPick < 0) return;
+  touchPick = -1;
+  $$('#shop-grid .item.mob-pick').forEach((n) => n.classList.remove('mob-pick'));
+}
 const landing = new Set(); // 날아오는 중이라 아직 안 보이는 부적
 
 /** 부적 칸이 다 찼는가 */
@@ -265,7 +271,20 @@ function itemNode(it, i) {
   if(wt&&wt===study.pick&&game.round>=2&&game.bok!=null&&swap==null)b.setAttribute('aria-describedby','shop-up');
   if(wt&&!wt.out){b.dataset.trialWas=String(wt.was);b.dataset.trialTotal=String(wt.total);}
   if (it.sold) b.tabIndex = -1;
-  b.addEventListener('click', () => { setKeys(false); buyItem(i); });
+  b.addEventListener('click', (ev) => {
+    setKeys(false);
+    if (isMobile && !it.sold && swap == null && !growUp() && touchPick !== i) {
+      ev.stopPropagation();
+      clearTouchPick();
+      touchPick = i;
+      b.classList.add('mob-pick');
+      audio.hover();
+      itemTip(b, i);
+      return;
+    }
+    clearTouchPick();
+    buyItem(i);
+  });
   return b;
 }
 /** 이어짐: 붙인 부적과 이번 런에 섞인 보너스패 가운데 서로 부르는 것. 부적이 먼저 온다 */
@@ -804,12 +823,17 @@ function shopJournal(tryFirst){
 }
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
-function leaveShop() { for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+function leaveShop() { clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+$('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
 export function openShop() {
-  openedAt = lastSpace = performance.now(); calm = false; closeGrow(); more = false; if (game.pan?.cap && !lotto()) played = { g: game, pan: game.pan };
+  openedAt = lastSpace = performance.now(); calm = false; closeGrow(); more = false; clearTouchPick(); if (game.pan?.cap && !lotto()) played = { g: game, pan: game.pan };
   swap = null; act = null; sure = -1; preySeen = ''; landing.clear(); cur = 'i:0'; $('#scr-shop').dataset.omen = '0'; setKeys(false);
-  show('scr-shop'); audio.bgm('shop'); renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); setOmen(); greet();
+  show('scr-shop'); audio.bgm('shop');
+  // 다음 판 보스 BGM 압축 바이트 선페치(PCM 0MB · 첫 보스 진입 무음 대폭 단축)
+  if (game.round >= 5 || game.isTrueYeomra) audio.prefetchBgm?.('boss_yeomra');
+  else if (game.round >= 1) audio.prefetchBgm?.('boss');
+  renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); setOmen(); greet();
   const J = game.shop.jar, gift = J && J.free && !J.seen; if (gift) J.seen = true; // 염라가 준 단지는 처음 한 번만 위에서 내려와 깨진다. 이어하기로 돌아오면 깨진 채로 보인다
   saveRun(); if (J) openJar(gift ? { cx: 640, cy: -120 } : null); else if (stuck()) { const g = game, r = g.round; setTimeout(() => { if (game === g && g.round === r && !$('#scr-shop').hidden && !$('dialog[open]') && $('#tut').hidden && !growUp() && stuck()) $('#btn-shop-next').click(); }, 900 / spd()); } // 들러 봐야 할 것이 없으면 곧바로 되묻는다
   else maybeTut(4);
@@ -1165,6 +1189,7 @@ async function doSwap(t) {
   if (!sell(t, true)) return; swap = null; renderShop(); sure = i; buyItem(i, before,check);
 }
 export async function buyItem(i, from0 = null,exchange = null) {
+  clearTouchPick();
   const it = game.shop.items[i]; if (!it || it.sold || growUp()) return; closeAct();
   if (swap != null) { if (swap === i) { endSwap(); return; } swap = null; renderShop(); }
   const node = $$('#shop-grid .item')[i];
