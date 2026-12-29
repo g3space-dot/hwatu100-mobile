@@ -137,9 +137,11 @@ function preload() {
 }
 import { initBossBeatFx } from './battle/beatFx.js';
 import { syncYeomraEnemyTray } from './battle/yeomraCards.js';
+import { initBetaQa } from './qa-beta.js';
 const candle=el('div','candle-heat');
 $('#scr-battle').prepend(candle);
 initBossBeatFx();
+initBetaQa();
 // 모바일 저사양 기기에서 고/스톱 위험도 시뮬레이션(goPreview) 프리징 방지 (5× 고속화, 정확도 ±5% 이내 유지)
 if (isMobile) { CFG.riskN = 64; CFG.riskDeep = 24; CFG.riskWatch = 32; }
 preload();
