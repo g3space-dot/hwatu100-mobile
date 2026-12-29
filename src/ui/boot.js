@@ -4,7 +4,7 @@ import { $, el, meta, audio, vfx, params, isMobile } from '../core.js';
 
 const root = $('#door');
 /** 검사 도구로 열면 문을 건너뛴다. 주소에 door=1 을 붙이면 검사할 때도 문부터 본다 */
-const skip = !root || (!params.has('door') && ['qa', 'mute', 'silent'].some((k) => params.has(k)));
+const skip = !root || (!params.has('door') && ['qa', 'mute', 'silent', 'replay'].some((k) => params.has(k)));
 const CANDLES = 9, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const s = meta.stats, first = !s.runs && !meta.save && !meta.tutorialDone;
 const VOICE = first ? ['게 누구냐. 들어올 테면 두드려라.']

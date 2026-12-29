@@ -127,7 +127,7 @@ function preload() {
   const replayId = qParams.get('replay');
   const rawYm = QA ? qParams.get('yeomra') : null;
   const ym = rawYm && (rawYm !== 'hidden' && rawYm !== 'hiddenbgm' || qParams.get('dev') === '1') ? rawYm : null;
-  return Promise.resolve(full||saved?.over||replayId ? all : (ym ? play : title)).then(()=>{
+  return Promise.resolve(full||saved?.over ? all : (ym||replayId ? play : title)).then(()=>{
     if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
     door.ready(()=>{
       if (replayId) { startReplayFromUrl({ runId: replayId, rkey: qParams.get('rkey') || '', endpoint: QA_ENDPOINT }); return; }
