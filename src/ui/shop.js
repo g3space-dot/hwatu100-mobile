@@ -823,7 +823,7 @@ function shopJournal(tryFirst){
 }
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
-function leaveShop() { clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+function leaveShop() { clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
 export function openShop() {

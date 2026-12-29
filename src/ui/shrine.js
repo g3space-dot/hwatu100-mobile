@@ -57,7 +57,7 @@ function home() {
   for (const index of indices) fan.append(card(list[index]));
   main.append(fan);
   const panel = el('div', 'sr-offer', '<h3>' + (remaining.length ? '뽑기 전용 · 남은 부적 <b>' + remaining.length + '종</b>' : '뽑기 전용 27종을 모두 모았다') + '</h3>');
-  panel.append(el('p', '', `승리로 여는 부적 <b>${73-winPool(meta).length}/73</b> · ${winPool(meta).length?'한 판 이기면 무작위 1종':'승리 부적 모두 소장'}<br>${remaining.length?'뽑기는 중복 없이 같은 확률 · 굿당에서 사면 장착':'해금한 부적만 굿당에 나온다.'}`));
+  panel.append(el('p', '', `승리로 여는 부적 <b>${73-winPool(meta).length}/73</b> · ${winPool(meta).length?'한 판 이기면 무작위 1종':'승리 부적 모두 소장'}<br>${remaining.length?'중복 없이 뽑기(단독 연쇄 부적은 극희소 확률) · 굿당에서 사면 장착':'해금한 부적만 굿당에 나온다.'}`));
   for (const n of [1, 10]) {
     const { count, cost, ok } = drawPlan(meta, n);
     if (!count || (count === 1 && n === 10)) continue;

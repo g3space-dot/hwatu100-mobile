@@ -2,7 +2,7 @@
 #scr-battle { background: #0b0812; --boss-beat: 0; }
 #boss-beat-fx { position: absolute; inset: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 2; }
 #scr-battle.yeomra-p2 #yeomra-boss { filter: drop-shadow(0 0 calc(10px + var(--boss-beat, 0) * 24px) rgba(255, 86, 26, calc(0.28 + var(--boss-beat, 0) * 0.55))); }
-#scr-battle.true-yeomra-p2 #ty-boss { filter: drop-shadow(0 0 calc(12px + var(--boss-beat, 0) * 28px) rgba(255, 64, 24, calc(0.32 + var(--boss-beat, 0) * 0.58))); }
+#scr-battle.true-yeomra-fall #ty-boss { filter: drop-shadow(0 0 calc(12px + var(--boss-beat, 0) * 28px) rgba(255, 64, 24, calc(0.32 + var(--boss-beat, 0) * 0.58))); }
 #scr-battle::before { content: ''; position: absolute; left: 45px; top: 22px; width: 1190px; height: 713px; background: url('../../assets/bg/battle.jpg') center / 100% 100% no-repeat; filter: brightness(1.22) contrast(1.04); -webkit-mask-image: radial-gradient(ellipse 50% 51% at 50% 50%, #000 80%, transparent 100%); mask-image: radial-gradient(ellipse 50% 51% at 50% 50%, #000 80%, transparent 100%); }
 
 /* ── 위 막대 ── */

@@ -262,6 +262,7 @@ export function jokboPop(before, after) {
   if(game.bossActive && news.some(v=>['hong','cheong','cho','godori'].includes(v.key))&&game._env().half) {
     const line=news.find(v=>['hong','cheong','cho','godori'].includes(v.key));
     cast(game.boss,'halfMult',[centre($('#cap-'+line.zone))]);
+    audio.bossCastFx?.('halfMult');
   }
   if(d>=3||news.length>1)vfx.rite('peak',{x:r.cx,y:r.y},{n:d});
   const gains=after.lines.filter(a=>a.key!=='pi'&&a.key!=='go'&&!a.relic&&a.pts>was(a));
@@ -1018,7 +1019,7 @@ export const H = {
   async gostop(e) {
     renderBattle(); trialCast();
     if (game?.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto) return;
-    if(e.canStop===false&&game.boss?.rule==='mustGo')cast(game.boss,'mustGo',[centre($('#score-plate'))]); await Promise.all([nap(120), warmScroll(), nap(34).then(() => prepGoStop(e))]); openGoStop(e); V.jeer?.(14, 700); maybeTut('gostop'); },
+    if(e.canStop===false&&game.boss?.rule==='mustGo'){cast(game.boss,'mustGo',[centre($('#score-plate'))]);audio.bossCastFx?.('mustGo');} await Promise.all([nap(120), warmScroll(), nap(34).then(() => prepGoStop(e))]); openGoStop(e); V.jeer?.(14, 700); maybeTut('gostop'); },
   async go(e) {
     if (e.yeomraFinale) { hideOverlays(); renderScore(e.score); return; }
     const bigGo = (n) => { $('#banner .banner-main').style.fontSize = Math.min(116, 40 + (n - 1) * (n > 5 ? 10 : 8)) + 'px'; }; // 고마다 글씨가 자란다
@@ -1491,12 +1492,13 @@ export async function runYeomraAutoPlay() {
 
 /** 한 차례가 끝난 뒤의 길잡이. 패를 냈을 때와 고를 외쳤을 때가 같은 길을 쓴다 */
 export function afterTurn(evs) {
-  if (!game || !game.pan || game.over) return; if (evs.some((e) => e.t === 'practiceLost')) { if (game.pan.phase === 'ended') nextRound(); return; }
+  if (!game || !game.pan || game.over) return;
+  if (evs.some((e) => e.t === 'practiceLost')) { if (!window.__REPLAYING__ && game.pan.phase === 'ended') nextRound(); return; }
   if (game.trueYeomraP2?.stage === 'fall') {
     syncTrueYeomra();
     if (evs.some((e) => e.t === 'capture' || e.t === 'steal')) pulseTrueBossHit(evs.some((e) => e.t === 'steal') ? 2 : 1);
   }
-  if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto && !yeomraAutoBusy) { runYeomraAutoPlay(); return; }
+  if (!window.__REPLAYING__ && game.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto && !yeomraAutoBusy) { runYeomraAutoPlay(); return; }
   teachChain(evs);
   checkSituationalTut();
   const seen = meta.tutSeen || {}, next = [['caps', evs.some((e) => e.t === 'capture')], ['score', game.pan.phase === 'play' && game.score().base > 0], ['rivals', game.pan.turn >= 3], ['kill', game.pan.turn >= 4 && !!seen.rivals]].find(([k, on]) => on && !seen[k]); if (next) maybeTut(next[0]); // 한 차례에 하나만

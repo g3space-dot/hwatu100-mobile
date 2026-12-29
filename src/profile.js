@@ -21,7 +21,7 @@ const mark = (dirty) => { try { localStorage.setItem(KEY + '_profile', JSON.stri
 
 /** 시작할 때 쓸 기록(글자열)을 고른다. 파일이 우선이고, 파일에 미처 못 적은 것과 첫 이사만 localStorage 를 따른다 */
 export function readMeta(key) {
-  KEY = key; if (!on) return localStorage.getItem(key);
+  KEY = key; if (!on) { try { return localStorage.getItem(key); } catch { return null; } }
   let local = null; try { local = localStorage.getItem(key); } catch (e) { /* 파일만 쓴다 */ }
   const m = parse(local), tag = readTag(), mine = tag?.name === BOOT.name;
   const unsent = m && mine && tag.dirty && tag.gen === gen && tag.h === hash(local) && (tag.rev === rev || (tag.by === BOOT.by && tag.seq > BOOT.seq));

@@ -51,8 +51,11 @@ export class Vfx {
     const rawSetTransform = this.ctx.setTransform.bind(this.ctx);
     this._rawSetTransform = rawSetTransform;
     this.ctx.setTransform = (a, b, c, d, e, f) => {
-      if (typeof a === 'object' && a) return rawSetTransform(a);
       const s = this._rs;
+      if (a === undefined) return rawSetTransform(s, 0, 0, s, 0, 0);
+      if (typeof a === 'object' && a) {
+        return rawSetTransform(a.a * s, a.b * s, a.c * s, a.d * s, a.e * s, a.f * s);
+      }
       return rawSetTransform(a * s, b * s, c * s, d * s, e * s, f * s);
     };
     this.items = []; this.parts = []; this.embers = []; this.flames = []; this.zones = new Map(); this.shields = new Map(); this._boss = null; this.chain = new ChainFx(this, CELL);
@@ -302,7 +305,7 @@ export class Vfx {
       if (now - this._fpsT < 1500) {
         this.fps = Math.round((this._rafFrames * 1000) / (now - this._fpsT));
         if (this.fps < this.minFps) this.minFps = this.fps;
-        if (!document.hidden && !this.lowSpec && !this._lowNotified && !window.__HOLD__ && this.fps > 0 && this.fps < 36) {
+        if (!document.hidden && !this.lowSpec && !this._lowNotified && !window.__HOLD__ && !this._boss && this.fps > 0 && this.fps < 36) {
           this._lowSec++;
           if (this._lowSec >= 3) {
             const shown = this.onLowFps?.(this.fps);

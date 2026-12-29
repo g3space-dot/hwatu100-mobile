@@ -456,7 +456,7 @@ html.is-mobile #shop-grid .item.mob-pick::after {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
 }
 
-/* ── r259 모바일 기본 GPU 최적화 (저·중급 Android Mali-G57 프레임 드랍 해소) ── */
+/* ── r259/r261 모바일 기본 GPU 최적화 (저·중급 Android Mali-G57 프레임 드랍 해소 · 게임 시각 큐 100% 보존) ── */
 html.is-mobile #stage-wrap::before {
   display: none !important;
   filter: none !important;
@@ -466,24 +466,33 @@ html.low-spec * {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-html.is-mobile #ghost-left,
-html.is-mobile #ghost-right,
-html.is-mobile #floor,
-html.is-mobile #hand,
-html.is-mobile #talisman-bar {
-  contain: layout style paint;
+/* 백귀 그리드 컨테이너만 페인트 격리 (#hand/#floor/#talisman-bar는 돌출 배지·선택 카드 클리핑 방지를 위해 제외) */
+html.is-mobile #grid-top,
+html.is-mobile #grid-left,
+html.is-mobile #grid-right {
+  contain: layout style;
 }
-html.is-mobile #floor .card:not(.lit):not(.hint):not(.match),
-html.is-mobile #hand .card:not(.lit):not(.hint):not(.sel),
-html.is-mobile .gcell:not(.boss):not(.dead):not(.out),
-html.is-mobile #talisman-bar .tali:not(.fire):not(.asleep),
-html.is-mobile #shop-grid .item:not(.mob-pick),
+/* 모바일 설정창 세로 여백 최적화 (스크롤 없이 한눈에 8개 토글 수납) */
+html.is-mobile #dlg-settings .set-body {
+  gap: 8px;
+}
+html.is-mobile #dlg-settings .set-col {
+  gap: 8px;
+}
+html.is-mobile #dlg-settings .set-tog button {
+  height: 40px;
+}
+html.is-mobile #scr-battle:not(.picking) #floor .card:not(.lit):not(.dim):not(.target):not(.pair):not(.focus),
+html.is-mobile #scr-battle:not(.picking) #hand:not(.locked) .card:not(.lit):not(.dim):not(.focus):not(.queued),
+html.is-mobile .gcell:not(.boss):not(.out):not(.warn),
+html.is-mobile #talisman-bar .tali:not(.fire):not(.asleep):not(.pick):not(.drag):not(.empty):not([class*="ed-"]),
+html.is-mobile #scr-shop:not(.swapping) #shop-grid .item:not(.mob-pick):not(.want):not(.sold):not(.poor),
 html.is-mobile #gut u:not(.off),
 html.is-mobile .pmic {
   filter: none;
 }
 
-/* ── r259 전용 저사양 모드 (설정 토글 & 자동 저FPS 제안) ── */
+/* ── r259/r261 전용 저사양 모드 (설정 토글 & 자동 저FPS 제안) ── */
 html.low-spec #stage-wrap::before,
 html.low-spec #stage-wrap::after {
   display: none !important;
@@ -494,16 +503,16 @@ html.low-spec #gut-beat,
 html.low-spec #gut-shade s {
   display: none !important;
 }
-html.low-spec #floor .card:not(.dim):not(.lit),
-html.low-spec #hand .card:not(.dim):not(.lit),
-html.low-spec #talisman-bar .tali:not(.asleep),
-html.low-spec #shop-grid .item,
-html.low-spec .gcell:not(.dead):not(.out),
+html.low-spec #scr-battle:not(.picking) #floor .card:not(.dim):not(.lit):not(.target):not(.pair):not(.focus),
+html.low-spec #scr-battle:not(.picking) #hand:not(.locked) .card:not(.dim):not(.lit):not(.focus):not(.queued),
+html.low-spec #talisman-bar .tali:not(.fire):not(.asleep):not(.pick):not(.drag):not(.empty):not([class*="ed-"]),
+html.low-spec #scr-shop:not(.swapping) #shop-grid .item:not(.mob-pick):not(.want):not(.sold):not(.poor),
+html.low-spec .gcell:not(.out):not(.warn),
 html.low-spec #gut u:not(.off),
 html.low-spec #gut-granny::before,
 html.low-spec .pmic,
 html.low-spec .newmark,
-html.low-spec .bcard {
+html.low-spec .bcard:not(.locked) {
   filter: none !important;
 }
 html.low-spec .btn.pulse,
@@ -520,11 +529,11 @@ html.low-spec #stage {
   box-shadow: none !important;
 }
 
-/* ── r259 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 ── */
+/* ── r259/r261 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (#grid-top 회피) ── */
 #lowspec-bar {
   position: absolute;
   left: 50%;
-  top: 46px;
+  top: 102px;
   transform: translateX(-50%);
   z-index: 95;
   display: flex;
@@ -556,7 +565,7 @@ html.low-spec #stage {
   font-size: 13px;
 }
 html.is-mobile #lowspec-bar {
-  top: 52px;
+  top: 102px;
   font-size: 15px;
   padding: 9px 14px;
 }

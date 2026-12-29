@@ -73,7 +73,7 @@ export function repeatExample(lines, have) {
       const sources=card?[...card.base,...(card.when.if==='always'?card.do:[])].filter(d=>d.act==='ear'):[].concat(t?.chain||[]);
       const rule=sources.find(d=>d.on!=='start'&&!d.go&&D.EAR[d.on]&&D.DO[d.do?.act]);
       if(!rule)continue;
-      const [goal,limit]=s.next,now=card?Math.max(D.CHAIN.earMin,s.times):s.times;
+      const [goal,limit]=s.next,now=card?Math.max(D.CHAIN.earMin,s.times):(t?.soloChain?Math.max(1,s.times):s.times);
       if(limit<=now)continue;
       const effect=D.earWhen(rule)+' '+D.DO[rule.do.act].t(rule.do)[0];
       return {id,name:(card||t).name,effect,now,limit,goal,missing:goal-s.n,set:s.set};

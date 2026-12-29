@@ -1,13 +1,14 @@
-// 원클릭 인게임 비주얼 리플레이 플레이어 (r260)
+// 원클릭 인게임 비주얼 리플레이 플레이어 (r260/r261)
 // URL ?replay=<runId>&rkey=<adminKey> 로 진입하면 내 저장본을 건드리지 않고 테스터의 플레이를 그대로 재현한다.
-import { $, $$, el, stage, game, setGame, setSpeedBoost, applySettings, toast, show } from './core.js';
+import { $, $$, el, game, setGame, setSpeedBoost, applySettings, toast, show } from './core.js';
 import { Game } from './engine.js';
 import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js';
-import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from './battle/events.js';
+import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js';
 import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js';
 import { syncYeomraP2 } from './battle/yeomraDuel.js';
 import { syncTrueYeomra } from './battle/trueYeomra.js';
 import { openShop, renderShop } from './ui/shop.js';
+import { closeGrow } from './ui/jar.js';
 import { openResult } from './ui/result.js';
 import { openTitle } from './ui/title.js';
 import { setTutStep } from './ui/tutorial.js';
@@ -27,7 +28,7 @@ function mountHud(replay, onCtrl) {
   const hud = el('div', 'replay-hud', `
     <div class="rp-left">
       <span class="rp-badge">🎬 리플레이</span>
-      <span class="rp-info">${replay.platform || ''} · 시드 ${replay.seed || ''}</span>
+      <span class="rp-info" id="rp-info"></span>
       <span class="rp-clock" id="rp-clock">00:00.0</span>
       <span class="rp-step" id="rp-step">0 / ${(replay.actions || []).length}</span>
       <span class="rp-act" id="rp-act">준비 중...</span>
@@ -44,7 +45,9 @@ function mountHud(replay, onCtrl) {
     </div>
   `);
   hud.id = 'replay-hud';
-  stage.appendChild(hud);
+  // XSS 차단: 자유 입력 시드 등은 반드시 textContent로 주입
+  $('#rp-info', hud).textContent = `${replay.platform || ''} · 시드 ${replay.seed || ''}`;
+  document.body.appendChild(hud);
   $('#rp-toggle', hud).addEventListener('click', () => onCtrl('toggle'));
   $('#rp-next', hud).addEventListener('click', () => onCtrl('step'));
   $('#rp-restart', hud).addEventListener('click', () => onCtrl('restart'));
@@ -70,13 +73,12 @@ function updateHud({ idx, total, t, label, paused, speed }) {
 async function dismissPanEndIfOpen(speed) {
   const ov = $('#ov-panend');
   if (!ov || ov.hidden) return;
-  // 리플레이 도중 판 결과 요약을 잠깐 보여주고 다음 화면으로 자동 진행
-  await rawWait(speed >= 4 ? 180 : speed >= 2 ? 420 : 850);
+  await rawWait(speed >= 4 ? 140 : speed >= 2 ? 320 : 650);
   hurryUp();
   const ok = $('#btn-panend-ok');
   if (ok && !ov.hidden) {
     ok.click();
-    await rawWait(speed >= 4 ? 120 : 280);
+    await rawWait(speed >= 4 ? 100 : 220);
   }
 }
 
@@ -84,14 +86,15 @@ async function highlightCard(uid, speed) {
   const node = $(`#hand .card[data-uid="${uid}"]`);
   if (!node) return;
   node.classList.add('replay-pick');
-  await rawWait(speed >= 4 ? 90 : speed >= 2 ? 190 : 360);
+  await rawWait(speed >= 4 ? 80 : speed >= 2 ? 170 : 320);
   node.classList.remove('replay-pick');
 }
+
+const inShopPhase = () => !!(game && game.shop && (!game.pan || game.pan.phase === 'ended'));
 
 async function executeAction(a, speed) {
   if (!game) return;
 
-  // 판 요약 오버레이가 떠 있으면 먼저 넘긴다
   await dismissPanEndIfOpen(speed);
   for (const d of $$('dialog[open]')) {
     if (d.id !== 'beta-fb-dlg') d.close();
@@ -99,7 +102,7 @@ async function executeAction(a, speed) {
 
   switch (a.a) {
     case 'round_start': {
-      // 이미 동일 라운드 전투가 진행 중이면(이어하기 스냅샷 등) 중복 시작하지 않음
+      closeGrow();
       if (game.pan && game.pan.phase !== 'ended' && game.round === a.r) {
         show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle();
         return;
@@ -147,7 +150,7 @@ async function executeAction(a, speed) {
       const b = $('#btn-go');
       if (b && !$('#ov-gostop').hidden) {
         b.classList.add('replay-pick');
-        await rawWait(speed >= 4 ? 90 : 220);
+        await rawWait(speed >= 4 ? 80 : 200);
         b.classList.remove('replay-pick');
       }
       hideOverlays();
@@ -163,7 +166,7 @@ async function executeAction(a, speed) {
       const b = $('#btn-stop');
       if (b && !$('#ov-gostop').hidden) {
         b.classList.add('replay-pick');
-        await rawWait(speed >= 4 ? 90 : 220);
+        await rawWait(speed >= 4 ? 80 : 200);
         b.classList.remove('replay-pick');
       }
       hideOverlays();
@@ -173,42 +176,54 @@ async function executeAction(a, speed) {
       return;
     }
     case 'buy': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.buy(a.idx, a.arg);
       if (!$('#scr-shop').hidden) renderShop();
       toast(`🎬 ${a.label || '굿당 구매'}`, 1000);
       return;
     }
     case 'sell_tali': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.sellTalisman(a.uid);
       if (!$('#scr-shop').hidden) renderShop();
+      else if (!$('#scr-battle').hidden) renderBattle();
       toast(`🎬 ${a.label || '부적 판매'}`, 900);
       return;
     }
     case 'move_tali': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.moveTalisman(a.uid, a.to);
       if (!$('#scr-shop').hidden) renderShop();
+      else if (!$('#scr-battle').hidden) renderBattle();
       return;
     }
     case 'reroll': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.reroll();
       if (!$('#scr-shop').hidden) renderShop();
       toast('🎬 굿당 다시 뽑기', 800);
       return;
     }
     case 'pick_jar': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.pickJar(a.k);
+      closeGrow();
       if (!$('#scr-shop').hidden) renderShop();
       return;
     }
     case 'skip_jar': {
-      if (game.shop && $('#scr-shop').hidden) openShop();
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.skipJar();
+      closeGrow();
       if (!$('#scr-shop').hidden) renderShop();
+      return;
+    }
+    case 'fuse': {
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
+      game.fuse?.(a.id);
+      closeGrow();
+      if (!$('#scr-shop').hidden) renderShop();
+      toast(`🎬 ${a.label || '합굿 신물 생성'}`, 1000);
       return;
     }
     case 'giveup': {
@@ -227,8 +242,9 @@ export async function startReplayData(replay) {
     return false;
   }
 
-  // 기존 리플레이가 돌고 있으면 중단
   if (activeCtrl) activeCtrl.abort = true;
+  hideOverlays();
+  closeGrow();
 
   window.__DEMO_NO_SAVE__ = true;
   window.__REPLAYING__ = true;
@@ -239,17 +255,19 @@ export async function startReplayData(replay) {
     abort: false,
     paused: false,
     stepOne: false,
-    speed: 2, // 기본 2배속 (실시간=0, 1x/2x/4x 선택 가능)
+    speed: 2,
     waiter: null,
   };
   activeCtrl = ctrl;
 
   const wake = () => { if (ctrl.waiter) { const w = ctrl.waiter; ctrl.waiter = null; w(); } };
   const waitIfPaused = async () => {
+    let stepped = false;
     while (ctrl.paused && !ctrl.stepOne && !ctrl.abort) {
       await new Promise((r) => { ctrl.waiter = r; });
     }
-    if (ctrl.stepOne) ctrl.stepOne = false;
+    if (ctrl.stepOne) { ctrl.stepOne = false; stepped = true; }
+    return stepped;
   };
 
   mountHud(replay, (cmd, val) => {
@@ -270,10 +288,14 @@ export async function startReplayData(replay) {
     } else if (cmd === 'restart') {
       ctrl.abort = true;
       wake();
+      hideOverlays();
+      closeGrow();
       setTimeout(() => startReplayData(replay), 60);
     } else if (cmd === 'exit') {
       ctrl.abort = true;
       wake();
+      hideOverlays();
+      closeGrow();
       $('#replay-hud')?.remove();
       window.__REPLAYING__ = false;
       window.__DEMO_NO_SAVE__ = false;
@@ -284,7 +306,6 @@ export async function startReplayData(replay) {
     }
   });
 
-  // 초기 상태 정확 복원
   const g = Game.load(replay.initState);
   if (!g) {
     toast('리플레이 상태 복원에 실패했습니다.', 3000);
@@ -300,7 +321,6 @@ export async function startReplayData(replay) {
   setSpeedBoost(ctrl.speed);
   applySettings();
 
-  // 이어하기에서 시작된 리플레이면 현재 화면 바로 세팅
   if (g.pan && g.pan.phase !== 'ended') {
     show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(g.pan.go);
     if (g.pan.phase === 'choice') openChoice();
@@ -313,23 +333,20 @@ export async function startReplayData(replay) {
   for (let i = 0; i < actions.length; i++) {
     if (ctrl.abort) return false;
     const a = actions[i];
-    await waitIfPaused();
+    const stepped = await waitIfPaused();
     if (ctrl.abort) return false;
 
     const rawGap = Math.max(0, (a.t || 0) - prevT);
     prevT = a.t || prevT;
-    const delayMs = ctrl.speed === 0
-      ? Math.min(rawGap, 8000)
-      : Math.min(rawGap / ctrl.speed, ctrl.speed >= 4 ? 140 : ctrl.speed >= 2 ? 360 : 900);
+    const delayMs = stepped
+      ? 0
+      : ctrl.speed === 0
+        ? Math.min(rawGap, 8000)
+        : Math.min(rawGap / ctrl.speed, ctrl.speed >= 4 ? 140 : ctrl.speed >= 2 ? 360 : 900);
 
     updateHud({ idx: i + 1, total: actions.length, t: a.t || 0, label: a.label || a.a, paused: ctrl.paused, speed: ctrl.speed });
     if (delayMs > 30 && i > 0) await rawWait(delayMs);
     if (ctrl.abort) return false;
-
-    // 1차 염라 2P 자동 폭주 중이면 끝날 때까지 잠깐 대기
-    if (game?.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto) {
-      await runYeomraAutoPlay();
-    }
 
     await executeAction(a, ctrl.speed);
   }

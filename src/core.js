@@ -150,7 +150,7 @@ const LOWSPEC_DISMISS_KEY = 'hwatu100_lowspec_dismiss';
 /** 프레임 저하 지속 감지 시 비차단 저사양 모드 자동 제안 바 (r259) */
 export function suggestLowSpec(fps = 0, { force = false } = {}) {
   if (!force) {
-    if (meta.settings.lowSpec || QA || window.__HOLD__) return false;
+    if (meta.settings.lowSpec || QA || window.__HOLD__ || window.__REPLAYING__) return false;
     try { if (sessionStorage.getItem(LOWSPEC_DISMISS_KEY) === '1') return false; } catch {}
     const door = $('#door');
     if (door && !door.hidden && door.classList.contains('load')) return false;
@@ -242,7 +242,7 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capt
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('touchend', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('click', () => audio.unlock(), { passive: true, capture: true });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.unlock(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && audio.unlocked) audio.wake(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
 // 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)
 if (isMobile && typeof history?.pushState === 'function') {

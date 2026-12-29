@@ -97,12 +97,15 @@ export class AudioSys {
   }
   /** 창이 완전히 가려지면 0.3초에 걸쳐 재운다. 시계째 멈추므로 효과음도 곡도 끊긴 자리에 그대로 있다. 설정 음량은 건드리지 않는다 */
   sleep() {
-    if (this.asleep) return; this.asleep = true; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
+    if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
     this.napT = setTimeout(() => { if (!this.asleep) return; const e = this.cur; if (e) { clearTimeout(e.swap); e.swap = null; e.going = 0; e.cued = false; } for (const x of Object.values(this.tracks)) for (const d of x.decks || []) d.el.pause(); this.ctx.suspend().catch(() => {}); }, 340);
   }
   _restore() {
     if (this.asleep || !this.ctx || this.offline || this.ctx.state !== 'running') return;
-    if (this.master && !this.silent && this.master.gain.value < 0.8) this._ramp(this.master.gain, 0.92, 0.25);
+    if (this.master && !this.silent && (this._wasSleeping || this.master.gain.value < 0.88)) {
+      this._wasSleeping = false;
+      this._ramp(this.master.gain, 0.92, 0.25);
+    }
     const e = this.cur;
     if (e && (!e.nodes || e.nodes.length === 0) && e.loopBuf) {
       const key = e.key;
@@ -121,7 +124,7 @@ export class AudioSys {
       const AC = window.AudioContext || window.webkitAudioContext; this._build(new AC());
       this._fetch();
       // 첫 판 BGM 재생 중 오디오 스레드 끊김 방지: 핵심 타격 SFX 우선 순차 배치 디코딩(4개씩 분할)
-      const prio = ['slap1', 'slap2', 'slap3', 'slap4', 'tok', 'flip', 'buk', 'daebuk', 'coin', 'cineWoodClick', 'jing', 'janggu'];
+      const prio = ['slap1', 'slap2', 'slap3', 'slap4', 'tok', 'flip1', 'flip2', 'buk', 'daebuk', 'coin1', 'coin2', 'cineWoodClick', 'jing', 'janggu'];
       const entries = Object.entries(this.raw).sort(([a], [b]) => {
         const ia = prio.indexOf(a), ib = prio.indexOf(b);
         return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
@@ -142,7 +145,10 @@ export class AudioSys {
   /** 신호 길을 만든다. 검사 스크립트는 OfflineAudioContext 를 넣어 실제 파형을 뽑는다 */
   _build(ctx) {
     this.ctx = ctx; const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
-    if ('onstatechange' in ctx) ctx.onstatechange = () => { if (ctx.state === 'running' && !this.asleep && this.unlocked) this._restore(); };
+    if ('onstatechange' in ctx) ctx.onstatechange = () => {
+      if (ctx.state === 'interrupted') { this._iosTagUnlocked = false; this._iosKicked = false; }
+      else if (ctx.state === 'running' && !this.asleep && this.unlocked) this._restore();
+    };
     this.master = gain(this.silent ? 0 : 0.92, ctx.destination);
     // 마지막 누름단: 0.75까지는 그대로 두고 그 위만 둥글게 눌러 어떤 겹침에서도 0.97을 넘지 않는다
     this.safety = ctx.createWaveShaper(); const N = 8193, cv = new Float32Array(N); for (let i = 0; i < N; i++) { const x = (i / (N - 1) * 2 - 1) * 4, m = Math.abs(x); cv[i] = Math.sign(x) * (m <= 0.75 ? m : 0.75 + 0.22 * Math.tanh((m - 0.75) / 0.22)); }

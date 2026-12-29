@@ -166,6 +166,7 @@ function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인',
         finish();
       }
     };
+    if (window.__REPLAYING__) setTimeout(finish, 260);
     btn.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey, true);
   });

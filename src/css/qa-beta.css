@@ -240,25 +240,27 @@
   }
 }
 
-/* ── r260 인게임 원클릭 리플레이 컨트롤 HUD & 선택 패 하이라이트 ── */
+/* ── r260/r261 인게임 원클릭 리플레이 컨트롤 HUD (body 고정 하단 도킹 · 상단 #hud 무가림 · 모바일 풀터치) ── */
 #replay-hud {
-  position: absolute;
+  position: fixed;
   left: 50%;
-  top: 4px;
+  bottom: max(6px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  z-index: 200;
+  z-index: 2147483642;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  width: min(1220px, 98%);
-  padding: 5px 10px;
-  background: rgba(18, 6, 10, 0.94);
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  width: min(1200px, calc(100vw - 16px));
+  padding: 6px 10px;
+  background: rgba(18, 6, 10, 0.95);
   border: 2px solid #f2c14e;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.88);
   color: #f6ead0;
   font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 800;
 }
 #replay-hud .rp-left {
@@ -266,6 +268,7 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
+  flex: 1 1 260px;
   overflow: hidden;
 }
 #replay-hud .rp-badge {
@@ -301,19 +304,25 @@
 #replay-hud .rp-ctrls {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex: none;
+  flex-wrap: wrap;
 }
 #replay-hud .rp-ctrls button {
+  min-height: 32px;
   border: 1px solid #8a6939;
   background: #2b1318;
   color: #ffe9b8;
-  padding: 4px 8px;
+  padding: 4px 9px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
+}
+html.is-mobile #replay-hud .rp-ctrls button {
+  min-height: 36px;
+  padding: 5px 10px;
 }
 #replay-hud .rp-ctrls button:hover {
   background: #471c24;

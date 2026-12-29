@@ -157,7 +157,7 @@ export const TALISMANS = [
   t(64, 'lastcandle', '마지막 초 부적', 2, 8000, '고', 0, `손패 ${V.lastcandle.max}장 이하 ×${V.lastcandle.x}`, `손패가 ${V.lastcandle.max}장 이하로 남았을 때 나면 배수가 ${V.lastcandle.x}배가 된다.`),
   // ── 폭탄 ──
   t(65, 'fuse', '도화선 부적', 2, 14000, '폭탄', 0, `폭탄 뒤 덱에서 ${V.fuse.n}장 더 뒤집기`, '뒤집힌 패가 바닥과 같은 달이면 먹는다.'),
-  t(66, 'handbell', '요령 부적', 1, 5000, '폭탄', 0, `보너스 ${V.handbell.need}장 뽑을 때마다 한 번 더`, `판을 열 때 보너스패를 ${V.handbell.hand}장 더 든다. 한 차례에 보너스패를 ${V.handbell.need}장 뽑을 때마다, 손에서 ${V.handbell.toss}장이 저절로 나가고 보너스패를 ${V.handbell.draw}장 더 뽑는다. 분열 보자기는 남겨 두고 뭉친 달과 폭탄은 마지막에 낸다.`, { bonus: 'pile' }),
+  t(66, 'handbell', '요령 부적', 1, 5000, '폭탄', 0, `보너스 ${V.handbell.need}장마다 한 번 더 · 단독 연쇄`, `판을 열 때 보너스패를 ${V.handbell.hand}장 더 든다. 한 차례에 보너스패를 ${V.handbell.need}장 뽑을 때마다, 손에서 ${V.handbell.toss}장이 저절로 나가고 보너스패를 ${V.handbell.draw}장 더 뽑는다. (단독 연쇄 · 극희소: 조합 없이도 자동 연쇄 발동)`, { bonus: 'pile' }),
   t(67, 'powder', '화약고 부적', 3, 24000, '폭탄', 120000, `판마다 폭탄패 ${V.powder.n}장, 손패 -${V.powder.hand}장`, `판이 시작될 때마다 저승 폭탄패 ${V.powder.n}장이 손에 들어온다. 대신 손패를 ${V.powder.hand}장 덜 받는다.`),
   t(68, 'aftershock', '여진 부적', 2, 14000, '폭탄', 40000, `폭탄 뒤 손패 +${V.aftershock.hand}장, 강탈 +${V.aftershock.n}번`, `폭탄이 터지면 손패를 ${V.aftershock.hand}장 새로 받고, 다음 패를 낼 때 강탈이 한 번 더 이어진다.`),
   // ── 파산 ──
@@ -180,7 +180,7 @@ export const TALISMANS = [
   t(83, 'monomania', '외골수 부적', 2, 13000, '월', 0, `한 월 ${V.monomania.a}장이면 ×${V.monomania.xa}`, `한 월의 패를 ${V.monomania.a}장 이상 먹으면 배수가 ${V.monomania.xa}배, ${V.monomania.b}장 이상이면 ${V.monomania.xb}배가 된다.`),
   t(84, 'sealjar', '봉인 항아리 부적', 2, 8000, '월', 40000, `손질 월마다 ×${V.sealjar.x}`, `달 축복·쌍피 각인·봉인으로 손질한 월 하나마다 배수가 ${V.sealjar.x}배씩 곱해진다.`),
   t(85, 'shiftfox', '둔갑 여우 부적', 2, 15000, '월', 0, `짝 없이 내면 ${V.shiftfox.n}장 더 뒤집기`, `짝이 없는 패를 내면 덱에서 ${V.shiftfox.n}장을 더 뒤집는다. 뒤집힌 패가 바닥과 같은 달이면 먹는다.`),
-  t(86, 'doubleeye', '겹눈 부적', 2, 7000, '주술', 0, '차례마다 첫 보너스가 두 번 듣는다', `차례마다 처음으로 들은 내 보너스패의 능력이 ${V.doubleeye.times}번 듣는다.`, { bonus: 'pile' }),
+  t(86, 'doubleeye', '겹눈 부적', 2, 7000, '주술', 0, '차례마다 첫 보너스 2회 · 단독 연쇄', `차례마다 처음으로 들은 내 보너스패의 능력이 ${V.doubleeye.times}번 듣는다. (단독 연쇄 · 극희소: 조합 없이도 자동 연쇄 발동)`, { bonus: 'pile' }),
   // ── 수비 ──
   t(87, 'karmamirror', '업경대 부적', 2, 5000, '피', 0, `쌍피 ${V.karmamirror.max}장 이하 ×${V.karmamirror.x}`, `쌍피를 ${V.karmamirror.max}장까지만 먹고 나면 배수가 ${V.karmamirror.x}배가 된다. 욕심은 거울에 비친다. 빼앗은 피는 세지 않는다.`),
   t(88, 'thorn', '엄나무 부적', 1, 6000, '수비', 0, `보너스 낼 때마다 영원히 +${V.thorn.plus}배`, `보너스패를 한 장 낼 때마다 이 부적에 +${V.thorn.plus}배가 쌓여 런이 끝날 때까지 남는다.`, { grow: true, bonus: 'pile' }),

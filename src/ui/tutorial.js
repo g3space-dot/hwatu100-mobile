@@ -22,7 +22,7 @@ mount('#tut', `
 
 const NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'];
 const inBattle = () => !$('#scr-battle').hidden && !!game && !!game.pan;
-const playing = () => inBattle() && !busy && game.pan.phase === 'play' && !$('dialog[open]');
+const playing = () => inBattle() && !busy && game.pan.phase === 'play' && !$('dialog[open]') && !$('#scr-battle').classList.contains('choosing-pair');
 // 실제로 챙긴 두 장만 다음 설명에 쓴다. 뻑, 다른 패 선택, 다음 판은 제외한다.
 let taughtPair = null;
 function visiblePair() {
@@ -96,7 +96,7 @@ function bombTutSpot() {
 }
 /** 손패에 '깨기' 배지가 뜬 패 */
 function breakCardEl() {
-  return playing() ? $('#hand .card:has(.brk)') : null;
+  return playing() ? ($('#hand .card .brk')?.closest('.card') || null) : null;
 }
 let spot3 = null, spotBonus = null, spotBomb = null;
 // 자릿세가 위태로우면 입장 내역부터, 아니면 이번 승리 부적의 실제 진열 칸부터 짚는다.
@@ -494,7 +494,15 @@ let holeUid = null;
 window.addEventListener('pointerdown', (ev) => { holeUid = (ev.isTrusted && ev.button === 0 && !ev.target.closest?.('button')) ? inHole(ev) : null; }, true);
 window.addEventListener('pointerup', (ev) => {
   const hitU = holeUid != null ? inHole(ev) : null, c = cur; holeUid = null; if (hitU == null) return;
-  setTimeout(() => { if (cur !== c || !cur || !playing() || !tutForceAllow(hitU)) return; close(); onPlay(hitU); }, 30);
+  // 모바일 2탭 미리보기·바닥패 둘 중 고르기(choosing-pair)와 충돌하지 않게 이미 선택창이 열렸으면 끼어들지 않는다
+  setTimeout(() => {
+    if (cur !== c || !cur || !playing() || !tutForceAllow(hitU)) return;
+    if (document.documentElement.classList.contains('is-mobile')) {
+      const cardEl = $(`#hand .card[data-uid="${hitU}"]`);
+      if (cardEl && !cardEl.classList.contains('lit')) return;
+    }
+    close(); onPlay(hitU);
+  }, 30);
 }, true);
 // 길잡이가 떠 있는 동안에는 엔터·스페이스·이에스시가 길잡이의 것이다
 window.addEventListener('keydown', (ev) => {

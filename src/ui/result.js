@@ -688,7 +688,7 @@ function keepCard(t, keep) {
 }
 /** 새로 열린 몸주신을 크게 알린다. 누르면 닫히고, 여럿이면 차례로 나온다. 단추 줄은 덮지 않아, 누르면 남은 알림까지 접고 그 단추가 듣는다 */
 let godAt = 0; // 첫 알림이 뜬 때
-$('#result-menu').addEventListener('click', () => $$('.rs-god').forEach((x) => x.remove()), true);
+$('#result-menu').addEventListener('click', () => $$('.rs-god').forEach((x) => (x._close ? x._close() : x.remove())), true);
 function greet(list, first = true, onDone = null) {
   if (first) godAt = performance.now();
   const [g, ...rest] = list, scr = $('#scr-result'), big = el('div', 'rs-open rs-god'), c = el('div', 'gd-card frame sel'); c.appendChild(guardianPic(g)); c.appendChild(el('span', 'gd-name', g.name)); c.appendChild(el('span', 'gd-sub', '새 몸주신'));
@@ -696,7 +696,10 @@ function greet(list, first = true, onDone = null) {
   big.appendChild(c);
   big.appendChild(el('div', 'frame rs-god-txt', `<h3>새 몸주신이 찾아왔다</h3><b class="nm">${g.name}</b>${dealHtml(g)}<em>해낸 일: ${g.unlockText}<br>다음 판부터 모실 수 있다.</em>`)); scr.appendChild(big);
   (audio.unlockFx || audio.jackpot).call(audio); flash(); vfx.ring?.(420, 360, 280, 'gold'); vfx.burst(420, 360, 28, 'coin', 26);
-  const close = () => { if (!big.isConnected) return; fx.stop(); big.remove(); if (rest.length) greet(rest, false, onDone); else { focusMain(); onDone?.(); } }; const born = performance.now(); big.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); close(); /* 단추를 누르려던 순간에 덮였으면 그 누름을 삼키지 않고 아래 단추에 넘긴다 */ if (ev.isTrusted && performance.now() - born < 450 && !$('.rs-open', scr)) document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#scr-result .btn')?.click(); }); setTimeout(close, 7000 / spd());
+  let closed = false;
+  const close = () => { if (closed) return; closed = true; fx.stop(); if (big.isConnected) big.remove(); if (rest.length) greet(rest, false, onDone); else { focusMain(); onDone?.(); } };
+  big._close = close;
+  const born = performance.now(); big.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); close(); /* 단추를 누르려던 순간에 덮였으면 그 누름을 삼키지 않고 아래 단추에 넘긴다 */ if (ev.isTrusted && performance.now() - born < 450 && !$('.rs-open', scr)) document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#scr-result .btn')?.click(); }); setTimeout(close, 7000 / spd());
 }
 function pour(v) { const b = lrect($('.rs-box .ic')); const n = Math.min(26, 8 + Math.floor(Math.log10(v + 1) * 3)); for (let i = 0; i < n; i++) vfx.stream('coin', { x: 440 + (i * 97) % 400, y: 500 + (i * 41) % 46 }, { x: b.cx, y: b.cy }, { delay: i * 26, dur: 600, size: 22, tint: 'gold', bend: 0.12, clear: { rx: 40, ry: 26, dy: 0 }, onDone: () => audio.coin(i * 3) }); }
 /** 두루마리 뒤에서 터지는 것처럼, 두루마리가 펼쳐진 자리의 이펙트를 잘라 낸다. 돌려주는 함수를 부르면 되돌린다 */

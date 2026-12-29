@@ -2094,17 +2094,6 @@ export class Game {
       this._yeomraFinale(ev);
       return ev;
     }
-    // 2차 진(眞) 염라대왕 3연전 추락전: 고할 때마다 속도 가속 + 인장 체력 18 타격 (각 단계 1~2분 전투 — 조기 5고 즉사 제거!)
-    if (this.trueYeomraP2?.stage === 'fall') {
-      const nextGo = pan.go + 1;
-      const r = this.trueYeomraP2.realm || 1;
-      const baseSpd = r === 3 ? 2.15 : r === 2 ? 1.65 : 1.0;
-      this.trueYeomraP2.speed = Math.min(2.75, baseSpd + nextGo * 0.14);
-      if (!this._quick && !this._imagined) {
-        this._damageTrueBoss(ev, 18, 'go');
-        if (this.trueYeomraP2.stage === 'defeated' || (this.trueYeomraP2.realm || 1) !== r) return ev;
-      }
-    }
     // 3고부터는 실제 패 내기·강제 연쇄·4고·5고까지 고속 오토플레이 + 역살 주술 공격!
     if (this.yeomraP2?.stage === 'halmae' && pan.go + 1 >= 3 && !this._quick && !this._imagined) {
       this.yeomraP2.auto = true;

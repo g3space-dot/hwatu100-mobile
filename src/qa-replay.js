@@ -58,7 +58,15 @@ function startRecording(g) {
   if (rec && rec.dirty) flushReplay('switch');
 
   let initState = null;
-  try { initState = g.serialize(); } catch {}
+  try {
+    const raw = g.serialize();
+    initState = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (initState && typeof initState === 'object') {
+      // 리플레이 재현과 무관한 대용량 이력만 제거해 64KB sendBeacon/keepalive 여유 확보
+      delete initState.recentHands;
+      delete initState.lastPan;
+    }
+  } catch {}
   const runId = 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
   rec = {
     runId,
@@ -125,26 +133,35 @@ export async function flushReplay(reason = 'auto', { beacon = false } = {}) {
   const payload = buildPayload({ forceInit: !rec.initSent });
   if (!payload) return false;
   const targetRec = rec;
-  const bodyStr = JSON.stringify(payload);
+  let bodyStr = JSON.stringify(payload);
 
   if (beacon && typeof navigator?.sendBeacon === 'function') {
-    try {
-      const ok = navigator.sendBeacon(`${ctx.endpoint}/api/replay`, new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' }));
-      if (ok) { targetRec.dirty = false; if (payload.initState) targetRec.initSent = true; }
-      return ok;
-    } catch {
-      return false;
+    // 브라우저 sendBeacon 64KB 한도 초과 방지: 초기 스냅샷 이미 전송 완료면 생략, 그래도 초과 시 일반 fetch 폴백
+    if (bodyStr.length > 60000 && payload.initState && targetRec.initSent) {
+      delete payload.initState;
+      bodyStr = JSON.stringify(payload);
+    }
+    if (bodyStr.length <= 60000) {
+      try {
+        const ok = navigator.sendBeacon(`${ctx.endpoint}/api/replay`, new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' }));
+        if (ok) { targetRec.dirty = false; if (payload.initState) targetRec.initSent = true; }
+        return ok;
+      } catch {
+        return false;
+      }
     }
   }
 
   if (targetRec.inFlight && reason === 'timer') return false;
   targetRec.inFlight = true;
   try {
+    // fetch keepalive 역시 64KB 초과 시 TypeError를 던지므로 60KB 이하일 때만 설정
+    const useKeepalive = (reason === 'end' || reason === 'unload') && bodyStr.length <= 60000;
     const res = await fetch(`${ctx.endpoint}/api/replay`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: bodyStr,
-      keepalive: reason === 'end' || reason === 'unload',
+      ...(useKeepalive ? { keepalive: true } : {}),
     });
     if (res.ok) {
       targetRec.dirty = false;
@@ -301,8 +318,10 @@ export function attachReplayRecorder(Game, options) {
     wrap('moveTalisman', function (orig, uid, to) {
       const t = this.talismans?.find((x) => x.uid === uid) || null;
       const res = orig.call(this, uid, to);
-      const nm = TALISMAN_BY_ID[t?.id]?.name || t?.id || '';
-      pushAction({ a: 'move_tali', uid, to, label: `부적 이동: ${nm} → ${(to | 0) + 1}번 칸` });
+      if (res?.ok !== false) {
+        const nm = TALISMAN_BY_ID[t?.id]?.name || t?.id || '';
+        pushAction({ a: 'move_tali', uid, to, label: `부적 이동: ${nm} → ${(to | 0) + 1}번 칸` });
+      }
       return res;
     });
 
@@ -314,13 +333,22 @@ export function attachReplayRecorder(Game, options) {
 
     wrap('pickJar', function (orig, k) {
       const res = orig.call(this, k);
-      pushAction({ a: 'pick_jar', k, label: `항아리 선택 #${(k | 0) + 1}` });
+      if (res?.ok) pushAction({ a: 'pick_jar', k, label: `항아리 선택 #${(k | 0) + 1}` });
       return res;
     });
 
     wrap('skipJar', function (orig) {
       const res = orig.call(this);
-      pushAction({ a: 'skip_jar', label: '항아리 건너뛰기' });
+      if (res?.ok !== false) pushAction({ a: 'skip_jar', label: '항아리 건너뛰기' });
+      return res;
+    });
+
+    wrap('fuse', function (orig, id) {
+      const res = orig.call(this, id);
+      if (res?.ok) {
+        const nm = TALISMAN_BY_ID[res.talisman?.id || id]?.name || id || '';
+        pushAction({ a: 'fuse', id, label: `합굿 신물 생성: ${nm}` });
+      }
       return res;
     });
 

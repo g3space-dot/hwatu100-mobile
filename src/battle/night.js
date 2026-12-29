@@ -79,7 +79,7 @@ function fog() {
     x.filter = 'none'; x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgb(98,112,150)'; x.fillRect(0, 0, 800, 150); x.globalCompositeOperation = 'destination-in'; const g = x.createLinearGradient(0, 0, 800, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.16, '#000'); g.addColorStop(0.84, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 800, 150); c.className = 'n-fog ' + cls; box.appendChild(c); }
 }
 /** 작은 초 네 자루를 받침 · 몸통 · 불꽃으로 나눈다. 꺼지고 켜지는 것은 그대로 gut.js 가 한다 */
-function split() { for (const u of $$('#gut u:not(.wick):not(:has(i))')) u.innerHTML = '<i class="n-base"></i><i class="n-top"><i class="n-in"><i class="n-stem"></i><i class="n-fire"></i></i></i>'; $('#gut')?.classList.add('n-split'); }
+function split() { for (const u of $$('#gut u:not(.wick)').filter((x) => !x.querySelector('i'))) u.innerHTML = '<i class="n-base"></i><i class="n-top"><i class="n-in"><i class="n-stem"></i><i class="n-fire"></i></i></i>'; $('#gut')?.classList.add('n-split'); }
 
 /** 이번과 다음 라운드의 보스 그림을 미리 싣는다 */
 function warm() { if (warm.at === game.round) return; warm.at = game.round; for (const r of [game.round, game.nextRound]) { const b = game.bossAt?.(r); if (b) vfx.warmBoss?.(b.id); } }

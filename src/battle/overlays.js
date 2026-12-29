@@ -1287,7 +1287,7 @@ export async function openPanEnd(e) {
   terms($('#panend-title'), ...$$('p, .pe-row span, .pe-mini, .pe-paid .reason', body)); $('#ov-panend').hidden = false; for (const h of $$('.pe-how', body)) fitHow(h, r.score); { const w = $('.pe-why', body), x = rows.find((q) => q.why); if (w && x) fitWhy(w, x.why); } if ($('.panend-panel').offsetHeight > 668) body.classList.add('dense', 'tight', 'compact-bill'); for (const q of ['.pe-why', '.pe-mini', '.pe-how']) if ($('.panend-panel').offsetHeight > 668) $(q, body)?.remove(); body.classList.add('folded');
   if($('.pe-paid',body) && $('.panend-panel').offsetHeight>666)body.classList.add('compact-bill');
   fitShort(body, rows); /* 정보 줄 아래에 다 들어가게. 그래도 넘치면 까닭 줄을 뺀다 */ bgmBattle();
-  const P = pacer(); const ok = $('#btn-panend-ok'); let done = false; const wait = new Promise((res) => { ok.onclick = () => { ok.onclick = null; done = true; audio.ui(); if (P.fast === 1) hurryUp(); res(); }; if (QA && !window.__HOLD__) setTimeout(() => { done = true; res(); }, 200); });
+  const P = pacer(); const ok = $('#btn-panend-ok'); let done = false; const wait = new Promise((res) => { ok.onclick = () => { ok.onclick = null; done = true; audio.ui(); if (P.fast === 1) hurryUp(); res(); }; if (QA && !window.__HOLD__) setTimeout(() => { if (!done) { done = true; res(); } }, 200); else if (window.__REPLAYING__) setTimeout(() => { if (!done && window.__REPLAYING__) ok.click(); }, Math.max(140, Math.round(620 / spd()))); });
   (async () => { // 숫자가 한 줄씩 굴러 올라간다. 재촉하면 바로 끝난다
     await P.wait(200); let k = 0, tick = 0;
     const nodes=$$('.pe-row',body), notes=nodes.reduce((sum,row)=>sum+(!row.offsetParent?0:Math.abs(+$('b[data-v]',row)?.dataset.v)>=100?5:2),0);

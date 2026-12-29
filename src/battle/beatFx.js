@@ -3,7 +3,7 @@
 // - 진 염라대왕(V11): 지옥 심홍·업화 (초반 미궁 정적엔 잔불 → 드롭 폭발 시 전면 점화)
 // - 히든 보스(V8 메탈): 번개 보라·크림슨 록 플레임
 
-import { $, audio, game, vfx, meta, isMobile, onLowSpecChanged } from '../core.js';
+import { $, audio, game, vfx, meta, isMobile, onLowSpecChanged, onGameChanged } from '../core.js';
 
 const W = 1280, H = 720;
 const FLAME_SRC = 'assets/fx/flame.png';
@@ -225,7 +225,8 @@ function tick(now) {
       cv.dataset.on = '0';
       battle?.style.setProperty('--boss-beat', '0');
     }
-    if (visible) raf = requestAnimationFrame(tick);
+    // 일반 라운드(1~5R)에서는 매 프레임 rAF/FFT 폴링 중단 (보스 진입·배틀 전환 시에만 재개)
+    if (visible && isBossBattle) raf = requestAnimationFrame(tick);
     return;
   }
   raf = requestAnimationFrame(tick);
@@ -308,9 +309,10 @@ export function initBossBeatFx() {
       scheduleTick();
     }
   });
+  onGameChanged(() => scheduleTick());
   new MutationObserver(() => {
     if (!battle.hidden) scheduleTick();
-  }).observe(battle, { attributes: true, attributeFilter: ['hidden'] });
+  }).observe(battle, { attributes: true, attributeFilter: ['hidden', 'class'] });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) scheduleTick(); });
   scheduleTick();
 }

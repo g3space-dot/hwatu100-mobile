@@ -192,6 +192,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
     };
     btn.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey, true);
+    if (window.__REPLAYING__) setTimeout(finish, 260);
   });
 }
 
@@ -404,6 +405,7 @@ function resetTrueTimer(sec = 3.0) { timerLeft = sec; timerLastWhole = Math.ceil
 function updateTurnTimer(dt) {
   const el = $('#ty-timer'), bar = $('#ty-timer-bar'), num = $('#ty-timer-num');
   if (!el || !bar || !num) return;
+  if (window.__REPLAYING__) { el.classList.remove('active', 'urgent'); timerActive = false; return; }
   const g = game;
   const confirmOpen = !$('#ty-confirm')?.hidden;
   const dialogOpen = !!$('dialog[open]');
@@ -529,7 +531,7 @@ export function syncTrueYeomra() {
   if (!scr) return;
   const ty = game?.trueYeomraP2;
   const active = !!(game && ty && !game.over && ty.stage !== 'defeated');
-  const intense = active && !!(ty.intense || (ty.bossHp ?? 100) <= 45);
+  const intense = active && !!(ty.intense || (ty.bossHp ?? 100) <= Math.ceil((ty.bossMaxHp || 100) * 0.45));
   scr.classList.toggle('true-yeomra-fall', active);
   scr.classList.toggle('ty-intense', intense);
 
