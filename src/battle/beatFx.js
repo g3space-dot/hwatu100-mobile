@@ -260,7 +260,7 @@ function tick(now) {
       ctx.globalAlpha = a;
       ctx.fillStyle = m.col;
       ctx.beginPath();
-      ctx.arc(m.x, m.y, m.r * (0.4 + 0.6 * (1 - m.age / m.life)), 0, Math.PI * 2);
+      ctx.arc(m.x, m.y, Math.max(0.5, m.r * (0.4 + 0.6 * (1 - m.age / m.life))), 0, Math.PI * 2);
       ctx.fill();
     }
   }

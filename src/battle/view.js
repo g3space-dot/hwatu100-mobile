@@ -12,7 +12,7 @@ import { showSouls, renderTalk } from '../ui/people.js';
 import { soul } from '../people.js';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
 import { DG_FAINT, oddsTxt, pctTxt } from './odds.js';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged } from '../core.js';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin } from '../core.js';
 import { onPlay } from './events.js';
 import { finishScore } from './overlays.js';
 import { syncGo } from './gut.js';
@@ -100,7 +100,7 @@ const WORD = { auto: '자동', toss: '자동', draw: '뽑기', seek: '찾기', f
 const actsOf = (b) => [...(b.base || []), ...b.do];
 const bonusWord = (b) => { const d = actsOf(b)[0], w = d && WORD[d.act]; return !d ? `피 ${b.pi}` : typeof w === 'function' ? w(d) : w || DO[d.act].name; };
 export function makeCard(c, cls = '') {
-  const e = el('div', 'card ' + cls); e.dataset.uid = c.uid; e._face = c.id; cardOf.set(+c.uid, c);
+  const e = el('div', 'card ' + cls); e.dataset.uid = c.uid; e._face = c.id; e._skin = activeCardSkin(); cardOf.set(+c.uid, c);
   if (c.faceless) { e.classList.add('faceless'); e.style.backgroundImage = `url('${art('assets/cards/back.png')}')`; e.appendChild(el('i', 'blank')); return e; }
   const mine = BONUS_BY_ID[c.id]; e.style.backgroundImage = mine ? bonusFace(mine) : `url('${cardImg(c)}')`; if (mine) e.classList.add('mybonus');
   if (c.hidden) e.classList.add('back');
@@ -822,9 +822,10 @@ export function syncHand(keep = null) {
   const ids = new Set(visibleHand.map((c) => c.uid));
   for (const [u, e] of have) if (!ids.has(u) && !keep?.has(u)) e.remove();
   let at = 0;
+  const curSkin = activeCardSkin();
   for (const c of visibleHand) {
     let e = have.get(c.uid);
-    if (e && (e._face !== c.id || e.classList.contains('faceless') !== !!c.faceless)) { // 런이 바뀌면 패 번호가 다시 1부터라 번호만 믿으면 옛 그림이 남는다
+    if (e && (e._face !== c.id || e._skin !== curSkin || e.classList.contains('faceless') !== !!c.faceless)) { // 런이나 스킨이 바뀌면 기존 손패 그림을 교체한다
       e.remove(); e = null; }
     if (!e) { e = makeCard(c); e.appendChild(el('kbd', 'no')); e.addEventListener('pointerenter', (ev) => { if (!ev.isTrusted && !PK.ask) hoverCard(c.uid, e); }); e.addEventListener('pointerleave', (ev) => { if (!ev.isTrusted && !PK.ask) linger(); }); e.addEventListener('click', (ev) => { if (!ev.detail) tryPlay(c.uid); }); }
     e.classList.remove('queued'); e.style.visibility = ''; if (hand.children[at] !== e) hand.insertBefore(e, hand.children[at] || null); at++;

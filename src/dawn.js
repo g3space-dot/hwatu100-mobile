@@ -26,7 +26,7 @@ function shatter(c,pic,p,hue) {
     const b=i*tau/8+.12,a=b+tau/16;
     c.save(); c.translate(cos(a)*p*(150+seed(i)*180),sin(a)*p*228+172*p*p);
     c.rotate((seed(i+29)-.5)*p*2); c.beginPath();
-    c.moveTo(0,0); c.arc(0,0,d,b-.006,b+tau/8+.006); c.closePath();
+    c.moveTo(0,0); c.arc(0,0,Math.max(0.5,d),b-.006,b+tau/8+.006); c.closePath();
     if(p>0){c.strokeStyle=hue; c.lineWidth=3*(1-p); c.stroke();}
     c.clip(); photo(c,pic,-1.13*d,-1.13*d,2.26*d,2.26*d,1-p*p);
     c.restore();

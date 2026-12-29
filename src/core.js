@@ -229,8 +229,10 @@ if (isMobile && typeof history?.pushState === 'function') {
       if (!onTitle && game && !game.over) saveRun();
       toast(onTitle ? '한 번 더 뒤로 가면 게임을 나갑니다' : '뒤로 가기를 한 번 더 누르면 나갑니다 (판은 자동 저장됩니다)', 2200);
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
-    } else if (!onTitle && game && !game.over) {
-      saveRun();
+    } else {
+      if (!onTitle && game && !game.over) saveRun();
+      // 2회째 뒤로가기에서 hwatuRoot까지 한 번에 빠져나가도록 즉시 history.back()
+      try { history.back(); } catch {}
     }
   });
 }

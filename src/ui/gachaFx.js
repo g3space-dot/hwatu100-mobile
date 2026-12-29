@@ -71,13 +71,14 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
     c.rotate(rot);
     c.strokeStyle = `rgba(${R},${G},${B},${alpha.toFixed(3)})`;
     c.lineWidth = 1.8;
+    const rr = Math.max(12, radius);
     c.beginPath();
-    c.arc(0, 0, radius, 0, Math.PI * 2);
+    c.arc(0, 0, rr, 0, Math.PI * 2);
     c.stroke();
 
     c.lineWidth = 1.2;
     c.beginPath();
-    c.arc(0, 0, radius - 10, 0, Math.PI * 2);
+    c.arc(0, 0, Math.max(1, rr - 10), 0, Math.PI * 2);
     c.stroke();
 
     // 무속 팔괘/부적 눈금
@@ -175,7 +176,7 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
       ctx.strokeStyle = `rgba(255,245,210,${rg.a.toFixed(3)})`;
       ctx.lineWidth = rg.lw * rg.a;
       ctx.beginPath();
-      ctx.arc(cx, cy, rg.r, 0, Math.PI * 2);
+      ctx.arc(cx, cy, Math.max(0.5, rg.r), 0, Math.PI * 2);
       ctx.stroke();
     }
 
@@ -206,7 +207,7 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
       ctx.globalAlpha = Math.max(0, al);
       ctx.fillStyle = p.col;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.r * (0.45 + 0.55 * (1 - u)), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, Math.max(0.5, p.r * (0.45 + 0.55 * (1 - u))), 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();

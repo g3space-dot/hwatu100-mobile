@@ -22,6 +22,7 @@ export function glow(c,x,y,r,hue,a,fy=1) {
   c.fillStyle = f; c.fillRect(-r,-r,2*r,2*r); c.restore();
 }
 function ring(c,r,w,color,start=0,end=tau) {
+  if (!(r > 0)) return;
   c.beginPath(); c.arc(0,0,r,start,end); c.lineWidth=w; c.strokeStyle=color; c.stroke();
 }
 // 열두 달 눈금과 괘, 부채살. 열린 문에서는 역회전한다.

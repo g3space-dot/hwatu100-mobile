@@ -219,7 +219,7 @@ export function gukjin(y, n9, pi, y5 = 5, noYeol = false, x7 = 2) {
 /** 내 피 장수. pan.piX(쌍피부)·pan.wine(국화주) 는 엔진이 부적에 맞춰 적어 둔다. */
 export function cardPiValue(c, x = 1) {
   const v = c.piValue ?? 1;
-  return v === 1 && !c.wild ? x : v;
+  return v === 1 && !c.wild ? x : !c.wild ? Math.max(v, x) : v;
 }
 export function piCount(p) {
   const x = p.piX || 1; let n = 0;
@@ -609,7 +609,7 @@ export class Game {
     // 같은 연쇄에 지급이 여럿이면 최종 지갑만으로는 각 시점의 보유금을 알 수 없다.
     ev.push({ t: 'interest', amount: n, label, src, walletBefore, walletAfter: this.nyang });
   }
-  _env() { return { books: this.books, nyang: this.nyang, slots: this.slots, out: CFG.ghosts - this.aliveCount, alive: this.aliveCount, banished: this.banished.length, boss: this.bossActive, half: this._rule('halfMult') && !this.cnt('strawdoll'), keep: this.stats.goKeep || 0 }; }
+  _env() { return { books: this.books, nyang: this.nyang, slots: this.slots, out: CFG.ghosts - this.aliveCount, alive: this.aliveCount, banished: new Set([...(this.banished || []), ...(this.blessedMonths || []), ...(this.ssangMonths || [])]).size, boss: this.bossActive, half: this._rule('halfMult') && !this.cnt('strawdoll'), keep: this.stats.goKeep || 0 }; }
 
   _makeGhosts() {
     const rng = this.rng;
@@ -1226,12 +1226,12 @@ export class Game {
     if (!pan.hush && cards.some((c) => c.type === 'tti') && (pan.looms || 0) < TV.loom.rest * this.cnt('loom')) { pan.hush = true; pan.looms = (pan.looms || 0) + 1; }
     if (cards.some((c) => c.type === 'gwang')) pan.gwangAte = pan.gwangGot = true;
     if (cards.some((c) => c.type === 'pi')) pan.ownAte = pan.turn;
-    if (this.blessedMonths?.length && !this._quick && !this._imagined) {
+    if (this.blessedMonths?.length) {
       const hitM = [...new Set(cards.filter((c) => c.month && !c.wild && this.blessedMonths.includes(c.month)).map((c) => c.month))];
       if (hitM.length) {
         const gain = hitM.length * 2;
         pan.stolenPi += gain;
-        ev.push({ t: 'blessPi', months: hitM, pi: gain });
+        if (!this._quick && !this._imagined) ev.push({ t: 'blessPi', months: hitM, pi: gain });
       }
     }
     if (pan.luckyMonth && this.cnt('season')) for (let k = 0; k < 12 && cards.some((c) => c.month === pan.luckyMonth); k++) { // 운수가 다음 달로 넘어간다. 그 달도 함께 먹었으면 또 넘어간다
@@ -2496,10 +2496,14 @@ export class Game {
       this._enterTrueYeomraPhase1(ev);
       return;
     }
-    if (this.isTrueYeomra && !this.trueYeomraP2 && this.pan.result?.type === 'stop') { this._enterTrueYeomraP2(ev); return; }
+    if (this.isTrueYeomra && !this.trueYeomraP2) {
+      if (this.pan.result?.type === 'stop') { this._enterTrueYeomraP2(ev); return; }
+      this._gameOver(false, '진(眞) 염라대왕에게 꺾였다', ev, { type: 'yeomra' });
+      return;
+    }
     if (this.trueYeomraP2?.stage === 'fall' && this.pan.result?.type === 'stop') { this._trueYeomraFinale(ev); return; }
     if (this.isYeomra1 && !this.yeomraP2 && this.pan.result?.type === 'stop') { this._enterYeomraP2(ev); return; }
-    if (this.isFinal && (this.aliveCount === 0 || this.finalGoal?.won)) { this._victory(ev); return; }
+    if (!(this.trueYeomraMode && !this.trueYeomraP2) && this.isFinal && (this.aliveCount === 0 || this.finalGoal?.won)) { this._victory(ev); return; }
     if (!this.isFinal && !this.alive.some((g) => g.bossRound !== CFG.finalRound)) { // 결승 전에 다 쓸어버렸다: 염라가 곧바로 내려온다. 굿당을 거쳐 다음 판이 결승이다
       const round = this.round; gift = this._yeomraGift();
       if (this.hunt || round < CFG.sweepSkip) { this.stats.sweeps++; ev.push({ t: 'sweep', round, gift }); } // 아직 초저녁이다: 상만 받고, 다음 라운드에 원귀가 돌아온다
@@ -3358,7 +3362,8 @@ export class Game {
   /** v3 저장본과 옛 v2 저장본(relics 배열만 있는 것)을 모두 읽는다. */
   static load(json) {
     let d; try { d = typeof json === 'string' ? JSON.parse(json) : json; } catch { return null; }
-    if (!d || (d.v !== 2 && d.v !== 3) || !Array.isArray(d.ghosts)) return null;
+    if (!d || (d.v !== 2 && d.v !== 3) || !Array.isArray(d.ghosts) || d.ghosts.length < CFG.ghosts) return null;
+    if (d.pan && (!Array.isArray(d.pan.hand) || !Array.isArray(d.pan.floor) || !d.pan.cap || !Array.isArray(d.pan.cap.pi))) return null;
     d = JSON.parse(JSON.stringify(d)); for (const g of d.ghosts) if (g) g.nyang = int(g.nyang); // 옛 저장의 소수도 끊는다
     const g = Object.create(Game.prototype);
     const old = d.v === 2; const { v, grown, uid, slots, relics, rng, talismans, ...rest } = d; // 칸 수와 아이디 배열은 부적에서 다시 계산한다
