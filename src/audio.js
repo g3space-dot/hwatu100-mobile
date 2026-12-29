@@ -530,6 +530,83 @@ export class AudioSys {
   take() { if (!this._ok()) return; const v = rnd(0.92, 1.08); this._sample('slide', { rate: 1.05 * v, g: 0.72 }); this._card(0.55, 0.045, 0.96 * v); this._sample('deok', { rate: 1.08 * v, g: 0.42, when: 0.05 }); } // 실녹음으로 쓸어 담아 착 내려놓는다
   /** 족보 완성 — 장구·대북·꽹과리 + 따뜻한 가야금 5도 울림 (빠른 5음 뿅뿅 아르페지오 제거) */
   jokbo() { if (!this._ok()) return; this._sample('daebuk', { rate: 0.88, g: 0.62, cut: 0.4 }); this._sample('janggu', { rate: 1.02, g: 0.56, cut: 0.25 }); this._sample('kkwaeng', { rate: 0.88, g: 0.28, lp: 3400, cut: 0.28, when: 0.02 }); this._gaya(294, { g: 0.44, dur: 0.55, when: 0.01 }); this._gaya(440, { g: 0.42, dur: 0.65, when: 0.11 }); }
+  /** 뻑: 묵직하게 엉겨 붙는 화투패 타격 + 낮은 북·아쟁 탄식 (100% 실녹음 폴리) */
+  ppukFx() {
+    if (!this._ok() || this._busy('ppukFx', 140)) return;
+    this._card(0.95, 0, 0.78, 2800);
+    this._sample('buk', { rate: 0.66, g: 0.82, cut: 0.36 });
+    this._sample('daebuk', { rate: 0.6, g: 0.68, cut: 0.42, when: 0.02 });
+    this._sample('tok', { rate: 0.62, g: 0.62, cut: 0.12, when: 0.03 });
+    this._sample('ajaeng', { rate: 0.72, from: 2, g: 0.34, at: 0.02, cut: 0.48, lp: 1400, when: 0.05 });
+  }
+  /** 쪽: 짝! 하고 산뜻하게 달라붙는 2연타 화투 타격 + 장구 덕 + 가야금 5도 */
+  jjokFx() {
+    if (!this._ok() || this._busy('jjokFx', 120)) return;
+    this._card(0.88, 0, 1.06);
+    this._card(1.02, 0.055, 1.14);
+    this._sample('deok', { rate: 1.12, g: 0.62, when: 0.05 });
+    this._sample('janggu', { rate: 1.08, g: 0.48, cut: 0.22, when: 0.06 });
+    this._gaya(392, { g: 0.38, dur: 0.45, when: 0.05 });
+    this._gaya(588, { g: 0.36, dur: 0.52, when: 0.12 });
+  }
+  /** 따닥: 타-닥-짝! 3박자 패 몰아치기 + 대북·장구·꽹과리 */
+  ttadakFx() {
+    if (!this._ok() || this._busy('ttadakFx', 140)) return;
+    this._card(0.82, 0, 1.02);
+    this._card(0.96, 0.065, 1.12);
+    this._sample('deok', { rate: 1.08, g: 0.58, when: 0.06 });
+    this._sample('daebuk', { rate: 0.84, g: 0.74, cut: 0.45, when: 0.12 });
+    this._sample('janggu', { rate: 1.04, g: 0.64, cut: 0.28, when: 0.12 });
+    this._sample('kkwaeng', { rate: 0.84, g: 0.26, lp: 3400, cut: 0.26, when: 0.13 });
+  }
+  /** 판쓸: 바닥패를 싹 쓸어 담는 실녹음 셔플·스침 + 맑은 징·가야금 화음 */
+  sweepFx() {
+    if (!this._ok() || this._busy('sweepFx', 180)) return;
+    this._sample('slide', { rate: 0.96, g: 0.82, cut: 0.28 });
+    this._riffle(8, 0.34, { g: 0.52, when: 0.04, f: 2200 });
+    this._sample('deong', { rate: 0.96, g: 0.76, when: 0.12 });
+    this._sample('daebuk', { rate: 0.78, g: 0.82, cut: 0.55, when: 0.13 });
+    this._sample('jing', { rate: 1.06, g: 0.52, lp: 3400, cut: 1.5, when: 0.14 });
+    this._gaya(294, { g: 0.4, dur: 0.65, when: 0.14 });
+    this._gaya(440, { g: 0.42, dur: 0.78, when: 0.22 });
+  }
+  /** 굿당 리롤: 패를 새로 섞어 펼치는 실녹음 셔플·나무 클릭 */
+  rerollFx() {
+    if (!this._ok() || this._busy('rerollFx', 140)) return;
+    this._riffle(10, 0.38, { g: 0.68, f: 2200 });
+    this._sample('slide', { rate: 1.18, g: 0.54, cut: 0.18, when: 0.08 });
+    this._sample('cineWoodClick', { rate: 1.12, g: 0.48, cut: 0.1, when: 0.14 });
+  }
+  /** 달 축복: 신당 방울 + 맑은 징 + 따뜻한 가야금 3화음 */
+  blessFx() {
+    if (!this._ok()) return;
+    this._shake(0.45, 0);
+    this._sample('jing', { rate: 1.12, g: 0.54, lp: 3400, cut: 1.8, when: 0.04 });
+    [[294, 0.03], [440, 0.11], [588, 0.19]].forEach(([f, w]) => this._gaya(f, { g: 0.42, dur: 0.85, when: w }));
+  }
+  /** 쌍피 각인: 붉은 인장 도장 + 나무 타격 + 맑은 방울 */
+  inscribeFx() {
+    if (!this._ok()) return;
+    this.seal();
+    this._sample('cineWoodClick', { rate: 1.24, g: 0.52, cut: 0.1, when: 0.04 });
+    this._shake(0.28, 0.08);
+    this._gaya(440, { g: 0.36, dur: 0.6, when: 0.09 });
+  }
+  /** 저주 소각: 불길 점화 + 화염 타격 + 종이 찢김 + 낮은 대북 */
+  burnFx() {
+    if (!this._ok()) return;
+    this._sample('cineFireErupt', { rate: 1.05, g: 0.88, cut: 0.95 });
+    this._sample('cineFireHit', { rate: 1.0, g: 0.82, cut: 0.7, when: 0.06 });
+    this._sample('cineTear', { rate: 1.02, g: 0.62, cut: 0.38, when: 0.08 });
+    this._sample('daebuk', { rate: 0.66, g: 0.78, cut: 0.55, when: 0.05 });
+  }
+  /** 길잡이·안내 등장: 한지 스침 + 담백한 목탁·가야금 한 음 */
+  reveal() {
+    if (!this._ok() || this._busy('reveal', 90)) return;
+    this._sample('slide', { rate: 1.22, g: 0.32, cut: 0.12 });
+    this._sample('cineWoodClick', { rate: 1.16, g: 0.36, cut: 0.09, when: 0.02 });
+    this._gaya(392, { g: 0.24, dur: 0.38, when: 0.03 });
+  }
 
   // ── 효과음: 연쇄 카운팅 (사다리를 같이 탄다. k 는 0부터 1씩) ──
   /** 족보 카운팅 "타닥" */

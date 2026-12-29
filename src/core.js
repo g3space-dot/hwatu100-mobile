@@ -127,8 +127,10 @@ export function applySettings() {
   const skin = activeCardSkin();
   setArtSkin(skin);
   stage.dataset.cardSkin = skin;
-  const backHref = new URL(cardBackPath(skin), document.baseURI).href;
+  const backPath = cardBackPath(skin);
+  const backHref = new URL(backPath, document.baseURI).href;
   document.documentElement.style.setProperty('--card-back', `url("${backHref}")`);
+  vfx.setPiBack?.(backPath);
   audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash; stage.classList.toggle('big-text', !!s.bigText);
   for (const fn of skinListeners) fn(skin);
 }
@@ -174,6 +176,26 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capt
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.unlock(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
+// 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인
+if (isMobile && typeof history?.pushState === 'function') {
+  let backArmed = 0;
+  try { history.replaceState({ hwatuRoot: 1 }, ''); history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+  window.addEventListener('popstate', () => {
+    const openDlg = $$('dialog[open]').pop();
+    if (openDlg) {
+      openDlg.close();
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+      return;
+    }
+    const onTitle = !$('#scr-title')?.hidden;
+    const now = performance.now();
+    if (!onTitle || now - backArmed > 2400) {
+      backArmed = now;
+      toast(onTitle ? '한 번 더 뒤로 가면 게임을 나갑니다' : '뒤로 가기를 한 번 더 누르면 나갑니다 (판은 자동 저장됩니다)', 2200);
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+    }
+  });
+}
 /** 전체 화면. 윈도우 게임처럼 알트+엔터로도 바뀐다 */
 export const isFull = () => !!document.fullscreenElement;
 export const toggleFull = () => { const p = isFull() ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };

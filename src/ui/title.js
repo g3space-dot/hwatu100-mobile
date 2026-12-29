@@ -5,7 +5,7 @@ import { openShrine } from './shrine.js';
 import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js';
 import { resumeTrace } from '../chronicle.js';
 // 타이틀 로비와 런 시작
-import { $, $$, QA, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, toggleFull } from '../core.js';
+import { $, $$, QA, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull } from '../core.js';
 import { skinLabel, nextCardSkin } from '../skins.js';
 import { LINES } from '../data/lines.js';
 import { lockedTalismans } from './talisman.js';
@@ -123,10 +123,18 @@ $('#btn-skin-quick')?.addEventListener('click', () => {
   audio.ui();
   toast(`패 스킨: ${skinLabel(activeCardSkin())}`);
 });
+function syncMobFull() {
+  const b = $('#btn-mob-full'); if (!b) return;
+  const on = isFull();
+  b.textContent = on ? '⛶ 창모드' : '⛶ 전체화면';
+  b.setAttribute('aria-pressed', String(on));
+}
+document.addEventListener('fullscreenchange', syncMobFull);
 $('#btn-mob-full')?.addEventListener('click', async () => {
   audio.ui();
   toggleFull();
   try { await screen.orientation?.lock?.('landscape'); } catch {}
+  setTimeout(syncMobFull, 120);
 });
 $('#dlg-shrine').addEventListener('collectionchange', showCollection);
 $('#btn-shrine').addEventListener('click', () => openShrine({ refresh: renderTitle }));
@@ -141,7 +149,7 @@ export function renderTitle() {
   $('#btn-lotto').innerHTML = meta.dailyLotto === dailySeed() ? '출석 · 행운복권' : '출석 · 행운복권<i class="lotto-new">출석</i>';
   $('#btn-endless').innerHTML = meta.stats.bestLoop ? `무한 모드<small>${meta.stats.bestLoop}회차</small>` : '무한 모드';
   const bo = bonusOpen(meta); scr.classList.toggle('has-bonus', bo); $('#btn-bonus').hidden = !bo; if (bo) $('#btn-bonus').innerHTML = bonusBtn();
-  renderStake(); renderCodex();
+  renderStake(); renderCodex(); syncMobFull();
 }
 /** 도감 단추의 새것 도장, 로고 옆의 후계자 현판 */
 function renderCodex() {

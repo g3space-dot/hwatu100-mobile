@@ -529,6 +529,7 @@ export const H = {
     H._keep(e.cards, cv); const now = shownScore(); S.sc = now; if (!jokboPop(before, now)) renderScore(now);
   },
   async firstBonus(e) {
+    audio.bonusTurn?.(); vfx.burst(640, 340, 14, 'coin', 14);
     await banner('선 보너스 · 내 피 +'+fmt(e.pi)+'장', '바닥에 처음 깔린 공용 보너스패 '+e.count+'장', {ms:Math.max(1050,720*spd()),cls:'scroll gold'});
   },
   // 강탈 계산은 이미 끝났다. 이 현판은 결과만 읽고 전원 1피를 다시 지급하지 않는다.
@@ -548,7 +549,7 @@ export const H = {
         main.appendChild(n);
       }
     }
-    audio.slap(.64);
+    audio.ttadakFx ? audio.ttadakFx() : audio.slap(.64);
     await new Promise(ok => setTimeout(ok, 130));
     if (!b.hidden && main.contains(last) && b.classList.contains('ttadak')) audio.slap(1);
     await show;
@@ -556,6 +557,7 @@ export const H = {
   async sweepNotice(e) {
     const title=e.count>1 ? '판쓸 '+e.count+'회!' : '판쓸!';
     const sub=e.pi>0 ? (e.linked?'연쇄 합계에 포함된 피 '+fmt(e.pi)+'장':'바닥을 모두 쓸어 피 '+fmt(e.pi)+'장 강탈') : e.blocked ? '바닥은 모두 획득 · 쇠귀가 강탈 차단' : '바닥을 모두 쓸었다 · 뺏을 피 없음';
+    audio.sweepFx?.(); vfx.ring?.(640, 350, 260, 'gold');
     const shown=banner(title,sub,{ms:Math.max(1060,760*spd()),cls:'scroll gold'});
     const b=$('#banner');
     await new Promise(resolve=>setTimeout(resolve,160));
@@ -568,8 +570,8 @@ export const H = {
   async event(e) {
     const k = e.kind, p = S.at;
     if(k==='ppuk'&&e.first){await payFirstPpuk(e);return;}
-    if (k === 'ppuk') { audio.hurt(); shake(); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' }); return; }
-    S.label = e.label.replace(/[!.]+$/, ''); if (e.blocked) return; if (k === 'jjok' || k === 'ttadak' || k === 'sseul') { granny(k === 'sseul' ? 'sweep' : 'jjok', 'laugh', 2600, {}, 1); audio.jokbo(); }
+    if (k === 'ppuk') { (audio.ppukFx || audio.hurt).call(audio); shake(); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' }); return; }
+    S.label = e.label.replace(/[!.]+$/, ''); if (e.blocked) return; if (k === 'jjok' || k === 'ttadak' || k === 'sseul') { granny(k === 'sseul' ? 'sweep' : 'jjok', 'laugh', 2600, {}, 1); if (k === 'jjok') (audio.jjokFx || audio.jokbo).call(audio); else audio.jokbo(); }
   },
   /** 갈래 세트가 들었다: 그 갈래의 부적이 함께 빛나고, 기운이 세트가 한 일이 벌어지는 곳으로 간다. 강탈이 뒤따르면 그 강탈에 갈래 이름이 붙는다 */
   async set(e) {

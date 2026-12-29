@@ -1,7 +1,7 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, game, audio, art, scale } from '../core.js';
+import { $, $$, el, game, audio, art, scale, isMobile } from '../core.js';
 import { bombFactor, sameBombPi } from '../battle/compare.js';
 import { cardDef, MONTH_NAMES } from '../data/cards.js';
 import { captureOnly, splitOptions, openBomb } from '../bombStudy.js';
@@ -76,7 +76,7 @@ function chooseMate(mode, hand, floor, accept, covered) {
   open(card.month + '월 ' + (bomb ? '폭탄' : '한 장 내기') + ' · 바닥패 선택',
     '<div class="bm-intro">' + face(card) + '<p><b>바닥패 한 장을 고르세요.</b><br>' + hint + '</p></div>' +
     '<div class="bm-study" aria-live="polite"></div><div class="bm-list bm-options">' + options +
-    '</div><div class="bm-foot bm-decide"><span>패를 누르거나 ← → 로 이동 후 엔터</span>' +
+    '</div><div class="bm-foot bm-decide"><span>' + (isMobile ? '원하는 바닥패를 탭해 선택하세요' : '패를 누르거나 ← → 로 이동 후 엔터') + '</span>' +
     '<button type="button" class="btn btn-dark" data-no>취소<small><kbd>ESC</kbd></small></button></div>',
     uid => accept(mode, uid));
   paintChoice($('[data-first]', dlg));
@@ -162,7 +162,7 @@ export function chooseBojagi(card,targets,accept){
       '<i>+</i><div class="bm-one"><b>바닥</b>'+splitFace(a[3])+'</div>'+estimate(view)+'</template></button>';
   }).join('');
   const body=l.length?'<div class="bm-study" aria-live="polite"></div><div class="bm-list bm-options">'+rows+'</div>':'<p class="bm-none">지금은 한 장만 깔린 달이 없다. 다른 패를 먼저 내자.</p>';
-  const hint=l.length?'<span>패에 마우스를 올리거나 ← → 로 비교<br>클릭하거나 엔터로 선택</span>':'';
+  const hint=l.length?(isMobile?'<span>바닥패를 탭해 선택하세요</span>':'<span>패에 마우스를 올리거나 ← → 로 비교<br>클릭하거나 엔터로 선택</span>'):'';
   open(nameOf(card),lead+body+'<div class="bm-foot bm-decide">'+hint+'<button type="button" class="btn btn-dark" data-no>'+(l.length?'취소':'닫기')+'<small><kbd>ESC</kbd></small></button></div>',accept);
   paintChoice($('[data-first]',dlg));
 }

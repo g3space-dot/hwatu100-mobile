@@ -14,7 +14,8 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
   cv.width = 1280;
   cv.height = 720;
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
-  container.prepend(cv);
+  const dark = container.querySelector(':scope > .gr-dark');
+  if (dark) dark.after(cv); else container.prepend(cv);
 
   const ctx = cv.getContext('2d');
   const th = THEMES[rarity] || THEMES[3];

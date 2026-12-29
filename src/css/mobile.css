@@ -27,13 +27,21 @@ html.is-mobile .cx-ghosts,
 html.is-mobile .tx-grid,
 html.is-mobile #souls-notes,
 html.is-mobile #souls-grid,
-html.is-mobile #codex-body {
+html.is-mobile #codex-body,
+html.is-mobile .sr-list,
+html.is-mobile #perma-body,
+html.is-mobile #help-body,
+html.is-mobile #help-nav,
+html.is-mobile .bm-list {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
 
 /* 모바일에서는 데스크톱 키보드 단축키(<kbd>)·자판 안내·설정 자판표·손패 숫자키(1~0) 깔끔하게 숨김 */
 html.is-mobile kbd,
+html.is-mobile .kb-only,
+html.is-mobile .keyline,
+html.is-mobile #gd-keys,
 html.is-mobile #key-hint,
 html.is-mobile #btn-keys,
 html.is-mobile #shop-keys,

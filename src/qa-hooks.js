@@ -1,5 +1,5 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js';
+import { $, $$, QA, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js';
 import { hideOverlays, openGoStop } from './battle/overlays.js';
 import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js';
 import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js';
@@ -58,8 +58,8 @@ async function readScene(name) {
   return r.json();
 }
 
-// ───────────────────────── QA 디버그 훅 ─────────────────────────
-window.__HWATU__ = {
+// ───────────────────────── QA 디버그 훅 (QA 모드에서만 노출) ─────────────────────────
+if (QA) window.__HWATU__ = {
   get game() { return game; }, get meta() { return meta; }, get busy() { return busy; }, vfx, audio,
   ready: () => boot.ready,
   state: () => ({ screen: ($$('.screen').find((s) => !s.hidden) || {}).id, round: game && game.round, phase: game && game.pan && game.pan.phase, nyang: game && game.nyang, alive: game && game.aliveCount, score: game && game.pan ? game.score().total : 0, fps: vfx.fps, minFps: vfx.minFps, over: game && game.over, sfxPlayed: audio.played, busy }),

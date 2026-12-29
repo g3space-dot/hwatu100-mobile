@@ -77,7 +77,7 @@ mount('#dialogs', `
 </dialog>
 <dialog id="dlg-lotto" tabindex="-1" class="dlg">
   <h2 id="dlotto-title">출석 · 행운복권 (하루 한 번 무료)</h2><button class="x" data-close>✕</button>
-  <div id="dlotto-streak" aria-label="7일 연속 출석 보상"></div>
+  <div id="dlotto-streak" aria-label="7일 누적 출석 보상"></div>
   <div id="dlotto-reels"></div>
   <div id="dlotto-result"></div>
   <div id="dlotto-foot" class="frame"><div id="dlotto-table"></div><div id="dlotto-side"><p id="dlotto-desc"></p><button class="btn btn-gold" id="btn-dlotto-spin">출석 도장 + 복권 긁기</button></div></div>
@@ -173,6 +173,7 @@ $('#btn-dlotto-spin').addEventListener('click', async () => {
   const hits = reels.filter((r) => r.hit).length, win = dailyWin(hits) * dayMult + bonusNy, merit = DAILY_MERIT[hits] + bonusMerit;
   meta.dailyLotto = today; meta.attendStreak = ((meta.attendStreak | 0) || 0) + 1; meta.merit += merit; meta.vault = (meta.vault || 0) + win; const v0 = meta.vault; if (hits === 3) deedCount('lotto1'); else saveMeta(); // 도는 동안 창을 닫아도 상금은 남는다
   renderStreak(tier, attendanceState(meta, today));
+  audio.seal?.();
   $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
   $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + ${4 - hits}등 당첨!!` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
   $$('#dlotto-table .dl').forEach((n) => n.classList.toggle('won', hits > 0 && n.classList.contains('r' + hits))); $('#btn-dlotto-spin').textContent = '내일 다시'; $('#dlotto-desc .g').textContent = fmt(meta.vault) + '냥';
@@ -376,7 +377,7 @@ export const HELP = () => [
     + tiles(4, step(C('c08_1', 'c08_2', 'c08_3', 'c08_4'), '총통', `같은 달 넉 장을 쥐고 시작하면 <b>${CFG.instantPts}점</b>. 치기도 전에 고냐 스톱이냐다.`), step(C('c02_2', 'c02_3', 'c02_4'), '세 번 뻑', `한 판에 뻑을 세 번 싸면 <b>${CFG.instantPts}점</b>. 곧바로 날 수 있다.`), step(C('back', 'back', 'back'), '나가리', `아무도 못 나면 다음 판이 <b>두 배</b>. 이어지면 ${CFG.nagariMax}배까지 분다. 물어낼 냥도 는다.`), step(C('c09_1'), '국진', '9월 열끗. 열끗과 쌍피 가운데 <b>나은 쪽</b>으로 친다.'))],
   ['피 강탈', `<h3>피를 뺏어 내 점수를 올린다</h3><div class="lead">쪽 · 따닥 · 폭탄 · 뻑 먹기 · 판쓸로 피를 뺏는다. ${selectedStake()===1 ? '쇠귀는 결승에서 <b>첫 두 강탈</b>을 막는다. 이때는 빈손 보너스도 없다.' : `연계 중 뺏을 피가 없으면 <b>배수 +${CHAIN.dryPlus}</b>. 피·광·월 세트 강탈은 제외한다.`}</div>`
     + tiles(4, step(`${C('c05_3')}<b class="op">◀</b>${C('c05_4')}`, '쪽', '짝 없이 낸 패를, 뒤집은 패가 바로 먹는다.'), step(C('c03_1', 'c03_2', 'c03_3'), '폭탄', '같은 달 석 장으로 낸다. 바닥 짝이 둘이면 <b>한 장을 선택</b>한다. 피 강탈과 세 번까지 ×2씩. 같은 달 흔들기와 겹치지 않는다.'), step(C('c07_1', 'c07_2', 'c07_3', 'c07_4'), '따닥', '바닥 두 장과 낸 패에 같은 달이 뒤집히면 전원 1피씩. 마지막 차례와 연속 가산은 제외한다.'), step(C('c09_1', 'c09_2', 'c09_3'), '흔들기', '바닥에 없는 달 석 장을 쥐고 시작하면 저절로 흔든다. 강탈 없이 배수만 2배.'))],
-  bonusOpen(meta) ? ['보너스 연쇄', `<h3>패가 패를 부른다</h3><div class="lead">패가 한 번 움직일 때마다 1연쇄다. 보너스는 운으로 나온다.${BONUS.some((b) => b.first) ? ' <b>도전마다 뽑힌 길잡이패 한 장만 매판 첫손에 온다.</b>' : ''}</div>`
+  bonusOpen(meta) ? ['보너스 연쇄', `<h3>패가 패를 부른다</h3><div class="lead">패가 한 번 움직일 때마다 1연쇄다. 보너스는 운으로 나온다.${BONUS.some((b) => b.first) ? ' <b>도전마다 뽑힌 길잡이패 한 장만 매 판 첫손에 온다.</b>' : ''}</div>`
     + tiles(6, step(B((b) => b.when.if === 'always' && b.do[0]?.act === 'auto'), '저절로 나간다', '손의 화투가 저절로 나가 짝을 먹는다. 나간 만큼 새로 받는다.'), step(B((b) => b.when.if === 'always' && b.do[0]?.act === 'draw'), '다시 뽑힌다', '뽑힌 보너스는 그 자리에서 터져 또 다음을 부른다.'), step(B((b) => b.when.if === 'always' && b.do[0]?.act === 'flip'), '더 뒤집는다', '덱에서 더 뒤집어 <b>같은 달</b>이면 먹는다.'),
       step(B((b) => b.id === 'b_sulzan') + B((b) => b.id === 'b_doraebi'), '서로 맞는 것', (CHAIN.sets?.[0] ? `<b>같은 묶음 ${CHAIN.sets[0][0]}장</b> 모으면 반복 효과는 한 차례 최대 ${CHAIN.sets[0][1]}회.` : '<b>맞는 것끼리 모을수록</b> 길어진다.')), step(I('icons/i02'), '저절로 터지는 고비', `${Object.entries(CHAIN.marks).map(([n, [k]]) => `<b>${n}연쇄</b> ${{ draw: '한 장 더', steal: '강탈', x: `이번 판 ${CHAIN.markX}배` }[k]}`).reduce((a, x, n) => a + (n % 2 ? ' · ' : '<br>') + x)}`), step(C('c05_3') + B((b) => b.do.some((d) => d.act === 'steal')), '피가 는다', `${CHAIN.step}연쇄마다 보너스의 피가 ${CHAIN.tierPi}장씩 는다. 차례 끝에 모두 들어온다.`))] : null, // 첫 런을 마치기 전에는 보너스패가 보이지 않는다
   ['백귀들', `<h3>아흔아홉이 모두 적이다</h3><div class="lead">산 백귀는 누구나 <b>${CFG.ghostStopScore}점</b>이면 먼저 난다. 앞선 ${CFG.rivals}명은 화면이 따라간다.</div>`
@@ -393,7 +394,7 @@ export const HELP = () => [
     + tiles(3, step(C('c01_1','c03_1'), '내 손의 광', '받은 광만 보여 준다. 직접 치면 그대로 손에 남는다.'), step(I('icons/i14'), '광값 전액', `광이 몇 장이든 그 판의 광값을 한 번 받는다. 2라운드 기본 <b class="g">${fmt(CFG.lottoFee[2])}냥</b>.`), step(C('c08_1'), '다음 판', '광값을 받으면 이 판은 끝난다. 스톱으로 거둔 냥에는 넣지 않는다.'))],
   [DIFF, `<h3>이것만 다르다</h3><div class="lead">나머지는 치던 고스톱 그대로다. 같은 달끼리만 먹는다.</div>`
     + tiles(6, step(faces(0, 1, 3), '백귀 아흔아홉', '한 바닥에서 함께 친다. 쪽이 나면 피가 있는 백귀에게서 피를 뺏는다.'), step(C('c01_1', 'c03_1', 'c08_1'), CFG.ghostStopScore === CFG.stopScore ? `나도 백귀도 ${CFG.stopScore}점부터` : `나는 ${CFG.stopScore}점, 백귀는 ${CFG.ghostStopScore}점`, '이 점수면 날 수 있다. 뺏은 피도 다 <b>네 점수</b>다.'), step(I('icons/i15'), '고는 두 배씩', `첫 고부터 곱한다. ${goMult(1)}배, ${goMult(2)}배, ${goMult(3)}배, ${goMult(4)}배.`),
-      step(C('sp_dokkaebi', 'sp_goldpi'), '보너스패', '<b>나만</b> 쓴다. 내면 한 장 더 받고 또 낸다.'), step(I('icons/i03'), '고박 · 독박', '내가 고를 부른 뒤 백귀가 먼저 나면 <b>독박</b>이다. 강제 고는 제외한다.', 'bad'), step(I('relics/r04'), '부적과 자릿세', `${!game || game.bok != null ? '부적·비법·단지는 <b>복전</b>, 요괴패·덱 손질은 냥이다.' : '딴 냥으로 부적을 산다.'} <b>자릿세</b>는 다음 판 1,000점 값. 첫판과 연장은 무료다.`))
+      step(C('sp_dokkaebi', 'sp_goldpi'), '보너스패', '<b>나만</b> 쓴다. 내면 한 장 더 받고 또 낸다.'), step(I('icons/i03'), '고박 · 독박', '내가 고를 부른 뒤 백귀가 먼저 나면 <b>독박</b>이다. 강제 고는 제외한다.', 'bad'), step(I('relics/r04'), '부적과 자릿세', `${!game || game.bok != null ? '부적·비법·단지는 <b>복전</b>, 요괴패·덱 손질은 냥이다.' : '딴 냥으로 부적을 산다.'} <b>자릿세</b>는 다음 판 1,000점 값. 첫 판과 연장은 무료다.`))
     + `<div class="hsm">${[['흔들기', '저절로 선언된다'], ['첫뻑', '첫 차례 뻑은 생존 상대마다 3점 값의 냥을 즉시 받는다'], ['따닥', '한 명당 피 1장. 연속 가산과 마지막 차례 강탈은 없다'], ['막판 쪽', '마지막 장의 쪽도 피를 뜯는다'], ['피박', '피가 한 장도 없어도 피박이다'], ['피박 기준', '백귀가 줄수록 오른다'], ['사광', '비광이 끼어도 4점이다']].map(([k, t]) => `<p><b>${k}</b>${t}</p>`).join('')}</div>`],
   ['처음 볼 말', `<h3>이 열 마디면 친다</h3><div class="hw">${FIRST.map((k) => `<p><b>${k}</b><span>${TERMS[k].text}</span></p>`).join('')}</div><h4 class="hw-h">쓰러진 놈과 쓰러질 놈</h4><div class="hf">${FATE().map(([k, t, c]) => `<div class="hs ${c}"><h4>${k}</h4><p>${t}</p></div>`).join('')}</div>`],
   ['말 풀이', `<h3>말 풀이</h3><div class="wt">${WORDS().map(([g], i) => `<button type="button" class="${i === wordAt ? 'on' : ''}">${g}</button>`).join('')}</div><div class="hg">${WORDS()[wordAt][1].map(([k, t]) => `<p><b>${k}</b>${t}</p>`).join('')}</div>`],

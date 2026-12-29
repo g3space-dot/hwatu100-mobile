@@ -1,5 +1,5 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake } from '../core.js';
+import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake } from '../core.js';
 import { syncYeomraEnemyTray } from './yeomraCards.js';
 import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js';
 import { hideOverlays } from './overlays.js';
@@ -673,7 +673,7 @@ export async function playYeomraP2Enter() {
 
   const [oldBg, cavernBg, tableDropImg, duelBg, handImg, crackImg, bossImg, cardBack, flameImg, expImg] = await Promise.all([
     loadImg(OLD_BG_IMG), loadImg(CAVERN_BG_IMG), loadImg(TABLE_DROP_IMG), loadImg(DUEL_BG_IMG),
-    loadImg(HAND_IMG), loadImg(TABLE_CRACK_IMG), loadImg(BOSS_IMG), loadImg('assets/cards/back.png'),
+    loadImg(HAND_IMG), loadImg(TABLE_CRACK_IMG), loadImg(BOSS_IMG), loadImg(art('assets/cards/back.png')),
     loadImg(FLAME_SPRITE), loadImg(EXPLOSION_SPRITE),
   ]);
   ambFlameImg = flameImg;

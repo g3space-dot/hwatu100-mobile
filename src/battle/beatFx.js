@@ -60,7 +60,19 @@ const CORNER_FLAMES = [
 let cv = null, ctx = null, raf = 0, running = false;
 let smoothBass = 0, smoothKick = 0, activeAlpha = 0, t = 0;
 let flameSheet = null;
+const flameSheets = {};
 const embers = [];
+
+function bakePaletteSheet(base, pal) {
+  const off = document.createElement('canvas');
+  off.width = base.width;
+  off.height = base.height;
+  const x = off.getContext('2d');
+  if (pal.hue !== 0 || pal.sat !== 1) x.filter = `hue-rotate(${pal.hue}deg) saturate(${pal.sat})`;
+  x.drawImage(base, 0, 0);
+  x.filter = 'none';
+  return off;
+}
 
 function loadFlameSheet() {
   const im = new Image();
@@ -79,6 +91,7 @@ function loadFlameSheet() {
     x.fillStyle = g;
     x.fillRect(0, 0, off.width, off.height);
     flameSheet = off;
+    for (const [k, pal] of Object.entries(PALETTES)) flameSheets[k] = bakePaletteSheet(off, pal);
   };
   im.src = FLAME_SRC;
 }
@@ -114,7 +127,7 @@ function spawnEmbers(count, pal, power) {
   }
 }
 
-function drawEdgeFlames(c, pal, intensity, kick, calm) {
+function drawEdgeFlames(c, pal, palKey, intensity, kick, calm) {
   const sc = (calm ? 0.58 : 1.0) * pal.scale;
 
   // 1) 부드러운 외곽 대기 열기 비네팅 (평면 띠 0%, 순수 페더링 글로우만)
@@ -135,10 +148,11 @@ function drawEdgeFlames(c, pal, intensity, kick, calm) {
   gB.addColorStop(1, pal.glow + '0)');
   c.fillStyle = gB; c.fillRect(0, H - edgeD * 0.95, W, edgeD * 0.95);
 
-  // 2) 실제 6프레임 픽셀아트 화염 스프라이트(flame.png) — 비트에 맞춰 크기·밝기 솟구침!
-  if (flameSheet) {
-    const fw = flameSheet.width / 6;
-    const fh = flameSheet.height;
+  // 2) 실제 6프레임 픽셀아트 화염 스프라이트(flame.png) — 사전 베이킹(ctx.filter 0%, 저사양 모바일 60FPS)
+  const sheet = flameSheets[palKey] || flameSheet;
+  if (sheet) {
+    const fw = sheet.width / 6;
+    const fh = sheet.height;
     const fps = 9.5 + intensity * 5.5 + kick * 4.0;
     const growth = (0.58 + intensity * 0.42 + kick * 0.46) * sc;
     const baseAlpha = Math.min(0.92, (0.28 + intensity * 0.44 + kick * 0.34) * (calm ? 0.5 : 1));
@@ -146,7 +160,6 @@ function drawEdgeFlames(c, pal, intensity, kick, calm) {
     c.save();
     c.globalCompositeOperation = 'lighter';
     c.imageSmoothingEnabled = true;
-    if (pal.hue !== 0 || pal.sat !== 1) c.filter = `hue-rotate(${pal.hue}deg) saturate(${pal.sat})`;
     for (const f of CORNER_FLAMES) {
       const frame = Math.floor((t * fps + f.ph * 1.7) % 6);
       const pulse = 1 + 0.08 * Math.sin(t * 7.5 + f.ph);
@@ -156,7 +169,7 @@ function drawEdgeFlames(c, pal, intensity, kick, calm) {
       c.globalAlpha = Math.min(0.95, baseAlpha * f.big);
       c.translate(f.x, f.y);
       c.rotate(f.ang);
-      c.drawImage(flameSheet, frame * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
+      c.drawImage(sheet, frame * fw, 0, fw, fh, -dw / 2, -dh, dw, dh);
       c.restore();
     }
     c.restore();
@@ -223,7 +236,7 @@ function tick(now) {
   ctx.clearRect(0, 0, W, H);
   ctx.save();
   ctx.globalAlpha = activeAlpha;
-  drawEdgeFlames(ctx, pal, smoothBass, smoothKick, calm);
+  drawEdgeFlames(ctx, pal, palKey, smoothBass, smoothKick, calm);
 
   if (embers.length) {
     ctx.globalCompositeOperation = 'lighter';

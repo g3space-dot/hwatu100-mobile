@@ -4,6 +4,7 @@ import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, fl
 import { CFG } from '../engine.js';
 import { termify, termList, termsDone, trimTerms } from './terms.js';
 import { talismanCard, hideTalismanTip } from './talisman.js';
+import { attachGachaVfx } from './gachaFx.js';
 import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js';
 import { josa } from '../granny.js';
 import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js';
@@ -74,20 +75,22 @@ const HUE = ['', 'white', 'red', 'gold', 'purple', 'gold'], GLOW = ['', '#e9dcc0
 const worth = (c) => (c.kind === 'talisman' ? Math.max(TB[c.id]?.rarity || SINMUL_BY_ID[c.id]?.rarity || 1, c.ed ? 3 : 0) : 2);
 
 // ── 흐름: 누르면 재촉한다. 장면이 닫히면 남은 연출은 모두 그만둔다 ──
-let run = 0, fast = false, wake = []; const live = (my) => my === run && growUp();
+let run = 0, fast = false, wake = [], growFx = null; const live = (my) => my === run && growUp();
 const nap = (ms) => (fast ? Promise.resolve() : new Promise((r) => { const f = () => { clearTimeout(t); r(); }; const t = setTimeout(f, ms / spd()); wake.push(f); }));
 const hurry = () => { fast = true; for (const f of wake.splice(0)) f(); };
 const play = (n, frames, ms, o = {}) => n.animate(frames, { duration: fast ? 1 : ms / spd(), fill: 'forwards', ...o });
-export function closeGrow() { run++; fast = false; wake.splice(0).forEach((f) => f()); jar.hidden = fus.hidden = true; $('#scr-shop').classList.remove('hush'); for (const id of ['#jar-pot', '#jar-cards', '#jar-sell', '#jar-foot', '#fuse-stage', '#fuse-text', '#fuse-foot']) $(id).innerHTML = ''; audio.holdDuck?.(1); }
+export function closeGrow() { run++; fast = false; wake.splice(0).forEach((f) => f()); if (growFx) { growFx.stop(); growFx = null; } jar.hidden = fus.hidden = true; $('#scr-shop').classList.remove('hush'); for (const id of ['#jar-pot', '#jar-cards', '#jar-sell', '#jar-foot', '#fuse-stage', '#fuse-text', '#fuse-foot']) $(id).innerHTML = ''; audio.holdDuck?.(1); }
 const btn = (label, cls, on) => { const b = el('button', 'btn ' + cls, label); b.addEventListener('click', (ev) => { ev.stopPropagation(); on(b); }); return b; };
-/** 도는 빛줄기. 한 번만 그려 두고 돌리기만 한다 (매 장면 다시 칠하면 무겁다) */
-const rayImg = {};
-function rays(color) {
-  if (rayImg[color]) return rayImg[color]; const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256);
-  const g = x.createRadialGradient(0, 0, 6, 0, 0, 250); g.addColorStop(0, color); g.addColorStop(1, 'transparent'); x.fillStyle = g;
-  for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2, w = k % 2 ? 0.05 : 0.085; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 254, a - w, a + w); x.fill(); } return (rayImg[color] = `url(${c.toDataURL()})`);
+/** 60fps Canvas 신광·팔괘 룬 진법으로 구 PNG 회전 광선(.gr-rays) 전면 교체 */
+function open(box, glow, rarity = 3) {
+  $('#scr-shop').classList.add('hush');
+  const oldRays = $('.gr-rays', box); if (oldRays) oldRays.style.backgroundImage = 'none';
+  if (growFx) { growFx.stop(); growFx = null; }
+  hideTalismanTip(); $('#shop-tip')?.remove(); run++; fast = false; wake = [];
+  box.className = 'grow' + (vfx.calm ? ' calm' : ''); box.style.setProperty('--gl', glow); box.hidden = false;
+  growFx = attachGachaVfx(box, { rarity: Math.max(1, Math.min(3, rarity)), cx: 640, cy: 310 });
+  document.activeElement?.blur?.(); return run;
 }
-function open(box, glow) { $('#scr-shop').classList.add('hush'); $('.gr-rays', box).style.backgroundImage = rays(glow); hideTalismanTip(); $('#shop-tip')?.remove(); run++; fast = false; wake = []; box.className = 'grow' + (vfx.calm ? ' calm' : ''); box.style.setProperty('--gl', glow); box.hidden = false; document.activeElement?.blur?.(); return run; }
 
 // ───────────────────────── 신줏단지 ─────────────────────────
 const X = [330, 640, 950], CY = 248; let sel = -1, ready = 0, state = '', offer = null, skipSure = false, sellFor = -1, sellUid = null;
@@ -145,7 +148,7 @@ export async function openJar(from = null) {
   // 3. 숨을 한 번 참는다
   if (!live(my)) return; play(P, [{ transform: 'none' }, { transform: 'scale(.86, .8)' }], 260); await nap(best >= 3 ? 420 : 260); if (!live(my)) return;
   // 4. 터진다
-  $('.gr-rays', jar).style.backgroundImage = rays(GLOW[best]); jar.classList.add('open'); pot.innerHTML = '';
+  growFx?.burst(); jar.classList.add('open'); pot.innerHTML = '';
   if (!fast) {
     for (const [clip, dx, dy] of SHARDS) { const s = el('i', 'shard'); s.style.backgroundImage = `url('${src}')`; s.style.clipPath = clip; pot.appendChild(s); play(s, [{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) rotate(${dx}deg) scale(.8)`, opacity: 1, offset: 0.5 }, { transform: `translate(${dx * 1.3}px, ${dy + 330}px) rotate(${dx * 2}deg) scale(.6)`, opacity: 0 }], 760, { easing: 'cubic-bezier(.1,.7,.5,1)' }); }
     audio.boom?.(); flash(best === 4); shake(true); vfx.explosion(640, 330, 300 + best * 40); vfx.ring?.(640, 330, 420, HUE[best]); vfx.burst(640, 330, 16 + best * 8, 'coin', 20); vfx.burst(640, 330, 14, 'soul', 24);
@@ -204,7 +207,7 @@ async function doFuse() {
   // 두 장이 떠올라 서로를 돌다가 점점 빨라져 부딪친다
   const orbit = (n, x0, s) => { const fr = [{ transform: 'none', easing: 'ease-in-out' }, { transform: `translate(${640 + s * 210 - x0}px, 0) rotate(${s * 6}deg)`, offset: 0.2 }]; for (let k = 1; k <= 16; k++) { const q = k / 16, an = q * q * Math.PI * 5, R = 210 * (1 - q * q * 0.92); fr.push({ transform: `translate(${640 + s * Math.cos(an) * R - x0}px, ${s * Math.sin(an) * R * 0.42}px) scale(${1 + s * Math.sin(an) * 0.16}) rotate(${s * q * 24}deg)`, filter: `brightness(${1 + q * 1.8}) drop-shadow(0 0 ${8 + q * 22}px #ffd268)`, offset: 0.2 + q * 0.8 }); } return play(n, fr, 1500); };
   orbit(a, 330, -1); orbit(b, 560, 1); fus.classList.add('spin'); for (let k = 0; k < 6; k++) { await nap(k < 3 ? 300 : 190); if (!live(my)) return; if (!fast) { audio.talisman?.(k * 2 + 2); vfx.stream('soul', { x: k % 2 ? 200 : 1080, y: 560 - k * 40 }, { x: 640, y: 300 }, { dur: 420, tint: 'gold' }); } }
-  await nap(40); if (!live(my)) return; a.remove(); b.remove(); fus.classList.add('born');
+  await nap(40); if (!live(my)) return; a.remove(); b.remove(); fus.classList.add('born'); growFx?.burst();
   audio.boom?.(); audio.gong?.(3); audio.jackpot(); flash(); shake(true); vfx.explosion(640, 280, 420); vfx.ring?.(640, 280, 520, 'gold'); vfx.burst(640, 280, 46, 'coin', 26); vfx.burst(640, 280, 20, 'soul', 26);
   const n = pic3(r.talisman, 's new', 640); $('#fuse-stage').appendChild(n); play(n, [{ transform: 'scale(2.3) rotate(-10deg)', filter: 'brightness(4)' }, { transform: 'scale(.94) rotate(2deg)', filter: 'brightness(1.6)', offset: 0.6 }, { transform: 'none', filter: 'none' }], 460, { fill: 'none' });
   await nap(560); if (!live(my)) return; $('#fuse-text').innerHTML = `<em>신물이 태어났다</em><h3>${S.name}</h3><p>${S.desc}</p>`; state = 'fend'; ready = performance.now() + 350; fast = false; spot = 0; $('#fuse-foot').append(btn('줄에 붙인다', 'btn-gold', () => endFuse(r))); lit(); audio.holdDuck?.(1);

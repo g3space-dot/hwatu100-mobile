@@ -463,7 +463,7 @@ export function openResult() {
       renderChoice(cause,L.comparison);
     }else{
       $('.rc-more').innerHTML = (endless && s.loop ? s.loop+'회차까지 제패 · '+L.more : L.more).split('|').map(row=>row.split(' · ').map(x=>'<span>'+x+'</span>').join(' · ')).join('<br>');
-      $('.rc-won').innerHTML=(L.pics||[]).map(id=>'<i style="background-image:url('+cardDef(id).img+')"></i>').join('');
+      $('.rc-won').innerHTML=(L.pics||[]).map(id=>'<i style="background-image:url(\''+art(cardDef(id).img)+'\')"></i>').join('');
       $('.rc-tip img').src=FACE[L.face];
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
@@ -482,7 +482,7 @@ export function openResult() {
 
   // 이번 밤에 뒤집은 패
   const db = $('#result-deeds'), ds = m.deeds, up6 = ds.slice(0, 6); db.hidden = !ds.length && !m.fixed; db.classList.toggle('many', up6.length > 3);
-  if (ds.length) db.innerHTML = `<h4>이번 밤에 뒤집은 패 <b>${ds.length}장</b></h4><div class="rd-row">${up6.map((d, i) => `<i style="background-image:url('${cardDef(d.card).img}');--i:${i}"></i>`).join('')}</div>`;
+  if (ds.length) db.innerHTML = `<h4>이번 밤에 뒤집은 패 <b>${ds.length}장</b></h4><div class="rd-row">${up6.map((d, i) => `<i style="background-image:url('${art(cardDef(d.card).img)}');--i:${i}"></i>`).join('')}</div>`;
 
   else if (m.fixed) db.innerHTML = `<h4>${fixedWhy(g.mode)}</h4><p>공덕이 쌓이지 않는다.<br>시주함과 업적도 그대로다.</p>`;
 
@@ -523,7 +523,7 @@ export function openResult() {
   // 단추
   $('#btn-again').innerHTML = m.stake
     ? `저승 ${m.stake}단계로 바로 도전 ▶<small>난이도 자동 전환 · 타이틀에서 변경 가능</small>`
-    : `${daily ? '<kbd>R</kbd>오늘 판 다시 도전' : endless ? '다시 무한 백귀야행' : '다시 100인전 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기 · <kbd>R</kbd> 바로'}</small>`;
+    : `${daily ? '<kbd>R</kbd>오늘 판 다시 도전' : endless ? '다시 무한 백귀야행' : '다시 100인전 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
   scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.add('three'); drawBonusBtn();
   const nextStake = m.stake ? m.stake : g.stake;
   const retryMode=nextStake?'저승 '+nextStake+'단계':'기본';

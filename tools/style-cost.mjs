@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+/**
+ * 스타일 셈(CSS 다시 계산)이 화면을 얼마나 붙드는가. 장면 하나를 진짜 속도로 돌리며 크롬의 기록에서 횟수·걸린 시간·다시 본 요소 수를 센다.
+ *   --selectors   고르개(selector)마다 걸린 시간도 적는다. 이 기록은 셈을 수백 배 느리게 하므로 고르개끼리의 크기만 보고 걸린 시간은 믿지 않는다
+ *   node tools/style-cost.mjs [--scene chain40] [--ms 6000] [--port 4741] [--root <폴더>] [--top 25] [--shot 파일.png]
+ *   검사 줄(qa-lock)을 선다.
+ */
+import fs from 'node:fs'; import path from 'node:path'; import { Worker } from 'node:worker_threads'; import { fileURLToPath } from 'node:url'; import { qaLock, ledger } from './qa-lock.mjs';
+const a = process.argv.slice(2), av = (k, d) => (a.includes('--' + k) ? a[a.indexOf('--' + k) + 1] : d), ROOT = path.resolve(av('root', path.join(path.dirname(fileURLToPath(import.meta.url)), '..'))), PORT = +av('port', 4741), SCENE = av('scene', 'chain40'), MS = +av('ms', 6000), sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const free = await qaLock('style-cost').catch((e) => { console.error(e.message); process.exit(e.code === 'LOWMEM' ? 4 : 1); }), book = ledger('style-cost'); setTimeout(() => { console.error('3분을 넘겨 멈춘다'); process.exit(2); }, 180000).unref();
+const srv = new Worker(path.join(ROOT, 'serve.mjs'), { argv: ['--port', String(PORT)], stdout: true, stderr: true }); srv.on('error', () => {}); let ws, ctx, raw;
+try {
+  for (let i = 0; i < 50; i++) { if (await fetch(`http://127.0.0.1:${PORT}/`).then((r) => r.ok, () => 0)) break; await sleep(100); }
+  ws = new WebSocket((await (await fetch('http://127.0.0.1:9222/json/version')).json()).webSocketDebuggerUrl); await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error('크롬에 닿지 않는다')); }); let id = 0, ended; const wait = new Map(), evs = [];
+  raw = (method, params = {}, sessionId) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params, sessionId })); });
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id) { wait.get(m.id)?.(m); wait.delete(m.id); } else if (m.method === 'Tracing.dataCollected') { for (const x of m.params.value) if (/SelectorStats|RunTask|UpdateLayoutTree|RecalculateStyles/.test(x.name)) evs.push(x); } else if (m.method === 'Tracing.tracingComplete') ended?.(); };
+  ctx = (await raw('Target.createBrowserContext', { disposeOnDetach: true })).result.browserContextId; book.add(ctx); const t = (await raw('Target.createTarget', { url: 'about:blank', browserContextId: ctx, background: true })).result.targetId, s = (await raw('Target.attachToTarget', { targetId: t, flatten: true })).result.sessionId, send = (m, p) => raw(m, p, s);
+  await send('Page.enable'); await send('Runtime.enable'); await send('Emulation.setFocusEmulationEnabled', { enabled: true }); await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false }); await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?qa=1&mute=1` });
+  const ev = async (x) => { const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true, userGesture: true }); if (r.result?.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description || 'eval'); return r.result?.result?.value; };
+  for (let i = 0; i < 200; i++) { if (await ev('!!(window.__HWATU__&&window.__HWATU__.ready())').catch(() => 0)) break; await sleep(100); }
+  await ev(`(async () => { const s = window.__S = await (await fetch('/tools/scenes/${SCENE}.json')).json(); __HWATU__.meta.tutorialDone = true; __HWATU__.resume(s.save); await new Promise((r) => setTimeout(r, 900)); return 1; })()`);
+  const pid = (await send('Tracing.start', { transferMode: 'ReportEvents', categories: 'devtools.timeline,disabled-by-default-devtools.timeline' + (a.includes('--selectors') ? ',disabled-by-default-blink.debug' : '') })); if (pid.error) throw new Error('기록을 시작하지 못했다: ' + pid.error.message);
+  const u = await ev(`(() => { const W = __HWATU__, u = (__S.play || __S.next || {}).uid; if (u != null) W.play(u); else W.botStep(); return document.querySelectorAll('*').length; })()`); await sleep(MS); if (av('shot')) fs.writeFileSync(av('shot'), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).result.data, 'base64'));
+  await new Promise((r) => { ended = r; send('Tracing.end'); setTimeout(r, 20000).unref(); });
+  const calc = evs.filter((e) => /UpdateLayoutTree|RecalculateStyles/.test(e.name) && e.dur), by = new Map(); for (const e of evs) { const l = e.args?.selector_stats?.selector_timings; if (!l) continue; for (const x of l) { const o = by.get(x.selector) || { us: 0, tries: 0, hits: 0, slow: 0 }; o.us += x['elapsed (us)'] || 0; o.tries += x.match_attempts || 0; o.hits += x.match_count || 0; o.slow += x.fast_reject_count || 0; by.set(x.selector, o); } }
+  const n = calc.length, tot = calc.reduce((x, e) => x + e.dur, 0) / 1000, el = calc.reduce((x, e) => x + (e.args?.elementCount || 0), 0), big = [...calc].sort((x, y) => y.dur - x.dur).slice(0, 5);
+  console.log(`장면 ${SCENE} ${MS / 1000}초 · 화면 요소 ${u}개 · 스타일 셈 ${n}번, 모두 ${tot.toFixed(0)}ms (한 번 평균 ${(tot / n).toFixed(1)}ms, 요소 ${(el / n).toFixed(0)}개) · 가장 긴 것 ${big.map((e) => `${(e.dur / 1000).toFixed(0)}ms/${e.args?.elementCount ?? '?'}개`).join(', ')}`);
+  const task = evs.filter((e) => e.name === 'RunTask' && e.dur > 50000 && e.pid === calc[0]?.pid && e.tid === calc[0]?.tid); console.log(`50ms 넘게 붙든 일 ${task.length}번, 가장 길게 ${Math.max(0, ...task.map((e) => e.dur / 1000)).toFixed(0)}ms`);
+  if (a.includes('--selectors')) { const all = [...by].sort((x, y) => y[1].us - x[1].us), sum = all.reduce((x, [, o]) => x + o.us, 0); console.log(`고르개 ${all.length}개가 쓴 시간 ${(sum / 1000).toFixed(0)}ms`); for (const [k, o] of all.slice(0, +av('top', 25))) console.log(`${(o.us / 1000).toFixed(1).padStart(8)}ms  본 횟수 ${String(o.tries).padStart(8)}  맞은 횟수 ${String(o.hits).padStart(7)}  ${k.slice(0, 150)}`);
+  const has = all.filter(([k]) => k.includes(':has(')); console.log(`:has() 고르개 ${has.length}개 · ${(has.reduce((x, [, o]) => x + o.us, 0) / 1000).toFixed(0)}ms`); }
+} catch (e) { console.error('실패', e.message); process.exitCode = 1; } finally { if (ctx) await Promise.race([raw('Target.disposeBrowserContext', { browserContextId: ctx }).then(() => book.drop(ctx)), sleep(8000)]); ws?.close(); await srv.terminate(); free(); }

@@ -1191,9 +1191,9 @@ export async function buyItem(i, from0 = null,exchange = null) {
   if ($('#scr-shop').classList.contains('keys')) { const left = game.shop.items.map((x, k) => k).filter((k) => !game.shop.items[k].sold).sort((x, y) => Math.abs(x - i) - Math.abs(y - i)); cur = left.length ? 'i:' + left[0] : 'next'; } // 팔린 칸에 머물지 않는다
   renderShop(); setOmen(false); saveRun(); if (src) land(it, t, src, before, wt); else money(before,balance(it),unit(it));
   if (it.kind === 'compress') tell(`${arg}월 기본패 ${baseMonthSize(+arg)}장 봉인 · 다음 판 일반패 ${fmt(deckStats().total)}장`);
-  else if (it.kind === 'bless') tell(`${arg}월 달 축복 완료 · ${arg}월을 먹을 때마다 피 +2장!`);
-  else if (it.kind === 'inscribe') tell(`${arg}월 피가 전부 쌍피가 됐다`);
-  else if (it.kind === 'burn') tell('저주패를 모두 태웠다');
+  else if (it.kind === 'bless') { audio.blessFx?.(); vfx.ring?.(640, 340, 280, 'gold'); tell(`${arg}월 달 축복 완료 · ${arg}월을 먹을 때마다 피 +2장!`); }
+  else if (it.kind === 'inscribe') { audio.inscribeFx?.(); tell(`${arg}월 피가 전부 쌍피가 됐다`); }
+  else if (it.kind === 'burn') { audio.burnFx?.(); vfx.explosion?.(640, 340, 220); tell('저주패를 모두 태웠다'); }
   else if (it.kind === 'book') tell(bookSaid(it));
   else warnPrey();
 
@@ -1214,7 +1214,7 @@ setGrow({
  * 전설 위로는 주위가 어두워지고 더 크게, 더 오래 든다. 셈과 저장은 이미 끝났고 다른 단추를 막지 않는다. before: 치르기 전의 냥(없으면 치르는 박자를 건너뛴다)
  */
 function land(it, t, src, before = null, wt = null) {
-  const chips = $$('#shop-pouch .pchip'); const dst = t ? $(`#shop-mine [data-uid="${t.uid}"]`) : chips.length ? (it.kind === 'book' ? $(`#shop-pouch [data-k="c:k${it.id}"]`) : it.kind === 'special' ? $$('#shop-pouch [data-k^="c:s"]').pop() : it.kind === 'compress' ? $$('#shop-pouch [data-k^="c:b"]').pop() : $$('#shop-pouch [data-k^="c:p"]').pop()) || chips[chips.length - 1] : $('#shop-nyang');
+  const chips = $$('#shop-pouch .pchip'); const dst = t ? $(`#shop-mine [data-uid="${t.uid}"]`) : chips.length ? (it.kind === 'book' ? $(`#shop-pouch [data-k="c:k${it.id}"]`) : it.kind === 'special' ? $$('#shop-pouch [data-k^="c:s"]').pop() : it.kind === 'compress' ? $$('#shop-pouch [data-k^="c:b"]').pop() : it.kind === 'bless' ? $$('#shop-pouch [data-k^="c:l"]').pop() : $$('#shop-pouch [data-k^="c:p"]').pop()) || chips[chips.length - 1] : $('#shop-nyang');
   const scr = $('#scr-shop'), to = lrect(dst), g = el('div', 'buyfly'), r = t ? TALISMAN_BY_ID[t.id].rarity : 0, big = r >= 3, now = balance(it), cost = before == null ? 0 : before - now, q = 1 / spd(), at = (ms, f) => setTimeout(() => { if (!scr.hidden) f(); }, ms * q);
   g.style.cssText = `left:${to.cx - to.w / 2}px;top:${to.cy - to.h / 2}px;width:${to.w}px;height:${to.h}px`;
   if (t) g.appendChild(talismanCard(t, { size: 'm' })); else g.style.backgroundImage = `url('${it.kind === 'book' ? growArt(BOOK_BY_ID[it.id]) : art(itemInfo(it).img)}')`;
@@ -1261,7 +1261,7 @@ async function doReroll() {
   const old=$$('#shop-grid .item'), q=1/spd(), r=game.reroll();
   if (!r.ok) { audio.deny(); shopSay('poor', 'angry'); tell(r.reason,true,'reroll'); return; }
   finishShopLesson();
-  rolling = true; studyShop(); sure = -1; audio.whoosh(); shake(); $('#btn-reroll').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.1 }, { scale: 1 }], { duration: 220 * q }); hideTip(); saveRun(); money(before); renderReroll(); renderRent(); renderUp(); let top = 0;
+  rolling = true; studyShop(); sure = -1; (audio.rerollFx || audio.whoosh).call(audio); shake(); $('#btn-reroll').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.1 }, { scale: 1 }], { duration: 220 * q }); hideTip(); saveRun(); money(before); renderReroll(); renderRent(); renderUp(); let top = 0;
   // 헌 물건이 쏟아져 내리고, 새 물건이 엎어진 채 탁탁 깔린 뒤 하나씩 뒤집힌다. 귀한 것은 맨 뒤에 덜컹거리다 열린다
   const grid = $('#shop-grid'), items = game.shop.items.slice(), live = (k) => !grid.hidden && !$('#scr-shop').hidden && game.shop.items[k] === items[k], nodes = [];
   await Promise.all(items.map(async (it, k) => {

@@ -51,7 +51,7 @@ export class Vfx {
     this._frames = 0; this._last = performance.now(); this._fpsT = this._last; this._avg = 16.7;
     this._heat = 0; this._heatTo = 0; this._fire = 0; this._fireTo = 0; this._clock = 0; this.anchor = { x: 1016, y: 640, w: 244, h: 72 };
     this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.img = {}; this.tex = null; this.heatTex = null;
+    this.img = {}; this.tex = null; this.heatTex = null; this._piSrc = SRC.pi;
     this._load();
     document.addEventListener('visibilitychange', () => { if (document.hidden) this._drop(); this._last = this._fpsT = performance.now(); this._frames = 0; });
     this._loop = this._loop.bind(this);
@@ -61,7 +61,7 @@ export class Vfx {
   // ───────────── 그림 준비 ─────────────
   _load() {
     const get = (key, src) => new Promise((res) => { const im = new Image(); im.onload = () => { this.img[key] = im; res(true); }; im.onerror = () => res(false); im.src = src; });
-    const base = Promise.all(Object.entries(SRC).map(([k, s]) => get(k, s))).then(() => this._bake());
+    const base = Promise.all(Object.entries(SRC).map(([k, s]) => get(k, k === 'pi' ? this._piSrc : s))).then(() => this._bake());
     const extra = fetch(MANIFEST).then((r) => (r.ok ? r.json() : null)).then((m) => {
       this.list = m || {}; const have = new Set((m && m.files) || []); return Promise.all(Object.entries(OPTIONAL).filter(([, f]) => have.has(f)).map(([k, f]) => get(k, 'assets/fx/' + f)));
     }).catch(() => []);
@@ -147,6 +147,17 @@ export class Vfx {
   setReduced(on) { this.reduced = !!on; }
   get calm() { return this.reduced; }
   set calm(on) { this.reduced = !!on; }
+  setPiBack(src) {
+    if (!src || src === this._piSrc) return;
+    this._piSrc = src;
+    const im = new Image();
+    im.onload = () => {
+      if (this._piSrc !== src) return;
+      this.img.pi = im;
+      if (this.img.flame && this.img.soul && this.img.explosion) this._bake();
+    };
+    im.src = src;
+  }
   setEmbers(rate) { this.emberRate = rate; }
 
   /** 곡선으로 빨려 드는 혜성. kind: 'pi' | 'coin' | 'soul', from·to: {x,y}
