@@ -194,6 +194,8 @@ $('#btn-rot-skip')?.addEventListener('click', () => {
 });
 window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capture: true });
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
+window.addEventListener('touchend', () => audio.unlock(), { passive: true, capture: true });
+window.addEventListener('click', () => audio.unlock(), { passive: true, capture: true });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) audio.unlock(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
 // 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)

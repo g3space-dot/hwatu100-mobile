@@ -31,6 +31,8 @@ const LAY = { buk: ['B.....b..b..', 'B..b..B.....', 'B.....B..b.b', 'B....b..B..
 const NIGHT = [[20000, 0], [20000, 0], [6000, 0.5], [5000, 0.9], [4200, 1.3], [3500, 1.7], [3600, 2]], WARM = [20000, 5200, 3600, 2600];
 const SEAM = 1; // 갈아타는 지점: b(또는 a) 뒤 몇 초
 const CALM = new Set(['title', 'shop', 'victory', 'defeat']); // 이 곡으로 바뀌면 고 열기를 끈다
+const CAN_OGG = (() => { try { return typeof document !== 'undefined' && !!document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"'); } catch { return false; } })();
+const SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
 const SAMPLES = { jing: DIR + 'sfx_jing.mp3', janggu: DIR + 'sfx_janggu.mp3', buk: DIR + 'sfx_buk.mp3', kkwaeng: DIR + 'sfx_kkwaeng.mp3', tok: DIR + 'sfx_tok.mp3',
   // 우리 리리아 곡에서 떼어 낸 악기 소리(_work/audio/kit12.py): 큰북, 장구 덩·덕·쿵, 가야금 솔(196Hz)·높은 솔(392Hz), 아쟁, 해금 울음·긴 가락
   daebuk: DIR + 'sfx_daebuk.mp3', deong: DIR + 'sfx_deong.mp3', deok: DIR + 'sfx_deok.mp3', kung: DIR + 'sfx_kung.mp3', gaya: DIR + 'sfx_gaya.mp3', gayahi: DIR + 'sfx_gayahi.mp3', ajaeng: DIR + 'sfx_ajaeng.mp3', haegeum: DIR + 'sfx_haegeum.mp3', haelong: DIR + 'sfx_haelong.mp3',
@@ -172,15 +174,41 @@ export class AudioSys {
     // 뜯는 현(가야금 결) 파형
     const H = 14, re = new Float32Array(H), im = new Float32Array(H); for (let n = 1; n < H; n++) im[n] = Math.pow(n, -1.15) * (n % 5 === 0 ? 0.3 : 1); this.string = ctx.createPeriodicWave(re, im);
   }
-  /** 첫 손짓에서 소리 길을 연다(효과음 아님 · iOS interrupted/suspended 복귀 포함). 부적 해금음은 unlockFx() */
+  /** 첫 손짓에서 소리 길을 연다(효과음 아님 · iOS Safari 매너모드/WKWebView/interrupted 복귀 3중 해제 포함). 부적 해금음은 unlockFx() */
   unlock() {
     if (this.muted) return;
+    // 1) iOS 17+ Safari 공식 AudioSession API: 옆면 무음(매너모드) 스위치가 켜져 있어도 게임 소리 정상 출력
+    if (typeof navigator !== 'undefined' && navigator.audioSession) {
+      try { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
+    }
     this._ensure();
     this.unlocked = true;
     this._bakeAhead();
+    // 2) iOS 14~16 · 카톡 인앱(WKWebView) 폴백: 무음 1샘플 <audio> 1회 재생으로 AVAudioSession Playback 승격
+    if (!this._iosTagUnlocked && typeof document !== 'undefined' && !this.offline) {
+      this._iosTagUnlocked = true;
+      try {
+        const a = this._iosTag || (this._iosTag = document.createElement('audio'));
+        a.setAttribute('playsinline', '');
+        a.playsInline = true;
+        a.preload = 'auto';
+        a.src = SILENT_WAV;
+        a.volume = 0.001;
+        const p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(() => { this._iosTagUnlocked = false; });
+      } catch { this._iosTagUnlocked = false; }
+    }
     if (this.ctx && !this.asleep) {
+      // 3) WebKit WebAudio 하드웨어 출력 파이프 동기 1샘플 무음 버퍼 킥 (touchend/click 제스처 즉시 해제)
+      if (!this._iosKicked || this.ctx.state !== 'running') {
+        try {
+          const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
+          s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+          if (this.ctx.state === 'running') this._iosKicked = true;
+        } catch {}
+      }
       if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
-        this.ctx.resume().then(() => this._restore()).catch(() => {});
+        this.ctx.resume().then(() => { this._iosKicked = true; this._restore(); }).catch(() => {});
       } else if (this.ctx.state === 'running') {
         this._restore();
       }
@@ -216,7 +244,7 @@ export class AudioSys {
   prefetchBgm(key) {
     if (this.muted || this.offline || !key || !TRACKS[key] || this.tracks[key]?.loopBuf) return;
     const T = TRACKS[key];
-    const u = T.loop || `bgm_${T.src || key}.mp3`;
+    const u = (T.loop && (CAN_OGG ? T.loop : (T.fallbackLoop || T.loop))) || `bgm_${T.src || key}.mp3`;
     if (this._rawBytes.has(u)) return;
     this._rawBytes.set(u, fetch(DIR + u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null));
   }
@@ -277,8 +305,12 @@ export class AudioSys {
     e.out = out;
     // 전 트랙 단일 WebAudio AudioBufferSourceNode 0ms 갭리스 루프 (듀얼 <audio> 덱 동시 재생·ROADS 점프 어긋남·_strata 2중 겹침 원천 차단)
     if (T.loop) {
-      const loadLoop = () => this._decodeUrl(T.loop).then((b) => b || (T.fallbackLoop ? this._decodeUrl(T.fallbackLoop) : null));
-      const loadIntro = () => (T.intro ? this._decodeUrl(T.intro).then((b) => b || (T.fallbackIntro ? this._decodeUrl(T.fallbackIntro) : null)) : Promise.resolve(null));
+      const pickLoop = CAN_OGG ? T.loop : (T.fallbackLoop || T.loop);
+      const altLoop = CAN_OGG ? T.fallbackLoop : T.loop;
+      const pickIntro = T.intro ? (CAN_OGG ? T.intro : (T.fallbackIntro || T.intro)) : null;
+      const altIntro = T.intro ? (CAN_OGG ? T.fallbackIntro : T.intro) : null;
+      const loadLoop = () => this._decodeUrl(pickLoop).then((b) => b || (altLoop && altLoop !== pickLoop ? this._decodeUrl(altLoop) : null));
+      const loadIntro = () => (pickIntro ? this._decodeUrl(pickIntro).then((b) => b || (altIntro && altIntro !== pickIntro ? this._decodeUrl(altIntro) : null)) : Promise.resolve(null));
       e.ready = Promise.all([loadIntro(), loadLoop()]).then(([ib, lb]) => {
         e.introBuf = ib; e.loopBuf = lb;
         if (!lb && this.tracks[key] === e) delete this.tracks[key];
