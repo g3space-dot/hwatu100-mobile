@@ -29,7 +29,10 @@ export function drawTalismans(m, n, random = Math.random) {
   if (!plan.ok) return null;
   const pool = unopened(m), ids = [];
   for (let i = 0; i < plan.count; ++i) {
-    const at = Math.floor(random() * pool.length);
+    const weights = pool.map((t) => (t.soloChain ? 0.15 : 1));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let pick = random() * sum, at = pool.length - 1;
+    for (let j = 0; j < pool.length; j++) { pick -= weights[j]; if (pick <= 0) { at = j; break; } }
     ids.push(pool.splice(at, 1)[0].id);
   }
   m.unlocked ??= {};

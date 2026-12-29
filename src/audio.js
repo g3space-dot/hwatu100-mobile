@@ -117,7 +117,23 @@ export class AudioSys {
     if (this.ctx || this.muted) return !!this.ctx;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; this._build(new AC());
-      this._fetch(); this.ready = Promise.all(Object.entries(this.raw).map(([k, p]) => p.then((ab) => ab && this.ctx.decodeAudioData(ab.slice(0))).then((b) => { if (b) this.buf[k] = b; }).catch(() => {})));
+      this._fetch();
+      // 첫 판 BGM 재생 중 오디오 스레드 끊김 방지: 핵심 타격 SFX 우선 순차 배치 디코딩(4개씩 분할)
+      const prio = ['slap1', 'slap2', 'slap3', 'slap4', 'tok', 'flip', 'buk', 'daebuk', 'coin', 'cineWoodClick', 'jing', 'janggu'];
+      const entries = Object.entries(this.raw).sort(([a], [b]) => {
+        const ia = prio.indexOf(a), ib = prio.indexOf(b);
+        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+      });
+      this.ready = (async () => {
+        const BATCH = 4;
+        for (let i = 0; i < entries.length; i += BATCH) {
+          if (!this.ctx) break;
+          await Promise.all(entries.slice(i, i + BATCH).map(([k, p]) =>
+            p.then((ab) => ab && this.ctx && this.ctx.decodeAudioData(ab.slice(0))).then((b) => { if (b) this.buf[k] = b; }).catch(() => {})
+          ));
+          if (i + BATCH < entries.length) await new Promise((r) => setTimeout(r, 12));
+        }
+      })();
     } catch (e) { this.ctx = null; }
     return !!this.ctx;
   }
@@ -342,7 +358,13 @@ export class AudioSys {
     this._ramp(e.g.gain, e.level, fadeSec);
     e.beat = null; e.cut = null; e.bar = -1; this._air();
     if (key === 'title') this._track('battle');
-    if (key === 'battle') { this._track('tension'); this.prefetchBgm('shop'); }
+    if (key === 'battle') {
+      // 첫 판 진입 직후 battle BGM 디코딩과 경합하지 않도록 tension/shop 선페치를 1.8초 지연
+      clearTimeout(this._prefT);
+      this._prefT = setTimeout(() => {
+        if (this.curKey === 'battle' && !this.asleep) { this._track('tension'); this.prefetchBgm('shop'); }
+      }, 1800);
+    }
   }
   /** 반복: 두 번째 재생기를 a+1초에 대기시켰다가, 첫 재생기가 b+1초(같은 소리)에 닿을 때 짧게 겹쳐 넘긴다 */
   _loop(e) {
@@ -362,12 +384,25 @@ export class AudioSys {
     }, Math.max(0, (left - this.seamLag) * 1000));
   }
   _ramp(p, v, s) { const t = this.ctx.currentTime; const now = p.value; p.cancelScheduledValues(t); p.setValueAtTime(now, t); p.linearRampToValueAtTime(v, t + s); }
-  duckBgm(depth = 0.35, hold = 0.5) {
-    if (!this.ctx || this.held) return; const t = this.ctx.currentTime; for (const g of [this.duck.gain, this.layDuck.gain]) { const now = g.value;
-      g.cancelScheduledValues(t); g.setValueAtTime(now, t); g.linearRampToValueAtTime(depth, t + 0.04); g.setValueAtTime(depth, t + 0.04 + hold); g.linearRampToValueAtTime(1, t + 0.04 + hold + 0.6); }
+  duckBgm(depth = 0.65, hold = 0.45) {
+    // 액션 시 BGM이 뚝 끊겨 들리지 않도록 부드러운 덕킹 하한(0.62)과 완만한 어택(0.10s) 유지
+    if (!this.ctx || this.held) return;
+    const t = this.ctx.currentTime, floor = Math.max(0.62, Math.min(1, depth)), keep = Math.min(0.75, Math.max(0.08, hold));
+    for (const g of [this.duck.gain, this.layDuck.gain]) {
+      const now = g.value;
+      g.cancelScheduledValues(t); g.setValueAtTime(now, t);
+      g.linearRampToValueAtTime(floor, t + 0.10);
+      g.setValueAtTime(floor, t + 0.10 + keep);
+      g.linearRampToValueAtTime(1, t + 0.10 + keep + 0.55);
+    }
   }
-  /** 결정의 순간: 배경음을 눌러 두었다가(depth<1) 풀어 준다(1) */
-  holdDuck(depth = 1, attack = 0.35) { if (!this.ctx) return; const seconds = depth < 1 ? attack : 0.35; this._ramp(this.duck.gain, depth, seconds); this._ramp(this.layDuck.gain, depth, seconds); this.held = depth < 1; }
+  /** 결정의 순간: 배경음을 부드럽게 눌러 두었다가(최소 0.58) 풀어 준다(1) */
+  holdDuck(depth = 1, attack = 0.35) {
+    if (!this.ctx) return;
+    const floor = depth < 1 ? Math.max(0.58, depth) : 1;
+    const seconds = floor < 1 ? Math.max(0.22, attack) : 0.35;
+    this._ramp(this.duck.gain, floor, seconds); this._ramp(this.layDuck.gain, floor, seconds); this.held = floor < 1;
+  }
   /** 화면이 부르는 한 가지 이름. go: 지금 부른 고(0이면 겹이 두 마디에 하나씩 빠진다), round: 1~6, danger: 질 확률(0~1, 0.5부터 음악이 비켜서고 심장 북만), final: 결승인가.
    *  같은 값으로 몇 번을 불러도 된다. 한 번도 부르지 않으면 곡은 원래대로 처음부터 끝까지 돈다 */
   bgmLayer(go = 0, round = 1, danger = 0, final = round >= 6) {
@@ -381,7 +416,7 @@ export class AudioSys {
   }
   /** 질 것 같은 자리: 음악과 겹이 물러나고 심장 북만 남는다 */
   _danger(p) {
-    const on = p >= 0.5; if (on === this.risk > 0) { if (on) this.risk = p; return; } this.risk = on ? p : 0; this._ramp(this.veil.gain, on ? 0.09 : 1, on ? 0.45 : 1.1); this._ramp(this.layer.gain, on ? 0 : 1, on ? 0.3 : 1.1); this._pulse();
+    const on = p >= 0.5; if (on === this.risk > 0) { if (on) this.risk = p; return; } this.risk = on ? p : 0; this._ramp(this.veil.gain, on ? 0.45 : 1, on ? 0.45 : 1.1); this._ramp(this.layer.gain, on ? 0.25 : 1, on ? 0.3 : 1.1); this._pulse();
   }
   /** 다음에 갈아탈 자리. 구간표가 있으면 구간이 끝날 때마다 새로 고르고, 없으면 끝에서 처음으로 */
   _cut(e, x) {
@@ -419,7 +454,7 @@ export class AudioSys {
   _bar(e, i, into, d) {
     const L = this.lay, o = e.st || { v: 1, lag: 0, p: 0, k: 0, r: 0, s: 0 }, N = (e.barN = (e.barN || 0) + 1), pick = (n, was) => (was + 1 + Math.floor(Math.random() * (n - 1))) % n; if (L.now < L.want) L.now++; else if (L.now > L.want && N % 2 === 0) L.now--;
     const last = ROADS[e.key].some(([, q]) => q === i + 1); if (last) e.ends = (e.ends || 0) + 1; const lull = last && e.ends % 2 === 0 && !this.risk; e.st = { now: L.now, v: Math.max(0.86, Math.min(1.14, o.v + rnd(-0.08, 0.08))), lag: Math.max(-0.008, Math.min(0.012, o.lag + rnd(-0.006, 0.006))), p: N % 2 ? pick(LAY.buk.length, o.p) : o.p, k: N % 2 ? o.k : pick(LAY.kk.length, o.k), r: pick(LAY.run.length, o.r), s: i % 4 === 0 ? pick(3, o.s) : o.s, fill: last, open: !!o.lull, lull };
-    if (lull && into > -d * 0.4) { const g = this.gap.gain, t = this.ctx.currentTime + into; g.cancelScheduledValues(this.ctx.currentTime); g.setValueAtTime(1, Math.max(this.ctx.currentTime, t + d * 0.5)); g.linearRampToValueAtTime(0.16, t + d * 0.62); g.setValueAtTime(0.16, t + d - 0.06); g.linearRampToValueAtTime(1, t + d - 0.005); }
+    // 16마디마다 BGM을 0.16으로 뚝 끊는 lull 드롭 제거(음악 끊김 오인 방지)
   }
   /** 고 열기 0~3: 배경음이 점점 어둡고 낮아지고, 실녹음 심장 박동이 커진다 (톱니파 신스 드론 전면 제거) */
   heat(level = 0) {
@@ -753,7 +788,7 @@ export class AudioSys {
   alarm() { if (!this._ok()) return; this._sample('jing', { rate: 1.28, g: 0.62, cut: 1.1 }); this._sample('cineHorrorSpell', { rate: 1.12, g: 0.48, cut: 0.7 }); this._sample('ajaeng', { rate: 0.92, g: 0.42, cut: 0.55, when: 0.06 }); }
   /** 스톱 경고 순간: 숨을 들이켜고 배경음이 뚝 멎는다 (2400Hz 사인 이명음 제거) */
   freeze(sec = 0.8) {
-    if (!this._ok()) return; const c = this.ctx, t = c.currentTime; for (const g of [this.breath.gain, this.layBreath.gain]) { const now = g.value; g.cancelScheduledValues(t); g.setValueAtTime(now, t); g.linearRampToValueAtTime(0.015, t + 0.13); g.setValueAtTime(0.015, t + 0.13 + sec); g.linearRampToValueAtTime(1, t + 0.13 + sec + 0.7); }
+    if (!this._ok()) return; const c = this.ctx, t = c.currentTime; for (const g of [this.breath.gain, this.layBreath.gain]) { const now = g.value; g.cancelScheduledValues(t); g.setValueAtTime(now, t); g.linearRampToValueAtTime(0.55, t + 0.13); g.setValueAtTime(0.55, t + 0.13 + Math.min(0.8, sec)); g.linearRampToValueAtTime(1, t + 0.13 + Math.min(0.8, sec) + 0.6); }
     this._sample('cineRumble', { rate: 0.9, g: 0.65, cut: Math.min(1.8, sec + 0.4) });
     this._sample('daebuk', { rate: 0.58, g: 0.92, when: 0.12 });
     this._sample('jing', { rate: 0.62, g: 0.42, lp: 1400, cut: 1.2, when: 0.14 });
@@ -1026,7 +1061,7 @@ export class AudioSys {
     const H = wait / 1000;
     if (H > 0.13) {
       this._gate(this.linkOut.gain, 0.03, H - 0.02, 0.4 / z);
-      for (const p of [this.hush.gain, this.still.gain, this.roomOut.gain]) this._gate(p, 0.05 / z, H - 0.015, 0.012);
+      for (const p of [this.hush.gain, this.roomOut.gain]) this._gate(p, 0.05 / z, H - 0.015, 0.012);
     }
     this.duckBgm(0.16 - 0.1*u, H + 0.8 + 0.6*u);
     const t0 = this.ctx.currentTime + Math.min(0.05,H);
@@ -1280,7 +1315,8 @@ export class AudioSys {
       (k < 1.5 ? [0, 0.1, 0.19, 0.265, 0.33, 0.385, 0.43, 0.47] : [0, 0.17, 0.3, 0.41]).map((w) => w / k).forEach((w, j) => { const i = k < 1.5 ? j : j * 2 + 1; const g = 0.32 + i * 0.05; this._sample('buk', { rate: 0.8 + i * 0.015, g, when: w }); this._sample('janggu', { rate: 1 + i * 0.03, g: g * 0.5, cut: 0.2, hp: 140, when: w + 0.004 }); this._sample('kkwaeng', { rate: 0.8, g: g * 0.3, cut: 0.1, lp: 4200, when: w }); if (!(i % 2)) this._shake(g * 0.4, w); });
       this._sample('buk', { rate: 0.62, g: 0.85, when: e }); this._sample('daebuk', { rate: 0.68, g: 0.62, cut: 0.35, when: e }); this._sample('jing', { rate: 0.8, g: 0.6, when: e }); this._sample('kkwaeng', { rate: 0.74, g: 0.3, lp: 4200, cut: 0.3, when: e }); this._shake(0.4, e);
     }); const t = this.ctx.currentTime; const q = e + 0.11, r = q + 0.36 / Math.sqrt(k); p.g.gain.setValueAtTime(1, t + q); p.g.gain.linearRampToValueAtTime(0, t + q + 0.06); for (const [x] of p.src) x.stop(t + q + 0.08); // 손으로 쇠를 움켜쥐듯 끊는다
-    this._gate(this.still.gain, q - 0.01, r + 0.02, 0.9 / k); this._gate(this.hush.gain, q - 0.01, r, 0.04); this._gate(this.roomOut.gain, q - 0.01, r, 0.04);
+    // BGM(still) 완전 음소거 게이트 제거 — 효과음 잔향만 깔끔히 맺어 음악 끊김 방지
+    this._gate(this.hush.gain, q - 0.01, r, 0.04); this._gate(this.roomOut.gain, q - 0.01, r, 0.04);
   }
   /** 연쇄를 닫는 징 한 번. 5초 남짓 남는다 */
   gutEnd() {
@@ -1330,7 +1366,7 @@ export class AudioSys {
   /** 마지막 라운드: 모든 소리가 끊기고 실녹음 옷자락·군중 숨·염라 징/대북 (사인파·합성 노이즈 제거) */
   hundredTurn() {
     if (!this._ok() || this._busy('hundred', 2500)) return; const k = this._spd(), z = Math.sqrt(k), a = 0.4 / k; for (const key of Object.keys(this.seat)) this._off(key, 0, 0.05); this.gut = null; this.gutHold = 0;
-    this._gate(this.still.gain, 0, 1.95 / k, 1 / k); this._gate(this.hush.gain, 0, a, 0.05); this._gate(this.roomOut.gain, 0, a - 0.04, 0.04);
+    this.duckBgm(0.62, 1.2 / k); this._gate(this.hush.gain, 0, a, 0.05); this._gate(this.roomOut.gain, 0, a - 0.04, 0.04);
     this._seat('crowd', 0, 0.05, () => {
       if (this.buf.cloth) this._sample('cloth', { rate: 0.92 * Math.min(1.2, z), g: 0.78, when: a });
       this._sample('buk', { rate: 0.46, g: 0.5, lp: 320, when: 0.62 / k });

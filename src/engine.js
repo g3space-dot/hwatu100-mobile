@@ -2526,7 +2526,12 @@ export class Game {
     if (gift && gift.length) this.shop.jar = { id: 'jar_yeomra', free: true, paid: 0, choices: gift };
     ev.push({ t: 'panEnd', result: this.pan.result, alive: this.aliveCount, nyang: this.nyang });
   }
-  _yeomraGift() { return this.rng.shuffle(TALISMANS.filter((x) => x.rarity === 3 && !this.owns(x.id) && !this.locked.includes(x.id))).slice(0, 3).map((x) => ({ kind: 'talisman', id: x.id, ed: null, price: 0, sold: false })); }
+  _yeomraGift() {
+    const pool = TALISMANS.filter((x) => x.rarity === 3 && !this.owns(x.id) && !this.locked.includes(x.id))
+      .map((x) => ({ x, k: -Math.log(1 - this.rng.next() * 0.999999) / (x.soloChain ? 0.15 : 1) }))
+      .sort((a, b) => a.k - b.k).map((o) => o.x);
+    return pool.slice(0, 3).map((x) => ({ kind: 'talisman', id: x.id, ed: null, price: 0, sold: false }));
+  }
 
   /** 염라를 제 판돈 그대로 판에 앉힌다 */
   _yeomra() {
@@ -3162,25 +3167,34 @@ export class Game {
     let c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
     return Math.round(c / 100) * 100;
   }
-  /** 진열할 부적을 뽑는다: 등급이 높을수록 드물고, 이미 붙인 부적과 같은 갈래는 인연이 끌려 더 잘 나온다 */
+  /** 진열할 부적을 뽑는다: 초반엔 일반 부적 위주, 단독 연쇄 부적(soloChain)은 극저확률로 등장하며 이미 붙인 부적과 같은 갈래·묶음은 인연이 끌린다 */
   _drawTalismans(n) {
     const rng = this.rng; const r = Math.min(Math.max(this.round, 1), CFG.finalRound);
-    const rw = [0, 6, 4, 2.2 + 0.5 * r, 1.2 + 0.3 * r]; const own = {};
+    const rw = [0, 8, 3.2, 0.55 + 0.35 * r, 0.6 + 0.25 * r]; const own = {};
+    const soloW = (x) => (x.soloChain ? (r <= 2 ? 0.06 : 0.14) : 1);
     for (const t of this.talismans) { const gr = TALISMAN_BY_ID[t.id].group; own[gr] = (own[gr] || 0) + 1; }
     const mix = (this.bonusDeck || []).length >= CFG.bonusMeet ? 1 : 0, heard = this.talismans.filter((t) => TALISMAN_BY_ID[t.id].bonus).length, kin = (x) => Math.max(own[x.group] || 0, x.bonus && mix ? heard + mix : 0); // 보너스를 듣는 부적 여섯도 한 갈래로 친다
     const setN = {}; for (const k of SET_KEYS) setN[k] = this._setAim(k) ? this.setCount(k) : 0; const setKin = (x) => (x.link?.set && setN[x.link.set] >= CFG.setLead ? Math.min(CFG.setCap, setN[x.link.set]) * CFG.setPull : 0);
     const jar = n === 3; let list = TALISMANS.filter((x) => !this.owns(x.id) && !this.locked.includes(x.id) && (jar || !this.shopRest?.includes(x.id)))
-      .map((x) => ({ x, k: -Math.log(1 - rng.next() * 0.999999) / (rw[x.rarity] * (jar ? 1 : shopWeight(this.frequencies?.[x.id])) * (1 + Math.min(CFG.kinCap, kin(x)) * CFG.kinPull + setKin(x))) })).sort((a, b) => a.k - b.k).map((o) => o.x);
+      .map((x) => ({ x, k: -Math.log(1 - rng.next() * 0.999999) / (rw[x.rarity] * soloW(x) * (jar ? 1 : shopWeight(this.frequencies?.[x.id])) * (1 + Math.min(CFG.kinCap, kin(x)) * CFG.kinPull + setKin(x))) })).sort((a, b) => a.k - b.k).map((o) => o.x);
     if (this.novice && !this.loop && (r === 1 || (jar && this.easyJar))) list = [...list.filter((x) => x.easy), ...list.filter((x) => !x.easy)]; // 난수는 그대로 쓰고 순서만 바꾼다
     if (jar) this.easyJar = false;
-    if (r >= 3 && !list.slice(0, n).some((x) => x.rarity >= 3)) { const k = list.findIndex((x) => x.rarity >= 3); if (k >= n) { const [x] = list.splice(k, 1); list.splice(n - 1, 0, x); } }
+    if (r >= 4 && !list.slice(0, n).some((x) => x.rarity >= 3)) {
+      let k = list.findIndex((x) => x.rarity >= 3 && !x.soloChain);
+      if (k < 0) k = list.findIndex((x) => x.rarity >= 3);
+      if (k >= n) { const [x] = list.splice(k, 1); list.splice(n - 1, 0, x); }
+    }
     if (r === 1 && !this.loop && n >= 3) { // 첫 굿당: 앞 석 장 가운데 두 장은 같은 갈래다. 어느 길로 갈지 바로 보인다
       const top = list.slice(0, 3), g = top.map((x) => x.group), i = g.findIndex((q) => own[q]), lead = i >= 0 ? g[i] : g[0];
-      if (new Set(g).size === 3) { const k = list.findIndex((x, j) => j >= 3 && x.group === lead && (!this.novice || x.easy)), at = lead === g[2] ? 1 : 2; if (k >= 0) [list[at], list[k]] = [list[k], list[at]]; }
+      if (new Set(g).size === 3) { const k = list.findIndex((x, j) => j >= 3 && x.group === lead && !x.soloChain && (!this.novice || x.easy)), at = lead === g[2] ? 1 : 2; if (k >= 0) [list[at], list[k]] = [list[k], list[at]]; }
     }
     const lead = Object.keys(own).sort((a, b) => own[b] - own[a])[0]; // 가장 많이 모은 갈래는 앞 석 장에 반드시 한 장 보인다
-    if (lead && n >= 3 && !list.slice(0, 3).some((x) => x.group === lead)) { const k = list.findIndex((x, j) => j >= 3 && x.group === lead && (!list[1].easy || !this.novice || x.easy)); if (k >= 0) [list[1], list[k]] = [list[k], list[1]]; }
-    if (mix && !heard && !jar && r === 2 && !this.loop && !this.rerolls && !list.slice(0, 3).some((x) => x.bonus)) { const k = list.findIndex((x) => x.bonus && x.rarity < 3); if (k >= 3) [list[2], list[k]] = [list[k], list[2]]; }
+    if (lead && n >= 3 && !list.slice(0, 3).some((x) => x.group === lead)) {
+      let k = list.findIndex((x, j) => j >= 3 && x.group === lead && (r > 2 || !x.soloChain) && (!list[1].easy || !this.novice || x.easy));
+      if (k < 0) k = list.findIndex((x, j) => j >= 3 && x.group === lead && (!list[1].easy || !this.novice || x.easy));
+      if (k >= 0) [list[1], list[k]] = [list[k], list[1]];
+    }
+    if (mix && !heard && !jar && r === 2 && !this.loop && !this.rerolls && !list.slice(0, 3).some((x) => x.bonus)) { const k = list.findIndex((x) => x.bonus && x.rarity < 3 && !x.soloChain); if (k >= 3) [list[2], list[k]] = [list[k], list[2]]; }
     if (!jar) this._setLead(list, n, setN, lead);
     return list.slice(0, n);
   }
@@ -3189,7 +3203,9 @@ export class Game {
   /** 이번 런에서 가장 많이 모인 묶음의 부적 한 장을 앞 석 장에 놓는다. 앞서 꼭 놓기로 한 것(많이 모은 갈래 · 하나뿐인 전설)은 밀어내지 않는다 */
   _setLead(list, n, setN, lead) {
     const set = SET_KEYS.slice().sort((a, b) => setN[b] - setN[a])[0]; if (setN[set] < CFG.setLead || n < 3 || list.slice(0, 3).some((x) => x.link?.set === set)) return;
-    const k = list.findIndex((x, j) => j >= 3 && x.link?.set === set && (!this.novice || x.easy)); if (k < 0) return;
+    let k = list.findIndex((x, j) => j >= 3 && x.link?.set === set && (this.round > 2 || !x.soloChain) && (!this.novice || x.easy));
+    if (k < 0) k = list.findIndex((x, j) => j >= 3 && x.link?.set === set && (!this.novice || x.easy));
+    if (k < 0) return;
     const only = (at, f) => f(list[at]) && list.slice(0, 3).filter(f).length === 1, at = [0, 2, 1].find((j) => !only(j, (x) => x.group === lead) && !only(j, (x) => x.rarity >= 3)); if (at >= 0) [list[at], list[k]] = [list[k], list[at]];
   }
   availableTalismans() { return TALISMANS.filter(t=>!this.locked.includes(t.id)&&!this.owns(t.id)).length; }

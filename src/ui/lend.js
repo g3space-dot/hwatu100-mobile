@@ -15,8 +15,8 @@ export const LEND_PANS = 3;
  */
 export const LEND_LINES = {
   new: [
-    ['초짜로구나. 내 패를 한 장 끼워 주마.', 'laugh'], ['손이 떨리느냐? 이놈을 쥐고 쳐라.', 'calm'], ['처음 온 손님을 빈손으로 앉힐 수야 있나.', 'calm'],
-    ['저놈들은 백 년을 쳤다. 넌 이거라도 쥐어라.', 'calm'], ['겁먹은 얼굴이 곱구나. 특별히 한 장 주마.', 'laugh'],
+    ['처음이니까 특별히 한 장 끼워 주마. 손에 익으면 더는 안 챙겨준다.', 'laugh'], ['처음 온 손님을 빈손으로 앉힐 수야 있나. 익숙해지면 이제 네 힘으로 쳐야 한다.', 'calm'],
+    ['초짜니까 몸 풀릴 때까지만 빌려주마. 익숙해지면 더 이상 못 챙겨준다.', 'calm'], ['처음이니 특별히 쥐여 주마. 세 번 제패해 손에 익으면 그땐 네 실력뿐이다.', 'laugh'],
   ],
   w0: {
     one: [
@@ -118,13 +118,17 @@ const portrait = (face, pose) => (have[pose] ? `<i class="ld-gran ld-pose" style
  */
 export async function lendCard({ n = 1, id, uid = null, of = LEND_PANS } = {}) {
   const b = BONUS_BY_ID[id]; if (!b) { lendBadge(n, of); return; }
-  const quick = known(), [line, face] = n <= 1 && !quick && tier() === 'w0' ? choose('', 'new') : choose(n >= of ? 'last' : n > 1 ? 'two' : 'one'), what = `<h3>${b.name}</h3><p class="ld-do">${b.text}</p>`;
+  const quick = known(), [line, face] = n <= 1 && !quick && tier() === 'w0' ? choose('', 'new') : choose(n >= of ? 'last' : n > 1 ? 'two' : 'one');
+  const noteText = tier() === 'w0'
+    ? `초보자 대여패 (${n}/${of}판) · 처음이라 챙겨주는 패, 익숙해지면 제공 중단`
+    : `초반 대여패 (${n}/${of}판) · 손에 익으면(3회 제패 후) 더 이상 제공 안 됨`;
+  const what = `<span class="ld-pill">${noteText}</span><h3>${b.name}</h3><p class="ld-do">${b.text}</p>`;
   const box = el('div', quick ? 'ld-quick' : '', `<div class="ld-shade"></div><div class="ld-panel frame">${quick ? '' : portrait(face, 'push')}<div class="ld-text">${quick ? '' : `<p class="ld-line">“${line}”</p>`}${what}</div></div>`);
   const card = el('div', 'ld-card'); card.appendChild(bonusCard(id, { size: 104 })); box.appendChild(card);
   const own = uid == null ? null : $(`#hand .card[data-uid="${uid}"]`); if (own) own.style.visibility = 'hidden'; const show = () => { if (own) own.style.visibility = ''; lendBadge(n, of); };
   const go = () => { const to = lrect(own?.isConnected ? own : $('#hand')), at = lrect(card); card.style.setProperty('--tx', `${to.cx - at.cx}px`); card.style.setProperty('--ty', `${to.cy - at.cy}px`); card.classList.add('go'); audio.flip?.(); }, come = () => { card.classList.add('on'); audio.slap?.(0.45); }, land = () => { show(); audio.slap?.(0.3); };
-  if (quick) { const end = play(box, [[0, () => audio.lend?.()], [40, come], [640, go], [850, land]], 900, show); if (!window.__HOLD__) sayText(line, face, 2800, 2); await end; return; }
-  await play(box, [[0, () => (audio.lend ? audio.lend() : audio.whoosh?.())], [260, come], [1500, go], [1780, land]], 1900, show);
+  if (quick) { const end = play(box, [[0, () => audio.lend?.()], [40, come], [840, go], [1060, land]], 1120, show); if (!window.__HOLD__) sayText(line, face, 2800, 2); await end; return; }
+  await play(box, [[0, () => (audio.lend ? audio.lend() : audio.whoosh?.())], [260, come], [2200, go], [2500, land]], 2650, show);
 }
 
 const away = (words, times, total, done, snd = 'lendLeave') => {
@@ -144,5 +148,5 @@ export async function lendDone(need = 3) {
 export function lendBadge(n, of = LEND_PANS) {
   const old = $('#lend-badge'); if (!(n >= 1 && n <= of)) { if (old) { old.id = ''; old.classList.add('ld-gone'); setTimeout(() => old.remove(), 700 / spd()); } return; }
   const left = of - n, say = left ? `${left}판 남음` : '마지막 판'; let b = old; if (!b) { b = el('div'); b.id = 'lend-badge'; $('#scr-battle').appendChild(b); } if (b.dataset.n === `${n}/${of}`) return; b.dataset.n = `${n}/${of}`;
-  b.setAttribute('aria-label', `할머니 도움 ${say}`); b.innerHTML = `<em>할머니 도움</em><div>${Array.from({ length: of }, (_, k) => `<i class="${k < n - 1 ? 'used' : k === n - 1 ? 'now' : ''}"></i>`).join('')}</div><b>${say}</b>`;
+  b.setAttribute('aria-label', `초반 대여패 ${say} · 익숙해지면 제공 중단`); b.innerHTML = `<em>초반 대여패</em><div>${Array.from({ length: of }, (_, k) => `<i class="${k < n - 1 ? 'used' : k === n - 1 ? 'now' : ''}"></i>`).join('')}</div><b>${say}</b>`;
 }

@@ -1,12 +1,22 @@
 // 보너스패가 하는 일. Game 에 붙는 함수들이다. 패의 글과 숫자는 data/bonus.js 에 있다. (DOM 없음 · 브라우저/Node 공용)
-import { BONUS, BONUS_BY_ID, isSplitBonus, BONUS_COST, CHAIN, chainMark } from './data/bonus.js';
+import { BONUS, BONUS_BY_ID, isSplitBonus, BONUS_COST, CHAIN, SETS, chainMark } from './data/bonus.js';
 import { PUBLIC_BONUS, cardDef } from './data/cards.js';
 import { partsOf } from './data/growth.js';
 import { TV, TALISMAN_BY_ID } from './data/relics.js';
 
-/** 런 사이에 내놓는 보너스패 세 장. seed 는 그 사람의 몇 번째 런인가처럼 런마다 바뀌는 것이면 된다. 아직 없는 것만 놓는다. 맨 앞은 남은 것 가운데 가장 싼 등급의 보통 패, 맨 뒤 한 장은 길잡이패다 */
+/** 런 사이에 내놓는 보너스패 세 장. 등급별 가중치(일반 10 · 희귀 3.5 · 전설 1)와 단독 연쇄 극희소 가중치(soloWeight)를 적용한다. 맨 앞은 남은 것 중 가장 싼 보통 패, 맨 뒤 한 장은 길잡이패다 */
 export function bonusStall(Rng, hashSeed, seed, owned = []) {
-  const l = new Rng(hashSeed(`보너스진열/${seed}`)).shuffle(BONUS.filter((b) => !b.first && !owned.includes(b.id))), low = Math.min(...l.map((b) => b.rarity)), k = l.findIndex((b) => b.rarity === low); if (k > 0) l.unshift(...l.splice(k, 1));
+  const rng = new Rng(hashSeed(`보너스진열/${seed}`));
+  const rw = { 1: 10, 2: 3.5, 3: 1 };
+  const l = BONUS.filter((b) => !b.first && !owned.includes(b.id))
+    .map((b) => ({ b, k: -Math.log(1 - rng.next() * 0.999999) / ((rw[b.rarity] || 1) * (b.soloChain ? CHAIN.soloWeight : 1)) }))
+    .sort((a, b) => a.k - b.k).map((o) => o.b);
+  if (l.length) {
+    const low = Math.min(...l.map((b) => b.rarity));
+    let k = l.findIndex((b) => b.rarity === low && !b.soloChain);
+    if (k < 0) k = l.findIndex((b) => b.rarity === low);
+    if (k > 0) l.unshift(...l.splice(k, 1));
+  }
   const f = new Rng(hashSeed(`길잡이진열/${seed}`)).shuffle(BONUS.filter((b) => b.first && !owned.includes(b.id))), n = BONUS_COST.stall, few = Math.max(Math.min(1, f.length), n - l.length); return [...l.slice(0, n - Math.min(few, f.length)), ...f.slice(0, few)].map((b) => b.id);
 }
 export const BOT_CHAIN = { keep: 3, late: 4 };
@@ -100,13 +110,31 @@ export function installBonus(Game, { CFG, Rng, hashSeed, piCount, cardValue, byM
     _chainOpen() {
       const p = this.pan; p.q = []; if (this._quick) this._chainMax(); if (p.chainOn) { p.ears = p.ears.map((e) => ({ ...e })); return; }
       Object.assign(p, { chainOn: 1, chain: 0, cur: null, heat: 0, burst: 0, jjokT: 0, twin: 0, perLink: 0, lay: [], log: [], piSeen: piCount(p), pi0: piCount(p), piLast: null, nyLast: null, rob0: p.stolenPi, ny0: this.nyang, bOnce: {}, ears: [] });
-      for (const id of new Set(this.talismans.flatMap((t) => [t.id, ...partsOf(t.id)]))) for (const d of [].concat(TALISMAN_BY_ID[id]?.chain || [])) for (let k = this.cnt(id); k > 0; k--) p.ears.push({ on: d.on, every: d.every || 1, do: d.do, go: d.go || 0, cnt: 0, left: this.setTimes(TALISMAN_BY_ID[id].link?.set), src: { src: 'talisman', id, uid: null } }); // 부적의 귀(relics.js 의 chain)
+      for (const id of new Set(this.talismans.flatMap((t) => [t.id, ...partsOf(t.id)]))) {
+        const left = this.talismanChainLimit(id);
+        if (left <= 0) continue; // 조합 미성립 시 일반 연쇄 부적은 잠긴다
+        for (const d of [].concat(TALISMAN_BY_ID[id]?.chain || [])) for (let k = this.cnt(id); k > 0; k--) p.ears.push({ on: d.on, every: d.every || 1, do: d.do, go: d.go || 0, cnt: 0, left, src: { src: 'talisman', id, uid: null } }); // 부적의 귀(relics.js 의 chain)
+      }
       this._ring(null, 'start', 1, 0);
     },
     /** 그 묶음을 내가 몇 장 가졌는가: 이번 런에 섞인 보너스와 붙인 부적. 화면도 이것을 읽는다 */
     setCount(set) { const n = set ? [this.lead, ...(this.bonusDeck || [])].filter((id) => BONUS_BY_ID[id]?.set === set).length + this.talismans.filter((t) => TALISMAN_BY_ID[t.id]?.link?.set === set).length : 0; return n; },
-    /** 귀 하나가 한 차례에 몇 번까지 듣는가. 같은 묶음이 모일수록 는다 */
-    setTimes(set) { const n = this.setCount(set); return CHAIN.sets.reduce((a, [k, v]) => (n >= k ? v : a), 1); },
+    /** 귀 하나가 한 차례에 몇 번까지 듣는가. 같은 묶음이 2장 이상 조합되어야 연쇄가 열리고 모일수록 는다 */
+    setTimes(set) { const n = this.setCount(set); return CHAIN.sets.reduce((a, [k, v]) => (n >= k ? v : a), 0); },
+    /** 부적 id의 연쇄 발동 한도. 극희소 단독 연쇄 부적(soloChain)은 1장으로도 1회 발동, 일반 연쇄 부적은 같은 묶음 2장 이상 또는 갈래 세트 조합 시에만 개방 */
+    talismanChainLimit(id) {
+      const t = TALISMAN_BY_ID[id]; if (!t?.chain) return 0;
+      const st = this.setTimes(t.link?.set), grpOn = !!(t.group && this.hasSet?.(t.group));
+      if (t.soloChain) return Math.max(1, st, grpOn ? 2 : 0);
+      return Math.max(st, grpOn ? 1 : 0);
+    },
+    /** 현재 연쇄 조합식(같은 묶음 2장 이상, 갈래 3세트, 또는 극희소 단독 연쇄 부적)이 성립했는가 */
+    hasComboChain() {
+      const need = CHAIN.comboMin || 2;
+      if (Object.keys(SETS).some((s) => this.setCount(s) >= need)) return true;
+      if (this.talismans.some((t) => !t.asleep && TALISMAN_BY_ID[t.id]?.soloChain)) return true;
+      return this.talismans.some((t) => !t.asleep && t.id && TALISMAN_BY_ID[t.id]?.group && this.hasSet?.(TALISMAN_BY_ID[t.id].group));
+    },
     /** 아직 기운이 남았는가. 고리가 tire 개 늘 때마다 모든 이어짐이 tired 배로 준다 */
     _lively() { const t = Math.floor(this.pan.chain / CHAIN.tire); return !t || this.rng.next() < Math.pow(CHAIN.tired, t); },
     /** 일이 k번 일어났다: 듣고 있던 귀가 할 일을 줄에 세운다 */
@@ -267,9 +295,10 @@ export function installBonus(Game, { CFG, Rng, hashSeed, piCount, cardValue, byM
       }
       this._ring(ev, 'auto', 1, n); if (f) this._flipLand(ev, f, free, { by: n, src: { src: 'card', id: c.id, uid: c.uid } }, { took, jjok, more }); if (!p.floor.length) this._trick(ev, 'sseul', n); this._after(ev, n, out.length); return n;
     },
-    /** 나간 만큼 뽑는다. 뽑은 패가 바닥과 짝이 맞으면 그 패도 따라 나간다 */
+    /** 나간 만큼 뽑는다. 연쇄 조합식이 성립했을 때만 뽑은 패가 바닥과 짝이 맞으면 따라 나간다 */
     _after(ev, n, k) {
       const p = this.pan, got = this._refill(k); if (!got.length) return; const e = ev.findLast((x) => x.t === 'link' && x.n === n); if (e) e.draws = got.map((card) => ({ card, from: 'deck' }));
+      if (!this.hasComboChain()) return;
       for (const c of got) if (p.floor.some((f) => f.month === c.month) && this._lively()) p.q.push({ act: 'auto', n: 1, uid: c.uid, by: n, src: { src: 'card', id: c.id, uid: c.uid } });
     },
     /** 뒤집힌 패가 떨어진다. 같은 달만 먹고, 없으면 바닥에 깔린다. took 함께 나간 패가 먹었는가 · jjok 방금 깔린 패와 같은 달인가. 돌려주는 값: 이은 고리의 번호 · 0 짝이 없다 */

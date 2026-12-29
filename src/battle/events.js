@@ -883,7 +883,7 @@ export const H = {
     audio.take(); game.alive.forEach((g) => gEls[g.i]?.animate([{ filter: 'none' }, { filter: 'brightness(.5) saturate(.2)', offset: 0.25 }, { filter: 'brightness(.5) saturate(.2)', offset: 0.7 }, { filter: 'none' }], { duration: 620 / spd() }));
     const l = (game.rivals?.() || []).slice(0, 3); for (const g of l) { const p = ghostPt(g.i); pop('쉰다', p.x, p.y + 6, 'guard'); } toast('백귀들이 이번 차례를 쉰다', 1100); await nap(260);
   },
-  async tick(e) { $('#hud-deck').textContent = e.deck; hudHeld(); updateGhosts(); if (e.calm) await H._calm(); const now = V.myRank(); if (S.rank && now < S.rank) { audio.rankUp?.(); const q = lrect($('#hud-rank')); pop(`순위 상승! ${now}위`, q.cx, NY_Y, 'ny'); } S.rank = now; },
+  async tick(e) { await nap(150); $('#hud-deck').textContent = e.deck; hudHeld(); updateGhosts(); if (e.calm) await H._calm(); const now = V.myRank(); if (S.rank && now < S.rank) { audio.rankUp?.(); const q = lrect($('#hud-rank')); pop(`순위 상승! ${now}위`, q.cx, NY_Y, 'ny'); } S.rank = now; },
   async handSwap(e) {
     const d = lrect($('#deck')), kept = new Set(e.kept), drawn = new Set(e.drawn);
     // 패가 이미 새로 그려진 첫 차례에도 새 패를 다시 걷지 않는다.

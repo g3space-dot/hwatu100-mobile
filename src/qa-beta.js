@@ -3,7 +3,7 @@
 import { game, meta, isMobile, activeCardSkin, QA, params, toast } from './core.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r255-beta';
+export const RELEASE_TAG = 'r256-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';

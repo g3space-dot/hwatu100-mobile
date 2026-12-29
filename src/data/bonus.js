@@ -11,8 +11,8 @@
  *  deckMin 덱이 이보다 적으면 더 뒤집거나 저절로 내지 않는다(판이 일찍 끝나지 않게) · dryPlus 다 털린 백귀를 강탈하면 대신 붙는 배 */
 export const CHAIN = {
   step: 5, tierPi: 1, marks: { 5: ['draw'], 10: ['steal'], 20: ['x'] }, from: 30, every: 10, last: ['steal', 'x'], markX: 2,
-  run: [2, 0.39], lean: 0.25, odds: { a: 0.083, b: 0.006, cap: 9, up: 0.12, top: 0.6 },
-  sets: [[6, 3], [8, 8], [10, 11]], keep: 0.3, tire: 40, tired: 0.35, max: 120, quickMax: 12, dryPlus: 1, flipMax: 24, deckMin: 150, earMin: 2,
+  run: [2, 0.39], lean: 0.25, odds: { a: 0.055, b: 0.005, cap: 9, up: 0.14, top: 0.55 },
+  sets: [[2, 2], [4, 5], [6, 9], [8, 12]], comboMin: 2, soloWeight: 0.15, keep: 0.3, tire: 40, tired: 0.35, max: 120, quickMax: 12, dryPlus: 1, flipMax: 24, deckMin: 150, earMin: 1,
 };
 /** 그 고리에 걸린 고비. 없으면 null. 화면도 이것을 읽는다 */
 export const chainMark = (n) => CHAIN.marks[n] || (n >= CHAIN.from && (n - CHAIN.from) % CHAIN.every === 0 ? CHAIN.last : null);
@@ -58,7 +58,7 @@ export const DO = {
   strip: { name: '뜯기', t: () => two('모든 백귀에게서 연쇄 수만큼 피를 ', '뺏는다', '뺏고') },
   back: { name: '되돌리기', t: (d) => two(`쓴 보너스 ${d.n}장을 `, '되돌린다', '되돌리고') }, // 패마다 한 차례에 한 번
   twin: { name: '두 번', t: () => two('다음 보너스가 두 번 ', '듣는다', '듣고') },
-  ear: { name: '이어짐', t: (d) => { const [a, b] = DO[d.do.act].t(d.do), w = `이번 차례 ${earWhen(d)}(${CHAIN.earMin}번까지)`; return [`${w} ${a}`, `${w} ${b}`]; } }, // 같은 묶음이 6장이면 CHAIN.sets 만큼 는다. 그 말은 화면의 묶음 줄이 한다
+  ear: { name: '이어짐', t: (d) => { const [a, b] = DO[d.do.act].t(d.do), w = `이번 차례 ${earWhen(d)}(${CHAIN.earMin}번까지)`; return [`${w} ${a}`, `${w} ${b}`]; } }, // 같은 묶음이 2장 이상 모이면 CHAIN.sets 만큼 는다. 그 말은 화면의 묶음 줄이 한다
   chainPlus: { name: '연쇄 배', t: (d) => [`이번 차례 연쇄마다 배수 +${d.n}`, `이번 차례 연쇄마다 배수에 ${d.n}을 더하고`] },
   plus: { name: '배', t: (d) => [`이번 판 배수 +${d.n}`, `이번 판 배수에 ${d.n}을 더하고`] },
   x: { name: '곱', t: (d) => [`이번 판 배수 x${d.x}`, `이번 판 배수에 ${d.x}를 곱하고`] },
@@ -84,42 +84,44 @@ const A = (act) => (n) => ({ act, n }), draw = A('draw'), steal = A('steal'), fl
 /** 길잡이패: 모은 것 가운데 런마다 한 장이 정해져(game.lead) 모든 판의 첫 손에 온다. 혼자서는 약하고, 같은 묶음을 모아 두어야 산다 */
 const lead = (set, id, name) => { const c = { ...b(set, id, name, 3, 1, [], 'always', { act: 'seek', set }), first: true }; c.text = bonusText(c); return c; };
 
+const solo = (c) => ({ ...c, soloChain: true });
+
 export const BONUS = [
-  // 저절로 내기: 손의 화투가 나가고 뽑히고 또 나간다
-  b('auto', 'gonggi', '공깃돌', 1, 2, [], 'always', auto(2)),
-  b('auto', 'binsang', '텅 빈 상', 1, 3, [], 'always', { act: 'card', n: 1 }, auto(1)),
-  b('auto', 'mungori', '문고리', 2, 2, [], 'always', draw(1), auto(1)),
-  b('auto', 'deungbul', '길잡이 등불', 2, 2, [], 'always', { act: 'seek' }, auto(1)),
-  b('auto', 'sulzan', '마지막 술잔', 2, 3, [], 'always', auto(1), ear('auto', 3, draw(1))),
-  b('auto', 'doraebi', '되돌이 방울', 3, 3, [], 'always', { act: 'back', n: 3 }, ear('draw', 1, auto(1))),
-  // 뒤집기와 쪽: 덱이 줄줄이 뒤집힌다
-  b('flip', 'janbul', '잔불', 1, 2, [], 'always', { act: 'flipDraw', n: 2 }),
-  b('flip', 'galkwi', '갈퀴', 2, 2, [], 'always', flip(3)),
-  b('flip', 'saekki', '새끼 새', 2, 2, [], 'always', flip(2), ear('jjok', 1, draw(2))),
-  b('flip', 'saesori', '새소리', 2, 3, [flip(1)], { if: 'made', of: 'godori' }, draw(3)),
-  b('flip', 'haebit', '햇살 거울', 2, 3, [], 'always', flip(2), ear('match', 1, flip(1))),
-  b('flip', 'ssanggeoul', '쌍거울', 3, 3, [], 'always', { act: 'twin' }, ear('match', 2, draw(1))),
+  // 저절로 내기: 초반 일반 패는 약하고, 조합이 갖춰지거나 극희소 단독 시동패를 얻어야 줄줄이 이어진다
+  b('auto', 'gonggi', '공깃돌', 1, 1, [], 'always', auto(1)),
+  b('auto', 'binsang', '텅 빈 상', 1, 1, [], 'always', { act: 'card', n: 1 }),
+  solo(b('auto', 'mungori', '문고리', 3, 2, [], 'always', draw(1), auto(1))),
+  solo(b('auto', 'deungbul', '길잡이 등불', 3, 2, [], 'always', { act: 'seek' }, auto(1))),
+  solo(b('auto', 'sulzan', '마지막 술잔', 2, 2, [], 'always', auto(1), ear('auto', 3, draw(1)))),
+  solo(b('auto', 'doraebi', '되돌이 방울', 3, 3, [], 'always', { act: 'back', n: 3 }, ear('draw', 1, auto(1)))),
+  // 뒤집기와 쪽: 조합이 모여야 덱이 줄줄이 뒤집힌다
+  b('flip', 'janbul', '잔불', 1, 1, [], 'always', flip(1)),
+  b('flip', 'galkwi', '갈퀴', 2, 2, [], 'always', flip(2)),
+  b('flip', 'saekki', '새끼 새', 2, 2, [], 'always', flip(1), ear('jjok', 1, draw(1))),
+  b('flip', 'saesori', '새소리', 2, 2, [flip(1)], { if: 'made', of: 'godori' }, draw(2)),
+  solo(b('flip', 'haebit', '햇살 거울', 2, 2, [], 'always', flip(1), ear('match', 1, flip(1)))),
+  solo(b('flip', 'ssanggeoul', '쌍거울', 3, 3, [], 'always', { act: 'twin' }, ear('match', 2, draw(1)))),
   // 강탈: 뺏을수록 패가 돈다
-  b('steal', 'chosil', '풀잎 타래', 1, 3, [], 'always', steal(1)),
-  b('steal', 'hongsil', '홍실 타래', 1, 3, [auto(1)], 'robbed', auto(2)),
-  b('steal', 'yeopjeon', '엽전 꿰미', 1, 2, [], 'always', { act: 'nyang', n: 1000 }, steal(1)),
-  b('steal', 'pibottari', '피 보따리', 1, 6, [], 'always', ear('pi', 30, flip(1))),
-  b('steal', 'dokkaebibul', '도깨비불', 3, 4, [], 'always', steal(1), ear('steal', 1, draw(1))),
-  b('steal', 'geumgwan', '금관 조각', 3, 2, [], 'always', { act: 'strip' }, ear('steal', 1, auto(1))),
+  b('steal', 'chosil', '풀잎 타래', 1, 1, [], 'always', steal(1)),
+  b('steal', 'hongsil', '홍실 타래', 1, 1, [], 'robbed', auto(1)),
+  b('steal', 'yeopjeon', '엽전 꿰미', 1, 1, [], 'always', { act: 'nyang', n: 600 }),
+  b('steal', 'pibottari', '피 보따리', 1, 3, [], 'always', ear('pi', 35, flip(1))),
+  solo(b('steal', 'dokkaebibul', '도깨비불', 3, 3, [], 'always', steal(1), ear('steal', 1, draw(1)))),
+  solo(b('steal', 'geumgwan', '금관 조각', 3, 2, [], 'always', { act: 'strip' }, ear('steal', 1, auto(1)))),
   // 폭탄: 같은 달을 모아 터뜨린다
-  b('bomb', 'sotbul', '솥불', 1, 2, [], 'always', gather(1)),
-  b('bomb', 'jeolgu', '절구', 1, 2, [], 'always', { act: 'nextPi', x: 3 }, gather(1)),
-  b('bomb', 'noru', '노루발', 1, 2, [], 'always', gather(1), flip(1)),
-  b('bomb', 'bulssi', '불씨', 2, 3, [], 'always', gather(1), ear('bomb', 1, draw(2))),
-  b('bomb', 'gotgam', '곶감 꼬치', 2, 2, [], 'always', { act: 'calm' }, gather(2)),
-  b('bomb', 'gutpan', '굿판', 3, 3, [], 'always', gather(1), ear('bomb', 1, auto(2))),
+  b('bomb', 'sotbul', '솥불', 1, 1, [], 'always', gather(1)),
+  b('bomb', 'jeolgu', '절구', 1, 1, [], 'always', { act: 'nextPi', x: 2 }),
+  b('bomb', 'noru', '노루발', 1, 1, [], 'always', flip(1)),
+  b('bomb', 'bulssi', '불씨', 2, 2, [], 'always', gather(1), ear('bomb', 1, draw(1))),
+  b('bomb', 'gotgam', '곶감 꼬치', 2, 2, [], 'always', { act: 'calm' }, gather(1)),
+  solo(b('bomb', 'gutpan', '굿판', 3, 3, [], 'always', gather(1), ear('bomb', 1, auto(2)))),
   // 고: 고를 외친 뒤에 풀린다
-  b('go', 'daenggi', '꽃댕기', 1, 2, [auto(1)], go, auto(3)),
-  b('go', 'cheongsil', '청실 타래', 2, 3, [draw(1)], go, draw(2)),
-  b('go', 'bukso', '북소리', 2, 3, [auto(1)], go, draw(2)),
-  b('go', 'jingsori', '징소리', 2, 2, [steal(1)], go, { act: 'x', x: 1.5 }, auto(2)),
-  b('go', 'bangul', '세 방울', 3, 3, [ear('chain', 2, draw(1))], go, draw(3)),
-  b('go', 'talchum', '탈춤', 3, 3, [ear('auto', 2, draw(1))], go, { act: 'chainPlus', n: 0.5 }, auto(2)),
+  b('go', 'daenggi', '꽃댕기', 1, 1, [], go, auto(1)),
+  b('go', 'cheongsil', '청실 타래', 2, 2, [], go, draw(1)),
+  b('go', 'bukso', '북소리', 2, 2, [], go, draw(1)),
+  b('go', 'jingsori', '징소리', 2, 2, [steal(1)], go, { act: 'x', x: 1.3 }, auto(1)),
+  solo(b('go', 'bangul', '세 방울', 3, 3, [ear('chain', 2, draw(1))], go, draw(3))),
+  solo(b('go', 'talchum', '탈춤', 3, 3, [ear('auto', 2, draw(1))], go, { act: 'chainPlus', n: 0.5 }, auto(2))),
   // 길잡이패
   lead('auto', 'majungmul', '마중물'),
   lead('flip', 'kkachi', '새벽 까치'),

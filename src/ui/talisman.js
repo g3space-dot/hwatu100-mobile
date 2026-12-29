@@ -114,7 +114,7 @@ export function talismanText(t, { sell = null } = {}) {
   const calc = s ? '<div class="tt-calc">' + (echo?'메아리 단계':p.phase==='ended'?'지난 패 기준':'현재 패 기준') + ' · ' +
     (final?'최종 점수 ':pts?'점수 ':'배수 ') + fmt(initial) + (s.kind==='x'?' x': ' +') + fmt(s.v) + ' → ' + fmt(final?s.total:pts?s.base:s.mult) + '</div>' : '';
   const desc=echo?(echo.target<0?'복제할 때만 메아리 배수 ×'+TV.echo.x+'가 붙는다.':'오른쪽 부적의 효과를 한 번 더 낸다. 발동 조건은 그대로다.'):
-    active&&!o.asleep&&d.chain?equippedDesc(d,game.setTimes(d.link?.set)):d.desc;
+    active&&!o.asleep&&d.chain?equippedDesc(d,game.talismanChainLimit(d.id)):d.desc;
   return `<div class="tt-head r${d.rarity}"><b>${d.name}</b><em>${RARITY[d.rarity]?.name || '신물'}</em></div><div class="tt-desc">${ruleLines(desc)}</div>`
     + receipt + calc + (pos && (!echo || pos.startsWith('주의')) && (o.id!=='millstone' || pos.startsWith('주의')) ? '<div class="tt-calc'+(pos.startsWith('주의')?' bad':'')+'">'+pos+'</div>' : '') + (ed ? `<div class="tt-ed ed-${o.ed}"><b>${ed.name}</b> ${ed.desc}</div>` : '') + (talismanGrowth(o) ? `<div class="tt-n">${talismanGrowth(o)}</div>` : '')
     + (o.asleep ? '<div class="tt-zz">홀려서 잠들었다. 지금은 발동하지 않는다.</div>' : '') + sellLine;

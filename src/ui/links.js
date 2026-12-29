@@ -53,8 +53,8 @@ export function linksWith(id, have) {
   return [...into, ...out];
 }
 const STEP = D.CHAIN?.sets || [];
-/** 묶음을 n장 모으면 "할 때마다"가 한 차례에 몇 번 듣는가. 숫자의 정본은 data/bonus.js 의 CHAIN.sets */
-export const setTimes = (n) => STEP.reduce((a, [k, v]) => (n >= k ? v : a), 1);
+/** 묶음을 n장 모으면 "할 때마다"가 한 차례에 몇 번 듣는가. 숫자의 정본은 data/bonus.js 의 CHAIN.sets (2장 미만 조합 시 0) */
+export const setTimes = (n) => STEP.reduce((a, [k, v]) => (n >= k ? v : a), 0);
 /** 이것까지 치면 그 묶음을 몇 장째 모으는가(have 에 이미 있으면 그대로 센다). times 듣는 횟수 · up 이 한 장으로 횟수가 뛰는가 · next 다음 고비 [장수, 횟수]. 묶음이 없으면 null */
 export function setWith(id, have) {
   const s = linkOf(id)?.set; if (!s) return null; const mine = have.includes(id), n = have.filter((o) => linkOf(o)?.set === s).length + (mine ? 0 : 1);

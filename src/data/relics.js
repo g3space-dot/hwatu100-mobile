@@ -12,33 +12,33 @@ const pc = (r) => `${Math.round(r * 1000) / 10}%`;
 /** 부적 수치표 — 균형은 여기서만 만진다 */
 export const TV = {
   // 광
-  goldsamjae: { x: 1.25 }, magnetgw: {}, redbrush: { n: 40 }, obanggi: { n: 1 }, mask: { x: 2.5 }, fullmoon: { pts: 2, n: 1 }, raincoat: { plus: 2 },
+  goldsamjae: { x: 1.25 }, magnetgw: {}, redbrush: { n: 40 }, obanggi: { n: 1 }, mask: { x: 2.5 }, fullmoon: { pts: 1, n: 1 }, raincoat: { plus: 1.2 },
   lonelylight: { need: 4 }, darkmoon: { x: 6 },
   // 띠
-  threads: { x: 3 }, knot: { need: 2, x: 2.5 }, hongchain: { n: 2 }, loom: { pts: 1, rest: 2 }, indigo: { need: 2, x: 2.5 }, mourning: { need: 2, x: 2.5 }, shears: { min: 4, x: 4 },
+  threads: { x: 3 }, knot: { need: 2, x: 2.5 }, hongchain: { n: 2 }, loom: { pts: 1, rest: 1 }, indigo: { need: 2, x: 2.5 }, mourning: { need: 2, x: 2.5 }, shears: { min: 4, x: 4 },
   // 열끗
-  incense: { x: 5 }, janggu: { plus: 0.3 }, birdcage: { plus: 2 }, antler: { pts: 4 }, boar: { n: 3, fast: 4, x: 6 }, crane: { max: 2, x: 4 }, chrysanwine: { pi: 2, plus: 2.5 },
+  incense: { x: 5 }, janggu: { plus: 0.3 }, birdcage: { plus: 1.2 }, antler: { pts: 2 }, boar: { n: 2, fast: 4, x: 6 }, crane: { max: 2, x: 4 }, chrysanwine: { pi: 2, plus: 1.5 },
   // 피
-  bell7: { every: 3, need: 3, win: 1.2 }, skullbeads: { thr: 12 }, sinkal: { x: 2, cut: 1.2 }, feather: { n: 2, plus: 3 }, bloodwind: { n: 20, per: 20, plus: 1 }, doubleskin: { x: 2 }, leech: { from: 3, n: 1 },
+  bell7: { every: 3, need: 3, win: 1.2 }, skullbeads: { thr: 12 }, sinkal: { x: 2, cut: 1.2 }, feather: { n: 1, plus: 1.5 }, bloodwind: { n: 20, per: 20, plus: 1 }, doubleskin: { x: 2 }, leech: { from: 3, n: 1 },
   bat: { per: 80, plus: 1 }, bloodpact: { x: 3, xm: 3, rage: 1 }, emptyhand: { max: 10, x: 1.7, pts: 10 }, whiteskin: { min: 100, x: 3 }, overflow: { from: 20, max: 80 }, ragpicker: { r: 0.4 },
   // 고
   abacus: { x: 2 }, jakdu: { x: 1.5, min: 1 }, gorush: { x: 3 }, heartdrum: { plus: 1.5 }, backwater: { lo: 0.5, min: 2, x: 4 }, foxtail: { n: 2 }, lastcandle: { max: 4, x: 2.5 },
   // 폭탄
-  bloodtalisman: { n: 1, x: 1.2 }, bangmangi: { x: 3 }, fuse: { n: 5 }, handbell: { need: 2, toss: 1, draw: 1, hand: 1 }, powder: { n: 1, hand: 3 }, aftershock: { n: 1, hand: 2 },
+  bloodtalisman: { n: 1, x: 1.2 }, bangmangi: { x: 3 }, fuse: { n: 2 }, handbell: { need: 3, toss: 1, draw: 1, hand: 1 }, powder: { n: 1, hand: 3 }, aftershock: { n: 1, hand: 2 },
   // 파산
   ledger: { n: 2, r: 0.5 }, hellabacus: { pts: 2 }, gravekeeper: { plus: 0.08 }, axeman: { r: 0.25, n: 2, yeol: 1 },
   // 냥
-  gong: { r: 0.8 }, nojat: { x: 0.4 }, coinstring: { r: 0.1, max: 3000 }, piggy: { r: 0.3, max: 20000 }, pawn: { ny: 500, plus: 1 }, taxfree: { x: 1.2, m: 1.25 },
+  gong: { r: 0.8 }, nojat: { x: 0.4 }, coinstring: { r: 0.1, max: 3000 }, piggy: { r: 0.3, max: 20000 }, pawn: { ny: 300, plus: 0.5 }, taxfree: { x: 1.2, m: 1.25 },
   compound: { per: 4000, plus: 1, max: 12 }, iou: { ny: 50000, r: 0.1 }, bloodbook: { x: 0.15 },
   // 월
-  season: { x: 1.5 }, twelvegates: { min: 6, x: 3 }, monomania: { a: 4, xa: 2, b: 6, xb: 4 }, sealjar: { x: 1.6 }, shiftfox: { n: 1 }, candle: { x: 1.6 }, yeomdice: { plus: 0.5 }, census: { n: 4, plus: 3 },
+  season: { x: 1.5 }, twelvegates: { min: 6, x: 3 }, monomania: { a: 4, xa: 2, b: 6, xb: 4 }, sealjar: { x: 1.6 }, shiftfox: { n: 1 }, candle: { x: 1.35 }, yeomdice: { plus: 0.35 }, census: { n: 4, plus: 3 },
   // 수비
-  samjae: { plus: 4 }, mirror: {}, bugeo: { x: 0.5, plus: 3 }, moonjar: { n: 1 }, thread: { ny: 5000, plus: 4 }, gourd: { plus: 3 }, karmamirror: { max: 1, x: 3.5 }, thorn: { plus: 0.1 }, ghostgate: {}, fireback: { need: 2, plus: 0.5 },
+  samjae: { plus: 2.5 }, mirror: {}, bugeo: { x: 0.5, plus: 1.5 }, moonjar: { n: 1 }, thread: { ny: 5000, plus: 4 }, gourd: { plus: 1.5 }, karmamirror: { max: 1, x: 3.5 }, thorn: { plus: 0.06 }, ghostgate: {}, fireback: { need: 2, plus: 0.5 },
   bribe: { r: 0.1, n: 1, pi: 15 }, strawdoll: { n: 2, x: 2 },
   // 로또
   goldtoad: { x: 4, plus: 5, fee: 2 }, gambler: { x: 2, fee: 3, plus: 4 }, yut: { pts: 60, gae: 2.5, geol: 3, x4: 5, x5: 7 }, ghostlotto: { p: [0.08, 0.2, 0.32], ny: [100000, 30000, 12000] },
   // 주술
-  foxbead: { pts: 5 }, fan: { n: 1 }, kingseal: { x: 2 }, echo: { x: 1.6 }, persimmon: { plus: 6, step: 2, calm: 2 }, totem: { pts: 20, x: 2.5 }, foundling: { n: 1 }, doubleeye: { times: 2 }, millstone: { per: 1000, plus: 3 }, sotdae: { x: 3 }, emptyaltar: { x: 1.5 }, curselock: { x: 3.5, n: 2 }, soulbond: { n: 2, r: 0.05 }, rebirth: { n: 2, max: 2, more: 1 },
+  foxbead: { pts: 5 }, fan: { n: 1 }, kingseal: { x: 2 }, echo: { x: 1.6 }, persimmon: { plus: 4, step: 2, calm: 2 }, totem: { pts: 20, x: 2.5 }, foundling: { n: 1 }, doubleeye: { times: 2 }, millstone: { per: 1000, plus: 3 }, sotdae: { x: 3 }, emptyaltar: { x: 1.5 }, curselock: { x: 3.5, n: 2 }, soulbond: { n: 2, r: 0.05 }, rebirth: { n: 2, max: 2, more: 1 },
 };
 Object.defineProperty(TV.bell7, 'x', { value: 1 }); // 옛 화면 셈(view.js 의 previewPlay)이 읽던 이름. 화면이 game.playPreview 로 옮기면 지운다
 const V = TV;
@@ -49,35 +49,42 @@ function t(n, id, name, rarity, price, group, unlock, short, desc, extra = {}) {
 
 const grow = '(라운드마다 4할씩 오른다)';
 
-/** 연쇄에 끼는 부적: 내 차례에 on 이 every 번 일어나면 do 를 한다. 차례마다 한 번이고, 같은 묶음(set)이 모이면 더 듣는다(횟수는 data/bonus.js 의 CHAIN.sets). go 1 은 고를 외친 뒤에만.
- *  엔진은 chain 을, 화면은 link { set, take, give } 를 읽는다. 글도 여기서 만들어진다 */
+/** 단독으로 연쇄 콤보를 시동할 수 있는 극희소 부적들: 굿당·뽑기에서 매우 낮은 확률로만 등장한다 */
+export const SOLO_CHAIN_TALISMANS = new Set(['fan', 'mirror', 'abacus', 'bangmangi', 'monomania', 'sinkal', 'bell7', 'gorush', 'foxtail', 'hongchain', 'handbell', 'doubleeye']);
+
+/** 연쇄에 끼는 부적: 일반 부적은 같은 묶음 2장(또는 갈래 세트) 조합이 성립해야 발동하며 모일수록 한도가 는다(data/bonus.js 의 CHAIN.sets). 극희소 단독 연쇄 부적(SOLO_CHAIN_TALISMANS)만 단독 1회 발동 가능 */
 const K = (set, on, every, act, n, go = 0) => ({ set, on, every, do: { act, n }, go });
 export const KIN = {
   // 저절로 내기
   fan: K('auto', 'start', 1, 'auto', 1), totem: K('auto', 'chain', 4, 'auto', 1), sotdae: K('auto', 'match', 2, 'auto', 1), janggu: K('auto', 'yeol', 1, 'auto', 1), yeomdice: K('auto', 'auto', 1, 'flip', 1), twelvegates: K('auto', 'auto', 2, 'auto', 1), census: K('auto', 'auto', 3, 'auto', 1),
   // 뒤집기와 쪽
-  mirror: K('flip', 'start', 1, 'flip', 4), hongchain: K('flip', 'tti', 1, 'flip', 2), fullmoon: K('flip', 'gwang', 1, 'flip', 3), candle: K('flip', 'match', 1, 'flip', 3), feather: K('flip', 'jjok', 1, 'flip', 3), magnetgw: K('flip', 'flip', 3, 'flip', 3), season: K('flip', 'match', 2, 'auto', 2),
+  mirror: K('flip', 'start', 1, 'flip', 2), hongchain: K('flip', 'tti', 1, 'flip', 2), fullmoon: K('flip', 'gwang', 1, 'flip', 1), candle: K('flip', 'match', 1, 'flip', 1), feather: K('flip', 'jjok', 1, 'flip', 1), magnetgw: K('flip', 'flip', 3, 'flip', 2), season: K('flip', 'match', 2, 'auto', 1),
   // 강탈
-  sinkal: K('steal', 'start', 1, 'steal', 1), bell7: K('steal', 'steal', 1, 'auto', 1), foxbead: K('steal', 'steal', 1, 'flip', 2), bloodwind: K('steal', 'steal', 1, 'auto', 1), skullbeads: K('steal', 'steal', 1, 'flip', 2), bat: K('steal', 'pi', 20, 'auto', 1), doubleskin: K('steal', 'pi', 20, 'flip', 1),
+  sinkal: K('steal', 'start', 1, 'steal', 1), bell7: K('steal', 'steal', 1, 'auto', 1), foxbead: K('steal', 'steal', 1, 'flip', 1), bloodwind: K('steal', 'steal', 1, 'auto', 1), skullbeads: K('steal', 'steal', 1, 'flip', 1), bat: K('steal', 'pi', 20, 'auto', 1), doubleskin: K('steal', 'pi', 20, 'flip', 1),
   // 폭탄
-  bangmangi: K('bomb', 'start', 1, 'gather', 1), monomania: K('bomb', 'start', 1, 'gather', 2), fuse: K('bomb', 'bomb', 1, 'flip', 5), bloodtalisman: K('bomb', 'bomb', 1, 'auto', 2), aftershock: K('bomb', 'bomb', 1, 'gather', 1), powder: K('bomb', 'bomb', 1, 'auto', 1),
+  bangmangi: K('bomb', 'start', 1, 'gather', 1), monomania: K('bomb', 'start', 1, 'gather', 1), fuse: K('bomb', 'bomb', 1, 'flip', 2), bloodtalisman: K('bomb', 'bomb', 1, 'auto', 1), aftershock: K('bomb', 'bomb', 1, 'gather', 1), powder: K('bomb', 'bomb', 1, 'auto', 1),
   // 고
-  abacus: K('go', 'start', 1, 'auto', 2), gorush: K('go', 'start', 1, 'flip', 3, 1), foxtail: K('go', 'start', 1, 'auto', 3, 1), heartdrum: K('go', 'auto', 1, 'flip', 2), jakdu: K('go', 'chain', 2, 'flip', 3), backwater: K('go', 'match', 1, 'auto', 1, 1),
+  abacus: K('go', 'start', 1, 'auto', 1), gorush: K('go', 'start', 1, 'flip', 2, 1), foxtail: K('go', 'start', 1, 'auto', 2, 1), heartdrum: K('go', 'auto', 1, 'flip', 1), jakdu: K('go', 'chain', 2, 'flip', 2), backwater: K('go', 'match', 1, 'auto', 1, 1),
 };
 const EARS = { start: () => '첫 패를 내면', auto: (n) => (n > 1 ? `화투가 저절로 ${n}장 나가면` : '화투가 저절로 나가면'), flip: (n) => (n > 1 ? `덱을 ${n}장 뒤집으면` : '덱을 뒤집으면'), match: (n) => (n > 1 ? `뒤집은 패가 짝을 ${n}번 먹으면` : '뒤집은 패가 짝을 먹으면'), jjok: () => '쪽이 나면', steal: (n) => (n > 1 ? `강탈이 ${n}번 터지면` : '강탈이 터지면'), bomb: () => '폭탄이 터지면', pi: (n) => `피가 ${n}장 늘면`, chain: (n) => `${n}연쇄에 닿으면`, gwang: () => '광을 먹으면', yeol: () => '열끗을 먹으면', tti: () => '띠를 먹으면' };
-export function kinText(k,limit=null) {
-  const effect=(k.go?'고를 외친 뒤 ':'')+EARS[k.on](k.every)+' '+DO[k.do.act].t(k.do)[0]+'.';
-  if(k.on==='start')return '차례마다 한 번, '+effect;
-  return effect+' '+(limit==null?'기본 한도는 차례당 1회.':'한 차례 최대 '+limit+'회.');
+export function kinText(k, limit = null, solo = false) {
+  const effect = (k.go ? '고를 외친 뒤 ' : '') + EARS[k.on](k.every) + ' ' + DO[k.do.act].t(k.do)[0] + '.';
+  if (solo) {
+    if (k.on === 'start') return '차례마다 한 번, ' + effect + ' (단독 연쇄 · 극희소)';
+    return effect + ' ' + (limit == null ? '단독 1회 발동(극희소) · 같은 묶음 조합 시 증폭.' : '한 차례 최대 ' + limit + '회.');
+  }
+  if (limit === 0) return effect + ' 조합 미성립(같은 묶음 2장 또는 갈래 세트 필요).';
+  if (limit != null && limit > 0) return effect + ' 조합 발동 · 한 차례 최대 ' + limit + '회.';
+  return effect + ' 같은 묶음 2장 또는 갈래 세트 조합 시 발동.';
 }
-// 도감과 진열품에는 기본 조건을, 장착한 부적에는 현재 묶음 기준을 쓴다.
-export function equippedDesc(card,limit) {
-  const k=KIN[card.id];
-  return k&&Number.isSafeInteger(limit)&&limit>0?card.desc.replace(kinText(k),kinText(k,limit)):card.desc;
+// 도감과 진열품에는 기본 조건을, 장착한 부적에는 현재 조합 기준을 쓴다.
+export function equippedDesc(card, limit) {
+  const k = KIN[card.id];
+  return k && Number.isSafeInteger(limit) && limit >= 0 ? card.desc.replace(kinText(k, null, !!card.soloChain), kinText(k, limit, !!card.soloChain)) : card.desc;
 }
 
-/** 처음 하는 사람의 첫 굿당에 놓는 부적: 첫 판에서 이미 겪은 말(먹은 패·월·점·배·냥)만 쓴다 */
-const EASY = ['nojat', 'fan', 'kingseal', 'coinstring', 'mirror', 'obanggi', 'fullmoon', 'candle', 'yeomdice', 'antler', 'loom', 'lonelylight', 'shears', 'gravekeeper', 'bloodbook', 'persimmon', 'piggy', 'monomania'];
+/** 처음 하는 사람의 첫 굿당에 놓는 부적: 첫 판에서 이미 겪은 말만 쓰며 단독 연쇄 부적은 제외한다 */
+const EASY = ['nojat', 'kingseal', 'coinstring', 'obanggi', 'fullmoon', 'candle', 'yeomdice', 'antler', 'loom', 'lonelylight', 'shears', 'gravekeeper', 'bloodbook', 'persimmon', 'piggy'];
 const NTH = ['', '첫', '둘째', '셋째', '넷째', '다섯째', '여섯째'];
 export const TALISMANS = [
   t(1, 'bell7', '칠성방울', 3, 24000, '피', 0, `${V.bell7.need}번째 강탈부터 ×${V.bell7.win}`, `패를 ${V.bell7.every}장 낼 때마다 강탈이 저절로 한 번 터진다. 강탈이 ${V.bell7.need}번 터지기 전에는 날 수 없고, 터진 뒤에는 배수가 ${V.bell7.win}배가 된다.`),
@@ -193,7 +200,14 @@ export const TALISMANS = [
   t(100, 'soulbond', '혼 계약서', 4, 2000, '주술', 60000, `부적 칸 +${V.soulbond.n}, 판마다 냥 -${pc(V.soulbond.r)}`, `부적 칸이 ${V.soulbond.n}개 늘어난다. (모두 아홉 칸까지) 대신 판이 끝날 때마다 보유 냥의 ${pc(V.soulbond.r)}를 바친다.`),
   t(101, 'rebirth', '환생 부적', 2, 3000, '주술', 0, '고정패 유지 · 일반패 교체', `내 차례에 손패가 3장 이상이고 짝 맞는 패가 ${V.rebirth.max}장 이하면 일반 화투만 바꾸고 ${V.rebirth.more}장을 더 받는다. 시작 요괴패와 보너스패, 헛패는 그대로 둔다. 판마다 ${V.rebirth.n}번까지.`),
 ];
-for (const x of TALISMANS) { const k = KIN[x.id]; if (!k) continue; x.chain = { on: k.on, every: k.every, do: k.do, go: k.go }; x.link = linkOf([{ act: 'ear', on: k.on, every: k.every, do: k.do }], k.go ? { if: 'go', n: 1 } : null, k.set); x.desc = (x.desc.startsWith('뒤집힌 패가') ? `${kinText(k)} ${x.desc}` : `${x.desc} ${kinText(k)}`).trim(); }
+for (const x of TALISMANS) {
+  if (SOLO_CHAIN_TALISMANS.has(x.id)) x.soloChain = true;
+  const k = KIN[x.id]; if (!k) continue;
+  x.chain = { on: k.on, every: k.every, do: k.do, go: k.go };
+  x.link = linkOf([{ act: 'ear', on: k.on, every: k.every, do: k.do }], k.go ? { if: 'go', n: 1 } : null, k.set);
+  const kt = kinText(k, null, !!x.soloChain);
+  x.desc = (x.desc.startsWith('뒤집힌 패가') ? `${kt} ${x.desc}` : `${x.desc} ${kt}`).trim();
+}
 // 한 장을 읽는 동안 덧셈과 곱셈의 단위가 바뀌지 않게 한다.
 export const effectText = text => text.replace(/영원히/g, '이번 게임 동안').replace(/런이 끝날 때까지/g, '이번 게임이 끝날 때까지')
   .replace(/(?:배수\s*)?\+([\d,.]+)배/g, '배수 +$1').replace(/×(?=\d)/g, 'x');

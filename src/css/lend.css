@@ -3,18 +3,19 @@
 .ld-cover { position: absolute; inset: 0; z-index: 71; margin: 0; padding: 0; border: 0; background: none; opacity: 0; cursor: pointer; }
 .lend-off { opacity: 0; transition: opacity calc(.18s / var(--spd, 1)); }
 .ld-shade { position: absolute; left: 200px; top: 176px; width: 880px; height: 400px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(8,2,8,.9) 40%, rgba(8,2,8,.55) 74%, transparent 100%); animation: ld-in calc(var(--d) * .16) 1 backwards; }
-.ld-panel { --frame-w: 18px; position: absolute; left: 306px; top: 262px; width: 668px; height: 196px; box-sizing: border-box; animation: ld-up calc(var(--d) * .2) ease-out 1 backwards; }
+.ld-panel { --frame-w: 18px; position: absolute; left: 292px; top: 248px; width: 696px; height: 220px; box-sizing: border-box; animation: ld-up calc(var(--d) * .2) ease-out 1 backwards; }
 .ld-gran { position: absolute; left: 0; bottom: 0; width: 192px; height: 192px; background: center bottom / 100% 100% no-repeat; image-rendering: pixelated; }
-.ld-text { position: absolute; left: 200px; right: 142px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-align: left; }
-.ld-line { margin: 0; font-size: 20px; font-weight: 900; line-height: 27px; color: #fff; text-shadow: 0 2px 0 #000; text-wrap: balance; }
-.ld-text h3 { margin: 12px 0 0; font-size: 20px; font-weight: 900; line-height: 26px; color: var(--gold-hi); text-shadow: 0 2px 0 #000; }
-.ld-do { margin: 0; font-size: 17px; font-weight: 800; line-height: 23px; color: #f0e0bd; text-wrap: balance; }
+.ld-text { position: absolute; left: 200px; right: 142px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-align: left; gap: 3px; }
+.ld-line { margin: 0; font-size: 19px; font-weight: 900; line-height: 25px; color: #fff; text-shadow: 0 2px 0 #000; text-wrap: balance; }
+.ld-pill { display: inline-block; align-self: flex-start; margin: 4px 0 0; padding: 2px 8px; border: 1px solid #d49c3a; border-radius: 4px; background: rgba(128, 22, 26, .88); font-size: 13px; font-weight: 900; line-height: 18px; color: #ffe7a8; text-shadow: 0 1px 0 #000; }
+.ld-text h3 { margin: 4px 0 0; font-size: 20px; font-weight: 900; line-height: 25px; color: var(--gold-hi); text-shadow: 0 2px 0 #000; }
+.ld-do { margin: 0; font-size: 16px; font-weight: 800; line-height: 22px; color: #f0e0bd; text-wrap: balance; }
 .ld-card { position: absolute; left: 842px; top: 282px; opacity: 0; translate: -90px 0; } .ld-card.on { opacity: 1; translate: 0 0; transition: translate calc(var(--d) * .22) cubic-bezier(.2,.9,.3,1), opacity calc(var(--d) * .1); will-change: translate, opacity; }
 .ld-card.go { opacity: 0; translate: var(--tx, 0) var(--ty, 200px); transition: translate calc(var(--d) * .28) cubic-bezier(.5,0,.7,1), opacity calc(var(--d) * .08) calc(var(--d) * .22); }
 @keyframes ld-in { from { opacity: 0; } } @keyframes ld-up { from { opacity: 0; translate: 0 24px; } }
 
 /* 두 번째 런부터 쓰는 짧은 장면: 패와 효과만 */
-.ld-quick .ld-panel { left: 380px; top: 290px; width: 520px; height: 176px; } .ld-quick .ld-text { left: 150px; right: 22px; } .ld-quick .ld-text h3 { margin-top: 0; font-size: 22px; line-height: 30px; } .ld-quick .ld-card { left: 402px; top: 299px; }
+.ld-quick .ld-panel { left: 356px; top: 282px; width: 568px; height: 196px; } .ld-quick .ld-text { left: 150px; right: 22px; } .ld-quick .ld-text h3 { margin-top: 2px; font-size: 21px; line-height: 28px; } .ld-quick .ld-card { left: 378px; top: 299px; }
 .ld-quick .ld-card.on { transition-duration: calc(var(--d) * .14), calc(var(--d) * .08); } .ld-quick .ld-card.go { transition-duration: calc(var(--d) * .21), calc(var(--d) * .06); transition-delay: 0s, calc(var(--d) * .17); }
 
 /* 떠나는 장면: 할머니가 한 걸음 물러나 어둠에 잠기고 말만 남는다 */
