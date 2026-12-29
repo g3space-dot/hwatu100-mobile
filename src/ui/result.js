@@ -569,7 +569,10 @@ export function openResult() {
       if (!live()) return;
       pop(x.li);
       await roll(x.v, rollMs, (v) => { x.b.textContent = x.f(Math.round(v)); });
-      if ($('.newrec', x.li)) { $('.newrec', x.li).classList.add('on'); if (!fast) audio.unlockFx?.(); }
+      if ($('.newrec', x.li)) {
+        const nr = $('.newrec', x.li); nr.classList.add('on');
+        if (!fast) { audio.unlockFx?.(); const r = lrect(nr); vfx.ring?.(r.cx, r.cy, 150, 'gold'); vfx.burst(r.cx, r.cy, 14, 'coin', 14); }
+      }
       else if (win && x.v > 0 && !fast) audio.seal?.();
       await wait(rowGap);
     }
@@ -579,7 +582,7 @@ export function openResult() {
     pop($('#result-top')); for (const li of lr.slice().reverse()) { if (!live()) return; pop(li); if (!fast && !li.classList.contains('mine')) audio.tack(2); await wait(win ? 110 : 80); }
     if (!fast) audio.rankUp?.();
     pop($('#result-build')); for (const c of cards) { if (!live()) return; pop(c); await wait(win ? 70 : 50); }
-    if (mvp && !fast && (m.fixed||m.keep)) { const k = keepCard(mvp, m.keep); scr.appendChild(k); audio.seal?.(); await wait(1600); k.classList.add('bye'); setTimeout(() => k.remove(), 260); await wait(200); if (!live()) return; }
+    if (mvp && !fast && (m.fixed||m.keep)) { const k = keepCard(mvp, m.keep); scr.appendChild(k); audio.seal?.(); vfx.ring?.(640, 360, 260, 'gold'); vfx.burst(640, 360, 16, 'coin', 16); await wait(1600); k.classList.add('bye'); setTimeout(() => k.remove(), 260); await wait(200); if (!live()) return; }
     $$('.mvp', tb).forEach((c) => { c.classList.add('fire'); const r = lrect(c); if (!fast) vfx.talismanFire?.(r.cx, r.cy, { rarity: 3 }); });
     if (recHtml) { pop(rec); if (!near && !fast) { audio.unlockFx?.(); audio.gong(2); const r = lrect(rec); vfx.burst(r.cx, r.cy, 24, 'coin', 24); } await wait(win ? 480 : 220); }
     if (!live()) return; pop($('#result-shrine')); await wait(win ? 220 : 120);
@@ -688,10 +691,12 @@ let godAt = 0; // 첫 알림이 뜬 때
 $('#result-menu').addEventListener('click', () => $$('.rs-god').forEach((x) => x.remove()), true);
 function greet(list, first = true, onDone = null) {
   if (first) godAt = performance.now();
-  const [g, ...rest] = list, scr = $('#scr-result'), big = el('div', 'rs-open rs-god'), c = el('div', 'gd-card frame sel'); c.appendChild(guardianPic(g)); c.appendChild(el('span', 'gd-name', g.name)); c.appendChild(el('span', 'gd-sub', '새 몸주신')); big.appendChild(c);
+  const [g, ...rest] = list, scr = $('#scr-result'), big = el('div', 'rs-open rs-god'), c = el('div', 'gd-card frame sel'); c.appendChild(guardianPic(g)); c.appendChild(el('span', 'gd-name', g.name)); c.appendChild(el('span', 'gd-sub', '새 몸주신'));
+  const fx = attachGachaVfx(big, { rarity: 3, cx: 460, cy: 360 }); fx.burst();
+  big.appendChild(c);
   big.appendChild(el('div', 'frame rs-god-txt', `<h3>새 몸주신이 찾아왔다</h3><b class="nm">${g.name}</b>${dealHtml(g)}<em>해낸 일: ${g.unlockText}<br>다음 판부터 모실 수 있다.</em>`)); scr.appendChild(big);
-  (audio.unlockFx || audio.jackpot).call(audio); flash(); vfx.burst(420, 360, 26, 'coin', 26);
-  const close = () => { if (!big.isConnected) return; big.remove(); if (rest.length) greet(rest, false, onDone); else { focusMain(); onDone?.(); } }; const born = performance.now(); big.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); close(); /* 단추를 누르려던 순간에 덮였으면 그 누름을 삼키지 않고 아래 단추에 넘긴다 */ if (ev.isTrusted && performance.now() - born < 450 && !$('.rs-open', scr)) document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#scr-result .btn')?.click(); }); setTimeout(close, 7000 / spd());
+  (audio.unlockFx || audio.jackpot).call(audio); flash(); vfx.ring?.(420, 360, 280, 'gold'); vfx.burst(420, 360, 28, 'coin', 26);
+  const close = () => { if (!big.isConnected) return; fx.stop(); big.remove(); if (rest.length) greet(rest, false, onDone); else { focusMain(); onDone?.(); } }; const born = performance.now(); big.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); close(); /* 단추를 누르려던 순간에 덮였으면 그 누름을 삼키지 않고 아래 단추에 넘긴다 */ if (ev.isTrusted && performance.now() - born < 450 && !$('.rs-open', scr)) document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#scr-result .btn')?.click(); }); setTimeout(close, 7000 / spd());
 }
 function pour(v) { const b = lrect($('.rs-box .ic')); const n = Math.min(26, 8 + Math.floor(Math.log10(v + 1) * 3)); for (let i = 0; i < n; i++) vfx.stream('coin', { x: 440 + (i * 97) % 400, y: 500 + (i * 41) % 46 }, { x: b.cx, y: b.cy }, { delay: i * 26, dur: 600, size: 22, tint: 'gold', bend: 0.12, clear: { rx: 40, ry: 26, dy: 0 }, onDone: () => audio.coin(i * 3) }); }
 /** 두루마리 뒤에서 터지는 것처럼, 두루마리가 펼쳐진 자리의 이펙트를 잘라 낸다. 돌려주는 함수를 부르면 되돌린다 */
@@ -702,7 +707,7 @@ function behindScrolls() {
 async function fireworks(live) {
   const back = behindScrolls(), end = performance.now() + 2700, t = setInterval(() => { if (live() && performance.now() < end) return; clearInterval(t); back(); }, 100); // 마지막 동전이 사라지거나 화면을 떠날 때까지
   const L = $('#result-hot').hidden && $('#result-deeds').hidden ? [[190, 96], [286, 150], [120, 128]] : [[352, 84], [306, 236], [400, 150]]; // 왼쪽 위에 칸이 있으면 그 옆에서 터진다
-  for (const [x, y] of [L[0], [1090, 90], L[1], [994, 144], L[2], [1160, 134]]) { if (!live()) return; vfx.explosion(x, y, 200); vfx.burst(x, y, 14, 'coin', 24); await new Promise((r) => setTimeout(r, 260 / spd())); }
+  for (const [x, y] of [L[0], [1090, 90], L[1], [994, 144], L[2], [1160, 134]]) { if (!live()) return; audio.fireworkPop?.(); vfx.explosion(x, y, 220); vfx.ring?.(x, y, 220, 'gold'); vfx.burst(x, y, 16, 'coin', 24); await new Promise((r) => setTimeout(r, 260 / spd())); }
 }
 function focusMain() { const b = bonusFirst() && !$('#btn-result-bonus').hidden ? $('#btn-result-bonus') : $('#btn-again'); /* 돈을 쓰는 단추에는 먼저 서지 않는다 */ b.focus({ preventScroll: true }); }
 

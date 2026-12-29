@@ -60,6 +60,24 @@ function cast(b,rule,targets) {
   if(!from)return;
   targets.filter(Boolean).slice(0,5).forEach((at,i)=>vfx.rite('curse',at,{from,rule,boss:b,show:i===0,compact:targets.length>1||at.y>575}));
 }
+/** 충격점 주변 바닥패를 방사형으로 미세하게 들썩이게 한다 (폭탄·쪽·따닥·보스 공격 손맛) */
+function floorRipple(origin, power = 1) {
+  if (!meta.settings.shake || !origin || window.__HOLD__) return;
+  const k = spd();
+  for (const elCard of $$('#floor .card')) {
+    const r = lrect(elCard); if (!r.w) continue;
+    const dx = r.cx - origin.x, dy = r.cy - origin.y, dist = Math.hypot(dx, dy);
+    if (dist < 18 || dist > 380) continue;
+    const f = Math.max(0.25, 1 - dist / 420) * power;
+    const pushX = (dx / dist) * 7 * f, pushY = (dy / dist) * 5 * f - 4 * f, rot = (dx >= 0 ? 1 : -1) * 4 * f;
+    const base = elCard.style.transform || '';
+    elCard.animate([
+      { transform: base },
+      { transform: `${base} translate(${pushX.toFixed(1)}px, ${pushY.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`, offset: 0.35 },
+      { transform: base }
+    ], { duration: Math.round(220 / k), delay: Math.round((dist * 0.14) / k), easing: 'ease-out' });
+  }
+}
 function aimBoss(e) {
   const card=uid=>centre(floorCard(uid));
   const fire=targets=>cast(e.boss,e.rule,targets);
@@ -82,19 +100,22 @@ function trialCast() {
   if(!p||!g.trial||!g.isFinal)return;
   const o=trialView.get(p)||{heat:g.trial.heat,gates:g.finalGoal.gates};
   trialView.set(p,o);
-  if(g.trial.heat>o.heat)cast(g.boss,'furnace',[centre($('#hud-left'))]);
+  if(g.trial.heat>o.heat){ cast(g.boss,'furnace',[centre($('#hud-left'))]); audio.bossCastFx?.('furnace'); }
   o.heat=g.trial.heat;
   if(g.stake===5&&g.finalGoal.gates>o.gates) {
     const pos=centre($('#hud-left')); if(pos)vfx.rite('break',pos,{rule:'abyss'});
+    audio.bossCastFx?.('abyss');
   }
   o.gates=g.finalGoal.gates;
   if(p.phase!=='play')return;
   if(p.ferry?.length&&o.tie!==p.turn) {
     o.tie=p.turn; cast(g.boss,'ferry',p.ferry.filter(u=>g.tied(u)).map(handSpot));
+    audio.bossCastFx?.('ferry');
   }
   const tal=g.talismans[p.sealedSlot];
   if(tal?.asleep&&p.sealTurn!=null&&o.seal!==p.sealTurn){
     o.seal=p.sealTurn; cast(g.boss,'anvil',[V.talismanPt(tal.uid)]);
+    audio.bossCastFx?.('anvil');
   }
 }
 
@@ -247,7 +268,11 @@ export function jokboPop(before, after) {
   const extra=gains.filter(a=>a!==l), bonus=extra.reduce((s,a)=>s+a.pts-was(a),0);
   const also=extra.length===1?extra[0].label.split(' ')[0]:'외 '+extra.length+'개';
   const text=bonus?`${l.label.split(' ')[0]} +${fmt(d)} · ${also} +${fmt(bonus)}점`:`${l.label.split(' ')[0]}! +${fmt(d)}점`;
-  pop(text, Math.min(950,Math.max(330, r.cx)), Math.min(584, r.y - 52), d >= 5 && !bonus ? 'jokbo big' : 'jokbo'); audio.jokbo(); vfx.burst(r.cx, r.y, d >= 5 ? 18 : 10, 'coin', 14); vfx.ring?.(r.cx, r.cy, d >= 5 ? 210 : 150, 'gold'); if (d >= 5) shake();
+  pop(text, Math.min(950,Math.max(330, r.cx)), Math.min(584, r.y - 52), d >= 5 && !bonus ? 'jokbo big' : 'jokbo'); audio.jokbo();
+  vfx.burst(r.cx, r.y, d >= 5 ? 24 : 12, 'coin', 14);
+  vfx.ring?.(r.cx, r.cy, d >= 5 ? 250 : 160, 'gold');
+  if (d >= 5) { vfx.ring?.(r.cx, r.cy, 175, 'red'); flash(); shake(true); floorRipple(S.at, 1.0); }
+  else if (d >= 3) { shake(); }
   if (box) bump(box); renderScore(after); bump($('#score-plate')); return true;
 }
 
@@ -461,7 +486,11 @@ export const H = {
       return fly(node, dest, { dur: 185, delay: k * 95, scaleTo: (82 * (p.s || 1)) / 74, remove: true, ease: 'cubic-bezier(.5,0,.9,.4)' }).then(() => {
         const ne = floorCard(c.uid) || face; putCard(ne, p, tgt ? 6 : 0); if (!ne.parentNode) floor.appendChild(ne); // 처음 붙이는 패는 이전 위치가 없다.
         ne.animate([{ scale: 1.3 }, { scale: 0.96, offset: 0.7 }, { scale: 1 }], { duration: 120 / spd(), easing: 'ease-out' });
-        audio.slap(e.kind === 'bomb' ? (k===e.cards.length-1 ? 1 : k===0 ? .55 : .75) : e.kind === 'none' ? 0.35 : 0.72); vfx.burst(dest.x, dest.y + 20, e.kind === 'none' ? 4 : 10, 'soul', 12); if (e.kind !== 'none') vfx.ring?.(dest.x, dest.y, 150, 'red');
+        audio.slap(e.kind === 'bomb' ? (k===e.cards.length-1 ? 1 : k===0 ? .55 : .75) : e.kind === 'none' ? 0.35 : 0.72);
+        // 일반 짝 먹기는 담백한 백금 소형 스파크로 절제, 폭탄·쓸기에만 대형 적색 충격파 집중
+        if (e.kind === 'bomb' || e.kind === 'sweep') { vfx.burst(dest.x, dest.y + 16, 12, 'soul', 13); vfx.ring?.(dest.x, dest.y, 175, 'red'); }
+        else if (e.kind !== 'none') { vfx.burst(dest.x, dest.y + 14, 5, 'coin', 9); vfx.ring?.(dest.x, dest.y, 92, 'gold'); }
+        else { vfx.burst(dest.x, dest.y + 20, 3, 'soul', 9); }
       });
     }).filter(Boolean);
     layoutHand(); await Promise.all(jobs);
@@ -476,9 +505,9 @@ export const H = {
       }
       if(many)audio.gong(0);
     }
-    if (e.kind === 'bomb') { vfx.rite('bomb',S.at,{n:e.cards.length}); vfx.explosion(S.at.x, S.at.y, 340); audio.boom(); flash(true); await hitstop(130 / spd()); shake(true); vfx.burst(S.at.x, S.at.y, 20, 'soul', 20); granny(e.cards.length === 2 ? 'bomb2' : 'bomb', 'laugh', 2600, { m: e.cards[0].month || undefined }, 2); await nap(S.hurry ? 40 : 150); }
-    else if (e.kind === 'sweep') { await hitstop(100 / spd()); shake(true); await nap(70); }
-    else if (e.kind !== 'none') { await hitstop(55 / spd()); shake(); }
+    if (e.kind === 'bomb') { vfx.rite('bomb',S.at,{n:e.cards.length}); vfx.explosion(S.at.x, S.at.y, 380); vfx.ring?.(S.at.x, S.at.y, 340, 'red'); vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); audio.boom(); flash(true); floorRipple(S.at, 1.35); await hitstop(130 / spd()); shake(true); vfx.burst(S.at.x, S.at.y, 24, 'soul', 20); granny(e.cards.length === 2 ? 'bomb2' : 'bomb', 'laugh', 2600, { m: e.cards[0].month || undefined }, 2); await nap(S.hurry ? 40 : 150); }
+    else if (e.kind === 'sweep') { vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); floorRipple(S.at, 1.0); await hitstop(100 / spd()); shake(true); await nap(70); }
+    else if (e.kind !== 'none') { await hitstop(42 / spd()); }
     await nap(S.hurry ? 20 : e.kind === 'none' ? 60 : 90);
   },
   /** 폭탄 뒤의 헛패: 바닥에 깔리지 않는다. 더미를 톡 치고 사라지고, 뒤이어 더미만 뒤집힌다 */
@@ -495,7 +524,10 @@ export const H = {
     const a2 = ne.animate([{ transform: `translate(${dx * 0.86}px, ${dy * 0.86 - 34}px) scale(${s0 * 0.06}, ${s0 * 1.25})` }, { transform: `translate(${dx * 0.3}px, ${dy * 0.3 - 30}px) scale(1.3)`, offset: 0.55 }, { transform: `translate(0,0) rotate(${p.rot || 0}deg) scale(1)` }], { duration: (215 * q) / spd(), easing: 'cubic-bezier(.4,0,.8,.5)', fill: 'forwards' }); a1.cancel(); /* 가려진 움직임은 getAnimations 에 안 나온다. 남겨 두면 접힌 모습이 되살아난다 */ await wait(215 * q);
     a2.cancel(); ne.style.transition = ''; if (!tgt) ne.style.zIndex = '';
     const match = e.kind !== 'none' && e.kind !== 'ppuk'; audio.flip(match);
-    if (match) { audio.slap(0.65); vfx.burst(at.x, at.y + 20, 9, 'soul', 12); vfx.ring?.(at.x, at.y, 150, 'red'); await hitstop(55 / spd()); shake(); } else vfx.burst(at.x, at.y + 24, 3, 'soul', 9);
+    const bigFlip = e.kind === 'jjok' || e.kind === 'ttadak' || e.kind === 'sweep';
+    if (bigFlip) { audio.slap(0.82); vfx.burst(at.x, at.y + 16, 12, 'soul', 13); vfx.ring?.(at.x, at.y, 185, 'red'); vfx.ring?.(at.x, at.y, 125, 'gold'); floorRipple(at, 0.95); await hitstop(65 / spd()); shake(); }
+    else if (match) { audio.slap(0.58); vfx.burst(at.x, at.y + 14, 5, 'coin', 9); vfx.ring?.(at.x, at.y, 92, 'gold'); await hitstop(38 / spd()); }
+    else vfx.burst(at.x, at.y + 24, 3, 'soul', 9);
     const n = $('#hud-deck'); n.textContent = Math.max(0, +n.textContent - 1); await nap((match ? 130 : 80) * (S.hurry ? 0.4 : 1));
   },
   async capture(e) {
@@ -570,8 +602,15 @@ export const H = {
   async event(e) {
     const k = e.kind, p = S.at;
     if(k==='ppuk'&&e.first){await payFirstPpuk(e);return;}
-    if (k === 'ppuk') { (audio.ppukFx || audio.hurt).call(audio); shake(); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' }); return; }
-    S.label = e.label.replace(/[!.]+$/, ''); if (e.blocked) return; if (k === 'jjok' || k === 'ttadak' || k === 'sseul') { granny(k === 'sseul' ? 'sweep' : 'jjok', 'laugh', 2600, {}, 1); if (k === 'jjok') (audio.jjokFx || audio.jokbo).call(audio); else audio.jokbo(); }
+    if (k === 'ppuk') { (audio.ppukFx || audio.hurt).call(audio); shake(); floorRipple(p, 0.85); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' }); return; }
+    S.label = e.label.replace(/[!.]+$/, ''); if (e.blocked) return;
+    if (k === 'ppukEat') { (audio.ppukEatFx || audio.jokbo).call(audio); vfx.ring?.(p.x, p.y, 220, 'gold'); vfx.ring?.(p.x, p.y, 150, 'red'); floorRipple(p, 1.05); shake(); }
+    else if (k === 'jjok' || k === 'ttadak' || k === 'sseul') {
+      granny(k === 'sseul' ? 'sweep' : 'jjok', 'laugh', 2600, {}, 1);
+      if (k === 'jjok') { (audio.jjokFx || audio.jokbo).call(audio); vfx.ring?.(p.x, p.y, 200, 'gold'); vfx.burst(p.x, p.y, 12, 'coin', 12); floorRipple(p, 0.8); }
+      else if (k === 'ttadak') { (audio.ttadakFx || audio.jokbo).call(audio); vfx.ring?.(p.x, p.y, 230, 'red'); floorRipple(p, 1.0); }
+      else { (audio.sweepFx || audio.jokbo).call(audio); vfx.ring?.(640, 350, 280, 'gold'); floorRipple({ x: 640, y: 350 }, 1.1); }
+    }
   },
   /** 갈래 세트가 들었다: 그 갈래의 부적이 함께 빛나고, 기운이 세트가 한 일이 벌어지는 곳으로 간다. 강탈이 뒤따르면 그 강탈에 갈래 이름이 붙는다 */
   async set(e) {
@@ -946,27 +985,31 @@ export const H = {
   // ── 보스 룰 ──
   async boss(e) {
     aimBoss(e);
-    const b = e.boss, origin=bossSource(b), from=origin||{x:640,y:115}, first = S.bossPan !== game.pan; S.bossPan = game.pan; const beam = (to, o = {}) => vfx.stream('soul', from, to, { dur: 240, size: 22, clear: false, ...o }); if(origin) cellFlash(game.bossGhost.i, 'brightness(2.6)'); vfx.ring?.(from.x, from.y, 130, 'purple');
+    const b = e.boss, origin=bossSource(b), from=origin||{x:640,y:115}, first = S.bossPan !== game.pan; S.bossPan = game.pan; const beam = (to, o = {}) => vfx.stream('soul', from, to, { dur: 240, size: 22, clear: false, ...o }); if(origin) cellFlash(game.bossGhost.i, 'brightness(2.8) saturate(1.8)'); vfx.ring?.(from.x, from.y, 175, 'purple'); vfx.burst(from.x, from.y, 10, 'soul', 12);
     const at = (uid) => { const n = uid != null && floorCard(uid); const r = n && lrect(n); return r ? { x: r.cx, y: r.cy } : { x: 640, y: 380 }; }; const uidOf = (c) => (c && c.uid != null ? c.uid : c); let sub = b.ruleDesc, act = async () => {};
     if (e.rule === 'iron') {
       const tag = {jjok:'쪽',ttadak:'따닥',bomb:'폭탄',sseul:'판쓸',ppukEat:'뻑 먹기',bonus:'보너스패',bell:'방울',set:'세트'}[e.blockedKind];
       const text = tag ? tag + ' · 강탈 차단' : '강탈 차단';
       sub = e.left ? '쇠귀의 빗장 1개 남음' : '빗장 해제 · 다음부터 강탈 가능';
-      const p = piPt();
-      beam(p); audio.deny();
-      pop('강탈 차단', p.x, p.y - 78, 'red');
+      const p = piPt(), broke = !e.left;
+      beam(p, { tint: broke ? 'gold' : 'red' });
+      (audio.bossCastFx ? audio.bossCastFx('iron', broke) : audio.deny());
+      vfx.ring?.(p.x, p.y, broke ? 260 : 200, broke ? 'gold' : 'red');
+      vfx.burst(p.x, p.y, broke ? 18 : 12, broke ? 'coin' : 'soul', 14);
+      if (broke) { flash(); shake(true); } else shake();
+      pop(broke ? '빗장 파괴!' : '강탈 차단', p.x, p.y - 78, broke ? 'jokbo' : 'red');
       if (e.blockedKind === 'sseul') { toast(sub,1700); await nap(200); }
       else await banner(text,sub,{ms:Math.max(880,680*spd()),cls:'small'});
       syncFloor(); renderCaps(); return;
-    } else if (e.rule === 'sleepTalisman') { sub = `${josa(e.name, '이')} 홀려 잠들었다`; act = async () => { const p = V.talismanPt(e.uid); beam(p); await nap(220); vfx.ring?.(p.x, p.y, 170, 'purple'); V.renderTalismans(true); V.fireTalisman(e.uid, '잠들었다', 'red'); }; }
-    else if (e.rule === 'taxSteal') { sub = `강탈한 피에서 ${fmt(e.seized)}피를 떼어 갔다`; act = async () => { const p = piPt(); for (let k = 0; k < 6; k++) vfx.stream('pi', p, from, { delay: k * 35, dur: 320, size: 19, clear: false }); if (!e.linked) setPi(e.pi); pop(`세금 -${fmt(e.seized)}피`, p.x, p.y - 94, 'red'); await nap(240); }; }
-    else if (e.rule === 'drown') { sub = '바닥패 한 장이 물에 잠겼다'; act = async () => { const p = at(e.uid); beam(p); await nap(200); vfx.ring?.(p.x, p.y, 170, 'purple'); await V.takeFloor?.([e.uid], bossI()); }; }
-    else if (e.rule === 'faceless') { sub = `손패 ${e.uids.length}장의 얼굴이 지워졌다`; act = async () => { for (const u of e.uids) { const n = $(`#hand .card[data-uid="${u}"]`); if (!n) continue; const r = lrect(n); beam({ x: r.cx, y: r.cy }); n.animate([{ scale: '1 1' }, { scale: '.05 1.1' }, { scale: '1 1' }], { duration: 300 / spd() }); } await nap(150); syncHand(); audio.flip(false); }; }
-    else if (e.rule === 'hideFloor') { sub = '바닥패가 어둠에 가려졌다'; act = async () => { const p = at(e.uid); beam(p); await nap(190); vfx.ring?.(p.x, p.y, e.uid != null ? 170 : 420, 'purple'); syncFloor(); const n = e.uid != null && floorCard(e.uid); if (n) n.animate([{ scale: '.05 1.1' }, { scale: '1 1' }], { duration: 150 / spd() }); audio.flip(false); }; }
-    else if (e.rule === 'swapHand') { sub = `${e.from.name} → ${e.to.name}`; act = async () => { const n = $(`#hand .card[data-uid="${e.from.uid}"]`); if (n) await fly(n, from, { dur: 260, scaleTo: 0.4, remove: true }); syncHand(); const m = $(`#hand .card[data-uid="${e.to.uid}"]`); if (m) { const r = lrect(m); m.animate([{ transform: `translate(${from.x - r.cx}px, ${from.y - r.cy}px) scale(.4)` }, { transform: m.style.transform || 'none' }], { duration: 240 / spd(), easing: 'cubic-bezier(.2,.8,.3,1)' }); await nap(200); } }; }
-    else if (e.rule === 'flipFloor') { sub = `바닥패 ${e.changes.length}장이 둔갑했다`; act = async () => { for (const c of e.changes) { const p = at(uidOf(c.from)); beam(p); later(170, () => vfx.ring?.(p.x, p.y, 170, 'purple')); } await nap(190); await Promise.all([V.takeFloor?.(e.changes.map((c) => uidOf(c.from)), bossI()), V.dropFloor?.(e.changes.map((c) => c.to), e.changes.map(() => bossI()))]); }; }
-    else if (e.rule === 'burnPi') { sub = `내 피 ${fmt(e.burned)}장이 불탔다`; act = async () => { const p = piPt(), r = lrect($('#cap-pi')); beam(p); await nap(210); vfx.flameLine(r.x, r.y + 20, r.w, 6, 60, 760); setPi(e.pi); pop(`-${fmt(e.burned)}피`, p.x, p.y - 94, 'red'); }; }
-    audio.hurt(); shake(); const go = act();
+    } else if (e.rule === 'sleepTalisman') { sub = `${josa(e.name, '이')} 홀려 잠들었다`; act = async () => { const p = V.talismanPt(e.uid); beam(p); await nap(220); vfx.ring?.(p.x, p.y, 210, 'purple'); vfx.ring?.(p.x, p.y, 130, 'red'); vfx.burst(p.x, p.y, 14, 'soul', 14); V.renderTalismans(true); V.fireTalisman(e.uid, '잠들었다', 'red'); }; }
+    else if (e.rule === 'taxSteal') { sub = `강탈한 피에서 ${fmt(e.seized)}피를 떼어 갔다`; act = async () => { const p = piPt(); vfx.ring?.(p.x, p.y, 190, 'red'); for (let k = 0; k < 10; k++) vfx.stream('pi', p, from, { delay: k * 28, dur: 320, size: 19, clear: false }); if (!e.linked) setPi(e.pi); pop(`세금 -${fmt(e.seized)}피`, p.x, p.y - 94, 'red'); await nap(240); }; }
+    else if (e.rule === 'drown') { sub = '바닥패 한 장이 물에 잠겼다'; act = async () => { const p = at(e.uid); beam(p); await nap(200); vfx.ring?.(p.x, p.y, 210, 'purple'); vfx.burst(p.x, p.y, 14, 'soul', 13); floorRipple(p, 0.9); await V.takeFloor?.([e.uid], bossI()); }; }
+    else if (e.rule === 'faceless') { sub = `손패 ${e.uids.length}장의 얼굴이 지워졌다`; act = async () => { for (const u of e.uids) { const n = $(`#hand .card[data-uid="${u}"]`); if (!n) continue; const r = lrect(n); beam({ x: r.cx, y: r.cy }); later(150, () => vfx.ring?.(r.cx, r.cy, 135, 'purple')); n.animate([{ scale: '1 1' }, { scale: '.05 1.1' }, { scale: '1 1' }], { duration: 300 / spd() }); } await nap(150); syncHand(); audio.flip(false); }; }
+    else if (e.rule === 'hideFloor') { sub = '바닥패가 어둠에 가려졌다'; act = async () => { const p = at(e.uid); beam(p); await nap(190); vfx.ring?.(p.x, p.y, e.uid != null ? 210 : 440, 'purple'); vfx.burst(p.x, p.y, 12, 'soul', 13); floorRipple(p, 0.85); syncFloor(); const n = e.uid != null && floorCard(e.uid); if (n) n.animate([{ scale: '.05 1.1' }, { scale: '1 1' }], { duration: 150 / spd() }); audio.flip(false); }; }
+    else if (e.rule === 'swapHand') { sub = `${e.from.name} → ${e.to.name}`; act = async () => { const n = $(`#hand .card[data-uid="${e.from.uid}"]`); if (n) { const nr = lrect(n); vfx.ring?.(nr.cx, nr.cy, 150, 'purple'); await fly(n, from, { dur: 260, scaleTo: 0.4, remove: true }); } syncHand(); const m = $(`#hand .card[data-uid="${e.to.uid}"]`); if (m) { const r = lrect(m); m.animate([{ transform: `translate(${from.x - r.cx}px, ${from.y - r.cy}px) scale(.4)` }, { transform: m.style.transform || 'none' }], { duration: 240 / spd(), easing: 'cubic-bezier(.2,.8,.3,1)' }); vfx.ring?.(r.cx, r.cy, 145, 'red'); await nap(200); } }; }
+    else if (e.rule === 'flipFloor') { sub = `바닥패 ${e.changes.length}장이 둔갑했다`; act = async () => { for (const c of e.changes) { const p = at(uidOf(c.from)); beam(p); later(170, () => { vfx.ring?.(p.x, p.y, 200, 'purple'); vfx.burst(p.x, p.y, 10, 'soul', 12); floorRipple(p, 0.8); }); } await nap(190); await Promise.all([V.takeFloor?.(e.changes.map((c) => uidOf(c.from)), bossI()), V.dropFloor?.(e.changes.map((c) => c.to), e.changes.map(() => bossI()))]); }; }
+    else if (e.rule === 'burnPi') { sub = `내 피 ${fmt(e.burned)}장이 불탔다`; act = async () => { const p = piPt(), r = lrect($('#cap-pi')); beam(p, { tint: 'red' }); await nap(210); vfx.explosion(p.x, p.y, 220); vfx.ring?.(p.x, p.y, 220, 'red'); vfx.flameLine(r.x, r.y + 20, r.w, 8, 65, 820); setPi(e.pi); pop(`-${fmt(e.burned)}피`, p.x, p.y - 94, 'red'); }; }
+    (audio.bossCastFx ? audio.bossCastFx(e.rule) : audio.hurt()); shake(); const go = act();
     if (first && calmOpen() && !(game.pan.turn > 0)) { await go; await nap(120); } /* 첫 런: 등장 장면이 방금 그 룰을 말했다 */ else if (first) await Promise.all([go, banner(`${b.name}의 ${b.ruleName}!`, sub, { ms: 860, cls: 'small' })]); else { toast(`${b.ruleName} — ${sub}`, 1400); await go; await nap(120); }
     syncFloor(); renderCaps();
   },

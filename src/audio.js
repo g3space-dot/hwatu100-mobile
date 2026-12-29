@@ -482,10 +482,10 @@ export class AudioSys {
     }
     this._sample('tok', { rate: Math.max(0.6, Math.min(1.6, f / 440)), g: g * 0.7, when });
   }
-  /** 놋쇠: 징 샘플을 따뜻한 사찰 동종 대역(<=1.55x)으로 겹쳐 오락기 삐용음 제거 */
+  /** 놋쇠: 징 샘플을 따뜻한 사찰 동종 대역(<=1.45x, 2600Hz LPF)으로 겹쳐 고배속 금속 피로감 제거 */
   _metal(f, { g = 0.2, dur = 0.5, when = 0 } = {}) {
-    const base = Math.max(0.65, Math.min(1.25, f / 180));
-    [[1, 1], [1.26, 0.45], [1.5, 0.22]].forEach(([m, a]) => this._sample('jing', { rate: base * m * rnd(0.985, 1.015), g: g * a * 2.2, cut: dur, lp: 3200, when }));
+    const base = Math.max(0.65, Math.min(1.18, f / 180));
+    [[1, 1], [1.22, 0.42], [1.44, 0.18]].forEach(([m, a]) => this._sample('jing', { rate: base * m * rnd(0.985, 1.015), g: g * a * 2.0, cut: dur, lp: 2600, when }));
   }
   /** 무당 방울 실녹음 흔들기 (합성 쇠울림 대체) */
   _jingle(n = 6, { g = 0.1, dur = 0.3, when = 0 } = {}) {
@@ -614,25 +614,96 @@ export class AudioSys {
     this._sample('tok', { rate: 0.62, g: 0.62, cut: 0.12, when: 0.03 });
     this._sample('ajaeng', { rate: 0.72, from: 2, g: 0.34, at: 0.02, cut: 0.48, lp: 1400, when: 0.05 });
   }
-  /** 쪽: 짝! 하고 산뜻하게 달라붙는 2연타 화투 타격 + 장구 덕 + 가야금 5도 */
+  /** 쪽: 짝! 하고 산뜻하게 달라붙는 2연타 화투 타격 + 무당 방울 + 장구 덕 + 가야금 5도 */
   jjokFx() {
     if (!this._ok() || this._busy('jjokFx', 120)) return;
-    this._card(0.88, 0, 1.06);
-    this._card(1.02, 0.055, 1.14);
-    this._sample('deok', { rate: 1.12, g: 0.62, when: 0.05 });
-    this._sample('janggu', { rate: 1.08, g: 0.48, cut: 0.22, when: 0.06 });
+    this._card(0.9, 0, 1.05);
+    this._card(1.06, 0.06, 1.16);
+    this._shake(0.28, 0.04);
+    this._sample('deok', { rate: 1.12, g: 0.64, when: 0.05 });
+    this._sample('janggu', { rate: 1.08, g: 0.52, cut: 0.24, when: 0.06 });
     this._gaya(392, { g: 0.38, dur: 0.45, when: 0.05 });
     this._gaya(588, { g: 0.36, dur: 0.52, when: 0.12 });
   }
-  /** 따닥: 타-닥-짝! 3박자 패 몰아치기 + 대북·장구·꽹과리 */
+  /** 따닥: 타-닥-쾅! 3박자 패 몰아치기 + 대북·장구·꽹과리 */
   ttadakFx() {
     if (!this._ok() || this._busy('ttadakFx', 140)) return;
-    this._card(0.82, 0, 1.02);
-    this._card(0.96, 0.065, 1.12);
-    this._sample('deok', { rate: 1.08, g: 0.58, when: 0.06 });
-    this._sample('daebuk', { rate: 0.84, g: 0.74, cut: 0.45, when: 0.12 });
-    this._sample('janggu', { rate: 1.04, g: 0.64, cut: 0.28, when: 0.12 });
-    this._sample('kkwaeng', { rate: 0.84, g: 0.26, lp: 3400, cut: 0.26, when: 0.13 });
+    this._sample('tok', { rate: 1.08, g: 0.72, cut: 0.1 });
+    this._card(0.92, 0.055, 1.06);
+    this._card(1.12, 0.115, 0.94);
+    this._sample('deok', { rate: 1.08, g: 0.6, when: 0.06 });
+    this._sample('daebuk', { rate: 0.82, g: 0.82, cut: 0.48, when: 0.115 });
+    this._sample('janggu', { rate: 1.04, g: 0.66, cut: 0.28, when: 0.12 });
+    this._sample('kkwaeng', { rate: 0.84, g: 0.28, lp: 3200, cut: 0.26, when: 0.13 });
+  }
+  /** 뻑 먹기: 묶였던 석 장을 깨트리는 파열음 + 묵직한 화투 타격 + 대북·징 */
+  ppukEatFx() {
+    if (!this._ok() || this._busy('ppukEatFx', 140)) return;
+    this._sample('cineCrack', { rate: 1.06, g: 0.78, cut: 0.42 });
+    this._card(1.08, 0.03, 0.92);
+    this._sample('daebuk', { rate: 0.76, g: 0.86, cut: 0.5, when: 0.03 });
+    this._sample('jing', { rate: 0.96, g: 0.48, lp: 3000, cut: 1.2, when: 0.06 });
+    this.coin(14);
+  }
+  /** 조합식 개방(2/4/6/8장): 묵직한 대북 + 무당 방울 + 사찰 징 + 상승 가야금 화음 */
+  comboUnlock(tier = 1) {
+    if (!this._ok() || this._busy('comboUnlock', 220)) return;
+    const lv = Math.max(1, Math.min(3, tier | 0));
+    this.duckBgm(0.64, 0.7);
+    this._sample('daebuk', { rate: 0.82 - lv * 0.04, g: 0.78 + lv * 0.08, cut: 0.55 });
+    this._shake(0.36 + lv * 0.08, 0.02);
+    this._sample('jing', { rate: 0.96 + lv * 0.06, g: 0.52 + lv * 0.08, lp: 3000, cut: 1.8, when: 0.04 });
+    if (lv >= 2) this._sample('cineFireHit', { rate: 0.94, g: 0.52, cut: 0.6, when: 0.04 });
+    const notes = lv >= 3 ? [[294, 0.03], [392, 0.10], [440, 0.17], [588, 0.25]] : lv === 2 ? [[294, 0.03], [440, 0.11], [588, 0.20]] : [[294, 0.03], [440, 0.13]];
+    notes.forEach(([f, w]) => this._gaya(f, { g: 0.44, dur: 0.85, when: w }));
+  }
+  /** 보스 특수능력별 전용 시네마틱 SFX (화염·철벽·저주·환술·수장·압류·심판) */
+  bossCastFx(rule, broke = false) {
+    if (!this._ok() || this._busy('bossCast_' + rule, 130)) return;
+    if (rule === 'burnPi' || rule === 'furnace') {
+      this._sample('cineFireErupt', { rate: 1.02, g: 0.88, cut: 0.95 });
+      this._sample('cineFireHit', { rate: 0.96, g: 0.78, cut: 0.65, when: 0.06 });
+      this._sample('daebuk', { rate: 0.64, g: 0.74, cut: 0.45, when: 0.04 });
+    } else if (rule === 'iron') {
+      if (broke) {
+        this._sample('trueParry', { rate: 1.0, g: 0.88, cut: 0.75 });
+        this._sample('jing', { rate: 1.08, g: 0.56, lp: 3000, cut: 1.3, when: 0.05 });
+      } else {
+        this._sample('cineDeflect', { rate: 0.92, g: 0.86, cut: 0.65 });
+        this._sample('cineSlam', { rate: 0.84, g: 0.72, cut: 0.45, when: 0.03 });
+      }
+    } else if (rule === 'sleepTalisman' || rule === 'anvil' || rule === 'ferry') {
+      this._sample('cineHorrorSpell', { rate: 0.96, g: 0.84, cut: 0.95 });
+      this._sample('ajaeng', { rate: 0.74, from: 2, g: 0.44, at: 0.02, cut: 0.6, lp: 1500, when: 0.05 });
+      this._sample('daebuk', { rate: 0.66, g: 0.62, cut: 0.4, when: 0.03 });
+    } else if (rule === 'hideFloor' || rule === 'faceless') {
+      this._sample('cineDarkCast', { rate: 1.04, g: 0.84, cut: 0.85 });
+      this._sample('cineWhoosh', { rate: 1.12, g: 0.54, cut: 0.45, when: 0.03 });
+    } else if (rule === 'drown') {
+      this._sample('cineRumble', { rate: 0.86, g: 0.78, cut: 0.85 });
+      this._sample('cineSlam', { rate: 0.72, g: 0.76, cut: 0.5, when: 0.08 });
+    } else if (rule === 'taxSteal') {
+      this._sample('trueChain', { rate: 1.04, g: 0.82, cut: 0.65 });
+      this._sample('coin2', { rate: 0.86, g: 0.64, cut: 0.35, when: 0.08 });
+    } else if (rule === 'swapHand' || rule === 'flipFloor') {
+      this._sample('cineWhoosh', { rate: 1.16, g: 0.68, cut: 0.45 });
+      this._sample('shuffle', { rate: 1.12, g: 0.66, cut: 0.38, when: 0.04 });
+      this._sample('cineDarkCast', { rate: 1.12, g: 0.58, cut: 0.65, when: 0.07 });
+    } else if (rule === 'mustGo' || rule === 'abyss' || rule === 'halfMult') {
+      this._sample('trueAbyss', { rate: 0.94, g: 0.82, cut: 0.85 });
+      this._sample('daebuk', { rate: 0.62, g: 0.8, cut: 0.5, when: 0.04 });
+    } else {
+      this.hurt();
+    }
+  }
+  /** 결과 화면 승리 축포: 부드러운 원거리 대북 + 반짝이는 방울/엽전 */
+  fireworkPop() {
+    if (!this._ok() || this._busy('firework', 140)) return;
+    this._wide(rnd(-0.6, 0.6), () => {
+      this._sample('daebuk', { rate: rnd(0.84, 1.06), g: 0.42, lp: 900, cut: 0.38 });
+      this._sample('bell', { rate: rnd(0.95, 1.18), g: 0.24, lp: 3400, cut: 0.34, when: 0.04 });
+      if (this.buf.coin1) this._sample(this._alt('fwc', 2) ? 'coin2' : 'coin1', { rate: rnd(1.05, 1.28), g: 0.22, cut: 0.28, when: 0.06 });
+    });
   }
   /** 판쓸: 바닥패를 싹 쓸어 담는 실녹음 셔플·스침 + 맑은 징·가야금 화음 */
   sweepFx() {
@@ -1179,10 +1250,10 @@ export class AudioSys {
       }
     });
   }
-  /** 놋쇠 한 번(실녹음 coin/bell 우선 사용) */
+  /** 놋쇠 한 번(실녹음 coin/bell 우선 사용 · 고음 둥글게 마감) */
   _brass(rate, g, o = {}) {
-    if (this.buf.coin1) { this._sample('coin1', { rate: Math.max(0.7, Math.min(1.8, rate)), g: g * 0.9, ...o }); return; }
-    this.buf.soe = this.buf.soe || this._soe(); this._sample('soe', { rate, g, ...o });
+    if (this.buf.coin1) { this._sample('coin1', { rate: Math.max(0.7, Math.min(1.45, rate)), g: g * 0.85, lp: o.lp || 3400, ...o }); return; }
+    this.buf.soe = this.buf.soe || this._soe(); this._sample('soe', { rate: Math.min(1.45, rate), g, lp: o.lp || 3400, ...o });
   }
   /** 도장: 북 위에 나무 도장이 눌리고 종이가 먹는다. 잇달아 찍히면(0.6초 안) 수만큼 무거워지고, 마지막 도장 뒤에 큰북과 징이 한 번 닫는다 */
   stamp() {
