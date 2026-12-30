@@ -39,6 +39,12 @@
   z-index: 40;
   text-shadow: 0 1px 0 #000;
 }
+#btn-reroll.pity-ready:not(.arm-roll) {
+  filter: brightness(1.1) drop-shadow(0 0 8px rgba(255, 208, 86, 0.84));
+}
+#btn-reroll.pity-ready:not(.arm-roll):not(.free-roll) {
+  color: #ffe8a6;
+}
 #btn-reroll.poor b { color: #ff7a6a; }
 #shop-nyang { display: inline-block; }
 #shop-bar {white-space:nowrap;gap:10px;}
@@ -335,7 +341,7 @@ html.low-spec .item .iheir.isamhap { animation: none; }
 #shop-mine .tali.shift { animation: kinlit 1.4s ease-in-out infinite; z-index: 3; } #shop-mine-lbl em.gain { color: #9dffb0; font-weight: 900; font-size: 14px; }
 .tt-shift { margin-top: 6px; font-size: 15px; font-weight: 700; line-height: 1.4; color: #cfeec9; } .tt-shift b { color: #fff; } .tt-shift b.g { color: #9dffb0; font-size: 17px; white-space: nowrap; } .tt-shift small { display: block; font-size: 13px; color: #b8a88f; }
 /* 진열대 위의 값 룰 한 줄 */
-#shop-up { position: absolute; left: 664px; width: 556px; top: 85px; text-align: center; font-size: 16px; line-height: 20px; font-weight: 700; color: #e8dcc4; white-space: nowrap; text-shadow: 0 1px 0 #000, 0 0 6px #000, 0 0 12px #000; pointer-events: none; } #shop-up b { color: var(--gold-hi); } #shop-up.up, #shop-up.up b { color: #ffb08a; } #shop-up[hidden] { display: none; } .big-text #shop-up { font-size: 17px; }
+#shop-up { position: absolute; left: 664px; width: 556px; top: 85px; display: flex; justify-content: center; align-items: center; text-align: center; font-size: 16px; line-height: 20px; font-weight: 700; color: #e8dcc4; white-space: nowrap; text-shadow: 0 1px 0 #000, 0 0 6px #000, 0 0 12px #000; pointer-events: none; } #shop-up > .up-line { flex: none; display: inline-block; transform-origin: center; } #shop-up b { color: var(--gold-hi); } #shop-up .up-pity { color: #f5d896; font-weight: 800; } #shop-up .up-pity.ready { color: #ffe57a; font-weight: 900; text-shadow: 0 1px 0 #000, 0 0 8px rgba(255, 198, 64, .75); } #shop-up.up, #shop-up.up b { color: #ffb08a; } #shop-up[hidden] { display: none; } .big-text #shop-up { font-size: 17px; }
 /* 벌써 파산한 보스 */
 #shop-boss .bstamp { position: absolute; left: 0; right: 0; top: 52px; font-size: 28px; font-weight: 900; color: #ff5a4a; transform: rotate(-12deg); text-shadow: 0 2px 0 #000, 0 0 8px #000; }
 /* 칸이 찼을 때 칸 없이 살 수 있는 것 */

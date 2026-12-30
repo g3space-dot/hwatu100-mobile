@@ -2,7 +2,7 @@ import { groupTitle } from '../data/relics.js';
 import { openShrine } from './shrine.js';
 import { collected, DRAW_COST, LABELS, preference } from '../shrine.js';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js';
 import { CARD_SKINS } from '../skins.js';
 import { resetMeta } from '../profile.js';
 import { markHints } from '../battle/view.js';

@@ -560,13 +560,15 @@ function quotePoor(kind,amount,price,currency){
 function previewReroll(node) {
   const {cost,after,missing}=rerollBudget(game);
   const price=cost?'지금 '+exactCash(cost)+' 사용':'무료 리롤 1회 사용';
+  const pity = game.hasAvailableRare?.() ? (game.shopPity || 0) : 0;
+  const pityNote = pity >= 3 ? '<br><b class="g">이번 리롤에서 희귀+ 부적 1장 확정!</b>' : pity > 0 ? `<br>희귀+ 천장 <b>${pity}/3</b> (4회째 확정)` : '';
   if(missing)quotePoor('reroll',game.nyang,cost,'냥');
   else quoteEntry('reroll',after,['리롤 후',exactCash(after.wallet)]);
   const cash=missing?'<div class="tp-money bad">'+exactCash(missing)+' 부족</div>':
     (after.piggy?'<div class="tp-money">이대로 나가면 복돼지 +'+exactCash(after.piggy)+'</div>':'')+compareEntry(after,'리롤 후');
   boxTip(node,'<div class="tt-head"><b>진열 바꾸기</b><em>'+price+'</em></div>'+
     '<div class="tt-desc">진열된 상품을 새로 뽑는다. 유료 리롤은 쓸수록 비싸지고 다음 굿당에서 처음 값으로 돌아간다.'+
-    (perkText()?'<br>'+perkText():'')+'</div>'+cash);
+    (perkText()?'<br>'+perkText():'')+pityNote+'</div>'+cash);
 }
 function previewRent(it, sellUid = null) {
   if (!it || it.sold) return renderRent();
@@ -808,6 +810,8 @@ const times = (n) => `${+n.toFixed(1)}배`;
 /** 복전의 값과 냥으로 내는 비용을 구분한다. */
 function renderUp() {
   let p = $('#shop-up'); if (!p) { p = el('div'); p.id = 'shop-up'; $('#scr-shop').insertBefore(p, $('#shop-grid')); }
+  const pity = game.hasAvailableRare?.() ? (game.shopPity || 0) : 0;
+  const pityTag = pity >= 3 ? ' · <span class="up-pity ready">다음 리롤 희귀+ 확정!</span>' : pity > 0 ? ` · <span class="up-pity">희귀 천장 ${pity}/3</span>` : '';
   if(game.bok!=null){
     p.hidden=!!game.shop.jar;
     p.classList.remove('past-line');
@@ -817,26 +821,32 @@ function renderUp() {
       const cost=w.out?(w.pos+1)+'번 칸 '+TALISMAN_BY_ID[w.out.id].name+' 판매 → ':it.kind==='book'?'부적 유지 · ':'';
       const coins=game.isFinal?'잔액 ':'자릿세 뒤 ';
       p.classList.add('past-line');
-      p.innerHTML='<b><em>지난 패</em> '+cost+'<strong>'+title+'</strong> · '+fmt(w.was)+'→'+fmt(w.total)+'점 · '+coins+fmt(w.rent.left)+'냥</b>';
+      p.innerHTML='<span class="up-line"><b><em>지난 패</em> '+cost+'<strong>'+title+'</strong> · '+fmt(w.was)+'→'+fmt(w.total)+'점 · '+coins+fmt(w.rent.left)+'냥'+pityTag+'</b></span>';
       squeeze(p);
       return;
     }
-    p.innerHTML='<b>부적·비법·단지 복전 정가</b> · 요괴패·덱 손질은 냥';
+    p.innerHTML='<span class="up-line"><b>부적·비법·단지 복전 정가</b> · 요괴패·덱 손질은 냥'+pityTag+'</span>';
+    squeeze(p);
     return;
   }
-  const step = game.buyStep || 1, up = game.shopUp?.() || 1; p.hidden = step <= 1 || !!game.shop.jar || !game.shop.items.some((it) => !it.sold);
-  p.innerHTML = up > 1 ? `남은 상품 값 (냥) <b>${times(up)}</b> · 리롤 시 제값` : `살 때마다 남은 상품 값 (냥) <b>${times(step)}</b>`;
+  const step = game.buyStep || 1, up = game.shopUp?.() || 1; p.hidden = (step <= 1 && !pity) || !!game.shop.jar || !game.shop.items.some((it) => !it.sold);
+  const body = step <= 1 ? (pityTag ? pityTag.replace(/^ · /, '') : '') : (up > 1 ? `남은 상품 값 (냥) <b>${times(up)}</b> · 리롤 시 제값` : `살 때마다 남은 상품 값 (냥) <b>${times(step)}</b>`) + pityTag;
+  p.innerHTML = `<span class="up-line">${body}</span>`;
+  squeeze(p);
 }
 /** 넘친 점수의 상: 공짜 리롤과 변형 기운. 이번 굿당에서만 듣는다. 엔진의 game.perk 에서 읽는다 */
 const perkText = () => { const p = game.perk || {}; return [p.reroll > 0 ? `공짜 리롤 <b class="g">${p.reroll}번</b>` : '', p.edition > 0 ? '변형이 <b class="g">더 잘 붙는다</b>' : ''].filter(Boolean).join(' · '); };
 function renderReroll() {
   const n = game.perk?.reroll || 0, cost = game.rerollCost();
   const nextCost = game.nextRerollCost ? game.nextRerollCost() : cost * 2;
+  const pity = game.hasAvailableRare?.() ? (game.shopPity || 0) : 0;
   put($('#reroll-say'), n > 0 ? `<b id="reroll-cost">공짜 ${n}번</b>` : `<b id="reroll-cost">${fmt(cost)}</b>냥`);
   const rb = $('#btn-reroll');
   if (rb) {
     rb.classList.toggle('free-roll', n > 0);
-    rb.title = n > 0 ? `공짜 리롤 ${n}회 남음` : `진열 새로고침 ${fmt(cost)}냥 (다음 ${fmt(nextCost)}냥)`;
+    rb.classList.toggle('pity-ready', pity >= 3);
+    const pSuffix = pity >= 3 ? ' · 이번 리롤 희귀+ 확정!' : pity > 0 ? ` · 희귀 천장 ${pity}/3` : '';
+    rb.title = (n > 0 ? `공짜 리롤 ${n}회 남음` : `진열 새로고침 ${fmt(cost)}냥 (다음 ${fmt(nextCost)}냥)`) + pSuffix;
   }
 }
 export function renderShop() {
@@ -1473,6 +1483,7 @@ async function doReroll(fromKey = false) {
   }
   await rWait(110);
   rolling = false; if ($('#scr-shop').hidden) return; renderUp(); const omen = $('#scr-shop').dataset.omen; $('#scr-shop').dataset.omen = '0'; if (top < 3) shopSay('reroll'); setOmen(top >= 3); if (top >= 3 && omen !== String(top)) { (top === 4 ? audio.curse : audio.gong)?.call(audio, 1); flash(top === 4); }
+  if (r.pityHit) tell('희귀+ 천장 발동! 귀한 부적이 내려앉았다.');
   mark(); if ($('#scr-shop').classList.contains('keys')) describe(nodeOf(cur));
 }
 $('#btn-reroll').addEventListener('click', () => doReroll(false));

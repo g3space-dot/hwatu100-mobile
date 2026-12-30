@@ -912,21 +912,32 @@ window.addEventListener('pointerdown', (ev) => {
 }, true);
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
 function dragCard(e, uid, ev, wasLit = null) {
+  if (!e) return;
   if (e?._spring) { e._spring.cancel(); e._spring = null; }
   const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play');
   const tableEl = $('#table');
-  let moved = false, over = false, cachedPairs = null, prevDx = 0, dragRot = 0, curMagX = 0, curMagY = 0; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  let moved = false, over = false, cachedPairs = null, cachedOptsRef = null, prevDx = 0, dragRot = 0, curMagX = 0, curMagY = 0, magNode = null; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const clearMag = () => { if (magNode) { magNode.classList.remove('mag-lock'); magNode = null; } };
   const pairHit = (x, y) => {
     if (!PK.opts) return -1;
-    if (!cachedPairs) cachedPairs = PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; });
+    if (!cachedPairs || cachedOptsRef !== PK.opts) {
+      cachedOptsRef = PK.opts;
+      cachedPairs = PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; });
+    }
     return cachedPairs.findIndex((r) => r && x > r.x - 8 && x < r.x + r.w + 8 && y > r.y - 8 && y < r.y + r.h + 8);
   };
   const move = (m) => {
-    if (m.pointerId !== id) return; const dx = (m.clientX - x0) / scale, dy = (m.clientY - y0) / scale; if (!can || (!moved && Math.hypot(dx, dy) < (isTouch ? 14 : 10))) return;
+    if (m.pointerId !== id) return;
+    if (moved && (!game?.pan || game.pan.phase !== 'play' || busy)) {
+      end({ pointerId: id, type: 'pointercancel', clientX: x0, clientY: y0, pointerType: ev.pointerType });
+      return;
+    }
+    const dx = (m.clientX - x0) / scale, dy = (m.clientY - y0) / scale; if (!can || (!moved && Math.hypot(dx, dy) < (isTouch ? 14 : 10))) return;
     if (!moved) {
       moved = true; prevDx = dx; dragRot = 0; curMagX = 0; curMagY = 0; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
       e.style.removeProperty('--tx'); e.style.removeProperty('--ty');
       e.classList.add('drag');
+      cachedOptsRef = PK.opts;
       cachedPairs = PK.opts ? PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; }) : null;
     }
     const vx = dx - prevDx; prevDx = dx;
@@ -935,6 +946,11 @@ function dragCard(e, uid, ev, wasLit = null) {
     const [x, y] = stageXY(m); const nextOver = (x > 200 && x < 1085 && y > 190 && y < 565) || dy < -42;
     if (isTouch && nextOver && !over) haptic(6);
     over = nextOver; e.classList.toggle('drag-ready', over); tableEl?.classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
+    const nextMag = over && k >= 0 && PK.opts?.[k] ? pairEl(PK.opts[k]) : null;
+    if (nextMag !== magNode) {
+      clearMag();
+      if (nextMag) { nextMag.classList.add('mag-lock'); magNode = nextMag; if (isTouch) haptic(5); }
+    }
     let tMagX = 0, tMagY = 0;
     if (over && k >= 0 && cachedPairs?.[k]) {
       const pr = cachedPairs[k], cx = pr.x + pr.w / 2, cy = pr.y + pr.h / 2;
@@ -948,9 +964,10 @@ function dragCard(e, uid, ev, wasLit = null) {
     curMagY += (tMagY - curMagY) * 0.35;
     e.style.translate = `${(dx + curMagX).toFixed(1)}px ${(dy + curMagY).toFixed(1)}px`;
   };
-  const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end]]; for (const [t, f] of on) window.addEventListener(t, f, true);
+  const onBlur = () => end({ pointerId: id, type: 'pointercancel', clientX: x0, clientY: y0, pointerType: ev.pointerType });
+  const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end], ['blur', onBlur]]; for (const [t, f] of on) window.addEventListener(t, f, true);
   function end(m) {
-    if (m.pointerId !== id) return; if (m.type === 'pointerup') move(m); for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon');
+    if (m.pointerId !== id) return; if (m.type === 'pointerup') move(m); for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon'); clearMag();
     const [x, y] = stageXY(m); press = null; ptr.x = x; ptr.y = y; ptr.on = m.pointerType === 'mouse' && handAt(x, y) != null;
     if (!moved) {
       if (m.type === 'pointerup' && can) {
@@ -1514,7 +1531,7 @@ $('#scr-battle').appendChild(Object.assign(el('div'), { id: 'pairs' }));
 function paintPairs() {
   showFerryPlan(PK.uid);
   const chosen=PK.opts?.[PK.at], bundle=new Set(chosen?.wildGwang ? game.preview(PK.uid,{take:chosen.uid,odds:false})?.targets : []);
-  const box = $('#pairs'), l = PK.opts; $('#scr-battle').classList.toggle('picking', PK.ask); const on = new Map((l || []).map((o, k) => [o.uid, k])); for (const e of $$('#floor .card')) { const k = on.get(+e.dataset.uid); e.classList.toggle('pair', k != null); e.classList.toggle('top', k != null && l[k].best); e.classList.toggle('on', k != null && k === PK.at); e.classList.toggle('wild-mate',k!=null && bundle.size>=3 && bundle.has(+e.dataset.uid)); }
+  const box = $('#pairs'), l = PK.opts; $('#scr-battle').classList.toggle('picking', PK.ask); const on = new Map((l || []).map((o, k) => [o.uid, k])); for (const e of $$('#floor .card')) { const k = on.get(+e.dataset.uid); e.classList.toggle('pair', k != null); e.classList.toggle('top', k != null && l[k].best); e.classList.toggle('on', k != null && k === PK.at); if (k == null || k !== PK.at) e.classList.remove('mag-lock'); e.classList.toggle('wild-mate',k!=null && bundle.size>=3 && bundle.has(+e.dataset.uid)); }
   if (!l || (!PK.ask && PK.at < 0)) { put(box, ''); return; } if (PK.ask) for (const e of $$('#floor .card.target')) e.classList.remove('target');
   put(box, l.map((o, k) => ((PK.ask && o.say) || k === PK.at ? `<div class="pair-n frame${k === PK.at ? ' on' : ''}" data-k="${k}">${o.best ? '<em>추천</em>' : ''}${pairNote(PK.uid, o.uid)}</div>` : '')).join(''));
   // 패가 미끄러지는 중이어도 맞게, 화면에 그려진 자리가 아니라 배치가 정한 자리에서 셈한다. 이름표는 늘 제 패의 가운데에 서고, 겹치면 위아래로만 비킨다

@@ -326,7 +326,10 @@
 #hand.locked .card { filter: brightness(.8); }
 #stage#stage:is(.storming, .m-storm.m-storm) :is(#hand :is(.no, .tag), #floor .mon) { visibility: hidden; } /* 강탈 폭풍 동안은 못 내니 현판에 걸리는 번호를 감춘다 */
 #hand.locked .card.best { translate: 0 0; } #hand.locked .card.best::after { display: none; }
-#hand .card { touch-action: none; } #hand .card.drag { transition: box-shadow .12s !important; transform: rotate(calc(var(--r, 0deg) * 0.25 + var(--drag-rot, 0deg))) translateY(-34px) scale(1.12) !important; z-index: 60 !important; cursor: grabbing; }
+#hand .card { touch-action: none; } #hand .card.drag { transition: box-shadow .12s !important; transform: rotate(calc(var(--r, 0deg) * 0.25 + var(--drag-rot, 0deg))) translateY(-34px) scale(1.12) !important; z-index: 60 !important; cursor: grabbing; box-shadow: 0 22px 26px -6px rgba(0,0,0,.78), 0 0 0 2px #ffe08a !important; }
+#hand .card.drag.drag-ready { box-shadow: 0 26px 32px -6px rgba(0,0,0,.86), 0 0 0 3px #ffe9a3, 0 0 24px 6px rgba(255,200,74,.92) !important; filter: brightness(1.16) saturate(1.12); }
+html.low-spec #hand .card.drag { transition: none !important; box-shadow: 0 10px 14px rgba(0,0,0,.7), 0 0 0 2px #ffe08a !important; }
+#scr-battle #table #floor .card.pair.mag-lock:not(.ty-chained) { transform: translateY(-7px) scale(1.11) rotate(var(--rot, 0deg)); box-shadow: 0 0 0 4px #ffe58a, 0 0 24px 6px rgba(255,204,72,.92); z-index: 7 !important; }
 #table.dropon #floor { filter: brightness(1.08) drop-shadow(0 0 10px rgba(255,190,80,.45)); }
 #hand .card.queued { translate: 0 -30px; filter: brightness(1.15) drop-shadow(0 0 8px #ffd23f); }
 #hint-tip { position: absolute; z-index: 45; bottom: 147px; left: 640px; padding: 1px 9px 3px; font-size: 15px; font-weight: 800; line-height: 20px; --frame-w: 8px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; color: #f6ead0; white-space: normal; word-break: keep-all; width: max-content; max-width: 790px; box-sizing: border-box; pointer-events: none; } /* 긴 보너스 글은 두 줄로 */

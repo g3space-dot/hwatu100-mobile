@@ -147,13 +147,9 @@ kbd { display: inline-block; font-family: inherit; font-size: 12px; font-weight:
 }
 @keyframes fever-rim { from { opacity: .65; } to { opacity: 1; } }
 
-/* 추천 패 미세 금빛 테두리 shimmer + 드래그 발사 준비 광륜 + 자석 타겟 강조 (기존 2탭·위로 스와이프 조작 100% 보존) */
+/* 추천 패 미세 금빛 테두리 shimmer + 자석 타겟 강조 (기존 2탭·위로 스와이프 조작 100% 보존, 드래그 발사 광륜은 battle.css 통합) */
 #hand .card.rec-card {
   box-shadow: 0 0 0 2px #f2c14e, 0 0 14px rgba(242, 193, 78, 0.65);
-}
-#hand .card.drag.drag-ready {
-  box-shadow: 0 0 0 3px #ffe9a3, 0 0 24px 6px rgba(255, 200, 74, 0.92);
-  filter: brightness(1.16) saturate(1.12);
 }
 #scr-battle #table.dropon #floor .card.target:not(.ty-chained) {
   box-shadow: 0 0 0 4px #ffe48a, 0 0 26px 8px rgba(255, 210, 80, 0.95);

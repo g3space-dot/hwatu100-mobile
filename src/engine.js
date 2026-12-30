@@ -424,6 +424,7 @@ export class Game {
     this.ssangMonths = [];
     this.target = 'top'; // 처음에는 누구나 가장 위험한 백귀부터 누른다
     this.rerolls = 0;
+    this.shopPity = 0;
 
     this.bought = 0; // 이번 굿당에서 산 횟수 (복돼지)
     this.bok = 0; // 한 게임 동안 굿당 진열 상품 전체에 쓰는 복전
@@ -2603,7 +2604,8 @@ export class Game {
     }
 
     this.perk = this.pan.result && this.pan.result.spill && !this.isFinal ? { reroll: this.pan.result.spill.reroll, edition: this.pan.result.spill.edition } : null; // 넘친 점수의 상은 이번 굿당에서만
-    this.rerolls = 0; this.bought = 0; this.paidN = 0; this._makeShop(); if (!(gift && gift.length) && this.pan.result && this.pan.result.gift) this.shop.jar = { id: 'jar_lotto', free: true, paid: 0, choices: this.pan.result.gift };
+    this.rerolls = 0;
+    this.shopPity = 0; this.bought = 0; this.paidN = 0; this._makeShop(); if (!(gift && gift.length) && this.pan.result && this.pan.result.gift) this.shop.jar = { id: 'jar_lotto', free: true, paid: 0, choices: this.pan.result.gift };
     if (gift && gift.length) this.shop.jar = { id: 'jar_yeomra', free: true, paid: 0, choices: gift };
     ev.push({ t: 'panEnd', result: this.pan.result, alive: this.aliveCount, nyang: this.nyang });
   }
@@ -3191,7 +3193,8 @@ export class Game {
       this.ghosts = this._makeGhosts();
       for (const g of this.ghosts) g.nyang = Math.min(SAFE, Math.round(g.nyang * this.scale * (1 + this.loop)));
       ev.push({ t: 'loop', loop: this.loop });
-      this.rerolls = 0; this.bought = 0; this.paidN = 0; this._makeShop();
+      this.rerolls = 0;
+    this.shopPity = 0; this.bought = 0; this.paidN = 0; this._makeShop();
       ev.push({ t: 'panEnd', result: this.pan.result, alive: this.aliveCount, nyang: this.nyang });
       return;
     }
@@ -3254,23 +3257,23 @@ export class Game {
     const c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls + 1) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
     return Math.round(c / 100) * 100;
   }
+  /** KEI §2-2: 아직 보유·잠금·고정되지 않은 희귀+(3등급 이상) 부적이 남아 있는가 */
+  hasAvailableRare(excludeIds = null) {
+    const ex = excludeIds ?? (this.shop?.items || []).filter((it) => it && it.pinned && !it.sold && (it.kind === 'talisman' || it.kind === 'relic')).map((it) => it.id);
+    return TALISMANS.some((x) => x.rarity >= 3 && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !ex.includes(x.id));
+  }
   /** 진열할 부적을 뽑는다: 초반엔 일반 부적 위주, 단독 연쇄 부적(soloChain)은 극저확률로 등장하며 이미 붙인 부적과 같은 갈래·묶음은 인연이 끌린다 */
-  _drawTalismans(n) {
+  _drawTalismans(n, forceRare = false, excludeIds = null) {
     const rng = this.rng; const r = Math.min(Math.max(this.round, 1), CFG.finalRound);
     const rw = [0, 8, 3.2, 0.55 + 0.35 * r, 0.6 + 0.25 * r]; const own = {};
     const soloW = (x) => (x.soloChain ? (r <= 2 ? 0.06 : 0.14) : 1);
     for (const t of this.talismans) { const gr = TALISMAN_BY_ID[t.id].group; own[gr] = (own[gr] || 0) + 1; }
     const mix = (this.bonusDeck || []).length >= CFG.bonusMeet ? 1 : 0, heard = this.talismans.filter((t) => TALISMAN_BY_ID[t.id].bonus).length, kin = (x) => Math.max(own[x.group] || 0, x.bonus && mix ? heard + mix : 0); // 보너스를 듣는 부적 여섯도 한 갈래로 친다
     const setN = {}; for (const k of SET_KEYS) setN[k] = this._setAim(k) ? this.setCount(k) : 0; const setKin = (x) => (x.link?.set && setN[x.link.set] >= CFG.setLead ? Math.min(CFG.setCap, setN[x.link.set]) * CFG.setPull : 0);
-    const jar = n === 3; let list = TALISMANS.filter((x) => !this.owns(x.id) && !this.locked.includes(x.id) && (jar || !this.shopRest?.includes(x.id)))
+    const jar = n === 3; let list = TALISMANS.filter((x) => !this.owns(x.id) && !this.locked.includes(x.id) && (jar || (!this.shopRest?.includes(x.id) && !(excludeIds && excludeIds.includes(x.id)))))
       .map((x) => ({ x, k: -Math.log(1 - rng.next() * 0.999999) / (rw[x.rarity] * soloW(x) * (jar ? 1 : shopWeight(this.frequencies?.[x.id])) * (1 + Math.min(CFG.kinCap, kin(x)) * CFG.kinPull + setKin(x))) })).sort((a, b) => a.k - b.k).map((o) => o.x);
     if (this.novice && !this.loop && (r === 1 || (jar && this.easyJar))) list = [...list.filter((x) => x.easy), ...list.filter((x) => !x.easy)]; // 난수는 그대로 쓰고 순서만 바꾼다
     if (jar) this.easyJar = false;
-    if (r >= 4 && !list.slice(0, n).some((x) => x.rarity >= 3)) {
-      let k = list.findIndex((x) => x.rarity >= 3 && !x.soloChain);
-      if (k < 0) k = list.findIndex((x) => x.rarity >= 3);
-      if (k >= n) { const [x] = list.splice(k, 1); list.splice(n - 1, 0, x); }
-    }
     if (r === 1 && !this.loop && n >= 3) { // 첫 굿당: 앞 석 장 가운데 두 장은 같은 갈래다. 어느 길로 갈지 바로 보인다
       const top = list.slice(0, 3), g = top.map((x) => x.group), i = g.findIndex((q) => own[q]), lead = i >= 0 ? g[i] : g[0];
       if (new Set(g).size === 3) { const k = list.findIndex((x, j) => j >= 3 && x.group === lead && !x.soloChain && (!this.novice || x.easy)), at = lead === g[2] ? 1 : 2; if (k >= 0) [list[at], list[k]] = [list[k], list[at]]; }
@@ -3281,8 +3284,19 @@ export class Game {
       if (k < 0) k = list.findIndex((x, j) => j >= 3 && x.group === lead && (!list[1].easy || !this.novice || x.easy));
       if (k >= 0) [list[1], list[k]] = [list[k], list[1]];
     }
-    if (mix && !heard && !jar && r === 2 && !this.loop && !this.rerolls && !list.slice(0, 3).some((x) => x.bonus)) { const k = list.findIndex((x) => x.bonus && x.rarity < 3 && !x.soloChain); if (k >= 3) [list[2], list[k]] = [list[k], list[2]]; }
+    if (mix && !heard && !jar && r === 2 && !this.loop && !this.rerolls && !forceRare && !list.slice(0, 3).some((x) => x.bonus)) { const k = list.findIndex((x) => x.bonus && x.rarity < 3 && !x.soloChain); if (k >= 3) [list[2], list[k]] = [list[k], list[2]]; }
     if (!jar) this._setLead(list, n, setN, lead);
+    // Fresh QA #8 C1: 희귀+(rarity>=3) 보장은 모든 R1/lead/bonus/setLead 스왑 뒤에 배치해 덮어쓰기 원천 차단
+    const rareCap = forceRare ? Math.min(3, n) : n;
+    if ((r >= 4 || forceRare) && !list.slice(0, rareCap).some((x) => x.rarity >= 3)) {
+      let k = list.findIndex((x) => x.rarity >= 3 && !x.soloChain);
+      if (k < 0) k = list.findIndex((x) => x.rarity >= 3);
+      if (k >= rareCap) {
+        const [x] = list.splice(k, 1);
+        const putAt = [rareCap - 1, 0, 1].find((j) => j >= 0 && j < rareCap && (!lead || list[j]?.group !== lead)) ?? (rareCap - 1);
+        list.splice(putAt, 0, x);
+      }
+    }
     return list.slice(0, n);
   }
   /** 그 묶음을 노리고 있는가: 붙인 부적 가운데 그 묶음의 몫이 setShare 이상(아직 하나도 없으면 참). 아무거나 붙이면 끌림이 끊긴다 */
@@ -3324,12 +3338,15 @@ export class Game {
     for (const e of Object.values(EDITIONS)) { acc += e.p * edX; if (q < acc) { ed = e.id; break; } }
     return { kind: 'talisman', id: x.id, ed, price: this.charmPrice(x.price + (ed ? EDITIONS[ed].price : 0)), sold: false };
   }
-  _makeShop(entry = undefined) {
+  _makeShop(entry = undefined, forceRare = false, excludeIds = null) {
     const rng = this.rng;
-    const draw = this._drawTalismans(5);
+    const draw = this._drawTalismans(5, forceRare, excludeIds);
     const items = draw.slice(0, 3).map((x) => this._talismanItem(x));
-    if (this.heirloom && !this.shopRest?.includes(this.heirloom) && this.round === 1 && !this.loop && !this.owns(this.heirloom)) { // 맡아 둔 부적: 첫 굿당에 꼭 내놓는다
-      const k = Math.max(0, draw.slice(0, 3).findIndex((x) => x.id === this.heirloom)); const dup = draw.findIndex((x, i) => i >= 3 && x.id === this.heirloom); if (dup >= 0) draw.splice(dup, 1);
+    if (this.heirloom && !this.shopRest?.includes(this.heirloom) && !(excludeIds && excludeIds.includes(this.heirloom)) && this.round === 1 && !this.loop && !this.owns(this.heirloom)) { // 맡아 둔 부적: 첫 굿당에 꼭 내놓는다
+      const exact = draw.slice(0, 3).findIndex((x) => x.id === this.heirloom);
+      const nonRare = forceRare ? items.findIndex((it) => (TALISMAN_BY_ID[it.id]?.rarity || 0) < 3) : 0;
+      const k = exact >= 0 ? exact : (nonRare >= 0 ? nonRare : 0);
+      const dup = draw.findIndex((x, i) => i >= 3 && x.id === this.heirloom); if (dup >= 0) draw.splice(dup, 1);
       const full = this.charmPrice(TALISMAN_BY_ID[this.heirloom].price);
       items[k] = { kind: 'talisman', id: this.heirloom, ed: null, price: this.bok == null ? full : Game.keptPrice(full), sold: false, heirloom: true };
     }
@@ -3343,8 +3360,8 @@ export class Game {
     else if (rng.next() < 0.42 && (this.blessedMonths?.length || 0) < 3) op('bless');
     else if (this.ssangMonths.length < 8) op('inscribe');
     for (const x of draw.slice(3)) if (items.length < 5) items.push(this._talismanItem(x)); // 요괴패 주머니가 차면 부적으로 채운다
-    if (this._firstGift(items)) { /* 첫 런의 덤이 이미 놓였다 */ } else if (this.novice && this.round === 1 && !this.loop) this._firstEasy(items);
-    if (!this.loop && (this.round === 1 || (this.round <= CFG.fitRounds && this.last === 'won'))) this._firstFit(items);
+    if (this._firstGift(items, forceRare)) { /* 첫 런의 덤이 이미 놓였다 */ } else if (this.novice && this.round === 1 && !this.loop) this._firstEasy(items, forceRare);
+    if (!this.loop && (this.round === 1 || (this.round <= CFG.fitRounds && this.last === 'won'))) this._firstFit(items, forceRare);
     const jar=jarItem(this);
     this.shop = { fixedBok: this.bok!=null, deckNyang: this.bok!=null, items: [...items.slice(0, (this._gd.shop || 6) - 1), ...(jar?[jar]:[])] };
     // 이 굿당을 처음 열었을 때 바로 출발했다면 낼 금액과 남을 냥을 복기에 남긴다.
@@ -3361,26 +3378,27 @@ export class Game {
   shopUp(n = this.paidN) { return Math.pow(this.buyStep, n); }
   _reprice() { for (const it of this.shop.items) if (!it.sold && !it.free) { it.base ??= it.price; it.price = this.usesBok(it) ? it.base : Math.min(SAFE, Math.round(it.base * this.shopUp() / 100) * 100); } }
   /** 첫 런에서 1라운드에 한 명도 못 쓰러뜨렸으면 첫 굿당의 쉬운 부적 한 장이 거저다. 다시 뽑아도 받기 전까지는 놓여 있다 */
-  _firstGift(items) {
+  _firstGift(items, protectRare = false) {
     if (!this.novice || this.round !== 1 || this.loop || this.talismans.length || this.stats.bankrupt > 0) return false;
-    const can = (id) => TALISMAN_BY_ID[id].easy, k = items.findIndex((it) => it.kind === 'talisman' && can(it.id) && !it.heirloom), pool = TALISMANS.filter((x) => x.easy && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !items.some((it) => it.id === x.id)).sort((a, b) => a.price - b.price || a.n - b.n); if (k < 0 && !pool.length) return false;
-    const at = k >= 0 ? k : Math.max(0, items.map((it) => it.kind).lastIndexOf('talisman', 2)), id = k >= 0 ? items[k].id : pool[pool.length - 1].id; items[at] = { kind: 'talisman', id, ed: null, price: 0, sold: false, free: true, say: '네 손으로 쓰러뜨린 놈은 없구나. 이건 그냥 가져가거라.' }; return true;
+    const can = (id) => TALISMAN_BY_ID[id].easy, k = items.findIndex((it) => it.kind === 'talisman' && can(it.id) && !it.heirloom && !(protectRare && (TALISMAN_BY_ID[it.id]?.rarity || 0) >= 3)), pool = TALISMANS.filter((x) => x.easy && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !items.some((it) => it.id === x.id)).sort((a, b) => a.price - b.price || a.n - b.n); if (k < 0 && !pool.length) return false;
+    const pickSlot = () => [2, 1, 0].find((j) => items[j]?.kind === 'talisman' && !items[j].heirloom && !(protectRare && (TALISMAN_BY_ID[items[j].id]?.rarity || 0) >= 3)) ?? Math.max(0, items.map((it) => it.kind).lastIndexOf('talisman', 2));
+    const at = k >= 0 ? k : pickSlot(), id = k >= 0 ? items[k].id : pool[pool.length - 1].id; items[at] = { kind: 'talisman', id, ed: null, price: 0, sold: false, free: true, say: '네 손으로 쓰러뜨린 놈은 없구나. 이건 그냥 가져가거라.' }; return true;
   }
   /** 처음 하는 사람에게는 보유 복전으로 살 수 있는 쉬운 부적을 먼저 보여 준다. */
-  _firstEasy(items) {
+  _firstEasy(items, protectRare = false) {
     const room = this.bok ?? (this.nyang - this.rentBase(this.nextRound)), ok = (it) => it.kind === 'talisman' && TALISMAN_BY_ID[it.id].easy && it.price <= room; if (this.talismans.length || items.some(ok)) return;
-    const pool = TALISMANS.filter((x) => x.easy && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !items.some((it) => it.id === x.id)).sort((a, b) => a.price - b.price || a.n - b.n), at = items.map((it) => it.kind).lastIndexOf('talisman', 2);
+    const pool = TALISMANS.filter((x) => x.easy && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !items.some((it) => it.id === x.id)).sort((a, b) => a.price - b.price || a.n - b.n);
+    const at = [2, 1, 0].find((j) => items[j]?.kind === 'talisman' && !items[j].heirloom && !items[j].free && !(protectRare && (TALISMAN_BY_ID[items[j].id]?.rarity || 0) >= 3)) ?? -1;
     const x = pool.filter((t) => this.charmPrice(t.price) <= room).at(-1);
     if (x && at >= 0) items[at] = { kind: 'talisman', id: x.id, ed: null, price: this.charmPrice(x.price), sold: false };
-
   }
   /** 보유 복전으로 살 수 있는 후보가 없으면 원래 진열과 가격을 유지한다. */
-  _firstFit(items) {
+  _firstFit(items, protectRare = false) {
     const room = this.bok ?? (this.nyang - this.rentBase(this.nextRound)); if (items.some((it) => it.kind === 'talisman' && it.id !== 'iou' && it.price <= room)) return;
     const pool = TALISMANS.filter((x) => x.rarity < 4 && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !items.some((it) => it.id === x.id)).sort((a, b) => b.price - a.price || a.n - b.n), fit = pool.filter((x) => this.charmPrice(x.price) <= room);
     if (!fit.length) return;
     const x = fit[hashSeed(`첫굿당/${this.seed}/${this.rerolls}`) % Math.min(8, fit.length)];
-    const replaceable=[2,1,0].filter(k=>items[k]?.kind==='talisman'&&!items[k].heirloom&&!items[k].free);
+    const replaceable=[2,1,0].filter(k=>items[k]?.kind==='talisman'&&!items[k].heirloom&&!items[k].free&&!(protectRare && (TALISMAN_BY_ID[items[k].id]?.rarity || 0) >= 3));
     // 첫 진열의 같은 갈래 한 쌍은 남기고, 복전으로 살 수 없는 나머지 자리를 바꾼다.
     const keepPair=k=>{const a=items.slice(0,3).map((it,i)=>i===k?x.group:TALISMAN_BY_ID[it.id]?.group).filter(Boolean);return new Set(a).size<a.length;};
     const at = (this.round===1?replaceable.find(keepPair):null)??replaceable[0];
@@ -3487,20 +3505,27 @@ export class Game {
     const pinned = pinIdx >= 0 && this._pinStillValid(this.shop.items[pinIdx])
       ? { ...this.shop.items[pinIdx], pinned: true }
       : null;
+    const excludeIds = pinned && (pinned.kind === 'talisman' || pinned.kind === 'relic') ? [pinned.id] : [];
+    const pityNow = (this.shopPity || 0) >= 3 && this.hasAvailableRare(excludeIds);
     if (this.perk && this.perk.reroll > 0) this.perk.reroll--; else { this.nyang -= c; this._spend(c); this.rerolls++; } this.paidN = Math.floor(this.paidN * CFG.rerollKeep); // 새로 뽑으면 값이 가라앉는다
-    this._makeShop(this.shop.entry ?? null);
-    if (pinned && this.shop.items.length) {
-      const slot = Math.min(pinIdx, this.shop.items.length - 1);
+    this._makeShop(this.shop.entry ?? null, pityNow, excludeIds);
+    const pinnedSlot = pinned && this.shop.items.length ? Math.min(pinIdx, this.shop.items.length - 1) : -1;
+    if (pinned && pinnedSlot >= 0) {
+      const slot = pinnedSlot;
       const dup = this.shop.items.findIndex((x, k) => k !== slot && x && x.kind === pinned.kind && x.id === pinned.id);
       if (dup >= 0) {
         // 같은 품목이 다른 칸에 중복 등장하면 고정 칸의 새 후보와 맞바꿔 중복 0건 유지
         this.shop.items[dup] = this.shop.items[slot];
-      }
-      // Fresh QA #7 H3: 고정 칸에 새로 배치된 맡긴 부적(heirloom)·첫 런 무료 선물(free)이 덮어써지지 않게 다른 부적 칸으로 피신
-      const displaced = this.shop.items[slot];
-      if (displaced && (displaced.heirloom || displaced.free) && !(displaced.kind === pinned.kind && displaced.id === pinned.id)) {
-        const alt = this.shop.items.findIndex((x, k) => k !== slot && x?.kind === 'talisman' && !x.heirloom && !x.free);
-        if (alt >= 0) this.shop.items[alt] = displaced;
+      } else {
+        // Fresh QA #7 H3 + #8 C2: dup >= 0으로 이미 피신하지 않은 경우에만 displaced를 1회 피신(중복 희귀 복사 차단)
+        const displaced = this.shop.items[slot];
+        const keepDisplaced = displaced && (displaced.heirloom || displaced.free || (pityNow && displaced.kind === 'talisman' && (TALISMAN_BY_ID[displaced.id]?.rarity || 0) >= 3));
+        if (keepDisplaced && !(displaced.kind === pinned.kind && displaced.id === pinned.id)) {
+          const alt = this.shop.items.findIndex((x, k) => k !== slot && x?.kind === 'talisman' && !x.heirloom && !x.free && (!pityNow || (TALISMAN_BY_ID[x.id]?.rarity || 0) < 3))
+            ?? -1;
+          const fallbackAlt = alt >= 0 ? alt : this.shop.items.findIndex((x, k) => k !== slot && x && !x.heirloom && !x.free && x.kind !== 'jar');
+          if (fallbackAlt >= 0) this.shop.items[fallbackAlt] = displaced;
+        }
       }
       if (pinned.free) {
         for (let k = 0; k < this.shop.items.length; k++) {
@@ -3514,7 +3539,26 @@ export class Game {
       this.shop.items[slot] = pinned;
       this._reprice();
     }
-    return { ok: true, ...(pinned ? { pinnedIdx: Math.min(pinIdx, this.shop.items.length - 1) } : {}) };
+    // Fresh QA #8 C1+C2 최종 불변 가드: 천장 발동(pityNow)인데도 비고정 희귀+ 부적이 없으면 즉시 비고정 슬롯에 1장 보장 (중복 0건)
+    if (pityNow && !this.shop.items.some((x, idx) => idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3)) {
+      const shownIds = new Set(this.shop.items.filter((x) => x && (x.kind === 'talisman' || x.kind === 'relic')).map((x) => x.id));
+      const pool = TALISMANS.filter((x) => x.rarity >= 3 && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !shownIds.has(x.id));
+      const pickRare = pool.filter((x) => !x.soloChain);
+      const chosen = (pickRare.length ? pickRare : pool)[0];
+      if (chosen) {
+        let put = this.shop.items.findIndex((x, idx) => idx !== pinnedSlot && x?.kind === 'talisman' && !x.heirloom && !x.free);
+        if (put < 0) put = this.shop.items.findIndex((x, idx) => idx !== pinnedSlot && x && !x.heirloom && !x.free && x.kind !== 'jar');
+        if (put < 0) put = this.shop.items.findIndex((x, idx) => idx !== pinnedSlot && x);
+        if (put >= 0) {
+          this.shop.items[put] = this._talismanItem(chosen);
+          this._reprice();
+        }
+      }
+    }
+    const rolledRare = this.shop.items.some((x, idx) => idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3);
+    if (rolledRare) this.shopPity = 0;
+    else if (this.hasAvailableRare(excludeIds)) this.shopPity = Math.min(3, (this.shopPity || 0) + 1);
+    return { ok: true, ...(pinned ? { pinnedIdx: pinnedSlot } : {}), ...(pityNow && rolledRare ? { pityHit: true } : {}) };
   }
 
   // ── 저장 / 불러오기 ──
@@ -3529,7 +3573,7 @@ export class Game {
       ...(this.trueYeomraP2 ? { trueYeomraP2: this.trueYeomraP2 } : {}),
       ...(this._hiddenBossFlag ? { _hiddenBossFlag: true } : {}),
       nyang: this.nyang, talismans: this.talismans, slots: this.slots, relics: this.talismans.map((t) => t.id), locked: this.locked, bossPlan: this.bossPlan, specials: this.specials, bonusDeck: this.bonusDeck, lead: this.lead || undefined, ownedN: this.ownedN, banished: this.banished, blessedMonths: this.blessedMonths?.length ? this.blessedMonths : undefined, ssangMonths: this.ssangMonths, target: this.target, aimPin: this.aimPin,
-      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, ...(this.samhapDone && Object.keys(this.samhapDone).length ? { samhapDone: this.samhapDone } : {}), rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
+      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, ...(this.samhapDone && Object.keys(this.samhapDone).length ? { samhapDone: this.samhapDone } : {}), ...(this.shopPity ? { shopPity: this.shopPity } : {}), rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
   }
   /** v3 저장본과 옛 v2 저장본(relics 배열만 있는 것)을 모두 읽는다. */
   static load(json) {
@@ -3562,7 +3606,7 @@ export class Game {
     // 옛 저장의 굿당 외상은 더 걷지 않는다. 보유 냥과 부적, 백귀의 미룬 차례(pan.owed)는 그대로 둔다.
     delete g.credit;
     if (g.hunt && g.mode === 'normal' && !g.stake) { g.hunt = { cash: Math.min(SAFE, int(g.hunt.cash)), mid: int(g.hunt.mid) || 350000, last: int(g.hunt.last) || 8000000 }; } else delete g.hunt;
-    g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null;
+    g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null; g.shopPity = Math.max(0, Math.min(3, int(g.shopPity)));
     if (!TARGET_MODES.some((m) => m.id === g.target)) g.target = 'top'; if (!TARGET_MODES.some((m) => m.id === g.aimPin)) delete g.aimPin; if (g.pan) delete g.pan.intents; // 없어진 도둑질과 역습
     g.bonusDeck = g.bonusDeck || []; g.lead = BONUS_BY_ID[g.lead]?.first ? g.lead : null; g.ownedN = Number.isInteger(g.ownedN) ? Math.max(0, Math.min(BONUS.length, g.ownedN)) : g.bonusDeck.length; g.locked = g.locked || []; g.bossPlan = g.bossPlan || DEFAULT_BOSS_PLAN.slice(); g.bought = int(g.bought); g.paidN = int(g.paidN);
     if (!GUARDIAN_BY_ID[g.guardian]) g.guardian = 'halmi'; g.heirloom = g.heirloom || null; g.books = { ...newBooks(), ...(g.books || {}) }; g.feats = g.feats || {}; g.samhapDone = g.samhapDone && typeof g.samhapDone === 'object' ? g.samhapDone : {};
