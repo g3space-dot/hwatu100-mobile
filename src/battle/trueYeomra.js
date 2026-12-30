@@ -720,11 +720,11 @@ export async function playTrueYeomraHit(e) {
 
   const dmgTxt = Math.round(e.dmg || 0).toLocaleString('ko-KR');
   const label = e.jokboBlast && e.crit
-    ? `🔥 연쇄 치명타!! -${dmgTxt} 타격`
+    ? `연쇄 치명타!! -${dmgTxt} 타격`
     : e.jokboBlast
-      ? `🔥 연쇄 일격!! -${dmgTxt} 타격`
+      ? `연쇄 일격!! -${dmgTxt} 타격`
       : e.crit
-        ? `⚡ 약점 치명타! -${dmgTxt} 타격`
+        ? `약점 치명타! -${dmgTxt} 타격`
         : `연쇄 -${dmgTxt}`;
   pop(label, 640, 276, big ? 'jokbo big' : 'jokbo');
   syncTrueYeomra();

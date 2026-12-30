@@ -12,7 +12,7 @@ import { showSouls, renderTalk } from '../ui/people.js';
 import { soul } from '../people.js';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
 import { DG_FAINT, oddsTxt, pctTxt } from './odds.js';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin } from '../core.js';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js';
 import { onPlay } from './events.js';
 import { finishScore } from './overlays.js';
 import { syncGo } from './gut.js';
@@ -55,6 +55,7 @@ mount('#scr-battle', `
   <div id="deck"><div class="deck-stack"></div><div class="deck-peek" id="deck-peek" hidden></div></div>
   <div id="floor"></div>
 </div>
+<div id="fever-rim" aria-hidden="true"></div>
 
 <div id="round-plate"></div>
 <button type="button" id="covered-bomb" class="frame" hidden>가린 패 폭탄 <kbd>K</kbd></button>
@@ -396,7 +397,7 @@ window.addEventListener('keydown', (ev) => { if (ev.code !== 'Tab' || ev.ctrlKey
 window.addEventListener('keyup', (ev) => { if (ev.code !== 'Tab' || !tabAt) return; const held = performance.now() - tabAt > 350; tabAt = 0; if (held && tipNow && tipNow.open) { tipNow.open = false; drawInfo(); } }, true);
 const tipOn = (node, fn) => { node.addEventListener('pointerenter', () => info(node, fn())); node.addEventListener('pointerleave', () => info(null)); };
 for (const id of ['grid-top', 'grid-left', 'grid-right']) {
-  $('#' + id).addEventListener('pointerover', (e) => { const c = e.target.closest('.gcell'); if (c) showGhostTip(+c.dataset.i); });
+  $('#' + id).addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const c = e.target.closest('.gcell'); if (c) showGhostTip(+c.dataset.i); });
   $('#' + id).addEventListener('pointerleave', hideGhostTip);
   $('#' + id).addEventListener('click', ev=>{
     const c=ev.target.closest('.gcell');
@@ -851,7 +852,7 @@ export function handLanding(e){
 let litU = null, seenU = null, press = null; const ptr = { on: false, x: 0, y: 0 };
 const cardEl = (u) => $(`#hand .card[data-uid="${u}"]`);
 // #stage는 Safe-Area 이동(offX/offY)과 scale이 적용되므로 실제 화면 사각형 기준으로 좌표를 환산한다.
-const stageXY = (ev) => { const r = stage.getBoundingClientRect(); return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale]; };
+const stageXY = (ev) => { const r = stageRect(); return [(ev.clientX - r.left) / scale, (ev.clientY - r.top) / scale]; };
 const samePt = (x, y, d = 0.5) => ptr.on && Math.abs(x - ptr.x) < d && Math.abs(y - ptr.y) < d;
 /** 들려 올라간 패가 차지하는 자리 (CSS 의 rotate(--r) translateY(-34px) scale(1.14), 축은 50% 120%). pad 만큼 넉넉히 본다 */
 function raised(u, x, y, pad = 0) {
@@ -903,18 +904,31 @@ window.addEventListener('pointerdown', (ev) => {
   }
   const still = samePt(x, y, 3); let u = !still || PK.ask ? null : litU ?? (focusU != null && raised(focusU, x, y) ? focusU : null); u ??= handAt(x, y);
   if (!PK.ask && seenU != null && seenU !== u && game && game.pan && game.pan.hand.some((c) => c.uid === seenU) && (lockedCard() ?? seenU) === seenU && drawnAt(seenU, x, y)) u = seenU;
-  const wasLit = litU;
+  const wasLit = litU ?? focusU;
   ptr.on = ev.pointerType === 'mouse'; ptr.x = x; ptr.y = y; if (u == null) return;
-  if (!PK.ask && u !== litU && u !== focusU) { setFocus(null); setLit(u); hoverCard(u, cardEl(u), true); }
+  if (!PK.ask && u !== litU && (u !== focusU || ev.pointerType === 'touch')) { setFocus(null); setLit(u); hoverCard(u, cardEl(u), true); }
   dragCard(cardEl(u), u, ev, wasLit);
 }, true);
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
 function dragCard(e, uid, ev, wasLit = null) {
-  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false, cachedPairs = null; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const pairHit = (x, y) => {
+    if (!PK.opts) return -1;
+    if (!cachedPairs) cachedPairs = PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; });
+    return cachedPairs.findIndex((r) => r && x > r.x - 8 && x < r.x + r.w + 8 && y > r.y - 8 && y < r.y + r.h + 8);
+  };
   const move = (m) => {
     if (m.pointerId !== id) return; const dx = (m.clientX - x0) / scale, dy = (m.clientY - y0) / scale; if (!can || (!moved && Math.hypot(dx, dy) < (isTouch ? 14 : 10))) return;
-    if (!moved) { moved = true; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true); e.classList.add('drag'); } e.style.translate = `${dx}px ${dy}px`;
-    const [x, y] = stageXY(m); over = x > 200 && x < 1085 && y > 190 && y < 565; $('#table').classList.toggle('dropon', over); const k = pairUnder(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
+    if (!moved) {
+      moved = true; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
+      e.style.removeProperty('--tx'); e.style.removeProperty('--ty');
+      e.classList.add('drag');
+      cachedPairs = PK.opts ? PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; }) : null;
+    }
+    e.style.translate = `${dx}px ${dy}px`;
+    const [x, y] = stageXY(m); const nextOver = (x > 200 && x < 1085 && y > 190 && y < 565) || dy < -42;
+    if (isTouch && nextOver && !over) haptic(6);
+    over = nextOver; $('#table').classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
   };
   const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end]]; for (const [t, f] of on) window.addEventListener(t, f, true);
   function end(m) {
@@ -923,17 +937,19 @@ function dragCard(e, uid, ev, wasLit = null) {
     if (!moved) {
       if (m.type === 'pointerup' && can) {
         if (isTouch && wasLit !== uid && !PK.ask) {
-          audio.hover?.();
+          audio.hover?.(); haptic(8);
           return; // 터치 첫 탭: 패를 들어 올려 힌트와 바닥 짝을 보여 주고 유지
         }
+        if (isTouch) haptic(14);
         tryPlay(uid);
       }
       if (!ptr.on) light(null);
       return;
     }
     e.classList.remove('drag'); const back = () => { e.style.translate = ''; }; if (m.type !== 'pointerup' || !over) { back(); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
-    const slow = () => (busy ? back() : setTimeout(back, 900 / spd())); if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairUnder(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
-    if (!busy && k >= 0) { slow(); takePair(k); } else if (!busy && askPair(uid)) back(); else { slow(); onPlay(uid); }
+    if (isTouch) haptic(14);
+    const slow = () => { if (!busy) back(); else setTimeout(back, 900 / spd()); }; if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
+    if (!busy && k >= 0) { takePair(k); slow(); } else if (!busy && askPair(uid)) back(); else { onPlay(uid); slow(); }
   }
 }
 /** 이 패를 내면 점수판이 어떻게 되는지. 셈은 엔진(playPreview)이 하고 화면은 읽기만 한다. 덱에서 뒤집힐 패만 모른다. about = 강탈이 터진다("약") */
@@ -1492,7 +1508,7 @@ function aimPair(k) {
 }
 /** 손을 바닥으로 옮기는 동안 밝힌 두 장을 잠깐 남겨 둔다 */
 function linger() { clearTimeout(PK.t); if (!PK.opts) { hoverCard(null); return; } PK.t = setTimeout(() => { if (!PK.ask) hoverCard(null); }, 1400); }
-function takePair(k) { const u = PK.uid, o = PK.opts && PK.opts[k]; if (!o) return; setFocus(null); hoverCard(null); onPlay(u, { take: o.uid }); }
+function takePair(k) { const u = PK.uid, o = PK.opts && PK.opts[k]; if (!o) return; haptic(10); setFocus(null); hoverCard(null); onPlay(u, { take: o.uid }); }
 function dropPair() { setFocus(null); hoverCard(null); audio.ui(); }
 function pairUnder(x, y) { return PK.opts ? PK.opts.findIndex((o) => { const r = lrect(pairEl(o)); return x > r.x - 8 && x < r.x + r.w + 8 && y > r.y - 8 && y < r.y + r.h + 8; }) : -1; }
 /** 짝이 둘이면 어느 쪽을 먹을지 묻는다. 물었으면 true. 설정 `meta.settings.askPair` 가 false 면 묻지 않는다 */
@@ -1531,11 +1547,12 @@ function inspectFloor(node) {
 function closeFloorRead() { if (tipNow?.node?.closest?.('#floor') || $('#info-tip .floor-read')) info(null); }
 window.addEventListener('blur', closeFloorRead);
 $('#floor').addEventListener('pointerover', (ev) => {
+  if (ev.pointerType === 'touch') return;
   const c = ev.target.closest('.card');
   if (!c || c.contains(ev.relatedTarget)) return;
   const k = PK.opts ? PK.opts.findIndex((o) => o.uid === +c.dataset.uid) : -1;
   if (k >= 0) { clearTimeout(PK.t); if (k !== PK.at) { aimPair(k); audio.hover(); } }
-  if (ev.pointerType !== 'touch' && !ev.buttons) inspectFloor(c);
+  if (!ev.buttons) inspectFloor(c);
 });
 $('#floor').addEventListener('pointerout', (ev) => {
   const c = ev.target.closest('.card'); if (!c || c.contains(ev.relatedTarget)) return;
@@ -1860,6 +1877,7 @@ function signalTarget(cards=[],floorOnly=false){
   }
 }
 $('#floor').addEventListener('pointerover',ev=>{
+  if (ev.pointerType === 'touch') return;
   const card=ev.target.closest('.card.wanted');if(!card)return;
   signalTarget([game?.pan?.floor.find(c=>c.uid===+card.dataset.uid)],true);
 });
@@ -2119,7 +2137,7 @@ export function markWants() {
   const w = game && game.rivalWants && game.pan && game.pan.phase !== 'ended' ? game.rivalWants() : {}; if (game && game.ghostLines && game.pan && game.pan.phase !== 'ended') for (const d of dg.l.filter((x) => x.level > 1).slice(0, 3).reverse()) { const g = game.ghosts[d.i], q = g.state === 'alive' && winCards(g); if (q && q.n === 1) for (const f of game.pan.floor) if (!f.hidden && q.l.includes(f.id)) w[f.uid] = [d.i, ...(w[f.uid] || []).filter((i) => i !== d.i)]; }
   for (const e of $$('#floor .card')) { const ids = (w[e.dataset.uid] || []).filter(i=>game.ghosts[i]?.state==='alive'&&!(game.ghosts[i].stun>0)).slice(0, 2), key = ids.join(), old = e.querySelector('.wantby'); if ((old ? old.dataset.k : '') === key) continue; old?.remove(); e.classList.toggle('wanted', !!key); if (!key) continue; const s = el('span', 'wantby', ids.map((i) => `<span class="want-slot"><img class="${isDark(game.ghosts[i]) ? 'shade' : ''}" src="${ghostImg(game.ghosts[i])}" alt=""><b>${i+1}</b></span>`).join('')); s.dataset.k = key; e.appendChild(s); }
 }
-$('#threat').addEventListener('pointerover', (ev) => { const n = ev.target.closest('.rv'); if (!n) return; showGhostTip(+n.dataset.i, n); for (const e of $$('#floor .card.wanted')) e.classList.toggle('eyed', e.querySelector('.wantby').dataset.k.split(',').includes(n.dataset.i)); });
+$('#threat').addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = ev.target.closest('.rv'); if (!n) return; showGhostTip(+n.dataset.i, n); for (const e of $$('#floor .card.wanted')) e.classList.toggle('eyed', e.querySelector('.wantby').dataset.k.split(',').includes(n.dataset.i)); });
 $('#threat').addEventListener('pointerleave', () => { hideGhostTip(); for (const e of $$('#floor .card.eyed')) e.classList.remove('eyed'); });
 /** 스톱에 가장 가까운 백귀 */
 function renderThreat() {

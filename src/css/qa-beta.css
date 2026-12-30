@@ -48,6 +48,14 @@
 #beta-fb-btn[popover] {
   overflow: visible;
 }
+html.is-mobile #beta-fb-btn {
+  top: auto;
+  bottom: max(6px, env(safe-area-inset-bottom, 0px));
+  right: max(6px, env(safe-area-inset-right, 0px));
+  padding: 5px 10px;
+  font-size: 11px;
+  opacity: 0.84;
+}
 
 #beta-fb-dlg {
   position: fixed;

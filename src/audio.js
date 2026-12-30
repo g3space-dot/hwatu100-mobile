@@ -107,15 +107,19 @@ export class AudioSys {
       this._ramp(this.master.gain, 0.92, 0.25);
     }
     const e = this.cur;
-    if (e && (!e.nodes || e.nodes.length === 0) && e.loopBuf) {
+    if (e && (e._needsRestart || !e.nodes || e.nodes.length === 0) && e.loopBuf) {
+      e._needsRestart = false;
       const key = e.key;
       this.curKey = null;
       this.bgm(key);
     }
   }
   wake() {
-    if (!this.asleep) return; this.asleep = false; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
-    if (this.unlocked) c.resume().then(() => this._restore()).catch(() => {});
+    this.asleep = false; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
+    if (this.unlocked) {
+      if (c.state !== 'running' && c.state !== 'closed') c.resume().then(() => this._restore()).catch(() => {});
+      else if (c.state === 'running') this._restore();
+    }
   }
   _fetch() { this.raw = this.raw || Object.fromEntries(Object.entries(SAMPLES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)])); }
   _ensure() {
@@ -146,7 +150,13 @@ export class AudioSys {
   _build(ctx) {
     this.ctx = ctx; const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     if ('onstatechange' in ctx) ctx.onstatechange = () => {
-      if (ctx.state === 'interrupted') { this._iosTagUnlocked = false; this._iosKicked = false; }
+      if (ctx.state === 'interrupted') {
+        this._iosTagUnlocked = false; this._iosKicked = false;
+        if (this.cur) this.cur._needsRestart = true;
+        if (typeof document !== 'undefined' && !document.hidden && !this.asleep && this.unlocked) {
+          setTimeout(() => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden && !this.asleep) this.ctx.resume().then(() => this._restore()).catch(() => {}); }, 160);
+        }
+      }
       else if (ctx.state === 'running' && !this.asleep && this.unlocked) this._restore();
     };
     this.master = gain(this.silent ? 0 : 0.92, ctx.destination);
@@ -220,7 +230,15 @@ export class AudioSys {
       }
     }
     if (this.pendingBgm) { const k = this.pendingBgm; this.pendingBgm = null; this.bgm(k); }
-    else if (!this.curKey && this._failedBgmKey) { const fk = this._failedBgmKey; this._failedBgmKey = null; if (this._bgmRetries) this._bgmRetries[fk] = 0; this.bgm(fk); }
+    else if (!this.curKey && this._failedBgmKey && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+      const now = performance.now();
+      if (!this._lastFailRetry || now - this._lastFailRetry > 15000) {
+        this._lastFailRetry = now;
+        const fk = this._failedBgmKey; this._failedBgmKey = null;
+        if (this._bgmRetries) this._bgmRetries[fk] = 0;
+        this.bgm(fk);
+      }
+    }
   }
   setVolumes(bgm, sfx) { this.bgmVol = bgm; this.sfxVol = sfx; if (this.ctx) { this.bgmGain.gain.value = bgm; this.sfxGain.gain.value = sfx; this.gutGain.gain.value = sfx; this.deep.gain.value = sfx; } }
   /** 실시간 BGM 주파수 분석 (테두리 불길·보스 비트 연출용). 저음·중음·고음·타격(kick) 0~1 반환 */
@@ -388,19 +406,28 @@ export class AudioSys {
       loopSrc.loopStart = hasLoopSpan ? e.T.a : 0;
       loopSrc.loopEnd = hasLoopSpan ? Math.min(dur, e.T.b) : dur;
       loopSrc.connect(e.out);
+      loopSrc.onended = () => { const i = e.nodes?.indexOf(loopSrc); if (i >= 0) e.nodes.splice(i, 1); };
       loopSrc.start(loopAt, e.T.start || 0);
       e.nodes.push(loopSrc);
+      e._needsRestart = false;
       e.used = true;
     });
     const fadeSec = (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.22 : (key === 'boss' || key === 'tension') ? 0.35 : key === 'title' ? 0.85 : 0.55;
     this._ramp(e.g.gain, e.level, fadeSec);
     e.beat = null; e.cut = null; e.bar = -1; this._air();
-    if (key === 'title') this._track('battle');
+    if (key === 'title') {
+      const mob = typeof document !== 'undefined' && (document.documentElement?.classList.contains('is-mobile') || document.documentElement?.classList.contains('is-ios'));
+      if (mob) this.prefetchBgm('battle'); else this._track('battle');
+    }
     if (key === 'battle') {
-      // 첫 판 진입 직후 battle BGM 디코딩과 경합하지 않도록 tension/shop 선페치를 1.8초 지연
+      // 첫 판 진입 직후 battle BGM 디코딩과 경합하지 않도록 tension/shop 선페치를 1.8초 지연 (모바일/iOS는 RAM 보호를 위해 압축 바이트만 선페치)
       clearTimeout(this._prefT);
       this._prefT = setTimeout(() => {
-        if (this.curKey === 'battle' && !this.asleep) { this._track('tension'); this.prefetchBgm('shop'); }
+        if (this.curKey === 'battle' && !this.asleep) {
+          const mob = typeof document !== 'undefined' && (document.documentElement?.classList.contains('is-mobile') || document.documentElement?.classList.contains('is-ios'));
+          if (mob) this.prefetchBgm('tension'); else this._track('tension');
+          this.prefetchBgm('shop');
+        }
       }, 1800);
     }
   }
@@ -422,10 +449,10 @@ export class AudioSys {
     }, Math.max(0, (left - this.seamLag) * 1000));
   }
   _ramp(p, v, s) { const t = this.ctx.currentTime; const now = p.value; p.cancelScheduledValues(t); p.setValueAtTime(now, t); p.linearRampToValueAtTime(v, t + s); }
-  duckBgm(depth = 0.65, hold = 0.45) {
-    // 액션 시 BGM이 뚝 끊겨 들리지 않도록 부드러운 덕킹 하한(0.62)과 완만한 어택(0.10s) 유지
+  duckBgm(depth = 0.65, hold = 0.45, hero = false) {
+    // 액션 시 BGM이 뚝 끊겨 들리지 않도록 부드러운 덕킹 하한(0.62)과 완만한 어택(0.10s) 유지 (보스·잭팟 등 클라이맥스 hero 호출 시 0.32까지 허용)
     if (!this.ctx || this.held) return;
-    const t = this.ctx.currentTime, floor = Math.max(0.62, Math.min(1, depth)), keep = Math.min(0.75, Math.max(0.08, hold));
+    const t = this.ctx.currentTime, floor = hero ? Math.max(0.32, Math.min(1, depth)) : Math.max(0.62, Math.min(1, depth)), keep = Math.min(0.75, Math.max(0.08, hold));
     for (const g of [this.duck.gain, this.layDuck.gain]) {
       const now = g.value;
       g.cancelScheduledValues(t); g.setValueAtTime(now, t);

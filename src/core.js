@@ -158,7 +158,7 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
     if (door && !door.hidden && door.classList.contains('load')) return false;
   }
   if ($('#lowspec-bar')) return true;
-  const bar = el('div', 'lowspec-bar',
+  const bar = el('div', 'lowspec-bar frame',
     `<span class="ls-msg">화면이 버벅이나요? <b>저사양 모드</b>를 켜면 훨씬 부드러워집니다.</span>` +
     `<span class="ls-btns">` +
       `<button type="button" id="btn-lowspec-on" class="btn btn-gold">저사양 모드 켜기</button>` +
@@ -204,10 +204,36 @@ export function applySettings() {
 }
 applySettings();
 
+let _stageRect = null;
+export function resetStageScroll() {
+  const wrap = $('#stage-wrap');
+  if (wrap && (wrap.scrollTop || wrap.scrollLeft)) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+  if (document.documentElement.scrollTop || document.documentElement.scrollLeft) {
+    document.documentElement.scrollTop = 0; document.documentElement.scrollLeft = 0;
+  }
+  if (document.body && (document.body.scrollTop || document.body.scrollLeft)) {
+    document.body.scrollTop = 0; document.body.scrollLeft = 0;
+  }
+  _stageRect = null;
+}
+$('#stage-wrap')?.addEventListener('scroll', () => {
+  const wrap = $('#stage-wrap');
+  if (wrap && (wrap.scrollTop || wrap.scrollLeft)) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+  _stageRect = null;
+}, { passive: true });
+/** 안전한 모바일 진동 햅틱 (iOS Safari 등 미지원 기기 무오류 가드) */
+export function haptic(pattern) {
+  try {
+    if (meta.settings?.rumble === false) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+  } catch {}
+}
+
 export function fit() {
   // 가상 키보드가 올라온 동안(input/textarea 포커스) 뷰포트 높이 급감으로 스테이지가 극소 축소되지 않게 잠근다
   const ae = document.activeElement;
   if (isMobile && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+  resetStageScroll();
   const vv = window.visualViewport;
   const vw = vv ? vv.width : window.innerWidth;
   const vh = vv ? vv.height : window.innerHeight;
@@ -224,9 +250,17 @@ export function fit() {
   stage.style.transform = `translate(calc(-50% + ${offX}px), calc(-50% + ${offY}px)) scale(${scale})`;
   document.documentElement.style.setProperty('--dlg-scale', String(scale));
   document.documentElement.classList.toggle('portrait-warn', isMobile && vh > vw);
+  _stageRect = null;
 }
 window.addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
+window.visualViewport?.addEventListener('scroll', () => { _stageRect = null; }, { passive: true });
+stage.addEventListener('animationend', () => {
+  if (stage.classList.contains('shake') || stage.classList.contains('shake-hard')) {
+    stage.classList.remove('shake', 'shake-hard');
+    _stageRect = null;
+  }
+});
 const onOrient = () => { fit(); setTimeout(fit, 80); setTimeout(fit, 280); };
 window.addEventListener('orientationchange', onOrient);
 try { screen.orientation?.addEventListener?.('change', onOrient); } catch {}
@@ -251,7 +285,15 @@ window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capt
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('touchend', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('click', () => audio.unlock(), { passive: true, capture: true });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && audio.unlocked) audio.wake(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    const op = $('#oracle-pop'); if (op && !op.hidden) { op.hidden = true; op.classList.remove('out'); }
+  } else if (audio.unlocked) {
+    audio.wake();
+  }
+});
+window.addEventListener('pageshow', () => { resetStageScroll(); if (audio.unlocked) audio.wake(); });
+window.addEventListener('focus', () => { if (!document.hidden && audio.unlocked) audio.wake(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
 // 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)
 if (isMobile && typeof history?.pushState === 'function') {
@@ -298,15 +340,21 @@ export const isFull = () => !!document.fullscreenElement;
 export const toggleFull = () => { const p = isFull() ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.(); p?.catch?.(() => {}); };
 window.addEventListener('keydown', (ev) => { if (ev.altKey && ev.code === 'Enter' && !ev.repeat) { ev.preventDefault(); ev.stopImmediatePropagation(); toggleFull(); } }, { capture: true });
 
+/** 흔들림 중에는 캐시를 오염시키지 않고 실시간 사각형을 읽는다 */
+export function stageRect() {
+  if (stage.classList.contains('shake') || stage.classList.contains('shake-hard')) return stage.getBoundingClientRect();
+  return _stageRect || (_stageRect = stage.getBoundingClientRect());
+}
 /** 스테이지 좌표계 기준 사각형 */
 export function lrect(node) {
-  const s = stage.getBoundingClientRect(), r = node.getBoundingClientRect();
+  const s = stageRect(), r = node.getBoundingClientRect();
   return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale, cx: (r.left - s.left + r.width / 2) / scale, cy: (r.top - s.top + r.height / 2) / scale };
 }
 let rumble = null; /** 게임패드 진동을 잇는다 (src/ui/pad.js) */
 export const setRumble = (f) => { rumble = f; };
 export function shake(hard = false) {
   rumble?.(hard); if (!meta.settings.shake) return;
+  _stageRect = null;
   stage.classList.remove('shake', 'shake-hard'); void getComputedStyle(stage).animationName; stage.classList.add(hard ? 'shake-hard' : 'shake');
 }
 export const flashAt = { r: 0, w: 0 };
@@ -316,7 +364,16 @@ export async function hitstop(ms) { if (window.__HOLD__) return; const s = vfx.s
 export function toast(msg, ms = 1600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, ms); }
 onNotice((msg) => toast(msg, 5000));
 export function floatNum(text, x, y, cls = '') { const f = el('div', 'float-num ' + cls, text); f.style.left = x + 'px'; f.style.top = y + 'px'; stage.appendChild(f); setTimeout(() => f.remove(), 950); }
-export function show(id) { const cur = $$('.screen').find((s) => !s.hidden); if (!QA && cur && cur.id !== id) { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); } $('#tut').hidden = true; for (const s of $$('.screen')) s.hidden = s.id !== id; vfx.clear(); $('#toast').hidden = true; for (const f of $$('.float-num, .flycard')) f.remove(); }
+export function show(id) {
+  resetStageScroll();
+  const cur = $$('.screen').find((s) => !s.hidden);
+  if (!QA && cur && cur.id !== id) { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
+  $('#tut').hidden = true;
+  const op = $('#oracle-pop'); if (op && !op.hidden) { op.hidden = true; op.classList.remove('out'); }
+  for (const s of $$('.screen')) s.hidden = s.id !== id;
+  vfx.clear(); $('#toast').hidden = true;
+  for (const f of $$('.float-num, .flycard')) f.remove();
+}
 export function rollNumber(node, from, to, ms = 600, suffix = '') {
   const t0 = performance.now(); const d = ms / spd();
   const step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / d)); const e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(Math.round(from + (to - from) * e)) + suffix; if (k < 1) requestAnimationFrame(step); };

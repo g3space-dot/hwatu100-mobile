@@ -5,7 +5,7 @@ import { firstBill } from '../firstReceipt.js';
 import { stealReview, piReceipt } from '../stealReview.js';
 import { recordTalk } from '../people.js';
 // 엔진 이벤트를 받아 차례로 연출하고, 패 내기와 라운드 진행을 맡는다
-import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA } from '../core.js';
+import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile } from '../core.js';
 import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js';
 import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js';
 import * as V from './view.js';
@@ -60,14 +60,19 @@ function cast(b,rule,targets) {
   if(!from)return;
   targets.filter(Boolean).slice(0,5).forEach((at,i)=>vfx.rite('curse',at,{from,rule,boss:b,show:i===0,compact:targets.length>1||at.y>575}));
 }
-/** 충격점 주변 바닥패를 방사형으로 미세하게 들썩이게 한다 (폭탄·쪽·따닥·보스 공격 손맛) */
+/** 충격점 주변 바닥패를 방사형으로 미세하게 들썩이게 한다 (폭탄·쪽·따닥·보스 공격 손맛 · 모바일은 최근접 4장 캡) */
 function floorRipple(origin, power = 1) {
   if (!meta.settings.shake || meta.settings.lowSpec || !origin || window.__HOLD__) return;
   const k = spd();
+  const hits = [];
   for (const elCard of $$('#floor .card')) {
     const r = lrect(elCard); if (!r.w) continue;
     const dx = r.cx - origin.x, dy = r.cy - origin.y, dist = Math.hypot(dx, dy);
     if (dist < 18 || dist > 380) continue;
+    hits.push({ elCard, dx, dy, dist });
+  }
+  if (isMobile && hits.length > 4) { hits.sort((a, b) => a.dist - b.dist); hits.length = 4; }
+  for (const { elCard, dx, dy, dist } of hits) {
     const f = Math.max(0.25, 1 - dist / 420) * power;
     const pushX = (dx / dist) * 7 * f, pushY = (dy / dist) * 5 * f - 4 * f, rot = (dx >= 0 ? 1 : -1) * 4 * f;
     const base = elCard.style.transform || '';
@@ -524,9 +529,9 @@ export const H = {
       }
       if(many)audio.gong(0);
     }
-    if (e.kind === 'bomb') { vfx.rite('bomb',S.at,{n:e.cards.length}); vfx.explosion(S.at.x, S.at.y, 380); vfx.ring?.(S.at.x, S.at.y, 340, 'red'); vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); audio.boom(); flash(true); floorRipple(S.at, 1.35); await hitstop(130 / spd()); shake(true); vfx.burst(S.at.x, S.at.y, 24, 'soul', 20); granny(e.cards.length === 2 ? 'bomb2' : 'bomb', 'laugh', 2600, { m: e.cards[0].month || undefined }, 2); await nap(S.hurry ? 40 : 150); }
-    else if (e.kind === 'sweep') { vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); floorRipple(S.at, 1.0); await hitstop(100 / spd()); shake(true); await nap(70); }
-    else if (e.kind !== 'none') { await hitstop(42 / spd()); }
+    if (e.kind === 'bomb') { haptic([28, 22, 40]); vfx.rite('bomb',S.at,{n:e.cards.length}); vfx.explosion(S.at.x, S.at.y, 380); vfx.ring?.(S.at.x, S.at.y, 340, 'red'); vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); audio.boom(); flash(true); floorRipple(S.at, 1.35); await hitstop(130 / spd()); shake(true); vfx.burst(S.at.x, S.at.y, 24, 'soul', 20); granny(e.cards.length === 2 ? 'bomb2' : 'bomb', 'laugh', 2600, { m: e.cards[0].month || undefined }, 2); await nap(S.hurry ? 40 : 150); }
+    else if (e.kind === 'sweep') { haptic([24, 18, 34]); vfx.ring?.(S.at.x, S.at.y, 230, 'gold'); floorRipple(S.at, 1.0); await hitstop(100 / spd()); shake(true); await nap(70); }
+    else if (e.kind !== 'none') { haptic([10, 16, 16]); await hitstop(42 / spd()); }
     await nap(S.hurry ? 20 : e.kind === 'none' ? 60 : 90);
   },
   /** 폭탄 뒤의 헛패: 바닥에 깔리지 않는다. 더미를 톡 치고 사라지고, 뒤이어 더미만 뒤집힌다 */

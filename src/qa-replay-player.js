@@ -27,7 +27,7 @@ function mountHud(replay, onCtrl) {
   $('#replay-hud')?.remove();
   const hud = el('div', 'replay-hud', `
     <div class="rp-left">
-      <span class="rp-badge">🎬 리플레이</span>
+      <span class="rp-badge">리플레이</span>
       <span class="rp-info" id="rp-info"></span>
       <span class="rp-clock" id="rp-clock">00:00.0</span>
       <span class="rp-step" id="rp-step">0 / ${(replay.actions || []).length}</span>
@@ -179,7 +179,7 @@ async function executeAction(a, speed) {
       if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.buy(a.idx, a.arg);
       if (!$('#scr-shop').hidden) renderShop();
-      toast(`🎬 ${a.label || '굿당 구매'}`, 1000);
+      toast(`리플레이 · ${a.label || '굿당 구매'}`, 1000);
       return;
     }
     case 'sell_tali': {
@@ -187,7 +187,7 @@ async function executeAction(a, speed) {
       game.sellTalisman(a.uid);
       if (!$('#scr-shop').hidden) renderShop();
       else if (!$('#scr-battle').hidden) renderBattle();
-      toast(`🎬 ${a.label || '부적 판매'}`, 900);
+      toast(`리플레이 · ${a.label || '부적 판매'}`, 900);
       return;
     }
     case 'move_tali': {
@@ -201,7 +201,7 @@ async function executeAction(a, speed) {
       if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.reroll();
       if (!$('#scr-shop').hidden) renderShop();
-      toast('🎬 굿당 다시 뽑기', 800);
+      toast('리플레이 · 굿당 다시 뽑기', 800);
       return;
     }
     case 'pick_jar': {
@@ -223,7 +223,7 @@ async function executeAction(a, speed) {
       game.fuse?.(a.id);
       closeGrow();
       if (!$('#scr-shop').hidden) renderShop();
-      toast(`🎬 ${a.label || '합굿 신물 생성'}`, 1000);
+      toast(`리플레이 · ${a.label || '합굿 신물 생성'}`, 1000);
       return;
     }
     case 'giveup': {
@@ -353,7 +353,7 @@ export async function startReplayData(replay) {
 
   if (!ctrl.abort) {
     updateHud({ idx: actions.length, total: actions.length, t: replay.durationMs || prevT, label: `리플레이 완료 (${actions.length}수)`, paused: true });
-    toast(`🎬 리플레이 재생 완료 (${actions.length}수 · ${fmtDur(replay.durationMs || prevT)})`, 3500);
+    toast(`리플레이 재생 완료 (${actions.length}수 · ${fmtDur(replay.durationMs || prevT)})`, 3500);
   }
   return true;
 }

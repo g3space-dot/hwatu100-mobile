@@ -174,7 +174,7 @@ async function take(k) {
   state = 'end'; termsDone('jar'); const my = run; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; jar.classList.remove('pick'); saveRun(); hook.took?.(c); audio.buy();
   $$('.jc', jar).forEach((n, i) => { if (i === k) { n.classList.add('mine'); return; } n.classList.remove('sel'); vfx.talismanFire?.(X[i], CY + 30, { rarity: 1, h: 190 }); play(n, [{ filter: 'none', opacity: 1 }, { filter: 'brightness(2.4) sepia(1)', opacity: 0.9, offset: 0.3 }, { filter: 'brightness(0)', opacity: 0, transform: 'translateY(40px) scale(.9)' }], 460); });
   if (c.kind === 'book') { audio.rankUp?.(); const s = el('div', 'jc-lv', `<b>${level}단</b><i>▶</i><strong>${level + 1}단</strong>`); $(`[data-j="${k}"]`, jar).appendChild(s); vfx.ring?.(X[k], CY, 260, 'gold'); await nap(900); } else await nap(480);
-  if (!live(my)) return; closeGrow(); hook.done?.(c, at);
+  if (!live(my)) return; closeGrow(); hook.done?.(c, at, r.samhap || null);
 }
 function askSell(k) {
   sellFor = k; sellUid = null; const box = $('#jar-sell'); box.innerHTML = ''; jar.classList.add('selling'); box.appendChild(el('p', '', `부적 칸이 꽉 찼다. <b>${hook.info(offer.choices[k]).name}</b> 자리를 내려면 하나를 팔아라.`)); const row = el('div', 'js-row'); box.appendChild(row);

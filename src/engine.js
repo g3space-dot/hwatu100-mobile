@@ -943,6 +943,7 @@ export class Game {
     for (let k = this.cnt('foundling') * TV.foundling.n; k > 0 && this.talismans.length < this.slots; k--) { // 업둥이
       const pool = TALISMANS.filter((x) => x.rarity === 1 && !this.owns(x.id) && !this.locked.includes(x.id)); if (!pool.length) break;
       const x = this.rng.pick(pool), t = this.addTalisman(x.id, null, 0); t.gift = this.bok!=null ? Math.round(this.charmPrice(x.price)/4) : Math.round(this.priceOf(x.price) / 40) * 10;
+      this._checkSamhap(t);
       this._fire(ev, 'foundling', 'card'); ev.push({ t: 'talismanGain', talisman: { uid: t.uid, id: t.id, ed: t.ed }, by: 'foundling' });
     }
     if (this.cnt('yut')) { const q = this.rng.int(16), k = q < 4 ? 1 : q < 10 ? 2 : q < 14 ? 3 : q === 14 ? 4 : 5; pan.yut = k; this._fire(ev, 'yut', 'deal', `${YUT[k]} ${['', `+${TV.yut.pts}점`, `×${TV.yut.gae}`, `×${TV.yut.geol}`, `×${TV.yut.x4}`, `×${TV.yut.x5}`][k]}`); }
@@ -1960,11 +1961,11 @@ export class Game {
     this._gone(ev, this.talismans.find((t) => t.id === 'ghostgate' && !t.asleep), 'used');
     const loot = this._loot([g]), sk = skullCount(this.stats.bankrupt); this._bankrupt(g); this._gain(ev, loot, '귀문 반전부', 'ghostgate'); this._fall(ev, [g], 'pasan', '귀문 반전부'); this._skull(ev, sk); return true;
   }
-  /** 고 전에는 뇌물, 고 뒤에는 매판 최판관 방어를 소모성 귀문 반전부보다 먼저 적용한다. */
+  /** 고 전에는 삼신 호신패·뇌물, 고 뒤에는 매판 최판관 방어를 삼신 호신패·귀문 반전부보다 먼저 적용한다. */
   guardBy(go = this.pan.go) {
+    if (go > 0 && this._gd.guardGo) return 'pangwan';
     if (this.pan.oracleShield) return 'oracle';
     if (!(go > 0)) return this.pan.bribed < TV.bribe.n * this.cnt('bribe') ? 'bribe' : null;
-    if (this._gd.guardGo) return 'pangwan';
     return this.cnt('ghostgate') ? 'ghostgate' : null;
   }
   /** 스스로 파산시킨 백귀가 8·24·48명이 되면 해골이 눈을 뜬다 */
@@ -2155,15 +2156,21 @@ export class Game {
     pan.phase = 'play'; const sc = this.score(); this._best(sc);
     ev.push({ t: 'go', go: pan.go, free, score: sc, threat: this.threat(),
       ...(offer?.estimate ? {estimate:{...offer.estimate,go:pan.go,stop:offer.sum}} : {}) });
-    // 3고 · 5고 「신내림 피버 타임」: 고를 밀어붙일 때 자동 축복 1종 발동
-    if (!this._quick && !this._imagined && !this.yeomraP2 && !this.trueYeomraP2 && (pan.go === 3 || pan.go === 5)) {
+    // 3고 · 5고 「신내림 피버 타임」: 고를 밀어붙일 때 자동 축복 1종 발동 (튜토리얼·염라 1:1 제외)
+    if (!this._quick && !this._imagined && !this.tutorial && !this.isYeomra1 && !this.isTrueYeomra && !this.yeomraP2 && !this.trueYeomraP2 && (pan.go === 3 || pan.go === 5)) {
       const fPick = hashSeed(`피버/${this.seed}/${this.round}/${this.stats.pans}/${pan.go}`) % 3;
       if (fPick === 0) {
         pan.feverPayX = (pan.feverPayX || 1) * 2;
         ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: '이번 판 수금 ×2배 추가!' });
       } else if (fPick === 1) {
+        const piBefore = pan.stolenPi || 0;
         this._steal(ev, 'fever');
-        ev.push({ t: 'fever', go: pan.go, kind: 'steal', label: '신내림 강탈!', desc: '살아 있는 백귀 전원의 피 강탈!' });
+        if ((pan.stolenPi || 0) > piBefore) {
+          ev.push({ t: 'fever', go: pan.go, kind: 'steal', label: '신내림 강탈!', desc: '살아 있는 백귀 전원의 피 강탈!' });
+        } else {
+          pan.feverPayX = (pan.feverPayX || 1) * 2;
+          ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: '이번 판 수금 ×2배 추가!' });
+        }
       } else {
         pan.oracleShield = true;
         ev.push({ t: 'fever', go: pan.go, kind: 'shield', label: '신내림 호신!', desc: '이번 판 백귀 스톱 1회 방어!' });
@@ -2220,7 +2227,7 @@ export class Game {
       at[1] = Math.max(at[0], at[1]); now += at[0]; next += at[1]; if (deep) { more += 1 - w - at[1]; live += 1 - at[1]; turns = Math.max(turns, k); }
     }
     const ask = Math.max(0.5 / N, 1 - (again + (waitDeep > 0 ? wait * later / waitDeep : 0)) / N); now /= N; next /= N; let all = next + (live > 0 ? (1 - next) * more / live : 0); for (const e of Object.values(each)) { e[0] /= N; e[1] /= N; }
-    { const keep = [pan.go, pan.enrage, pan.lastGoScore], c = calling ? this._goCost(pan.go + 1) : { enrage: 0, anger: 0 }, ward = this.guardBy(calling ? pan.go + 1 : pan.go), held = ward === 'pangwan' ? Infinity : ward ? 1 : 0; if (calling) { pan.go++; pan.enrage += c.enrage; } // 돌려 본 가운데 한 번도 안 났어도 날 길이 있으면 위험 목록에서 빼지 않는다
+    { const keep = [pan.go, pan.enrage, pan.lastGoScore], c = calling ? this._goCost(pan.go + 1) : { enrage: 0, anger: 0 }, ward = this.guardBy(calling ? pan.go + 1 : pan.go), held = ward === 'pangwan' ? Infinity : (pan.oracleShield ? 1 : 0) + (calling ? this.cnt('ghostgate') : (ward && ward !== 'oracle' ? 1 : 0)); if (calling) { pan.go++; pan.enrage += c.enrage; } // 돌려 본 가운데 한 번도 안 났어도 날 길이 있으면 위험 목록에서 빼지 않는다
       const quiet = [1, 2].map((n) => { let t = n; for (let k = 0; k < n; k++) if (this._hushBy(pan.turn + (pan.owed ? 0 : 1) + k, !k && pan.owed && pan.hush)) t--; return t; });
       const near = this.alive.filter((g) => pan.rivals.includes(g.i) || each[g.i] || g.warn > 0 || g.score >= this.ghostNeed(g) - 2), least = 0.5 / N / Math.max(1, near.length); // 바닥값은 앞선 셋과 가까이 온 놈에게만, 다 합쳐도 한 번 몫을 넘지 않게 나눈다. 아흔 놈에게 하나씩 붙이면 합이 40%까지 부푼다
       for (const g of near) for (const k of [0, 1]) { const t = quiet[k] - held - (calling ? 0 : g.stun || 0); if (t > 0 && (k ? g.warn > 0 || g.score >= this.ghostNeed(g) - 1 : true) && this._reach(g, t)) { const e = each[g.i] ||= [0, 0]; e[k] = Math.max(e[k], least); e[1] = Math.max(e[0], e[1]); } }
@@ -2229,7 +2236,7 @@ export class Game {
       [pan.go, pan.enrage, pan.lastGoScore] = keep; }
     if (!calling) return { each, rows, rare };
     // 돌려 본 가운데 한 번도 안 졌어도 질 길이 남아 있으면 0이라 하지 않는다
-    const tiny = 0.5 / N, held = this._gd.guardGo ? Infinity : this.guardBy(pan.go + 1) ? this.cnt('ghostgate') : 0; if (!now && held < 1 && this._mayLose(1)) now = tiny; if (!next && held < 2 && this._mayLose(2)) next = tiny; next = Math.max(now, next); if (!all && turns > held && this._mayLose(turns)) all = tiny; all = Math.min(1, Math.max(next, all));
+    const tiny = 0.5 / N, held = this._gd.guardGo ? Infinity : (pan.oracleShield ? 1 : 0) + this.cnt('ghostgate'); if (!now && held < 1 && this._mayLose(1)) now = tiny; if (!next && held < 2 && this._mayLose(2)) next = tiny; next = Math.max(now, next); if (!all && turns > held && this._mayLose(turns)) all = tiny; all = Math.min(1, Math.max(next, all));
     dues.sort((a, b) => a[0] - b[0]); let half = dues.reduce((a, x) => a + x[1], 0) / 2, payMid = 0; for (const [v, x] of dues) { payMid = v; if ((half -= x) <= 0) break; }
     // 아흔아홉이 다시 모인 결승의 강제 고는 다음 물음까지의 실전 분기를 따로 센다.
     const forced = this.hunt && this.isFinal && pan.go<this.needGo() && pan.phase==='gostop';
@@ -2543,6 +2550,7 @@ export class Game {
     let gift = null; // 결승 전에 다 쓸어버린 상: 전설 부적 셋 가운데 하나
     // B안 승인: 저승길 5단계(무간왕) 격파(또는 10판 누적 목표 조기 달성) 직후 최종 진 결승(진 염라대왕)으로 자동 연결!
     if (this.stake === 5 && this.mode === 'normal' && !this.trueYeomraMode && ((this.isFinal && this.aliveCount === 0) || (this.trial && this.finalGoal?.won))) {
+      if (this.trial && this.finalGoal?.pansLeft > 0) this.stats.earlyClear = this.finalGoal.pansLeft;
       this._enterTrueYeomraPhase1(ev);
       return;
     }
@@ -3187,7 +3195,7 @@ export class Game {
     const merit = quit ? 0 : Math.round((this.round * 8 + this.loop * 80 + this.stats.bankrupt * 0.5 + (this.over && this.over.win ? 100 : 0)) * (1 + 0.4 * (this.stake || 0)) * earlyMult) + (this.stats.over || 0);
     const rank = this.over && this.over.win ? 1 : this.aliveCount + 1;
     const feat = (t) => { const x = this.feats[t.uid]; return { gain: x ? x.gain : 0, fires: x ? x.fires : 0 }; };
-    const top = Object.values(this.feats).sort((a, b) => b.gain - a.gain)[0];
+    const top = Object.values(this.feats).filter((x) => x && typeof x === 'object' && Number.isFinite(x.gain)).sort((a, b) => b.gain - a.gain)[0];
     return { win: !!(this.over && this.over.win), rank, out, merit, over: quit ? 0 : this.stats.over || 0, vault: Math.max(Math.floor((this.stats.vault || 0) * CFG.vaultRate / 10) * 10, this._vaultFloor()), nyang: this.nyang, round: this.round, loop: this.loop, stats: this.stats,
       talismans: this.talismans.map((t) => ({ id: t.id, ed: t.ed, n: t.n, ...feat(t) })), mvp: top && top.gain > 0 ? { ...top } : null, cause: (this.over && this.over.cause) || null, guardian: this.guardian, reason: this.over ? this.over.reason : '' };
   }
@@ -3402,25 +3410,25 @@ export class Game {
       const added=this.addTalisman(it.id,it.ed||null,it.price);
       // 진열만 보았거나 같은 이름의 다른 부적을 보유한 경우와 구분한다.
       if(added&&this.pan?.result?.winTalisman===it.id)this.pan.purchasedWin={uid:added.uid,id:added.id};
-      // 삼합 황금 승급: 같은 갈래 부적 3장을 모으면 무료 황금 변형 1회 각성 (갈래당 1회)
-      const grp = added ? TALISMAN_BY_ID[added.id]?.group : null;
-      if (grp && !this.feats?.['samhap_' + grp]) {
-        const kinList = this.talismans.filter((x) => TALISMAN_BY_ID[x.id]?.group === grp);
-        if (kinList.length >= 3) {
-          const target = kinList.filter((x) => !x.ed).sort((a, b) => (TALISMAN_BY_ID[b.id]?.price || 0) - (TALISMAN_BY_ID[a.id]?.price || 0))[0];
-          if (target) {
-            target.ed = 'gold';
-            this.feats = this.feats || {};
-            this.feats['samhap_' + grp] = true;
-            this._sync();
-            samhap = { group: grp, uid: target.uid, id: target.id, name: TALISMAN_BY_ID[target.id]?.name || target.id };
-          }
-        }
-      }
+      samhap = this._checkSamhap(added);
     }
     if (it.heirloom && this.usesBok(it)) this.heirloom = null; // 되팔고 다시 뽑아도 할인은 그 한 장으로 끝난다.
     if (it.kind === 'jar') return { ok: true, jar: openJar(this, it.id, it.price) };
     return { ok: true, ...(samhap ? { samhap } : {}) };
+  }
+  /** 삼합 주사 각성: 같은 갈래 부적 3장을 모으면 무료 주사(×1.5배) 변형 1회 승급 (갈래당 1회 · 상점 구매 및 신줏단지 공용) */
+  _checkSamhap(added) {
+    const grp = added ? TALISMAN_BY_ID[added.id]?.group : null;
+    this.samhapDone = this.samhapDone || {};
+    if (!grp || this.samhapDone[grp]) return null;
+    const kinList = this.talismans.filter((x) => TALISMAN_BY_ID[x.id]?.group === grp);
+    if (kinList.length < 3) return null;
+    const target = kinList.filter((x) => !x.ed).sort((a, b) => (TALISMAN_BY_ID[b.id]?.price || 0) - (TALISMAN_BY_ID[a.id]?.price || 0))[0];
+    if (!target) return null;
+    target.ed = 'jusa';
+    this.samhapDone[grp] = true;
+    this._sync();
+    return { group: grp, uid: target.uid, id: target.id, ed: 'jusa', name: TALISMAN_BY_ID[target.id]?.name || target.id };
   }
   reroll() {
     if (this.over || !this.shop || !this.pan || this.pan.phase !== 'ended') return { ok: false, reason: '판이 끝난 뒤에만 바꿀 수 있다' };
@@ -3444,7 +3452,7 @@ export class Game {
       ...(this.trueYeomraP2 ? { trueYeomraP2: this.trueYeomraP2 } : {}),
       ...(this._hiddenBossFlag ? { _hiddenBossFlag: true } : {}),
       nyang: this.nyang, talismans: this.talismans, slots: this.slots, relics: this.talismans.map((t) => t.id), locked: this.locked, bossPlan: this.bossPlan, specials: this.specials, bonusDeck: this.bonusDeck, lead: this.lead || undefined, ownedN: this.ownedN, banished: this.banished, blessedMonths: this.blessedMonths?.length ? this.blessedMonths : undefined, ssangMonths: this.ssangMonths, target: this.target, aimPin: this.aimPin,
-      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
+      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, ...(this.samhapDone && Object.keys(this.samhapDone).length ? { samhapDone: this.samhapDone } : {}), rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
   }
   /** v3 저장본과 옛 v2 저장본(relics 배열만 있는 것)을 모두 읽는다. */
   static load(json) {
@@ -3480,7 +3488,8 @@ export class Game {
     g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null;
     if (!TARGET_MODES.some((m) => m.id === g.target)) g.target = 'top'; if (!TARGET_MODES.some((m) => m.id === g.aimPin)) delete g.aimPin; if (g.pan) delete g.pan.intents; // 없어진 도둑질과 역습
     g.bonusDeck = g.bonusDeck || []; g.lead = BONUS_BY_ID[g.lead]?.first ? g.lead : null; g.ownedN = Number.isInteger(g.ownedN) ? Math.max(0, Math.min(BONUS.length, g.ownedN)) : g.bonusDeck.length; g.locked = g.locked || []; g.bossPlan = g.bossPlan || DEFAULT_BOSS_PLAN.slice(); g.bought = int(g.bought); g.paidN = int(g.paidN);
-    if (!GUARDIAN_BY_ID[g.guardian]) g.guardian = 'halmi'; g.heirloom = g.heirloom || null; g.books = { ...newBooks(), ...(g.books || {}) }; g.feats = g.feats || {};
+    if (!GUARDIAN_BY_ID[g.guardian]) g.guardian = 'halmi'; g.heirloom = g.heirloom || null; g.books = { ...newBooks(), ...(g.books || {}) }; g.feats = g.feats || {}; g.samhapDone = g.samhapDone && typeof g.samhapDone === 'object' ? g.samhapDone : {};
+    for (const fk of Object.keys(g.feats)) { if (fk.startsWith('samhap_') && typeof g.feats[fk] === 'boolean') { g.samhapDone[fk.slice(7)] = true; delete g.feats[fk]; } }
     g.stats = g.stats || {}; if (!g.stats.kinds) g.stats.kinds = {}; if (!g.stats.faces) g.stats.faces = facesFromKinds(g.stats.kinds); if (g.ghosts.some((x) => !x.bossId && !GHOSTS[x.face - 1])) g._seatFaces(g.ghosts); /* 옛 저장: 얼굴만 새로 앉힌다 */ if (g.stats.vault === undefined) g.stats.vault = 0; if (g.stats.bestBust === undefined) g.stats.bestBust = 0; if (!Array.isArray(g.stats.losses)) g.stats.losses = []; if (!Number.isFinite(g.stats.spent)) g.stats.spent = 0; g.stats.sweeps = int(g.stats.sweeps); g.stats.early = int(g.stats.early);
     g.talismans = []; g._grown = Array.isArray(grown) && grown.length ? new Set(grown) : null;
     const list = old ? (relics || []).map((id) => ({ id })) : talismans || [];

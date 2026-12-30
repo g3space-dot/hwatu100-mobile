@@ -10,7 +10,8 @@ import { params } from '../core.js';
 import { rivalOdds, displayRiskP } from './odds.js';
 import { openCredits } from '../ui/credits.js';
 import { openJournal } from '../ui/journal.js';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun } from '../core.js';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js';
+export { haptic };
 import { granny, josa, hushGranny, pastLine } from '../granny.js';
 import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js';
 import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js';
@@ -162,38 +163,33 @@ export async function sweepGift(gift = null) {
   await P.wait(2100); P.end();
 }
 
-/** 안전한 모바일 진동 햅틱 (iOS Safari 등 미지원 기기 무오류 가드) */
-export function haptic(pattern) {
-  try {
-    if (meta.settings?.rumble === false) return;
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
-  } catch {}
-}
-
-/** 판 시작 「삼신 점괘 3패」 — 1.05초 비차단(탭하면 즉시 닫힘), 기존 5광 화투 + reel/reelStop SFX 재사용 */
+let oracleGen = 0;
+/** 판 시작 「삼신 점괘 3패」 — 1.05초 비차단(탭하면 즉시 닫힘), 실제 oracle.cards 화투패 공개 + 중단 안전 가드 */
 export async function showOracle(oracle) {
   if (!oracle || oracle.id === 'calm' || QA || window.__REPLAYING__ || document.hidden) return;
   const box = $('#oracle-pop');
   if (!box) return;
+  const gen = ++oracleGen;
   const cards = $$('.op-cards i', box);
   const gwangPool = ['c01_1', 'c03_1', 'c08_1', 'c11_1', 'c12_1'];
-  const pickIdx = oracle.id === 'divine' ? [0, 2, 3] : oracle.id === 'gold' ? [0, 0, 0] : oracle.id === 'fever' ? [2, 2, 2] : oracle.id === 'piggy' ? [3, 3, 3] : oracle.id === 'shield' ? [4, 4, 4] : [1, 1, 1];
+  const showIds = Array.isArray(oracle.cards) && oracle.cards.length >= 3 ? oracle.cards : [gwangPool[0], gwangPool[2], gwangPool[3]];
   $('.op-name', box).textContent = oracle.name;
   $('.op-desc', box).textContent = oracle.desc;
   box.dataset.tier = oracle.id === 'divine' ? 'divine' : oracle.id === 'gold' || oracle.id === 'fever' ? 'gold' : 'normal';
   cards.forEach((c) => { c.className = 'back'; c.style.backgroundImage = `url('${art('assets/cards/back.png')}')`; });
   box.hidden = false;
   box.classList.remove('out');
-  let skipped = false, wake = null;
-  const onSkip = () => { skipped = true; wake?.(); };
+  let skipped = false, wake = null, timer = 0;
+  const alive = () => gen === oracleGen && box.isConnected && !box.hidden && !document.hidden;
+  const onSkip = () => { skipped = true; clearTimeout(timer); wake?.(); };
   box.addEventListener('pointerdown', onSkip, { once: true });
-  const pause = (ms) => skipped ? Promise.resolve() : new Promise((r) => { wake = r; setTimeout(() => { wake = null; r(); }, ms / spd()); });
+  const pause = (ms) => (skipped || !alive()) ? Promise.resolve() : new Promise((r) => { wake = r; timer = setTimeout(() => { wake = null; r(); }, ms / spd()); });
   try {
     audio.reel?.(640);
     for (let k = 0; k < 3; k++) {
       await pause(k === 0 ? 140 : 180);
-      if (!box.isConnected) return;
-      const cid = gwangPool[pickIdx[k] % 5];
+      if (!alive()) return;
+      const cid = showIds[k] || gwangPool[k % 5];
       cards[k].className = 'flipped';
       cards[k].style.backgroundImage = `url('${art(cardDef(cid).img)}')`;
       audio.reelStop?.(true);
@@ -202,9 +198,12 @@ export async function showOracle(oracle) {
     }
     await pause(520);
   } finally {
+    clearTimeout(timer);
     box.removeEventListener('pointerdown', onSkip);
-    box.classList.add('out');
-    setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 180);
+    if (gen === oracleGen) {
+      box.classList.add('out');
+      setTimeout(() => { if (gen === oracleGen) { box.hidden = true; box.classList.remove('out'); } }, 180);
+    }
   }
 }
 
@@ -388,7 +387,7 @@ function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
   }
   let go;
   if (guard==='pangwan') go=column('if-go','고 뒤 족보 '+fmt(more||1)+'점 더 필요',null,'점수 미달 시 수금 없음');
-  else if (guard) go=column('if-go',TALISMAN_BY_ID[guard].name,null,'백귀 스톱 1회 방어');
+  else if (guard) go=column('if-go',guard==='oracle'?'삼신 호신패':(TALISMAN_BY_ID[guard]?.name||'호신 부적'),null,'백귀 스톱 1회 방어');
   else if (lost?.state==='practice') go=column('if-go','연습판에서 지면',lost,'처음 밑천으로 다시 치기');
   else if (calm || pay==null) go=column('if-go','고 뒤 '+fmt(more||1)+'점 못 올리면',lost);
   else {
@@ -572,7 +571,7 @@ function fillGoStop(e) {
     : `<small>다음 차례에</small> 백귀가 먼저 날 확률 <b${hue(now)}>${nowPct(now)}</b>`;
   const st = gp.stray, stray = !st || st.p < 0.005 || (calm && !(gp.ask > 0)) ? '' : `<span class="fit stray" data-s="16">${st.red ? `그 가운데 테두리 없는 백귀 모두 합쳐 <b>약 ${pctOf(st.p)}</b>` : '붉은 테두리가 없어도 누구든 먼저 날 수 있다'}</span>`;
   // 지면 벌어질 일 가운데 가장 나쁜 것 하나
-  const judged = guard === 'pangwan', guardName = judged ? '최판관' : guard ? TALISMAN_BY_ID[guard].name : '', gobRisk = gp.more > 0 && (hand <= 2 || gp.gobP >= 0.2 || gp.more > hand); /* 코앞에 닥쳤을 때만. 그 밖에는 자세히에 있다 */
+  const judged = guard === 'pangwan', guardName = judged ? '최판관' : guard === 'oracle' ? '삼신 호신패' : guard ? (TALISMAN_BY_ID[guard]?.name || '호신 부적') : '', gobRisk = gp.more > 0 && (hand <= 2 || gp.gobP >= 0.2 || gp.more > hand); /* 코앞에 닥쳤을 때만. 그 밖에는 자세히에 있다 */
   // 고박은 백귀가 먼저 나는 것과 다른 길로 지는 것이다. 가까우면 파산 줄보다 먼저 따로 적는다
   const gobLine = gobRisk ? `<span class="fit bad" data-s="17">손패 <b>${hand}장</b> 안에 <b>${fmt(gp.more)}점</b> 더 못 올리면 ${gp.gobak && !gp.fatal && !game.practice?.back ? '고박, 여기서 끝난다' : '고박'}</span>` : '';
   const example = gp.seat ? gp.seat+'번 '+String(gp.name||'백귀').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+' 스톱 시' : '백귀가 스톱하면';
@@ -649,10 +648,10 @@ function fillGoStop(e) {
     else numbers.push((budget.lottery?'귀신 복권 제외 · ':'')+'바로 나오면 자릿세 '+num(rent0)+'냥 · <b>'+num(Math.abs(rest0))+'냥</b> '+(short?'부족':'남음'));
   }
   if (game.isFinal && e.canStop && game.aliveCount > pv.bankrupt) numbers.push(`<b>${fmt(finishScore())}점</b>이면 남은 백귀 모두 파산`);
-  const riskVal = guard ? 0 : (gp.ask ?? gp.risk ?? 0);
+  const riskVal = guard === 'pangwan' ? 0 : (gp.ask ?? gp.risk ?? 0);
   const pillCls = gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : riskVal >= 0.08 ? 'tense' : 'safe';
-  const pillText = pillCls === 'danger' ? '🔴 올인 위험' : pillCls === 'tense' ? '🟡 쫄깃' : '🟢 안전';
-  const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}">${pillText}</span>`;
+  const pillText = pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? '쫄깃' : '안전';
+  const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}"><i class="rp-dot" aria-hidden="true"></i>${pillText}</span>`;
   risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
   // 같은 판에서 두 선택을 비교할 때만 각 버튼 바로 아래에 입장 잔액을 둔다.
   const wallet=$('.gs-wallet',risk);
@@ -684,8 +683,9 @@ function fillGoStop(e) {
     if (x || !sweep || pv.supplement > 0) rentEl.innerHTML += '<span class="fit">' + note + '</span>';
   } else if (game.trial && pv.finalGoal && e.canStop && !broke) {
     const x = pv.finalGoal, pctGoal = Math.min(100, Math.floor((x.cash / Math.max(1, x.target)) * 100));
+    const panNote = x.pansLeft > 0 ? `새벽까지 <b>${x.pansLeft}판</b>` : '<b>마지막 판</b>';
     rentEl.hidden = false;
-    rentEl.innerHTML = `<span class="fit">새벽까지 <b>${x.pansLeft}판</b> · 지금 스톱 시 누적 <b>${trialPair(x)}</b> (${pctGoal}%${x.won ? ' · 즉시 제패!' : ''})</span>`;
+    rentEl.innerHTML = `<span class="fit">${panNote} · 지금 스톱 시 누적 <b>${trialPair(x)}</b> (${pctGoal}%${x.won ? ' · 즉시 제패!' : ''})</span>`;
   } else if (e.canStop && pv.supplement > 0 && !broke) {
     const label=rentEl.hidden?'':($('.fit',rentEl)?.innerHTML??rentEl.innerHTML);
     rentEl.hidden=false;
@@ -964,12 +964,12 @@ async function collect(e, tier) {
   const jpPrefix = ['', '대박! ', '초대박!! ', '백귀 싹쓸이!!! ', '저승이 무너진다!!!! '][jpTier];
   if (jpTier === 1) haptic(25);
   else if (jpTier === 2) { haptic([30, 40, 50]); audio.gong?.(1); vfx.ring?.(640, 320, 460, 'gold'); }
-  else if (jpTier === 3) { haptic([40, 30, 60, 30, 80]); audio.fireworkPop?.(); audio.gong?.(2); shake(true); vfx.ring?.(640, 320, 640, 'gold'); vfx.burst(640, 310, 26, 'coin', 24); }
-  else if (jpTier === 4) { haptic([50, 30, 70, 30, 100, 40, 120]); audio.jackpot?.(); audio.gong?.(2); flash(true); shake(true); vfx.ring?.(640, 320, 760, 'gold'); vfx.ring?.(640, 320, 540, 'red'); vfx.burst(640, 310, 36, 'coin', 26); }
+  else if (jpTier === 3) { haptic([40, 30, 60, 30, 80]); audio.duckBgm?.(0.42, 0.5, true); audio.fireworkPop?.(); audio.gong?.(2); shake(true); vfx.ring?.(640, 320, 640, 'gold'); vfx.burst(640, 310, 26, 'coin', 24); }
+  else if (jpTier === 4) { haptic([50, 30, 70, 30, 100, 40, 120]); audio.duckBgm?.(0.34, 0.65, true); audio.jackpot?.(); audio.gong?.(2); flash(true); shake(true); vfx.ring?.(640, 320, 760, 'gold'); vfx.ring?.(640, 320, 540, 'red'); vfx.burst(640, 310, 36, 'coin', 26); }
   if (n > 0) {
     const bp = banner(`${jpPrefix}${allPi ? '피박 ' : ''}${fmt(n)}명 파산 확정!`, `수금 +${trialNumber(e.sum)}냥${e.pibakN > 0 && !allPi ? ` · 피박 ${e.pibakN}명은 두 배` : ''}${extra ? ' · ' + extra : ''}`, { ms: jpTier >= 3 ? 1480 : n >= 10 ? 1350 : 1200, cls: jpTier >= 3 ? 'scroll gold' : 'scroll' });
 
-    if (n >= 10) setTimeout(() => { if (!game || $('#scr-battle').hidden) return; audio.gong(2); shake(true); vfx.ring?.(640, 320, 620, 'gold'); vfx.burst(640, 310, 20, 'coin', 22); }, Math.min(900, (180 + n * beat) / spd()));
+    if (n >= 10 && jpTier < 3) setTimeout(() => { if (!game || $('#scr-battle').hidden) return; audio.gong(2); shake(true); vfx.ring?.(640, 320, 620, 'gold'); vfx.burst(640, 310, 20, 'coin', 22); }, Math.min(900, (180 + n * beat) / spd()));
     await bp;
   }
   else await banner(`${jpPrefix}수금 +${trialNumber(e.sum)}냥`, e.pibakN > 0 ? `피박 ${e.pibakN}명은 두 배로 냈다${extra ? ' · ' + extra : ''}` : extra || '백귀들의 주머니가 가벼워졌다', { ms: tier === 0 ? 850 : 1100, cls: jpTier >= 2 ? 'scroll gold' : 'scroll' });

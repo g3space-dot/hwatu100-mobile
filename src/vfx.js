@@ -193,7 +193,7 @@ export class Vfx {
   /** 곡선으로 빨려 드는 혜성. kind: 'pi' | 'coin' | 'soul', from·to: {x,y}
    *  opts: delay, dur, size, bend, onDone, tint('red'|'gold'), clear(false 또는 {rx,ry,dy}: 도착점에서 비워 둘 타원) */
   stream(kind, from, to, opts = {}) {
-    if (document.hidden || this.items.length >= MAX_ITEMS) return;
+    if (document.hidden || this.items.length >= Math.max(140, Math.round(MAX_ITEMS * this.quality))) return;
     const dx = to.x - from.x, dy = to.y - from.y;
     // 휘는 쪽은 화면 가운데로 부푸는 쪽: 사방에서 소용돌이처럼 모여든다
     const b = (opts.bend ?? 0.2) * (0.6 + rnd() * 0.8), mx = from.x + dx * 0.5, my = from.y + dy * 0.5;
@@ -246,9 +246,10 @@ export class Vfx {
   }
   burst(x, y, n = 14, kind = 'soul', size = 18) {
     if (document.hidden) return; const coin = kind === 'coin';
+    const count = Math.max(4, Math.round(n * this.quality));
     if (!this.reduced) this._puff(CELL.glow[coin ? 'gold' : 'red'], x, y, size * 2, size * (coin ? 6 : 5), 180, 0.7);
-    for (let i = 0; i < n; i++) { const a = rnd() * TAU, v = 2 + rnd() * 6; this._part(x, y, Math.cos(a) * v, Math.sin(a) * v - 2, 420 + rnd() * 380, coin ? size * (0.6 + rnd() * 0.8) : size * (0.35 + rnd() * 0.5), coin ? 'coin' : 'red', 0.22); }
-    if (coin) this._sparks(x, y, Math.min(14, n), 'gold', 4, 6);
+    for (let i = 0; i < count; i++) { const a = rnd() * TAU, v = 2 + rnd() * 6; this._part(x, y, Math.cos(a) * v, Math.sin(a) * v - 2, 420 + rnd() * 380, coin ? size * (0.6 + rnd() * 0.8) : size * (0.35 + rnd() * 0.5), coin ? 'coin' : 'red', 0.22); }
+    if (coin) this._sparks(x, y, Math.min(14, count), 'gold', 4, 6);
   }
   /** 사각 영역 윗변을 따라 타오르는 불꽃 줄 (배너/로또/고 연출) */
   flameLine(x, y, w, n = 9, size = 70, dur = 1600, slope = 0) {
@@ -294,7 +295,7 @@ export class Vfx {
   bossIntro(boss, opts = {}) { this._boss?.('skip'); if (document.hidden || !this.tex) return Promise.resolve('done'); return playBoss(this, boss, opts); }
 
   // ───────────── 입자 ─────────────
-  _puff(cell, x, y, s0, s1, dur, alpha, o) { if (this.items.length < MAX_ITEMS) this.items.push({ t: 'puff', cell, x, y, s0, s1, dur, alpha, age: -(o?.delay || 0), vx: o?.vx || 0, vy: o?.vy || 0, rot: o?.rot || 0, vr: o?.vr || 0, add: o?.add !== false, frames: o?.frames || 1, ph: (rnd() * 6) | 0 }); }
+  _puff(cell, x, y, s0, s1, dur, alpha, o) { if (this.items.length < Math.max(140, Math.round(MAX_ITEMS * this.quality))) this.items.push({ t: 'puff', cell, x, y, s0, s1, dur, alpha, age: -(o?.delay || 0), vx: o?.vx || 0, vy: o?.vy || 0, rot: o?.rot || 0, vr: o?.vr || 0, add: o?.add !== false, frames: o?.frames || 1, ph: (rnd() * 6) | 0 }); }
   _part(x, y, vx, vy, dur, size, hue, g) { if (this.parts.length < MAX_PARTS * this.quality) this.parts.push({ x, y, vx, vy, age: 0, dur, size, hue, g, spin: rnd() * 6 }); }
   _sparks(x, y, n, hue, v, size) { for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = v * (0.4 + rnd()); this._part(x, y, Math.cos(a) * s, Math.sin(a) * s - 1, 300 + rnd() * 380, size * (0.6 + rnd() * 0.7), hue, 0.14); } }
 
@@ -320,7 +321,7 @@ export class Vfx {
       this._frames = 0; this._rafFrames = 0; this._fpsT = now;
     }
     // 느린 컴퓨터에서는 불티부터 줄인다
-    const maxQ = this.lowSpec ? 0.4 : this._mobile ? 0.72 : 1;
+    const maxQ = this.lowSpec ? 0.4 : this._ios ? 0.58 : this._mobile ? 0.72 : 1;
     if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, maxQ); }
     const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._heat > 0.02);
     const minInterval = this.lowSpec ? (active ? 32 : 80) : this._mobile ? (active ? 0 : 42) : 0;

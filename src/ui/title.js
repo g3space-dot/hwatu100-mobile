@@ -31,7 +31,7 @@ import { STAKE_NAME, stakeWhat, pickGuardian, showGuardian, dailyGuardian, guard
 mount('#scr-title', `
 <div class="lobby-grid left" id="lobby-left"></div>
 <div class="lobby-grid right" id="lobby-right"></div>
-<button type="button" id="btn-mob-full" title="전체화면 전환">⛶ 전체화면</button>
+<button type="button" id="btn-mob-full" title="전체화면 전환">전체화면</button>
 <div id="title-status" class="plate"><span><button id="btn-shrine" type="button"><i class="ic ic-scroll"></i>부적 <b id="ts-tali"></b></button></span><span><button id="btn-skin-quick" type="button" title="눌러서 패 스킨 전환 (화투 · 트럼프 · 타로)">스킨 <b id="ts-skin">화투</b></button></span><span><i class="ic ic-pouch"></i>시주함 <b id="ts-vault"></b></span><span id="title-merit"></span></div>
 <h1 id="title-logo"><span class="l1">할머니의 비밀 화투방:</span><span class="l2">100인 백귀야행 고스톱</span></h1>
 <div id="title-heir" hidden><div class="th-plate"><b>할머니의 후계자</b></div><i class="th-card"></i></div>
@@ -126,7 +126,7 @@ $('#btn-skin-quick')?.addEventListener('click', () => {
 function syncMobFull() {
   const b = $('#btn-mob-full'); if (!b) return;
   const on = isFull();
-  b.textContent = on ? '⛶ 창모드' : '⛶ 전체화면';
+  b.textContent = on ? '창모드' : '전체화면';
   b.setAttribute('aria-pressed', String(on));
 }
 document.addEventListener('fullscreenchange', syncMobFull);
@@ -308,7 +308,7 @@ $('#btn-continue').addEventListener('click', async () => {
   audio.ui(); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
   resumeTrace(g);
   setGame(g); if (g.over) { import('./result.js').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
-  if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
+  if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); $('#scr-battle')?.classList.toggle('fever-on', (game.pan.feverPayX || 1) > 1); resetFloor(); buildGhostGrid(); syncYeomraP2(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
   else if (game.shop) openShop(); else nextRound();
 });
 

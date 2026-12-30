@@ -176,7 +176,7 @@ $('#btn-dlotto-spin').addEventListener('click', async () => {
   renderStreak(tier, attendanceState(meta, today));
   audio.seal?.();
   $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
-  $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + ${4 - hits}등 당첨!!` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
+  $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + 점괘 ${['', '소길!', '대길!!', '초대길!!!'][hits]}` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
   $$('#dlotto-table .dl').forEach((n) => n.classList.toggle('won', hits > 0 && n.classList.contains('r' + hits))); $('#btn-dlotto-spin').textContent = '내일 다시'; $('#dlotto-desc .g').textContent = fmt(meta.vault) + '냥';
   const lb = $('#btn-lotto'); if (lb) lb.innerHTML = '출석 · 오늘의 점괘';
   if (hits) dailyWon(hits, win); else audio.seal?.(); refreshMerit();
@@ -391,7 +391,7 @@ export const HELP = () => [
     + tiles(6, step(I('relics/r04'), '굿당 · 자릿세', !game || game.bok != null ? '부적·비법·단지는 <b>복전</b>. 요괴패·덱 손질·<b>자릿세</b>는 냥이다.' : '판이 끝나면 들른다. 다음 판 <b>자릿세</b>가 없으면 파산이다.'), bossLesson(), step(I('icons/i03'), '저승 단계', CFG.stakeSlots?.[5] ? '오를수록 모두 독해진다. 5단계는 부적 칸도 하나 적다.' : '오를수록 자릿세도 백귀도 보스도 독해진다.'),
       step(I('icons/i14') + I('icons/i16'), '시주함 · 공덕', '시주함에서 부적을 뽑고 공덕으로 영구 강화를 올린다.'), step(I('guardians/g_sansin'), '몸주신', '도전마다 한 분을 모신다. 선택한 몸주신의 능력만 적용된다.'),
       (hunting() || (game?.stake ?? meta.stake)>0) ? step(faces(1, 2), '판마다 아흔아홉', '지난 판에 쓰러뜨렸어도 다음 판은 다시 <b>아흔아홉</b>으로 시작한다.') : Game.prototype._revenants ? step(faces(1, 2), '빚쟁이와 원귀', `${CFG.debtors ? '빚쟁이는 조금만 따도 파산한다.<br>' : ''}라운드가 바뀌면 원귀가 돌아온다.`) : '')], // 원귀 칸은 엔진에 그 룰이 있을 때만 나온다
-  ['광팔이', `<h3>광값을 받고 다음 판으로</h3><div class="lead">지난 판에 져서 끝자리에 앉고 내 손에 광이 있으면 팔 수 있다. 첫 판과 결승에서는 팔지 못한다. 금두꺼비·광팔이 도박부·광팔이 세트가 있으면 지난 판 결과와 관계없이 팔 수 있다.</div>`
+  ['광팔이', `<h3>광값을 받고 다음 판으로</h3><div class="lead">지난 판에 져서 끝자리에 앉고 내 손에 광이 있으면 팔 수 있다. 첫 판과 결승에서는 팔지 못한다. 금두꺼비·광팔이 승부부·광팔이 세트가 있으면 지난 판 결과와 관계없이 팔 수 있다.</div>`
     + tiles(3, step(C('c01_1','c03_1'), '내 손의 광', '받은 광만 보여 준다. 직접 치면 그대로 손에 남는다.'), step(I('icons/i14'), '광값 전액', `광이 몇 장이든 그 판의 광값을 한 번 받는다. 2라운드 기본 <b class="g">${fmt(CFG.lottoFee[2])}냥</b>.`), step(C('c08_1'), '다음 판', '광값을 받으면 이 판은 끝난다. 스톱으로 거둔 냥에는 넣지 않는다.'))],
   [DIFF, `<h3>이것만 다르다</h3><div class="lead">나머지는 치던 고스톱 그대로다. 같은 달끼리만 먹는다.</div>`
     + tiles(6, step(faces(0, 1, 3), '백귀 아흔아홉', '한 바닥에서 함께 친다. 쪽이 나면 피가 있는 백귀에게서 피를 뺏는다.'), step(C('c01_1', 'c03_1', 'c08_1'), CFG.ghostStopScore === CFG.stopScore ? `나도 백귀도 ${CFG.stopScore}점부터` : `나는 ${CFG.stopScore}점, 백귀는 ${CFG.ghostStopScore}점`, '이 점수면 날 수 있다. 뺏은 피도 다 <b>네 점수</b>다.'), step(I('icons/i15'), '고는 두 배씩', `첫 고부터 곱한다. ${goMult(1)}배, ${goMult(2)}배, ${goMult(3)}배, ${goMult(4)}배.`),
@@ -468,7 +468,7 @@ $('#btn-reset-ok').addEventListener('click', async () => {
   try { home = await resetMeta(META_KEY); } catch (e) { window.__HOLD__ = held; o.disabled = false; audio.deny(); $('#reset-text').innerHTML = '<b class="r">지우지 못했다.</b> 기록은 그대로 있다. 잠시 뒤 다시 눌러 다오.'; return; }
   if (home) location.replace(home); else location.reload();
 });
-$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); hideOverlays(); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
+$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); hideOverlays(); $('#scr-battle')?.classList.remove('fever-on'); audio.heat?.(0); vfx.heat?.(0); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
 // 백귀 도감: 자판으로 굴린다. 맨 위에서 위로, 맨 아래에서 아래로 누르면 늘 하던 대로 다른 단추로 간다
 $('#codex-body').addEventListener('keydown', (ev) => {
   const b = ev.currentTarget, by = { ArrowDown: 244, ArrowUp: -244, PageDown: 488, PageUp: -488, Home: -1e5, End: 1e5 }[ev.code]; if (ev.target !== b || !by) return;

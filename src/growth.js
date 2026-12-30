@@ -40,10 +40,15 @@ export function openJar(game, id, paid = V.jar[id]) {
 }
 export function pickJar(game, k) {
   const jar = game.shop?.jar, c = jar?.choices[k]; if (!c) return { ok: false, reason: '고를 것이 없다' };
-  if (c.kind === 'talisman') { if (game.talismans.length >= game.slots && c.id !== 'soulbond') return { ok: false, needSlot: true, reason: '부적 칸이 꽉 찼다. 하나를 팔아라' }; game.addTalisman(c.id, c.ed || null, jar.paid ?? V.jar.jar_tali); } // 되파는 값은 실제로 치른 단지 값의 절반
+  let samhap = null;
+  if (c.kind === 'talisman') {
+    if (game.talismans.length >= game.slots && c.id !== 'soulbond') return { ok: false, needSlot: true, reason: '부적 칸이 꽉 찼다. 하나를 팔아라' };
+    const added = game.addTalisman(c.id, c.ed || null, jar.paid ?? V.jar.jar_tali); // 되파는 값은 실제로 치른 단지 값의 절반
+    samhap = game._checkSamhap?.(added) || null;
+  }
   else if (c.kind === 'book') learnBook(game, c.id);
   else { if (game.specials.length >= game.pouchMax) return { ok: false, reason: '요괴패 주머니가 꽉 찼다' }; game.specials.push(c.id); }
-  game.shop.jar = null; return { ok: true, item: c };
+  game.shop.jar = null; return { ok: true, item: c, ...(samhap ? { samhap } : {}) };
 }
 export function skipJar(game) { if (!game.shop?.jar) return { ok: false, reason: '열린 단지가 없다' }; game.shop.jar = null; return { ok: true }; }
 

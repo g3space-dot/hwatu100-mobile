@@ -68,15 +68,15 @@ html.is-mobile #hand .card.lit::after {
   position: absolute;
   inset: auto;
   left: 50%;
-  top: -30px;
+  top: -32px;
   right: auto;
   bottom: auto;
   transform: translateX(-50%);
-  padding: 3px 9px;
-  background: rgba(18, 6, 8, 0.96);
-  border: 1.5px solid #f2c14e;
+  padding: 3px 12px 4px;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  border: 0;
   color: #ffe9a3;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
@@ -85,29 +85,29 @@ html.is-mobile #hand .card.lit::after {
   opacity: 1 !important;
   animation: none !important;
   text-shadow: 0 1px 0 #000;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 html.is-mobile #hand .card.lit:has(.tag)::after {
-  top: -54px;
+  top: -56px;
 }
 html.is-mobile #stage:is(.deciding, .collecting, .storming, .linking) #hand .card.lit::after,
 html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
   display: none !important;
 }
 
-/* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단 · 백귀 그리드 top:34px 위로 완전 회피) */
+/* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단 · 칠기 텍스처 적용) */
 #btn-mob-full {
   display: none;
   position: absolute;
   right: 26px;
   top: 2px;
   z-index: 30;
-  height: 30px;
-  padding: 0 11px;
-  border: 2px solid #8c6a38;
-  background: rgba(20, 9, 12, 0.94);
+  height: 32px;
+  padding: 0 13px 2px;
+  border: 0;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
   color: #ffe7a8;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 900;
   text-shadow: 0 1px 0 #000;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
@@ -185,12 +185,13 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
 #btn-rot-full {
   min-width: 230px;
   min-height: 48px;
-  padding: 10px 22px;
-  border: 2px solid #f2c14e;
-  background: linear-gradient(180deg, #a61c22, #5e0c12);
+  padding: 10px 24px 12px;
+  border: 0;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
   color: #fff6dc;
   font-size: 16px;
   font-weight: 900;
+  text-shadow: 0 2px 0 #000;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
 }
 #btn-rot-skip {
@@ -211,16 +212,16 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   position: absolute;
   right: -6px;
   top: -9px;
-  padding: 2px 7px;
-  background: #c81e1e;
-  border: 1.5px solid #ffe08a;
+  padding: 2px 9px 3px;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  border: 0;
   color: #fff;
   font-size: 11px;
   font-weight: 900;
   font-style: normal;
   line-height: 1.2;
   text-shadow: 0 1px 0 #000;
-  box-shadow: 0 2px 8px rgba(255, 60, 40, 0.75);
+  filter: drop-shadow(0 2px 5px rgba(255, 60, 40, 0.75));
   animation: lotto-pop 1.4s ease-in-out infinite;
 }
 @keyframes lotto-pop {
@@ -239,13 +240,12 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   z-index: 3;
 }
 #dlotto-streak .dst {
-  background: rgba(16, 7, 10, 0.88);
-  border: 1.5px solid #6b4c2a;
-  padding: 4px 3px 5px;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  border: 0;
+  padding: 5px 4px 6px;
   text-align: center;
   line-height: 1.2;
   color: #d8c6a6;
-  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.7);
 }
 #dlotto-streak .dst b {
   display: block;
@@ -270,9 +270,8 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   color: #8dff98;
 }
 #dlotto-streak .dst.today {
-  background: linear-gradient(180deg, rgba(138, 28, 22, 0.94), rgba(66, 12, 14, 0.96));
-  border-color: #ffe08a;
-  box-shadow: 0 0 12px rgba(255, 200, 74, 0.7);
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 0 8px rgba(255, 200, 74, 0.75));
 }
 #dlotto-streak .dst.big b {
   color: #ff9c7a;
@@ -422,9 +421,9 @@ html.is-mobile #shop-tip .tt-more {
   align-items: center;
   justify-content: center;
   margin-top: 6px;
-  padding: 5px 12px;
-  border: 1.5px solid #a87e49;
-  background: rgba(42, 18, 12, 0.94);
+  padding: 5px 14px 6px;
+  border: 0;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
   color: #ffe59e;
   font-size: 15px;
   font-weight: 900;
@@ -440,20 +439,20 @@ html.is-mobile #shop-grid .item.mob-pick::after {
   content: '한 번 더 탭해 구매';
   position: absolute;
   left: 50%;
-  top: -28px;
+  top: -30px;
   transform: translateX(-50%);
-  padding: 3px 10px;
-  background: rgba(18, 6, 8, 0.96);
-  border: 1.5px solid #f2c14e;
+  padding: 3px 13px 4px;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  border: 0;
   color: #ffe9a3;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   line-height: 1.25;
   white-space: nowrap;
   pointer-events: none;
   z-index: 40;
   text-shadow: 0 1px 0 #000;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.9);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 
 /* ── r259/r261 모바일 기본 GPU 최적화 (저·중급 Android Mali-G57 프레임 드랍 해소 · 게임 시각 큐 100% 보존) ── */
@@ -529,7 +528,7 @@ html.low-spec #stage {
   box-shadow: none !important;
 }
 
-/* ── r259/r261 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (#grid-top 회피) ── */
+/* ── r259/r261/r267 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (칠기 .frame 텍스처 · #grid-top 회피) ── */
 #lowspec-bar {
   position: absolute;
   left: 50%;
@@ -540,9 +539,9 @@ html.low-spec #stage {
   align-items: center;
   gap: 12px;
   max-width: 92%;
-  padding: 8px 14px;
-  background: rgba(20, 7, 11, 0.96);
-  border: 2px solid #f2c14e;
+  padding: 6px 14px;
+  --frame-w: 10px;
+  background: rgba(20, 7, 11, 0.95);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.85);
   color: #f6ead0;
   font-size: 14px;
@@ -575,21 +574,38 @@ html.is-mobile #lowspec-bar .btn {
   padding: 6px 14px 7px;
 }
 
-/* ── r266 모바일 UX 다이어트 & 저사양 가드 ── */
+/* ── r266/r267 모바일 UX 다이어트 · 터치 타겟 확대 · 저사양 가드 ── */
+html.is-mobile #title-sub {
+  gap: 6px;
+}
+html.is-mobile #title-sub .btn {
+  height: 48px;
+  min-height: 48px;
+  min-width: 96px;
+  font-size: 15px;
+  line-height: 18px;
+  background-image: url('../../assets/ui/btn_dark.png');
+}
+html.is-mobile .first #title-sub :is(#btn-settings, #btn-help) {
+  width: 124px;
+  height: 48px;
+  min-height: 48px;
+  font-size: 16px;
+}
 html.is-mobile #ov-gostop #gostop-risk:not(.open) .stray,
 html.is-mobile #ov-gostop #gostop-risk:not(.open) .trial-next {
   display: none;
 }
 html.is-mobile #oracle-pop {
-  top: 94px;
-  min-width: 300px;
-  padding: 8px 16px 10px;
+  top: 192px;
+  min-width: 320px;
+  padding: 8px 18px 10px;
 }
 html.is-mobile #hud-oracle {
-  font-size: 11px;
-  padding: 1px 6px;
+  font-size: 12px;
+  padding: 2px 10px 3px;
 }
-html.low-spec #scr-battle.fever-on::after {
+html.low-spec #scr-battle.fever-on #fever-rim {
   animation: none !important;
   opacity: 0.72;
 }
