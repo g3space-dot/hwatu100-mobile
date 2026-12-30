@@ -1,4 +1,4 @@
-import { skinCardPath, normalizeSkin } from './skins.js';
+import { skinCardPath, normalizeSkin } from './skins.js?v=r301';
 // 저장판과 도감은 원래 파일명을 쓴다. 화면에서만 이번 문서에 속한 주소를 재사용한다.
 // 서버에 묶음이 없거나 읽지 못하면 각 원본을 그대로 요청한다.
 const portraits = new Map();

@@ -229,8 +229,17 @@ html.is-mobile #lobby-plate::before {
   position: absolute;
   inset: -28px 0;
 }
+html.is-mobile #dlg-perma .pm .btn {
+  position: relative;
+  min-height: 70px;
+}
 html.is-mobile #dlg-perma .pm .btn::before {
-  inset-block: -6px;
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+html.is-mobile #dlg-perma #perma-merit {
+  font-size: 18px;
 }
 /* SUSU r293/r294/r297 H1: 도감 필터 단추는 세로 적층이므로 --tap 확장 제외, inset:-1px로 844/740/667 100.0% 자기 적중률 보장 */
 html.is-mobile #dlg-codex .tx-filter button::before {
@@ -1119,7 +1128,8 @@ html.low-spec #shop-mine .fusing,
 html.low-spec #btn-shop-next.broke,
 html.low-spec #talisman-bar::after,
 html.low-spec #hand .card.best::after,
-html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iheir, .wantby img, .tb-end, .tb-go, .n-paper, .n-flame, .n-fog, .n-fire, #more-play) {
+html.low-spec .bs-slot.r3 .bs-card::before,
+html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iglow, .item .ipic, .gr-rays, .item .iheir, .wantby img, .tb-end, .tb-go, .n-paper, .n-flame, .n-fog, .n-fire, #more-play, .why-c, .why-hit, .why-t, .bm-go, .tc.sale .bcard, .bo-rays, .ub-rays) {
   animation: none !important;
 }
 html.low-spec #stage {
@@ -1341,10 +1351,16 @@ html.is-mobile #dlg-souls #souls-money {
 }
 html.is-mobile #dlg-bonus #bs-x,
 html.is-mobile .bt-close {
+  z-index: 12;
   width: 48px;
   height: 48px;
   font-size: 24px;
   line-height: 44px;
+}
+html.is-mobile #dlg-bonus #bs-out {
+  top: 604px;
+  height: 82px;
+  min-height: 82px;
 }
 html.is-mobile .bt-head {
   height: 48px;
@@ -1517,4 +1533,47 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
   min-height: 44px;
   height: auto;
   padding-block: 6px;
+}
+
+/* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
+:root {
+  --hwatu-build: 'r301-beta';
+}
+html.is-mobile #dlg-bonus .bs-info {
+  height: 180px;
+}
+html.is-mobile #dlg-bonus .bs-actions .btn {
+  position: relative;
+  height: 74px;
+  min-height: 74px;
+  font-size: 18px;
+}
+html.is-mobile #dlg-bonus .bs-actions .btn::before {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+html.is-mobile.big-text #dlg-perma :is(.perma-lead, .pinfo, .pinfo > div, .pips em, #perma-merit) {
+  font-size: 18px;
+}
+html.is-mobile.big-text #dlg-perma .pinfo > b {
+  font-size: 20px;
+}
+html.is-mobile.big-text #dlg-journal :is(#jr-night, small, header nav button, .jr-rail span, .jr-columns li, .jr-columns li em, .jr-row, .jr-lines, .jr-talis) {
+  font-size: 18px;
+}
+html.is-mobile.big-text #dlg-journal .jr-rail b {
+  font-size: 20px;
+}
+html.is-mobile.big-text #dlg-journal h4 {
+  font-size: 21px;
+}
+html.is-mobile.big-text #dlg-lotto :is(.dl, .dl.r0, .dl em, #dlotto-side p) {
+  font-size: 17.5px;
+}
+html.is-mobile.big-text #dlotto-streak .dst :is(b, span) {
+  font-size: 14px;
+}
+html.is-mobile.big-text #scr-shop :is(#btn-reroll, #btn-reroll b, #btn-reroll span, #btn-jr-shop) {
+  font-size: 18.5px;
 }

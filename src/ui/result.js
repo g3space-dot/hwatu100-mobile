@@ -1,38 +1,38 @@
-import { groupTitle } from '../data/relics.js';
-import { trialNumber } from '../trials.js';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js';
+import { groupTitle } from '../data/relics.js?v=r301';
+import { trialNumber } from '../trials.js?v=r301';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r301';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js';
-import { ghostImg } from '../battle/view.js';
-import { playDawn } from '../dawn.js';
-import { portraitPath, BOSSES } from '../data/ghosts.js';
-import { FACE } from '../granny.js';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js';
-import { openCredits } from './credits.js';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js';
-import { attachGachaVfx } from './gachaFx.js';
-import { blankCard } from './bonuscard.js';
-import { BLANK } from '../data/stories.js';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js';
-import { H } from '../battle/events.js';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js';
-import { SINMUL_BY_ID } from '../data/growth.js';
-import { DEED_BY_ID } from '../data/deeds.js';
-import { cardDef } from '../data/cards.js';
-import { newDeeds } from './deeds.js';
-import { isFixed, fixedWhy } from './fixed.js';
-import { setLines } from './links.js';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js';
+import { openJournal } from './journal.js?v=r301';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r301';
+import { ghostImg } from '../battle/view.js?v=r301';
+import { playDawn } from '../dawn.js?v=r301';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r301';
+import { FACE } from '../granny.js?v=r301';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r301';
+import { openCredits } from './credits.js?v=r301';
+import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r301';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r301';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r301';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r301';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r301';
+import { attachGachaVfx } from './gachaFx.js?v=r301';
+import { blankCard } from './bonuscard.js?v=r301';
+import { BLANK } from '../data/stories.js?v=r301';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r301';
+import { H } from '../battle/events.js?v=r301';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r301';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r301';
+import { DEED_BY_ID } from '../data/deeds.js?v=r301';
+import { cardDef } from '../data/cards.js?v=r301';
+import { newDeeds } from './deeds.js?v=r301';
+import { isFixed, fixedWhy } from './fixed.js?v=r301';
+import { setLines } from './links.js?v=r301';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r301';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js';
-import { openShrine, openShrineAsync } from './shrine.js';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r301';
+import { openShrine, openShrineAsync } from './shrine.js?v=r301';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
@@ -428,7 +428,6 @@ async function farewell(g,live) {
 const RIB = { own: { cx: 640, y: 264, r: 1290 }, art: { cx: 640, y: 262, r: 1290 } };
 let autoPopCancelled = false;
 export function openResult() {
-  window.__hwatuBootReady?.();
   const s = game.summary(), g = game, win = s.win, st = s.stats, m = settle(g, s), scr = $('#scr-result'), endless = g.mode === 'endless', daily = g.mode === 'daily';
   autoPopCancelled = false;
   const my = ++seq; skipResult(); wake = []; show('scr-result'); hideTalismanTip(); $$('.rs-open, .rs-keep, .rs-cloth', scr).forEach((x) => x.remove()); $('#result-blank').hidden = true;
@@ -624,6 +623,7 @@ export function openResult() {
   else if(!m.fixed && m.vault>0)gain.append(el('small','rs-extra','이번 적립')); renderShrine(m.before);
 
   // 한 가지씩 터뜨린다
+  window.__hwatuBootReady?.();
   if (window.__HOLD__ === true || document.hidden) fast = true; else fast = false;
   play().catch((e) => console.error(e));
   async function play() {

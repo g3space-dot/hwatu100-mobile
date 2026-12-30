@@ -1,29 +1,34 @@
 // 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 시작점: 공통 버튼 소리, 키보드, 선로딩
-import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, isIOS, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js';
-import { prepareArt, preparePortraits, loadArt } from './load-art.js';
-import { skinCardPath } from './skins.js';
-import { FACE } from './granny.js';
-import * as V from './battle/view.js';
-import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js';
-import { queued, onPlay, isYeomraAutoBusy } from './battle/events.js';
-import { openTitle } from './ui/title.js';
-import { renderShop } from './ui/shop.js';
-import { openSettings } from './ui/meta.js';
-import { talismanArt } from './ui/talisman.js';
-import { boot } from './qa-hooks.js';
-import { door, tableArt } from './ui/boot.js';
-import { Game, CFG } from './engine.js';
-import { openResult } from './ui/result.js';
-import { CARDS, SPECIAL_CARDS } from './data/cards.js';
-import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js';
-import './ui/tutorial.js';
-import './ui/pad.js';
-import './battle/night.js';
-import './ui/marks.js';
+import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, isIOS, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js?v=r301';
+import { prepareArt, preparePortraits, loadArt } from './load-art.js?v=r301';
+import { skinCardPath } from './skins.js?v=r301';
+import { FACE } from './granny.js?v=r301';
+import * as V from './battle/view.js?v=r301';
+import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js?v=r301';
+import { queued, onPlay, isYeomraAutoBusy } from './battle/events.js?v=r301';
+import { openTitle } from './ui/title.js?v=r301';
+import { renderShop } from './ui/shop.js?v=r301';
+import { openSettings } from './ui/meta.js?v=r301';
+import { talismanArt } from './ui/talisman.js?v=r301';
+import { boot } from './qa-hooks.js?v=r301';
+import { door, tableArt } from './ui/boot.js?v=r301';
+import { Game, CFG } from './engine.js?v=r301';
+import { openResult } from './ui/result.js?v=r301';
+import { CARDS, SPECIAL_CARDS } from './data/cards.js?v=r301';
+import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js?v=r301';
+import './ui/tutorial.js?v=r301';
+import './ui/pad.js?v=r301';
+import './battle/night.js?v=r301';
+import './ui/marks.js?v=r301';
 
 if (window.__hwatuBootStarted) { throw new Error('hwatu_boot_duplicate'); }
 window.__hwatuBootStarted = true;
-try { runReady(); } catch (e) { console.error('boot_runReady_err', e); window.__hwatuBootRecover?.(); }
+let bootHalted = false;
+try { runReady(); } catch (e) {
+  bootHalted = true;
+  console.error('boot_runReady_err', e);
+  (window.__hwatuBootFatal || window.__hwatuBootRecover)?.();
+}
 for (const b of $$('[data-close]')) b.addEventListener('click', () => { audio.ui(); b.closest('dialog').close(); });
 // 창 바깥을 누르고 바깥에서 뗐을 때만 닫는다. 창 안의 두 곳에 걸쳐 누르고 떼면 클릭이 창의 것(target)이 되고, 테두리와 여백도 창의 것이라 target 만 봐서는 저절로 닫힌다
 for (const d of $$('dialog')) {
@@ -140,27 +145,40 @@ function preload() {
   const ym = rawYm && (rawYm !== 'hidden' && rawYm !== 'hiddenbgm' || qParams.get('dev') === '1') ? rawYm : null;
   const bootTarget = Promise.resolve(full||saved?.over ? all : (ym||replayId ? play : title));
   return Promise.race([bootTarget, new Promise((r) => setTimeout(r, 12000))]).catch(() => {}).then(()=>{
+    if (bootHalted || window.__hwatuBootFatalState) return;
     if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
-    window.__hwatuBootReady?.();
-    door.ready(()=>{
-      if (replayId) { startReplayFromUrl({ runId: replayId, rkey: qParams.get('rkey') || '', endpoint: QA_ENDPOINT }); return; }
-      if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }
-      if(saved?.over){setGame(saved);openResult();}else openTitle();
-      flushBootRecover();
-    });
+    const enterApp = () => {
+      if (bootHalted || window.__hwatuBootFatalState) return;
+      try {
+        if (replayId) { startReplayFromUrl({ runId: replayId, rkey: qParams.get('rkey') || '', endpoint: QA_ENDPOINT }); window.__hwatuBootReady?.(); return; }
+        if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); window.__hwatuBootReady?.(); return; }
+        if(saved?.over){setGame(saved);openResult();}else openTitle();
+        flushBootRecover();
+        window.__hwatuBootReady?.();
+      } catch (e) {
+        bootHalted = true;
+        console.error('boot_enter_err', e);
+        (window.__hwatuBootFatal || window.__hwatuBootRecover)?.();
+      }
+    };
+    const hasDoor = door.shut;
+    door.ready(enterApp);
+    if (hasDoor) window.__hwatuBootReady?.();
   });
 }
-import { initBossBeatFx } from './battle/beatFx.js';
-import { syncYeomraEnemyTray } from './battle/yeomraCards.js';
-import { initBetaQa, QA_ENDPOINT } from './qa-beta.js';
-import { startReplayFromUrl } from './qa-replay-player.js';
+import { initBossBeatFx } from './battle/beatFx.js?v=r301';
+import { syncYeomraEnemyTray } from './battle/yeomraCards.js?v=r301';
+import { initBetaQa, QA_ENDPOINT } from './qa-beta.js?v=r301';
+import { startReplayFromUrl } from './qa-replay-player.js?v=r301';
 const candle=el('div','candle-heat');
 $('#scr-battle').prepend(candle);
-initBossBeatFx();
-initBetaQa();
-// 모바일 저사양 기기에서 고/스톱 위험도 시뮬레이션(goPreview) 프리징 방지 (5× 고속화, 정확도 ±5% 이내 유지)
-if (isMobile) { CFG.riskN = 64; CFG.riskDeep = 24; CFG.riskWatch = 32; }
-preload();
+if (!bootHalted) {
+  initBossBeatFx();
+  initBetaQa();
+  // 모바일 저사양 기기에서 고/스톱 위험도 시뮬레이션(goPreview) 프리징 방지 (5× 고속화, 정확도 ±5% 이내 유지)
+  if (isMobile) { CFG.riskN = 64; CFG.riskDeep = 24; CFG.riskWatch = 32; }
+  preload();
+}
 // 스킨 전환 시 해당 스킨의 카드 이미지를 백그라운드 선로딩하고 열려 있는 전투판을 즉시 갱신한다
 const loadedSkins = new Set([activeCardSkin()]);
 onSkinChanged((skin) => {

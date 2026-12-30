@@ -1,5 +1,5 @@
 // 손패 힌트에서만 쓰는 판. 실제 선택·폭탄 판정과 뒤집을 패에는 손을 대지 않는다.
-import { botAim } from '../engine.js';
+import { botAim } from '../engine.js?v=r301';
 export const covered = p => p.floor.some(c=>c.hidden) || p.hand.some(c=>c.faceless);
 export function publicTable(g) {
   if(!covered(g.pan))return g;

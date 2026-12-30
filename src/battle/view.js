@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js';
-import { fullOpening } from '../openingOdds.js';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js';
-import { bossCue } from '../bossCue.js';
-import { signature as spellStyle } from '../rites.js';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js';
-import { chooseCoveredBomb } from '../ui/bomb.js';
-import { installTactics } from '../ui/tactics.js';
-import { showSouls, renderTalk } from '../ui/people.js';
-import { soul } from '../people.js';
+import { groupTitle } from '../data/relics.js?v=r301';
+import { fullOpening } from '../openingOdds.js?v=r301';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r301';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r301';
+import { bossCue } from '../bossCue.js?v=r301';
+import { signature as spellStyle } from '../rites.js?v=r301';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r301';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r301';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r301';
+import { installTactics } from '../ui/tactics.js?v=r301';
+import { showSouls, renderTalk } from '../ui/people.js?v=r301';
+import { soul } from '../people.js?v=r301';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js';
-import { onPlay } from './events.js';
-import { finishScore } from './overlays.js';
-import { syncGo } from './gut.js';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js';
-import * as REL from '../data/relics.js';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js';
-import { bonusCard } from '../ui/bonuscard.js';
-import { lendBadge } from '../ui/lend.js';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r301';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r301';
+import { onPlay } from './events.js?v=r301';
+import { finishScore } from './overlays.js?v=r301';
+import { syncGo } from './gut.js?v=r301';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r301';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r301';
+import * as REL from '../data/relics.js?v=r301';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r301';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r301';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r301';
+import { bonusCard } from '../ui/bonuscard.js?v=r301';
+import { lendBadge } from '../ui/lend.js?v=r301';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r301';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r301';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r301', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }

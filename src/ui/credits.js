@@ -1,6 +1,6 @@
-import { $, $$, el, art, mount, audio } from '../core.js';
-import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js';
-import { SINMUL_BY_ID } from '../data/growth.js';
+import { $, $$, el, art, mount, audio } from '../core.js?v=r301';
+import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js?v=r301';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r301';
 
 const defs={...TALISMAN_BY_ID,...SINMUL_BY_ID};
 const points=v=>v.toLocaleString('ko-KR')+'점';

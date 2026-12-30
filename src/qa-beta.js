@@ -1,11 +1,12 @@
 // 베타 전용 실시간 웹 QA 로그 수집기 + 상시 플로팅 피드백 버튼 & 자동 스크린샷 캡처 (r255)
 // 정식 출시 시 아래 BETA_QA 를 false 로 바꾸면 플로팅 버튼·피드백 UI가 즉시 완전히 꺼집니다.
-import { game, meta, isMobile, activeCardSkin, QA, params, toast } from './core.js';
-import { Game } from './engine.js';
-import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
+import { game, meta, isMobile, activeCardSkin, QA, params, toast } from './core.js?v=r301';
+import { Game } from './engine.js?v=r301';
+import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js?v=r301';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r300-beta';
+export const RELEASE_TAG = 'r301-beta';
+if (typeof window !== 'undefined') window.__HWATU_RELEASE_TAG__ = RELEASE_TAG;
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
