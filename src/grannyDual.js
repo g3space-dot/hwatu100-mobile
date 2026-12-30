@@ -309,9 +309,13 @@ export function buildPanRecap(pan, result, g, narrow = false) {
         : (winG && typeof g?.ghostScoringPi === 'function' ? Number(g.ghostScoringPi(winG))
           : (Number.isFinite(result.cardPi) ? Number(result.cardPi)
             : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null)));
-      const floorNote = (result.finalFloor || g?.isFinal)
-        ? '기초 판돈 · 결승 최소 청구 별도'
-        : (result.dokbakFloor ? '기초 판돈 · 독박 최소 청구 별도' : '기초 판돈');
+      const hasFinalFlag = typeof result.finalFloor === 'boolean';
+      const finalOn = hasFinalFlag ? result.finalFloor : Boolean(g?.isFinal);
+      const dokbakOn = Boolean(result.dokbakFloor);
+      const floorNote = (dokbakOn && finalOn)
+        ? '기초 판돈 · 독박·결승 최소 청구 별도'
+        : (finalOn ? '기초 판돈 · 결승 최소 청구 별도'
+          : (dokbakOn ? '기초 판돈 · 독박 최소 청구 별도' : '기초 판돈'));
       if (scorePi != null) {
         return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박 ×2 적용(${floorNote}).`;
       }

@@ -56,7 +56,7 @@
   <!-- 첫 화면. 프로그램이 실리기 전에도 보여야 해서 이것만 여기에 적는다 (src/ui/boot.js) -->
   <div id="door" class="load">
     <div class="leaf l"></div><div class="leaf r"></div><div id="door-glow"></div><div id="door-light"></div>
-    <div id="door-text"><b id="door-say">할머니가 화투패를 고르고 있다</b><span id="door-key"></span><span id="door-candles"></span></div>
+    <div id="door-text"><b id="door-say">할머니가 화투패를 고르고 있다</b><span id="door-key"></span><span id="door-candles"></span><button type="button" id="btn-door-reload" class="btn btn-red" hidden>다시 열기</button></div>
     <p id="door-note">진짜 돈은 오가지 않는 놀이다. 번쩍이는 빛이 불편하면 설정에서 줄일 수 있다.</p>
   </div>
 </div>
@@ -70,6 +70,61 @@
     <button type="button" id="btn-rot-skip">세로로 계속 보기</button>
   </div>
 </div>
-<script type="module" src="src/app.js" onerror="document.getElementById('door-say').textContent='문이 걸렸다. 게임을 껐다가 다시 켜 다오.'"></script>
+<script>
+(function () {
+  var retried = false, shown = false;
+  function fitEarly() {
+    if (window.__hwatuBootOk) return;
+    var st = document.getElementById('stage');
+    if (!st) return;
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    if (s > 0) st.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+  fitEarly();
+  window.addEventListener('resize', fitEarly);
+  function showRecover() {
+    if (window.__hwatuBootOk || shown) return;
+    shown = true;
+    fitEarly();
+    var say = document.getElementById('door-say');
+    var btn = document.getElementById('btn-door-reload');
+    if (say) say.textContent = '문이 걸렸다. 아래 단추로 다시 열어 보거라.';
+    if (btn) {
+      btn.hidden = false;
+      btn.onclick = function (ev) {
+        if (ev) ev.stopPropagation();
+        try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch (_) {}
+        location.reload();
+      };
+    }
+  }
+  window.__hwatuBootFail = function () {
+    if (window.__hwatuBootOk) return;
+    if (!retried) {
+      retried = true;
+      setTimeout(function () {
+        if (window.__hwatuBootOk) return;
+        var s = document.createElement('script');
+        s.type = 'module';
+        s.src = 'src/app.js?boot=1&t=' + Date.now();
+        s.onerror = window.__hwatuBootFail;
+        document.body.appendChild(s);
+      }, 300);
+      return;
+    }
+    try {
+      var prev = Number(sessionStorage.getItem('hwatu_boot_reloaded') || 0);
+      if (!prev || Date.now() - prev > 15000) {
+        sessionStorage.setItem('hwatu_boot_reloaded', String(Date.now()));
+        location.reload();
+        return;
+      }
+    } catch (_) {}
+    showRecover();
+  };
+  setTimeout(function () { if (!window.__hwatuBootOk) showRecover(); }, 12000);
+})();
+</script>
+<script type="module" src="src/app.js" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>
 </body>
 </html>

@@ -21,6 +21,10 @@ import './ui/pad.js';
 import './battle/night.js';
 import './ui/marks.js';
 
+window.__hwatuBootOk = true;
+try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch {}
+const doorReloadBtn = $('#btn-door-reload');
+if (doorReloadBtn) doorReloadBtn.hidden = true;
 runReady();
 for (const b of $$('[data-close]')) b.addEventListener('click', () => { audio.ui(); b.closest('dialog').close(); });
 // 창 바깥을 누르고 바깥에서 뗐을 때만 닫는다. 창 안의 두 곳에 걸쳐 누르고 떼면 클릭이 창의 것(target)이 되고, 테두리와 여백도 창의 것이라 target 만 봐서는 저절로 닫힌다
