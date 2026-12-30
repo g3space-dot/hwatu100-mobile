@@ -574,3 +574,22 @@ html.is-mobile #lowspec-bar .btn {
   font-size: 14px;
   padding: 6px 14px 7px;
 }
+
+/* ── r266 모바일 UX 다이어트 & 저사양 가드 ── */
+html.is-mobile #ov-gostop #gostop-risk:not(.open) .stray,
+html.is-mobile #ov-gostop #gostop-risk:not(.open) .trial-next {
+  display: none;
+}
+html.is-mobile #oracle-pop {
+  top: 94px;
+  min-width: 300px;
+  padding: 8px 16px 10px;
+}
+html.is-mobile #hud-oracle {
+  font-size: 11px;
+  padding: 1px 6px;
+}
+html.low-spec #scr-battle.fever-on::after {
+  animation: none !important;
+  opacity: 0.72;
+}

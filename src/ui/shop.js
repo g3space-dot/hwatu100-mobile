@@ -359,13 +359,15 @@ function mineNode(t, prey) {
   if (swap != null) {
     const p=game.sellPrice?game.sellPrice(t.uid):0;
     const example=study.offers[swap]?.out?.uid===t.uid;
-    if(example)c.classList.add('past-sell');
     const ex=study.exchanges[swap], row=ex?.viable.find(v=>v.uid===t.uid);
     const blocked=!!ex&&!row;
+    const fallbackRec=!study.offers[swap]?.out && !blocked && t.ed!=='gold' && ex?.viable?.length &&
+      t.uid===ex.viable.filter(v=>!v.guarded).sort((a,b)=>(TALISMAN_BY_ID[held()[a.pos]?.id]?.price||0)-(TALISMAN_BY_ID[held()[b.pos]?.id]?.price||0))[0]?.uid;
+    if(example||fallbackRec)c.classList.add('past-sell','swap-rec');
     const caution=row?.guarded?(t.debt?'빚 상환':TX.isOf(t,'thread')?'부활 포기':'칸 감소'):'';
     const price=(p<0?'':'+')+fmt(p)+sellUnit(p);
     c.classList.toggle('swap-blocked',blocked);
-    c.appendChild(el('span','sell-tag'+(!blocked&&(p<0||caution)?' bad':''),blocked?'교체 불가':caution||price));
+    c.appendChild(el('span','sell-tag'+(!blocked&&(p<0||caution)?' bad':''),blocked?'교체 불가':(example||fallbackRec)&&!caution?'추천 교체':caution||price));
   }
   if (prey.has(t.uid)) { c.classList.add('prey'); if (swap == null) c.appendChild(el('span', 'prey-tag', '갈려 나간다')); }
   if ([...prey.values()].includes(t)) c.classList.add('mill');
@@ -1224,6 +1226,7 @@ export async function buyItem(i, from0 = null,exchange = null) {
   const t = isT(it) ? held()[held().length - 1] : null; if (t && src) landing.add(t.uid);
   if ($('#scr-shop').classList.contains('keys')) { const left = game.shop.items.map((x, k) => k).filter((k) => !game.shop.items[k].sold).sort((x, y) => Math.abs(x - i) - Math.abs(y - i)); cur = left.length ? 'i:' + left[0] : 'next'; } // 팔린 칸에 머물지 않는다
   renderShop(); setOmen(false); saveRun(); if (src) land(it, t, src, before, wt, comboUp?.up ? comboUp : null); else { money(before,balance(it),unit(it)); if (comboUp?.up && t) celebrateCombo(comboUp, t.uid); }
+  if (r.samhap) setTimeout(() => celebrateSamhap(r.samhap), (src ? 650 : 120) / spd());
   if (it.kind === 'compress') tell(`${arg}월 기본패 ${baseMonthSize(+arg)}장 봉인 · 다음 판 일반패 ${fmt(deckStats().total)}장`);
   else if (it.kind === 'bless') { audio.blessFx?.(); vfx.ring?.(640, 340, 280, 'gold'); tell(`${arg}월 달 축복 완료 · ${arg}월을 먹을 때마다 피 +2장!`); }
   else if (it.kind === 'inscribe') { audio.inscribeFx?.(); tell(`${arg}월 피가 전부 쌍피가 됐다`); }
@@ -1304,6 +1307,26 @@ function celebrateCombo(combo, uid) {
     { opacity: 0, transform: 'translate(-50%, -12px) scale(.96)' }
   ], { duration: 1850 * q, easing: 'ease-out', fill: 'forwards' });
   setTimeout(() => pop.remove(), 1900 * q);
+}
+/** 삼합 황금 승급(같은 갈래 부적 3장 달성) 무료 금박 각성 축하 연출 */
+function celebrateSamhap(samhap) {
+  const scr = $('#scr-shop'); if (!scr || scr.hidden || window.__HOLD__ || !samhap) return;
+  const q = 1 / spd();
+  audio.jackpot?.(); audio.comboUnlock?.(3); shake(true); flash(true);
+  const node = $(`#shop-mine .tali[data-uid="${samhap.uid}"]`);
+  const pt = node ? lrect(node) : { cx: 640, cy: 130 };
+  vfx.ring?.(pt.cx, pt.cy, 340, 'gold'); vfx.burst(pt.cx, pt.cy, 28, 'coin', 20);
+  if (node && meta.settings.shake) node.animate([{ scale: 1 }, { scale: 1.32, filter: 'brightness(2)', offset: 0.4 }, { scale: 1 }], { duration: 480 * q });
+  const pop = el('div', 'combo-pop samhap frame', `<em>삼합 황금 각성!</em><b>「${groupTitle(samhap.group)}」 3장 공명</b><span><strong>${samhap.name}</strong> 무료 황금 변형 승급!</span>`);
+  scr.appendChild(pop);
+  pop.animate([
+    { opacity: 0, transform: 'translate(-50%, -18px) scale(.86)' },
+    { opacity: 1, transform: 'translate(-50%, 0) scale(1.06)', offset: 0.14 },
+    { opacity: 1, transform: 'translate(-50%, 0) scale(1)', offset: 0.84 },
+    { opacity: 0, transform: 'translate(-50%, -12px) scale(.96)' }
+  ], { duration: 2200 * q, easing: 'ease-out', fill: 'forwards' });
+  setTimeout(() => pop.remove(), 2250 * q);
+  tell(`삼합 승급! ${samhap.name} 부적이 황금으로 각성했다!`);
 }
 /** 붙자마자 한 번 돌려 본다: 부적이 왼쪽부터 차례로 울리고, 지난 판에 있었다면 몇 점이었는지가 새 부적에서 터진다 */
 function proof(t, wt) {

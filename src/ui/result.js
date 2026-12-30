@@ -430,7 +430,8 @@ export function openResult() {
   title(); if (!document.fonts.check(brush, '승')) document.fonts.load(brush, '승').then(() => { if (my === seq) title(); }).catch(() => {}); // 글자 폭을 재서 휘므로 글꼴이 늦게 오면 다시 잰다
   $('#result-stamp').textContent = giveup ? '퇴장' : s.cause?.type === 'dawn' ? '탈락!' : '파산!'; // 첫닭이 울어 진 판은 냥이 남아 있으니 파산이 아니다
   const subEl = $('#result-sub');
-  subEl.textContent = daily ? '오늘의 도전 제패!' : g.trueYeomraP2?.stage === 'defeated' ? '진(眞) 염라대왕 격파 · 무간 지옥 최종 제패!' : g.yeomraP2?.stage === 'shatter' ? '염라대왕 격파 · 1차 백귀야행 제패!' : g.trial && g.isFinal ? '저승 ' + g.stake + '단계 · ' + (g.finalGoal.won ? '수금 목표 달성' : '전원 파산') : g.stake ? `저승 ${g.stake}단계 제패!` : '백귀야행 제패!';
+  const earlyBonus = win && (st.earlyClear || 0) > 0 ? st.earlyClear : 0;
+  subEl.textContent = daily ? '오늘의 도전 제패!' : g.trueYeomraP2?.stage === 'defeated' ? '진(眞) 염라대왕 격파 · 무간 지옥 최종 제패!' : g.yeomraP2?.stage === 'shatter' ? '염라대왕 격파 · 1차 백귀야행 제패!' : g.trial && earlyBonus > 0 ? `저승 ${g.stake}단계 · ${earlyBonus}판 조기 돌파!!` : g.trial && g.isFinal ? '저승 ' + g.stake + '단계 · ' + (g.finalGoal.won ? '수금 목표 달성' : '전원 파산') : g.stake ? `저승 ${g.stake}단계 제패!` : '백귀야행 제패!';
   const fitSub = () => {
     subEl.style.fontSize = '';
     const base = parseFloat(getComputedStyle(subEl).fontSize) || 32;
@@ -443,7 +444,7 @@ export function openResult() {
   const top = topScore(st), won = top.v, none = !won && top.lost; // 한 번도 거두지 못했으면 못 거둔 점수를 그 이름으로 적는다
   const again = g.loop ? 0 : g.ghosts.filter((x) => x.bust && x.state === 'alive').length; // 파산했다가 되돌아와 끝까지 남은 놈은 파산 수와 내 앞 순위에 모두 든다. 밝히지 않으면 더해서 100을 넘어 틀려 보인다
   const long = st.bestChain | 0, lastChain = g.pan?.chainTop | 0; // 런에서 가장 긴 연쇄와 이 판의 가장 긴 연쇄
-  const rows = [['cards', none ? '못 거둔 점수' : '최고 점수', none ? top.lost : won, (v) => `${fmt(v)}점`, '', none ? goText(top.lostGo) : goText(top.go) + (top.lost ? `<small class="lost">못 거둔 ${fmt(top.lost)}점${goText(top.lostGo)}</small>` : ''), m.rec && !m.first], ['fire', '최대 강탈', st.maxSteal, (v) => (v || !st.maxSteal ? `+${fmt(v)}피${st.maxSteal ? ' 폭주' : ''}` : ''), 'red', '', m.recSteal && !m.first], ...(long > 1 ? [['cards', '가장 긴 연쇄', long, (v) => `${fmt(v)}연쇄`, '', long > lastChain && lastChain > 1 ? `<small>끝판 ${fmt(lastChain)}연쇄</small>` : '', m.recChain && !m.first]] : []), ['skull', '파산시킨 백귀', st.bankrupt, (v) => `${fmt(v)}명`, 'red', again ? `<small>${fmt(again)}명 되돌아옴</small>` : ''], ['pouch', '획득 상금', st.earned, (v) => `+${fmt(v)}냥`, '', ''], ['seal', '쌓은 공덕', m.merit, (v) => (m.fixed ? '없음' : `+${fmt(v)}`), '', !m.fixed && s.over > 0 ? `<small>초과 보상 ${fmt(s.over)} 포함</small>` : '']];
+  const rows = [['cards', none ? '못 거둔 점수' : '최고 점수', none ? top.lost : won, (v) => `${fmt(v)}점`, '', none ? goText(top.lostGo) : goText(top.go) + (top.lost ? `<small class="lost">못 거둔 ${fmt(top.lost)}점${goText(top.lostGo)}</small>` : ''), m.rec && !m.first], ['fire', '최대 강탈', st.maxSteal, (v) => (v || !st.maxSteal ? `+${fmt(v)}피${st.maxSteal ? ' 폭주' : ''}` : ''), 'red', '', m.recSteal && !m.first], ...(long > 1 ? [['cards', '가장 긴 연쇄', long, (v) => `${fmt(v)}연쇄`, '', long > lastChain && lastChain > 1 ? `<small>끝판 ${fmt(lastChain)}연쇄</small>` : '', m.recChain && !m.first]] : []), ['skull', '파산시킨 백귀', st.bankrupt, (v) => `${fmt(v)}명`, 'red', again ? `<small>${fmt(again)}명 되돌아옴</small>` : ''], ['pouch', '획득 상금', st.earned, (v) => `+${fmt(v)}냥`, '', ''], ['seal', '쌓은 공덕', m.merit, (v) => (m.fixed ? '없음' : `+${fmt(v)}`), '', !m.fixed && earlyBonus > 0 ? `<small>조기 돌파 +${earlyBonus}판 (공덕 +${earlyBonus * 25}%)</small>` : !m.fixed && s.over > 0 ? `<small>초과 보상 ${fmt(s.over)} 포함</small>` : '']];
   const ul = $('#result-stat-list'); ul.innerHTML = '';
   const lis = rows.map(([ic, name, v, f, cls, tail, rec]) => { const li = el('li', v ? '' : 'zero', `<i class="ic ic-${ic}"></i><span>${name}: <b class="${cls}"></b>${tail}</span>${rec ? '<em class="newrec">새 기록</em>' : ''}`); ul.appendChild(li); return { li, b: $('b', li), v, f }; });
 
@@ -531,7 +532,7 @@ export function openResult() {
   // 단추
   $('#btn-again').innerHTML = m.stake
     ? `저승 ${m.stake}단계로 도전 ▶<small>저승 ${m.stake}단계 자동 전환</small>`
-    : `${daily ? '<kbd>R</kbd>오늘 판 다시 도전' : endless ? '다시 무한 백귀야행' : '다시 100인전 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
+    : `${daily ? '<kbd>R</kbd>오늘 판 바로 다시' : endless ? '바로 다시 무한 도전 ▶' : '바로 다시 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
   scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.add('three'); drawBonusBtn();
   const nextStake = m.stake ? m.stake : g.stake;
   const retryMode=nextStake?'저승 '+nextStake+'단계':'기본';

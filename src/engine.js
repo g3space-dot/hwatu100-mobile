@@ -10,7 +10,7 @@ import { CARDS, CARD_BY_ID, PUBLIC_BONUS, BLANK_CARD, SPECIAL_CARDS, SPECIAL_BY_
 import { installBonus, bonusStall as stall } from './bonus.js';
 import { BONUS, BONUS_BY_ID, isSplitBonus, SETS as BONUS_SETS, bonusPrice } from './data/bonus.js';
 import { BOSSES, FINALISTS, BOSS_BY_ID, FINAL_BOSS, DEFAULT_BOSS_PLAN, GHOSTS, BOSS_TWIN, facesFromKinds, PORTRAIT_COUNT } from './data/ghosts.js';
-import { GOALS, trialNumber, newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js';
+import { GOALS, MAX_PANS, trialNumber, newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js';
 import { TALISMANS, TALISMAN_BY_ID, TV, RARITY, EDITIONS, DECK_OPS, PERMA_MAX, SV, SETS } from './data/relics.js';
 import { countOf, groupCount, setsOf, providers, runScoreTalismans, growthLabel, orderWeight, isOf, millFood, SCORE } from './talismans.js';
 
@@ -38,7 +38,7 @@ export const CFG = {
   underworldRate: [0, 5, 8, 10, 20, 30, 100],
   stakeScale: [1, 2, 3, 10, 30, 100],
   rentPoints: 1000,
-  overtimeRate: 3, // 결승 연장이 한 차 늘 때마다 점당 냥이 커지는 배율 (1× → 3× → 9×)
+  overtimeRate: 2, // 결승 연장이 한 차 늘 때마다 점당 냥이 커지는 배율 (10판 누적제: 1× → 2× → 4× → 8× → 16×)
   finalRound: 6,
   quota: [99, 77, 54, 34, 18, 8, 0], // 라운드 종료 후 남는 백귀 수 상한
   tableBase: [0, 0, 2500, 4000, 8000, 32000, 128000], // 빚쟁이 밑천과 족보 깨기 상금의 기존 기준
@@ -73,7 +73,7 @@ export const CFG = {
   // 백귀의 솜씨: r261 순정 고정 (대표님 확정: 백귀 솜씨·자릿세·굿당 물가는 건드리지 않고 오직 클리어 조건인 결승 목표 수금으로만 발라트로식 난이도 조정)
   skill: [0.06, 0.25, 0.6, 0.95], skillFace: 0.05, skillFinal: 1.6, skillOvertime: 1.5, skillNight: [1, 0.7, 0.8, 1.6, 8, 14, 32], loopSkill: 0.17, loopCurve: 1.8, lapLook: [0, 3, 3, 4, 16, 32, 48], loopLook: 4, yeomEye: 4, yeomAlone: 1, yeomPlays: 3, // 염라의 눈: 진짜로 오르는 1점을 이만큼 더 친다. 0이면 여느 고수와 같다 · 계급별 솜씨 · 얼굴마다의 들쭉날쭉 · 염라 판과 연장과 무한 모드에서 실수가 줄어드는 몫 · 밤이 깊을수록(라운드마다) 실수가 줄어드는 몫 · 라운드마다 제대로 칠 때 견주는 손패 수
   stakeSpeedAt: [0, 0.1, 0.2, 0.3, 0.7, 1.3], stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
-  overtimeMax: 2, // 결승 연장은 여기까지
+  overtimeMax: 4, // 10판 누적 기한제: 1~5R(5판) + 결승 5판(본판+연장 4차 = 총 10판)
   finalPay: [0.1, 0.45, 1.2], // 결승과 연장 1·2차에서 백귀가 나면 적어도 이만큼은 문다 (가진 냥의 몫. 1을 넘으면 끝장이다)
   rivals: 3, rivalSwap: 2, // 화면이 따라가는 앞선 셋(족보를 노리는 놈들). 바깥의 놈이 이만큼 앞지르면 자리를 바꾼다
   crowdP: 0.7, crowdMax: 3, // 난장판: 차례마다 무리에서 누가 외칠 확률 · 한 판에 많아야
@@ -103,6 +103,23 @@ export const CFG = {
 };
 export const SAFE = Math.floor(Number.MAX_SAFE_INTEGER / 4); // 무한 모드에서도 셈이 어긋나지 않는 돈과 점수의 천장
 
+/** 판 시작 「삼신 점괘 3패」 테이블 (한국 무속 판타지 신탁 — 카지노 슬롯 외형/용어 미사용) */
+export const ORACLE_POOL = [
+  { id: 'gold',   w: 22, tier: '대길',   name: '황금 광패',   desc: '이번 판 수금 ×2배',             payX: 2, cards: ['c01_1', 'c03_1', 'c08_1'] },
+  { id: 'bomb',   w: 18, tier: '길',     name: '화약 폭탄패', desc: '저승 폭탄 1장 무료 투하',        bomb: 1, cards: ['c03_1', 'c03_1', 'c11_1'] },
+  { id: 'piggy',  w: 18, tier: '길',     name: '복돼지 풍년', desc: '백귀 지갑 ×2배 · 복전 +2',      walletX: 2, bok: 2, cards: ['c08_1', 'c08_1', 'c01_1'] },
+  { id: 'fever',  w: 12, tier: '대길',   name: '도깨비 광기', desc: '1고 이상 스톱 시 수금 ×3배',    goPayX: 3, cards: ['c11_1', 'c11_1', 'c12_1'] },
+  { id: 'shield', w: 12, tier: '길',     name: '삼신 호신패', desc: '이번 판 백귀 스톱 1회 방어',    shield: 1, cards: ['c01_1', 'c11_1', 'c01_1'] },
+  { id: 'divine', w: 8,  tier: '초대길', name: '삼광 신내림', desc: '수금 ×3배 · 보너스패 1장',      payX: 3, bonus: 1, cards: ['c01_1', 'c03_1', 'c08_1'] },
+  { id: 'calm',   w: 10, tier: '평길',   name: '고요한 밤',   desc: '평온한 화투판',                 calm: true, cards: ['c12_1', 'c03_1', 'c11_1'] },
+];
+const ORACLE_TOTAL_W = ORACLE_POOL.reduce((a, x) => a + x.w, 0);
+export function rollOracle(seedKey) {
+  let n = hashSeed(seedKey) % ORACLE_TOTAL_W;
+  for (const o of ORACLE_POOL) { if (n < o.w) return { ...o }; n -= o.w; }
+  return { ...ORACLE_POOL[0] };
+}
+
 /** 저승 k단계에서 어려워지는 것. rent·speed 는 할증의 몫(0.2 = 20%), slots 줄어드는 부적 칸, text 화면에 쓸 한 줄 */
 export function roundPrice(round, stake = 0) {
   const r = Math.min(CFG.finalRound, Math.max(1, round | 0));
@@ -119,7 +136,7 @@ export function stakeInfo(k = 0) {
   const range = rates[0].toLocaleString('ko-KR') + '→' + rates.at(-1).toLocaleString('ko-KR') + '냥';
   const goal = k ? trialNumber(GOALS[k]) + '냥' : '800만 냥';
   return { k, rates, range, speed, slots, goal: GOALS[k] || 0, bossRule: k > 2,
-    text: k ? '점당 ' + range + ' · 결승 목표 ' + goal + ' · 대여패 없음' +
+    text: k ? '새벽까지 ' + MAX_PANS + '판 누적 ' + goal + ' · 점당 ' + range + ' · 대여패 없음' +
       (k > 2 ? ' · 보스 룰 하나 더' : '') + (slots ? ' · 부적 칸 하나 적다' : '') : '입문 밤 · 염라 소환 800만 냥' };
 }
 
@@ -910,6 +927,16 @@ export class Game {
       g.pi = this.rng.range(...CFG.pi0) * pan.per; g.gwang = this.rng.next() < CFG.gwang0 ? 1 : 0; g.score = 0; g.warn = 0; g.go = 0; g.goAt = 0;
     }
     ev.push({ t: 'deal', round: this.round, boss: this.bossActive ? this.boss : null, overtime: this.overtime, dbl: pan.dbl });
+    // 판 시작 「삼신 점괘 3패」 (초보 첫 판·염라 2페이즈 제외, 시드 결정론)
+    if (!this.tutorial && !this.yeomraP2 && !this.trueYeomraP2 && (this.stake > 0 || this.stats.pans >= 2)) {
+      const oc = rollOracle(`점괘/${this.seed}/${this.loop}/${this.round}/${this.overtime}/${this.stats.pans}`);
+      pan.oracle = oc;
+      if (oc.bomb) { hand.push({ ...this._inst('sp_bomb'), temp: true, oracleGift: true }); hand.sort(byMonth); }
+      if (oc.bonus) { hand.push(this._inst(PUBLIC_BONUS.id)); hand.sort(byMonth); }
+      if (oc.walletX > 1) { for (const g of this.alive) g.nyang = Math.min(SAFE, Math.round(g.nyang * oc.walletX / 10) * 10); }
+      if (oc.shield) pan.oracleShield = true;
+      ev.push({ t: 'oracle', oracle: oc });
+    }
     if (first) ev.push({ t: 'lead', id: first.id, uid: first.uid, card: first });
     if (!late) this._helpTell(ev, lent, hand);
     if (bombMonth) ev.push({ t: 'firstBomb', month: bombMonth, say: '같은 달 석 장이다. 바닥에 한 장 더 있으니 한꺼번에 내리쳐라!' });
@@ -1912,6 +1939,13 @@ export class Game {
   _parry(ev, g) {
     const pan = this.pan;
     const by = this.guardBy(); if (!by) return false;
+    if (by === 'oracle') {
+      pan.oracleShield = false;
+      this._strip(g);
+      g.warn = 0; g.stun = 2;
+      ev.push({ t: 'oracleShield', i: g.i, name: g.name });
+      return true;
+    }
     if (by === 'pangwan') {
       // 첫 스톱에서 발동하고 그 판 내내 지속한다. 부적·냥·백귀는 소모하지 않는다.
       pan.judgeBlocks = (pan.judgeBlocks || 0) + 1;
@@ -1928,6 +1962,7 @@ export class Game {
   }
   /** 고 전에는 뇌물, 고 뒤에는 매판 최판관 방어를 소모성 귀문 반전부보다 먼저 적용한다. */
   guardBy(go = this.pan.go) {
+    if (this.pan.oracleShield) return 'oracle';
     if (!(go > 0)) return this.pan.bribed < TV.bribe.n * this.cnt('bribe') ? 'bribe' : null;
     if (this._gd.guardGo) return 'pangwan';
     return this.cnt('ghostgate') ? 'ghostgate' : null;
@@ -2120,6 +2155,20 @@ export class Game {
     pan.phase = 'play'; const sc = this.score(); this._best(sc);
     ev.push({ t: 'go', go: pan.go, free, score: sc, threat: this.threat(),
       ...(offer?.estimate ? {estimate:{...offer.estimate,go:pan.go,stop:offer.sum}} : {}) });
+    // 3고 · 5고 「신내림 피버 타임」: 고를 밀어붙일 때 자동 축복 1종 발동
+    if (!this._quick && !this._imagined && !this.yeomraP2 && !this.trueYeomraP2 && (pan.go === 3 || pan.go === 5)) {
+      const fPick = hashSeed(`피버/${this.seed}/${this.round}/${this.stats.pans}/${pan.go}`) % 3;
+      if (fPick === 0) {
+        pan.feverPayX = (pan.feverPayX || 1) * 2;
+        ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: '이번 판 수금 ×2배 추가!' });
+      } else if (fPick === 1) {
+        this._steal(ev, 'fever');
+        ev.push({ t: 'fever', go: pan.go, kind: 'steal', label: '신내림 강탈!', desc: '살아 있는 백귀 전원의 피 강탈!' });
+      } else {
+        pan.oracleShield = true;
+        ev.push({ t: 'fever', go: pan.go, kind: 'shield', label: '신내림 호신!', desc: '이번 판 백귀 스톱 1회 방어!' });
+      }
+    }
     if (this.cnt('foxtail')) this._draw(ev, 'foxtail', TV.foxtail.n * this.cnt('foxtail'));
     if (this.cnt('axeman')) this._behead(ev, TV.axeman.n * this.cnt('axeman'));
     if (pan.owed) { // 미뤄 둔 백귀 차례
@@ -2292,10 +2341,17 @@ export class Game {
   }
 
   /** 지금 스톱하면 벌어질 일. 미리보기와 실제 정산이 이 함수 하나를 같이 쓴다. */
+  /** 이번 판 삼신 점괘 + 신내림 피버 수금 배율 */
+  _oraclePayMult() {
+    const p = this.pan; if (!p) return 1;
+    const oc = p.oracle;
+    const ox = oc ? (oc.payX || 1) * (oc.goPayX && p.go >= 1 ? oc.goPayX : 1) : 1;
+    return ox * (p.feverPayX || 1);
+  }
   /** 그 점수로 스톱하면 그 백귀가 낼 판돈. 정산과 목표 점수가 같은 셈을 쓴다 */
   _due(sc, g) {
     const pibak = sc.hasPiPts && g.pi < this.pibakThr(), gwangbak = sc.hasGwangPts && g.gwang === 0, goBak = this.town ? g.i!=null && this._lastGo()?.i===g.i : (g.go || 0)>0; // 마지막 고만 부담한다
-    const per = this.rate * (pibak ? 2 : 1) * (gwangbak ? up(2, TV.mask.x, this.cnt('mask')) : 1) * (goBak ? CFG.goBakX : 1) * this._gong(); return { pibak, gwangbak, goBak, per, pay: sc.total > 0 ? Math.max(1, Math.round(sc.total * per)) : 0 }; // 점당 냥이 1보다 작아도 나면 한 냥은 낸다
+    const per = this.rate * (pibak ? 2 : 1) * (gwangbak ? up(2, TV.mask.x, this.cnt('mask')) : 1) * (goBak ? CFG.goBakX : 1) * this._gong() * this._oraclePayMult(); return { pibak, gwangbak, goBak, per, pay: sc.total > 0 ? Math.max(1, Math.round(sc.total * per)) : 0 }; // 점당 냥이 1보다 작아도 나면 한 냥은 낸다
   }
   /** 놋쇠 징: 고 없이 멈추면 손에 남은 패마다 수금이 는다 */
   _gong() { return (this.pan.go ? 1 : Math.pow(1 + TV.gong.r * handN(this.pan.hand), this.cnt('gong'))) * (handN(this.pan.hand) >= SV.냥.hand && this.hasSet('냥') ? SV.냥.x : 1); }
@@ -2361,7 +2417,7 @@ export class Game {
 
   stopPreview(remember=false) {
     const sc = this.score(); const s = this._settle(sc);
-    return { ...(this.trial && this.isFinal ? { finalGoal: progress(this,s.sum) } : {}), sum: s.sum, ...(this.town?{supplement:s.supplement}:{}), bankrupt: s.bankrupt.length, pibakN: s.pibakN, gwangbakN: s.gwangbakN, goBakN: s.goBakN, total: sc.total, bonus: s.bonus, axeN: s.axeN, censusN: s.censusN, dokbakN: s.dokbakN, debt: s.debt, ...this._goSettle(remember),
+    return { ...(this.trial ? { finalGoal: progress(this,s.sum) } : {}), sum: s.sum, ...(this.town?{supplement:s.supplement}:{}), bankrupt: s.bankrupt.length, pibakN: s.pibakN, gwangbakN: s.gwangbakN, goBakN: s.goBakN, total: sc.total, bonus: s.bonus, axeN: s.axeN, censusN: s.censusN, dokbakN: s.dokbakN, debt: s.debt, ...this._goSettle(remember),
       over: this._over(sc, s.bankrupt.length), spill: this._spill(sc, s), lifeline: 0 };
   }
 
@@ -2394,13 +2450,13 @@ export class Game {
     this.nyang = Math.min(SAFE, this.nyang + sum); this.stats.earned = Math.min(SAFE, this.stats.earned + sum);
     this.stats.wonPans = (this.stats.wonPans || 0) + 1;
     if (this.hunt) this.hunt.cash = Math.min(SAFE, this.hunt.cash + sum);
-    if (this.trial && this.isFinal) this.trial.cash = Math.min(SAFE, this.trial.cash + sum);
+    if (this.trial) this.trial.cash = Math.min(SAFE, this.trial.cash + sum);
     this.stats.vault = (this.stats.vault || 0) + sum / this.scale / Math.pow(1 + this.loop, 2); // 무한 모드에서는 회차가 오를수록 몫이 준다
     for (const l of sc.lines) if (!l.relic) this.stats.jokbo[l.key] = (this.stats.jokbo[l.key] || 0) + 1;
     this._best(sc); if (sc.total > this.stats.tookScore) { this.stats.tookScore = sc.total; this.stats.tookGo = pan.go; } // 옛 저장에는 tookScore 가 없다(undefined): 앞서 거둔 것을 모르니 없는 채로 둔다
     pan.phase = 'ended';
     pan.result = { type: 'stop', auto, gobak, score: sc, ...(credits.length?{credits}:{}), sum, bonus, ...(this.town?{supplement:st.supplement,collected:st.took,debt}:{}), bankrupt: bankrupt.length, pibakN, gwangbakN, goBakN, axeN, censusN, over, spill, half: pays.filter((p) => p.half).length };
-    if (this.trial && this.isFinal) pan.result.finalGoal = this.finalGoal;
+    if (this.trial) pan.result.finalGoal = this.finalGoal;
     ev.push({ t: 'stop', rate: this.rate, ...(piLine?{piLine}:{}), auto, gobak, score: sc, sum, bonus, ...(this.town?{supplement:st.supplement,collected:st.took}:{}), pays, bankrupt, pibakN, gwangbakN, goBakN, axeN, censusN, dokbakN, debt, over, spill });
     this._skull(ev, sk);
     this._mourn(ev, dead);
@@ -2485,8 +2541,8 @@ export class Game {
     }
     for (const t of this.talismans.filter((x) => x.id === 'persimmon')) { t.n = (t.n || 0) + 1; if (TV.persimmon.plus - TV.persimmon.step * t.n <= 0) this._gone(ev, t, 'spoiled'); }
     let gift = null; // 결승 전에 다 쓸어버린 상: 전설 부적 셋 가운데 하나
-    // B안 승인: 저승길 5단계(무간왕) 격파 직후 최종 진 결승(진 염라대왕)으로 자동 연결!
-    if (this.stake === 5 && this.isFinal && this.mode === 'normal' && !this.trueYeomraMode && (this.aliveCount === 0 || this.finalGoal?.won)) {
+    // B안 승인: 저승길 5단계(무간왕) 격파(또는 10판 누적 목표 조기 달성) 직후 최종 진 결승(진 염라대왕)으로 자동 연결!
+    if (this.stake === 5 && this.mode === 'normal' && !this.trueYeomraMode && ((this.isFinal && this.aliveCount === 0) || (this.trial && this.finalGoal?.won))) {
       this._enterTrueYeomraPhase1(ev);
       return;
     }
@@ -2497,7 +2553,10 @@ export class Game {
     }
     if (this.trueYeomraP2?.stage === 'fall' && this.pan.result?.type === 'stop') { this._trueYeomraFinale(ev); return; }
     if (this.isYeomra1 && !this.yeomraP2 && this.pan.result?.type === 'stop') { this._enterYeomraP2(ev); return; }
-    if (!(this.trueYeomraMode && !this.trueYeomraP2) && this.isFinal && (this.aliveCount === 0 || this.finalGoal?.won)) { this._victory(ev); return; }
+    if (!(this.trueYeomraMode && !this.trueYeomraP2) && ((this.isFinal && this.aliveCount === 0) || (this.trial && this.finalGoal?.won))) {
+      if (this.trial && this.finalGoal?.pansLeft > 0) this.stats.earlyClear = this.finalGoal.pansLeft;
+      this._victory(ev); return;
+    }
     if (!this.isFinal && !this.alive.some((g) => g.bossRound !== CFG.finalRound)) { // 결승 전에 다 쓸어버렸다: 염라가 곧바로 내려온다. 굿당을 거쳐 다음 판이 결승이다
       const round = this.round; gift = this._yeomraGift();
       if (this.hunt || round < CFG.sweepSkip) { this.stats.sweeps++; ev.push({ t: 'sweep', round, gift }); } // 아직 초저녁이다: 상만 받고, 다음 라운드에 원귀가 돌아온다
@@ -3124,7 +3183,8 @@ export class Game {
   summary() {
     const out = this.ghosts.filter((g) => g.state !== 'alive').length;
     const quit = this.round <= 1 && !this.loop && !(this.over && this.over.win); // 첫 라운드를 넘기지 못했거나 엎고 나가면 공덕이 없다
-    const merit = quit ? 0 : Math.round((this.round * 8 + this.loop * 80 + this.stats.bankrupt * 0.5 + (this.over && this.over.win ? 100 : 0)) * (1 + 0.4 * (this.stake || 0))) + (this.stats.over || 0);
+    const earlyMult = 1 + 0.25 * (this.stats.earlyClear || 0);
+    const merit = quit ? 0 : Math.round((this.round * 8 + this.loop * 80 + this.stats.bankrupt * 0.5 + (this.over && this.over.win ? 100 : 0)) * (1 + 0.4 * (this.stake || 0)) * earlyMult) + (this.stats.over || 0);
     const rank = this.over && this.over.win ? 1 : this.aliveCount + 1;
     const feat = (t) => { const x = this.feats[t.uid]; return { gain: x ? x.gain : 0, fires: x ? x.fires : 0 }; };
     const top = Object.values(this.feats).sort((a, b) => b.gain - a.gain)[0];
@@ -3146,8 +3206,8 @@ export class Game {
   _grantBok() {
     const r=this.pan?.result;
     if (this.bok==null || this._quick || this._imagined || !r || r.bokAward || (this.practice && (r.type==='ghostStop'||r.type==='nagari'))) return;
-    const x=this._gd.bokX || 1, lateHunt = !!(this.hunt && (this.handNo || 0) > 8);
-    const base=(lateHunt ? 2 : 3)*x, goBonus=(r.type==='stop' && (this.pan?.go || 0) >= 2) ? 1*x : 0, bonus=r.type==='stop' ? ((lateHunt ? 1 : 2)*x + goBonus) : 0;
+    const x=this._gd.bokX || 1, lateHunt = !!(this.hunt && (this.handNo || 0) > 8), ocBok = this.pan?.oracle?.bok || 0;
+    const base=(lateHunt ? 2 : 3)*x, goBonus=(r.type==='stop' && (this.pan?.go || 0) >= 2) ? 1*x : 0, bonus=(r.type==='stop' ? ((lateHunt ? 1 : 2)*x + goBonus) : 0) + ocBok;
     r.bokAward={base,bonus,total:base+bonus};
     this.bok=Math.min(SAFE,this.bok+r.bokAward.total);
   }
@@ -3337,14 +3397,30 @@ export class Game {
       else { this.nyang-=it.price; this._spend(it.price); }
       this.paidN++;
     } it.sold = true; this._bought(); this._reprice();
+    let samhap = null;
     if (talisman) {
       const added=this.addTalisman(it.id,it.ed||null,it.price);
       // 진열만 보았거나 같은 이름의 다른 부적을 보유한 경우와 구분한다.
       if(added&&this.pan?.result?.winTalisman===it.id)this.pan.purchasedWin={uid:added.uid,id:added.id};
+      // 삼합 황금 승급: 같은 갈래 부적 3장을 모으면 무료 황금 변형 1회 각성 (갈래당 1회)
+      const grp = added ? TALISMAN_BY_ID[added.id]?.group : null;
+      if (grp && !this.feats?.['samhap_' + grp]) {
+        const kinList = this.talismans.filter((x) => TALISMAN_BY_ID[x.id]?.group === grp);
+        if (kinList.length >= 3) {
+          const target = kinList.filter((x) => !x.ed).sort((a, b) => (TALISMAN_BY_ID[b.id]?.price || 0) - (TALISMAN_BY_ID[a.id]?.price || 0))[0];
+          if (target) {
+            target.ed = 'gold';
+            this.feats = this.feats || {};
+            this.feats['samhap_' + grp] = true;
+            this._sync();
+            samhap = { group: grp, uid: target.uid, id: target.id, name: TALISMAN_BY_ID[target.id]?.name || target.id };
+          }
+        }
+      }
     }
     if (it.heirloom && this.usesBok(it)) this.heirloom = null; // 되팔고 다시 뽑아도 할인은 그 한 장으로 끝난다.
     if (it.kind === 'jar') return { ok: true, jar: openJar(this, it.id, it.price) };
-    return { ok: true };
+    return { ok: true, ...(samhap ? { samhap } : {}) };
   }
   reroll() {
     if (this.over || !this.shop || !this.pan || this.pan.phase !== 'ended') return { ok: false, reason: '판이 끝난 뒤에만 바꿀 수 있다' };

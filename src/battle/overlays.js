@@ -1,4 +1,4 @@
-import { trialNumber, choiceMoney, sealIndex, burning, heatStep } from '../trials.js';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js';
 import { pendingAttack } from '../bossCue.js';
 import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js';
 import { actualPaid, missedStop } from '../stopReview.js';
@@ -30,6 +30,12 @@ export const warmScroll = () => Promise.race([Promise.all(KEEP.slice(0, 2).map((
 
 mount('#scr-battle', `
 <div id="banner" hidden><div class="banner-main"></div><div class="banner-sub"></div></div>
+<div id="oracle-pop" class="frame" hidden role="status" aria-live="polite">
+  <div class="op-kicker">삼신 점괘 3패</div>
+  <div class="op-cards"><i></i><i></i><i></i></div>
+  <div class="op-name"></div>
+  <div class="op-desc"></div>
+</div>
 
 <div id="ov-choice" class="overlay" hidden>
   <div class="panel frame choice-panel">
@@ -154,6 +160,52 @@ export async function sweepGift(gift = null) {
   vfx.ring?.(640, 400, 760, 'gold'); vfx.burst(640, 390, 30, 'coin', 24); for (let k = 0; k < 14; k++) vfx.stream('coin', { x: 260 + k * 58, y: -20 }, { x: 640, y: 420 }, { delay: k * 45, dur: 520, size: 20, clear: false });
   banner(game.fullSeats ? '백귀가 모두 쓰러졌다!' : '전멸! 결승까지 버티면 제패', gift && gift.length ? `저승의 하사품 — 굿당에서 전설 부적 ${gift.length}장 가운데 하나를 거저 고른다` : game.fullSeats ? '다음 판에도 백귀 99명이 도전한다' : '쓰러진 놈들은 빚을 내서 돌아온다', { ms: 2100, cls: 'scroll gold' });
   await P.wait(2100); P.end();
+}
+
+/** 안전한 모바일 진동 햅틱 (iOS Safari 등 미지원 기기 무오류 가드) */
+export function haptic(pattern) {
+  try {
+    if (meta.settings?.rumble === false) return;
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+  } catch {}
+}
+
+/** 판 시작 「삼신 점괘 3패」 — 1.05초 비차단(탭하면 즉시 닫힘), 기존 5광 화투 + reel/reelStop SFX 재사용 */
+export async function showOracle(oracle) {
+  if (!oracle || oracle.id === 'calm' || QA || window.__REPLAYING__ || document.hidden) return;
+  const box = $('#oracle-pop');
+  if (!box) return;
+  const cards = $$('.op-cards i', box);
+  const gwangPool = ['c01_1', 'c03_1', 'c08_1', 'c11_1', 'c12_1'];
+  const pickIdx = oracle.id === 'divine' ? [0, 2, 3] : oracle.id === 'gold' ? [0, 0, 0] : oracle.id === 'fever' ? [2, 2, 2] : oracle.id === 'piggy' ? [3, 3, 3] : oracle.id === 'shield' ? [4, 4, 4] : [1, 1, 1];
+  $('.op-name', box).textContent = oracle.name;
+  $('.op-desc', box).textContent = oracle.desc;
+  box.dataset.tier = oracle.id === 'divine' ? 'divine' : oracle.id === 'gold' || oracle.id === 'fever' ? 'gold' : 'normal';
+  cards.forEach((c) => { c.className = 'back'; c.style.backgroundImage = `url('${art('assets/cards/back.png')}')`; });
+  box.hidden = false;
+  box.classList.remove('out');
+  let skipped = false, wake = null;
+  const onSkip = () => { skipped = true; wake?.(); };
+  box.addEventListener('pointerdown', onSkip, { once: true });
+  const pause = (ms) => skipped ? Promise.resolve() : new Promise((r) => { wake = r; setTimeout(() => { wake = null; r(); }, ms / spd()); });
+  try {
+    audio.reel?.(640);
+    for (let k = 0; k < 3; k++) {
+      await pause(k === 0 ? 140 : 180);
+      if (!box.isConnected) return;
+      const cid = gwangPool[pickIdx[k] % 5];
+      cards[k].className = 'flipped';
+      cards[k].style.backgroundImage = `url('${art(cardDef(cid).img)}')`;
+      audio.reelStop?.(true);
+      if (k === 2 && oracle.id === 'divine') { audio.jackpot?.(); haptic([30, 35, 50]); vfx.ring?.(640, 230, 280, 'gold'); }
+      else if (k === 2) { audio.seal?.(); haptic(20); }
+    }
+    await pause(520);
+  } finally {
+    box.removeEventListener('pointerdown', onSkip);
+    box.classList.add('out');
+    setTimeout(() => { box.hidden = true; box.classList.remove('out'); }, 180);
+  }
 }
 
 // ───────────────────────── 현판 ─────────────────────────
@@ -597,7 +649,11 @@ function fillGoStop(e) {
     else numbers.push((budget.lottery?'귀신 복권 제외 · ':'')+'바로 나오면 자릿세 '+num(rent0)+'냥 · <b>'+num(Math.abs(rest0))+'냥</b> '+(short?'부족':'남음'));
   }
   if (game.isFinal && e.canStop && game.aliveCount > pv.bankrupt) numbers.push(`<b>${fmt(finishScore())}점</b>이면 남은 백귀 모두 파산`);
-  risk.innerHTML = `<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
+  const riskVal = guard ? 0 : (gp.ask ?? gp.risk ?? 0);
+  const pillCls = gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : riskVal >= 0.08 ? 'tense' : 'safe';
+  const pillText = pillCls === 'danger' ? '🔴 올인 위험' : pillCls === 'tense' ? '🟡 쫄깃' : '🟢 안전';
+  const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}">${pillText}</span>`;
+  risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
   // 같은 판에서 두 선택을 비교할 때만 각 버튼 바로 아래에 입장 잔액을 둔다.
   const wallet=$('.gs-wallet',risk);
   if(wallet&&!intro)risk.prepend($('.brief',risk));
@@ -626,6 +682,10 @@ function fillGoStop(e) {
     let note = x && expires ? more + ' · 백귀 ' + left + '명 남음' : more;
     if (pv.supplement > 0) note += ' · 판돈 부족분 <b>' + choiceMoney(pv.supplement) + '냥</b> 포함';
     if (x || !sweep || pv.supplement > 0) rentEl.innerHTML += '<span class="fit">' + note + '</span>';
+  } else if (game.trial && pv.finalGoal && e.canStop && !broke) {
+    const x = pv.finalGoal, pctGoal = Math.min(100, Math.floor((x.cash / Math.max(1, x.target)) * 100));
+    rentEl.hidden = false;
+    rentEl.innerHTML = `<span class="fit">새벽까지 <b>${x.pansLeft}판</b> · 지금 스톱 시 누적 <b>${trialPair(x)}</b> (${pctGoal}%${x.won ? ' · 즉시 제패!' : ''})</span>`;
   } else if (e.canStop && pv.supplement > 0 && !broke) {
     const label=rentEl.hidden?'':($('.fit',rentEl)?.innerHTML??rentEl.innerHTML);
     rentEl.hidden=false;
@@ -898,13 +958,21 @@ async function collect(e, tier) {
   granny(n >= 12 ? 'stopBig' : tier === 0 ? 'stopSmall' : 'stop', 'laugh', 3600, { n: n || undefined, m: e.sum }, 3);
   const extra = [e.gwangbakN ? `광박 ${e.gwangbakN}명` : '', e.axeN ? `망나니 칼 ${e.axeN}명` : '', e.censusN ? `호적부 ${e.censusN}명` : '', e.bonus ? `금비 +${fmt(e.bonus)}냥` : '', e.dokbakN || e.dokbak ? (e.dokbakN > 0 ? `독박 ${e.dokbakN}명` : dokWhy(e)) : '', hurt.length ? `반죽음 ${hurt.length}명` : '', e.debt > 0 ? `차용증 몫 -${fmt(e.debt)}냥` : ''].filter(Boolean).join(' · ');
   const allPi = n > 0 && e.pays.filter(p=>e.bankrupt.includes(p.i)).length === n && e.pays.every(p=>!e.bankrupt.includes(p.i)||p.pibak) && e.pibakN===n;
+  // 4단계 잭팟 도파민 카운팅 (대박 → 초대박!! → 백귀 싹쓸이!!! → 저승이 무너진다!!!!) + 모바일 햅틱
+  const scTot = e.score?.total || 0;
+  const jpTier = (scTot >= 500 || (n > 0 && game.aliveCount === 0)) ? 4 : (scTot >= 150 || n >= 75) ? 3 : (scTot >= 45 || n >= 40) ? 2 : (scTot >= 15 || n >= 15) ? 1 : 0;
+  const jpPrefix = ['', '대박! ', '초대박!! ', '백귀 싹쓸이!!! ', '저승이 무너진다!!!! '][jpTier];
+  if (jpTier === 1) haptic(25);
+  else if (jpTier === 2) { haptic([30, 40, 50]); audio.gong?.(1); vfx.ring?.(640, 320, 460, 'gold'); }
+  else if (jpTier === 3) { haptic([40, 30, 60, 30, 80]); audio.fireworkPop?.(); audio.gong?.(2); shake(true); vfx.ring?.(640, 320, 640, 'gold'); vfx.burst(640, 310, 26, 'coin', 24); }
+  else if (jpTier === 4) { haptic([50, 30, 70, 30, 100, 40, 120]); audio.jackpot?.(); audio.gong?.(2); flash(true); shake(true); vfx.ring?.(640, 320, 760, 'gold'); vfx.ring?.(640, 320, 540, 'red'); vfx.burst(640, 310, 36, 'coin', 26); }
   if (n > 0) {
-    const bp = banner(`${allPi ? '피박 ' : ''}${fmt(n)}명 파산 확정!`, `수금 +${trialNumber(e.sum)}냥${e.pibakN > 0 && !allPi ? ` · 피박 ${e.pibakN}명은 두 배` : ''}${extra ? ' · ' + extra : ''}`, { ms: n >= 10 ? 1350 : 1200, cls: 'scroll' });
+    const bp = banner(`${jpPrefix}${allPi ? '피박 ' : ''}${fmt(n)}명 파산 확정!`, `수금 +${trialNumber(e.sum)}냥${e.pibakN > 0 && !allPi ? ` · 피박 ${e.pibakN}명은 두 배` : ''}${extra ? ' · ' + extra : ''}`, { ms: jpTier >= 3 ? 1480 : n >= 10 ? 1350 : 1200, cls: jpTier >= 3 ? 'scroll gold' : 'scroll' });
 
     if (n >= 10) setTimeout(() => { if (!game || $('#scr-battle').hidden) return; audio.gong(2); shake(true); vfx.ring?.(640, 320, 620, 'gold'); vfx.burst(640, 310, 20, 'coin', 22); }, Math.min(900, (180 + n * beat) / spd()));
     await bp;
   }
-  else await banner(`수금 +${trialNumber(e.sum)}냥`, e.pibakN > 0 ? `피박 ${e.pibakN}명은 두 배로 냈다${extra ? ' · ' + extra : ''}` : extra || '백귀들의 주머니가 가벼워졌다', { ms: tier === 0 ? 850 : 1100, cls: 'scroll' });
+  else await banner(`${jpPrefix}수금 +${trialNumber(e.sum)}냥`, e.pibakN > 0 ? `피박 ${e.pibakN}명은 두 배로 냈다${extra ? ' · ' + extra : ''}` : extra || '백귀들의 주머니가 가벼워졌다', { ms: tier === 0 ? 850 : 1100, cls: jpTier >= 2 ? 'scroll gold' : 'scroll' });
   sources?.remove();vfx.keepOut?.('collection-sources',null);
   status.remove();hn.classList.remove('rolling');hn._roll++;
   stage.classList.remove('collecting');vfx.keepOut?.('collect-hud',null);renderHud();

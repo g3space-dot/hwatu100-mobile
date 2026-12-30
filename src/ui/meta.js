@@ -68,6 +68,7 @@ mount('#dialogs', `
       <button class="btn btn-iron" id="btn-giveup" hidden>이번 판 포기</button>
       <button class="btn btn-iron" id="btn-reset">기록 지우기</button>
     </div>
+    <p class="legal-note">본 게임의 냥·복전·시주함은 현금·경품으로 교환 불가한 게임 내 가상 점수입니다.</p>
   </div>
 </dialog>
 <dialog id="dlg-reset" tabindex="-1" class="dlg frame small">
@@ -76,11 +77,11 @@ mount('#dialogs', `
   <div class="dlg-row"><button class="btn btn-gold" data-close>그만두기</button><button class="btn btn-iron" id="btn-reset-ok"></button></div>
 </dialog>
 <dialog id="dlg-lotto" tabindex="-1" class="dlg">
-  <h2 id="dlotto-title">출석 · 행운복권 (하루 한 번 무료)</h2><button class="x" data-close>✕</button>
+  <h2 id="dlotto-title">출석 · 오늘의 점괘 (하루 한 번 무료)</h2><button class="x" data-close>✕</button>
   <div id="dlotto-streak" aria-label="7일 누적 출석 보상"></div>
   <div id="dlotto-reels"></div>
   <div id="dlotto-result"></div>
-  <div id="dlotto-foot" class="frame"><div id="dlotto-table"></div><div id="dlotto-side"><p id="dlotto-desc"></p><button class="btn btn-gold" id="btn-dlotto-spin">출석 도장 + 복권 긁기</button></div></div>
+  <div id="dlotto-foot" class="frame"><div id="dlotto-table"></div><div id="dlotto-side"><p id="dlotto-desc"></p><button class="btn btn-gold" id="btn-dlotto-spin">출석 도장 + 점괘 보기</button></div></div>
 </dialog>
 <dialog id="dlg-help" tabindex="-1" class="dlg frame wide">
   <header><h2>놀이법</h2><button class="x" data-close>✕</button></header>
@@ -159,11 +160,11 @@ export function openDailyLotto() {
   const chance = [0, 3 * p * (1 - p) ** 2, 3 * p * p * (1 - p), p ** 3];
   const dayMult = att.reward.mult || 1;
   renderStreak(tier, att);
-  $('#dlotto-title').textContent = `출석 ${att.day}일차 · 행운복권 (${tier.label} ×${tier.mult * dayMult})`;
-  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>배당 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct(chance[h])}</em></div>`).join('');
+  $('#dlotto-title').textContent = `출석 ${att.day}일차 · 오늘의 점괘 (${tier.label} ×${tier.mult * dayMult})`;
+  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>복주머니 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct(chance[h])}</em></div>`).join('');
   $('#dlotto-desc').innerHTML = `오늘 출석 보너스 <b>+${fmt(att.reward.nyang * tier.mult)}냥 · 공덕 +${att.reward.merit}</b>${tier.next ? `<br>다음 진척 시 <b>×${tier.next.mult}</b>로 상승!` : '<br>최고 진척 보상 <b>×30</b> 적용 중!'}<br>시주함 <b class="g">${fmt(meta.vault)}냥</b>`;
   $('#dlotto-reels').classList.remove('won'); $('#dlotto-reels').innerHTML = DAILY.map((id) => `<div class="reel" style="background-image:url('${art(cardDef(id).img)}')"></div>`).join('');
-  $('#dlotto-result').innerHTML = used ? '오늘 출석과 복권을 마쳤다. 내일 다시 오너라.' : `출석 도장 즉시 지급 + 광 적중 확률 <b>${pct(p)}</b>`; const b = $('#btn-dlotto-spin'); b.disabled = used; b.textContent = used ? '내일 다시' : `${att.day}일차 출석 + 긁기`; if (!d.open) show(d);
+  $('#dlotto-result').innerHTML = used ? '오늘 출석과 점괘를 마쳤다. 내일 다시 오너라.' : `출석 도장 즉시 지급 + 광 적중 확률 <b>${pct(p)}</b>`; const b = $('#btn-dlotto-spin'); b.disabled = used; b.textContent = used ? '내일 다시' : `${att.day}일차 출석 + 점괘 보기`; if (!d.open) show(d);
 }
 whenReady(() => $('#btn-lotto').addEventListener('click', () => { audio.ui(); openDailyLotto(); }));
 $('#btn-dlotto-spin').addEventListener('click', async () => {
@@ -177,7 +178,7 @@ $('#btn-dlotto-spin').addEventListener('click', async () => {
   $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
   $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + ${4 - hits}등 당첨!!` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
   $$('#dlotto-table .dl').forEach((n) => n.classList.toggle('won', hits > 0 && n.classList.contains('r' + hits))); $('#btn-dlotto-spin').textContent = '내일 다시'; $('#dlotto-desc .g').textContent = fmt(meta.vault) + '냥';
-  const lb = $('#btn-lotto'); if (lb) lb.innerHTML = '출석 · 행운복권';
+  const lb = $('#btn-lotto'); if (lb) lb.innerHTML = '출석 · 오늘의 점괘';
   if (hits) dailyWon(hits, win); else audio.seal?.(); refreshMerit();
 });
 const DAILY_SAY = ['', '한 장이라도 섰으니 빈손은 아니다.', '하나만 더 섰으면 1등이었다. 아깝구나!', '셋이 다 섰다! 백 년 만에 보는구나!'];

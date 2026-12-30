@@ -32,6 +32,7 @@ mount('#scr-battle', `
 <header id="hud" class="frame">
   <div id="table-wager" role="status" aria-live="polite"></div>
   <div id="hud-left">할머니의 비밀 화투방: 100인 백귀야행 고스톱</div>
+  <span id="hud-oracle" hidden></span>
   <div id="watch-seat" hidden></div>
   <span id="lotto-goal">광값은 스톱 수금에서 제외</span>
   <button type="button" id="btn-inspect" aria-pressed="false" title="고·스톱 결정 전 패 보기 (I)"><span>바닥과 손패 보기</span><strong>고·스톱으로 돌아가기</strong><span class="kb-only">　[I]</span> ›</button>
@@ -1064,7 +1065,7 @@ export function markHints() {
     if (tied) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
     const q = pvs.get(e); const k = q && q.pv.kind; let tag = null;
     const wrapped=isSplitBonus(q?.c?.id) && !game.bojagiTargets().length;e.classList.toggle('wrap-wait',!!wrapped);
-    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best);
+    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best);
     const name = k === 'bomb' ? '폭탄!' : k === 'sweep' ? '싹쓸이' : ''; const key = name && q.c.month ? name + q.c.month : e.dataset.uid;
     if (e === best) tag = whyBest(bq, bq && bq.sc ? bq.sc.total - now : 0, gain) || null; else if (name && !seen.has(key) && !(best && bq && bq.c.month === q.c.month) && !(best && Math.abs(parseFloat(best.style.left) - parseFloat(e.style.left)) < 104)) tag = name; seen.add(key);
     if (lesson && e===best) tag=lesson;
@@ -2032,13 +2033,14 @@ export function renderHud() {
     if (head.innerHTML !== label) head.innerHTML = label;
     head.title = game.trueYeomraP2 ? '연쇄 점수로 진 염라의 체력을 깎아 제패하라.' : '진(眞) 염라대왕 1페이즈 · 30점 이상 스톱 시 2페이즈 돌입';
     head.classList.add('hunt');
-  } else if (game.trial && game.isFinal) {
+  } else if (game.trial && game.finalGoal) {
     const x = game.finalGoal;
-    const gates = game.stake === 5 ? ' · 문 ' + x.gates + '/3' : '';
-    const label = '<strong class="trial-meter" style="--progress:' + Math.min(100,Math.floor(x.cash / x.target * 100)) + '%">결승 수금 ' + trialPair(x) + gates + '</strong>';
+    const gates = game.stake === 5 && game.isFinal ? ' · 문 ' + x.gates + '/3' : '';
+    const dawn = x.pansLeft > 0 ? '새벽까지 ' + x.pansLeft + '판' : '마지막 판';
+    const label = '<strong class="trial-meter" style="--progress:' + Math.min(100, Math.floor(x.cash / Math.max(1, x.target) * 100)) + '%">' + dawn + ' · 누적 ' + trialPair(x) + gates + '</strong>';
     if (head.innerHTML !== label) head.innerHTML = label;
     head.removeAttribute('title');
-    head.setAttribute('aria-label', '결승과 연장의 스톱 수금 ' + x.cash.toLocaleString('ko-KR') + '냥 / 목표 ' + x.target.toLocaleString('ko-KR') + '냥 · ' + x.left.toLocaleString('ko-KR') + '냥 더 걷거나 전원 파산시키면 제패한다.');
+    head.setAttribute('aria-label', dawn + ' · 10판 누적 스톱 수금 ' + x.cash.toLocaleString('ko-KR') + '냥 / 목표 ' + x.target.toLocaleString('ko-KR') + '냥 · ' + x.left.toLocaleString('ko-KR') + '냥 더 걷거나 결승 전원 파산 시 제패한다.');
     head.classList.add('hunt');
   } else if (game.hunt) {
     head.removeAttribute('aria-label');
@@ -2051,6 +2053,18 @@ export function renderHud() {
   } else if (head.classList.contains('hunt') || /^수금 (중|\+)/.test(head.textContent)) {
     head.removeAttribute('aria-label');
     head.classList.remove('hunt'); head.textContent = '할머니의 비밀 화투방: 100인 백귀야행 고스톱'; head.title = '';
+  }
+  const oraEl = $('#hud-oracle'), ora = pan?.oracle;
+  if (oraEl) {
+    const showOra = !!(ora && ora.id !== 'calm' && pan?.phase !== 'ended');
+    oraEl.hidden = !showOra;
+    if (showOra) {
+      const shieldTxt = ora.shield && !pan.oracleShield ? ' (방어 소모)' : '';
+      const fTxt = pan.feverPayX > 1 ? ` · 피버 ×${pan.feverPayX}` : '';
+      txt(oraEl, `점괘 · ${ora.name}${shieldTxt}${fTxt}`);
+      oraEl.title = `${ora.name}: ${ora.desc}`;
+      oraEl.dataset.tier = ora.id === 'divine' ? 'divine' : 'normal';
+    }
   }
   const seats=$('#entry-seats'), book=pan?.trace;
   const opening=pan?.turn===0&&pan.phase==='play'&&game.fullSeats&&

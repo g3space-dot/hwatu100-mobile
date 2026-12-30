@@ -45,7 +45,7 @@ mount('#scr-title', `
   <nav id="title-menu">
     <button class="btn btn-red big" id="btn-start">100인 개인전 입장 ▶</button>
     <button class="btn btn-gold big" id="btn-bonus" hidden></button>
-    <button class="btn btn-dark big" id="btn-lotto">출석 · 행운복권</button>
+    <button class="btn btn-dark big" id="btn-lotto">출석 · 오늘의 점괘</button>
     <button class="btn btn-dark big" id="btn-perma">영구 강화</button>
     <button class="btn btn-dark big" id="btn-codex">족보 도감</button>
   </nav>
@@ -146,7 +146,7 @@ export function renderTitle() {
   const c = $('#btn-continue'); c.hidden = !sv; c.classList.toggle('lead', !!sv); $('#btn-start').classList.toggle('lead', !sv); disarm();
   if (sv) c.innerHTML = `이어하기 ▶ ${sv.stake ? `저승 ${sv.stake}단계` : '기본'} · ${sv.extra>0?'연장 '+sv.extra+'차':roundName(sv.round)}<small>${walletText(sv.nyang)}냥 · 부적 ${sv.tali} · ${sv.shop?'굿당':`백귀 ${sv.alive}`}</small>`;
   $('#btn-daily').innerHTML = d ? `오늘의 도전<small>${fmt(d.score)}점</small>` : '오늘의 도전'; $('#btn-daily').classList.toggle('fresh', !d);
-  $('#btn-lotto').innerHTML = meta.dailyLotto === dailySeed() ? '출석 · 행운복권' : '출석 · 행운복권<i class="lotto-new">출석</i>';
+  $('#btn-lotto').innerHTML = meta.dailyLotto === dailySeed() ? '출석 · 오늘의 점괘' : '출석 · 오늘의 점괘<i class="lotto-new">출석</i>';
   $('#btn-endless').innerHTML = meta.stats.bestLoop ? `무한 모드<small>${meta.stats.bestLoop}회차</small>` : '무한 모드';
   const bo = bonusOpen(meta); scr.classList.toggle('has-bonus', bo); $('#btn-bonus').hidden = !bo; if (bo) $('#btn-bonus').innerHTML = bonusBtn();
   renderStake(); renderCodex(); syncMobFull();
@@ -205,7 +205,7 @@ const HINT = {
   'btn-start': () => meta.stake?'저승길은 매판 백귀 99명으로 시작한다. 결승에서 수금 목표를 채우거나 전원 파산시키면 이긴다.':'매 판 100명 · 백귀가 재산과 기억을 이어 간다. 스톱 수금을 모아 보스를 부른다.',
   'btn-continue': () => {const s=peekSave();return s?.stake ? '저승 ' + s.stake + '단계 · ' + (s.shop ? '다음 판에 탈락한 백귀도 돌아와 총 99명' : '보유금 '+s.nyang.toLocaleString('ko-KR')+'냥 · 다음 판 백귀 99명') : s?.hand ? (s.town?'백귀 명부와 이어진 판':'시드 판')+' · 누적 수금 '+fmt(s.cash)+'냥'+(s.shop?' · 다음 판에 100명이 다시 모인다.':'') : '두고 온 판으로 돌아간다. 패도 냥도 그대로다.';},
   'btn-bonus': () => '도전을 마칠 때마다 보너스패 한 장을 무료로 고른다. 새 도전부터 네 패에 섞인다.',
-  'btn-lotto': () => '하루 한 번 무료. 당첨금은 부적을 뽑는 시주함에 쌓인다.',
+  'btn-lotto': () => '하루 한 번 무료 점괘. 복주머니 보상은 부적을 뽑는 시주함에 쌓인다.',
   'btn-perma': () => '쌓은 공덕으로 다음 판부터 계속 가는 힘을 얻는다.',
   'btn-codex': () => `${codexNew() ? `아직 안 본 것이 ${codexNew()}가지 있다. ` : ''}족보와 부적, 업적을 살핀다. 봉인된 부적 ${lockedTalismans().length}종.`,
   'btn-daily': () => { const d = today(), n = new Date(), m = 1440 - n.getHours() * 60 - n.getMinutes(), left = m >= 60 ? `${Math.floor(m / 60)}시간 남았다` : `${m}분 남았다`; return `명부·영구 강화 없이 모두 같은 판. ${d ? `오늘 최고 ${fmt(d.score)}점${d.rank ? ` · ${d.rank}위` : ''}. ` : ''}공덕은 첫 판에만 쌓인다. ${left}.`; },

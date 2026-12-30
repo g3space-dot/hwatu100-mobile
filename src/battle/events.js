@@ -9,7 +9,7 @@ import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, 
 import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js';
 import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js';
 import * as V from './view.js';
-import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText } from './overlays.js';
+import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js';
 import { openResult } from '../ui/result.js';
 import { chooseBojagi, chooseBomb } from '../ui/bomb.js';
 import { maybeTut, tutOn, teachChain, tutForceAllow, pulseTutHole, checkSituationalTut } from '../ui/tutorial.js';
@@ -155,7 +155,7 @@ export const bgmLayer = (go = 0, danger = 0) => { if (game) audio.bgmLayer?.(go,
 /** 판이 끝났다: 심장 소리와 열기를 거둔다 */
 /** 위 막대를 새로 그리되, 아직 보여 주지 않은 돈은 감춘다 */
 function hudHeld() { renderHud(); if (S.holdNy != null) $('#hud-nyang').textContent = fmt(S.holdNy); }
-function calmDown() { goRelease(); audio.heartbeat(0); audio.heat?.(0); audio.holdDuck(1); bgmLayer(); vfx.heat?.(0); vfx.scoreFire?.(0); }
+function calmDown() { goRelease(); $('#scr-battle')?.classList.remove('fever-on'); audio.heartbeat(0); audio.heat?.(0); audio.holdDuck(1); bgmLayer(); vfx.heat?.(0); vfx.scoreFire?.(0); }
 
 /** 저장. 끝난 판도 정산을 마칠 때까지 남겨 둔다 — 그 사이에 새로고침해도 시주함 몫이 사라지지 않는다.
  *  지우는 것은 정산(result.js 의 settle)이 상금을 적는 바로 그 저장에서 함께 하므로 두 번 받을 수 없다 */
@@ -403,7 +403,7 @@ export const H = {
     const broke = game.nyang < e.amount; granny(broke ? 'broke' : 'rent', broke ? 'angry' : 'calm', 2600, { m: broke ? game.nyang : e.amount }, 1);
   },
   async deal(e) {
-    show('scr-battle'); $('#scr-battle').classList.remove('sold'); resetFloor(); const back = S.back; S.back = null; V.setPendingBack(game.fullSeats ? [] : [...(S.rev ? S.rev.ids : []), ...(back ? [back.id] : [])]); /* 99명 복귀판은 첫 화면부터 모두 표시한다. */ buildGhostGrid(); view.cap = null; renderBattle(); hideOverlays(); snap(); S.warnPan = S.bossPan = null; await gutDeal(e);
+    show('scr-battle'); $('#scr-battle').classList.remove('sold', 'fever-on'); resetFloor(); const back = S.back; S.back = null; V.setPendingBack(game.fullSeats ? [] : [...(S.rev ? S.rev.ids : []), ...(back ? [back.id] : [])]); /* 99명 복귀판은 첫 화면부터 모두 표시한다. */ buildGhostGrid(); view.cap = null; renderBattle(); hideOverlays(); snap(); S.warnPan = S.bossPan = null; await gutDeal(e);
     audio.heat?.(0); audio.heartbeat(0); bgmBattle(); bgmLayer(); vfx.setEmbers(0.05); vfx.heat?.(0); vfx.speed = window.__HOLD__ ? 1 : spd();
     const deck = lrect($('#deck')); const cards = [...$$('#floor .card'), ...$$('#hand .card')].filter((c) => +c.dataset.uid !== +e.lead?.uid && +c.dataset.uid !== e.lent); if (e.lent != null) { const n = $(`#hand .card[data-uid="${e.lent}"]`); if (n) n.style.visibility = 'hidden'; } /* 할머니의 패는 건네는 장면(lendCard)이 손에 놓는다 */ if (e.lead) { for (const c of cards) c.style.visibility = 'hidden'; await H._leadIn(e.lead); for (const c of cards) c.style.visibility = ''; } const gap = Math.min(38, 760 / cards.length);
     cards.forEach((c, i) => { const r = lrect(c); c.animate([{ transform: `translate(${deck.cx - r.cx}px, ${deck.cy - r.cy}px) rotate(-30deg) scale(.6)`, opacity: 0 }, { opacity: 1, offset: 0.2 }, { transform: getComputedStyle(c).transform, opacity: 1 }], { duration: 300 / spd(), delay: (i * gap) / spd(), easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'backwards' }); setTimeout(() => audio.flip(false), (i * gap) / spd()); });
@@ -444,6 +444,24 @@ export const H = {
   /** 몇 라운드인가. 두 번째 런부터는 짧게 */
   async _roundSign(e, calm, rose, fat) {
     const open = e.round === 1, past = open && !game.loop && !rose ? pastLine('deal') : null; if (past) sayText(past.text, past.face, 4200, 2); else if (!rose && !calm) granny('deal', 'calm', 2600, { n: game.aliveCount }); const real = S.real === game; S.real = null; await banner(real ? '진짜 첫 판' : game.hunt ? `${game.handNo}번째 판 · 백귀야행` : `${e.round}라운드`, real ? '이제부터는 물러 주지 않는다' : game.trial && (game.isFinal || open) ? (game.isFinal ? '제패까지 ' + trialNumber(game.finalGoal.left) + '냥 · 전원 파산도 승리' : '결승 목표 ' + trialNumber(game.finalGoal.target) + '냥 · ' + game.trialBoss.name) : game.gate ? `스톱으로 ${fmt(game.gate.target)}냥을 모으면 ${game.gate.title} 등장` : open ? `여섯 판 안에 ${game.aliveCount}명을 모두 없애라` : calm && fat > 1 ? `백귀들 지갑이 ${fmt(fat)}배로 불었다` : `살아남은 백귀 ${game.aliveCount}명 · ${rateLabel(game.rate)}`, { ms: real ? 1700 : open ? (meta.stats.runs ? 1000 : 1500) : calm ? 1100 : 760, cls: 'small' });
+  },
+  async oracle(e) {
+    renderHud();
+    if (!e?.oracle || e.oracle.id === 'calm') return;
+    await showOracle(e.oracle);
+  },
+  async oracleShield(e) {
+    audio.seal?.(); audio.gong?.(1); flash(); shake(); haptic([25, 30, 45]);
+    vfx.ring?.(640, 340, 440, 'gold'); vfx.burst(640, 340, 18, 'coin', 16);
+    renderHud();
+    await banner('삼신 호신패 발동!', `${e.name || '백귀'}의 스톱을 막아냈다!`, { ms: 960, cls: 'scroll gold' });
+  },
+  async fever(e) {
+    $('#scr-battle')?.classList.add('fever-on');
+    audio.jackpot?.(); audio.gong?.(2); flash(true); shake(true); haptic([35, 30, 60]);
+    vfx.ring?.(640, 330, 560, 'gold'); vfx.burst(640, 330, 24, 'coin', 20);
+    renderHud();
+    await banner(`${e.go}고 ${e.label || '신내림 피버'}!!`, e.desc || '이번 판 수금 폭주!', { ms: 1020, cls: 'scroll gold' });
   },
   async askNote(e) { await H._askNote(e); },
   async _askNote(e) { const a = askFloor(e.round); if (e.round > 1 && !game.isFinal && a > askFloor(e.round - 1)) toast(`이번 판은 ${a}점부터 멈출 수 있다`, 2600); },

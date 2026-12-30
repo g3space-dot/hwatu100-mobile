@@ -121,12 +121,12 @@ export function installBonus(Game, { CFG, Rng, hashSeed, piCount, cardValue, byM
     setCount(set) { const n = set ? [this.lead, ...(this.bonusDeck || [])].filter((id) => BONUS_BY_ID[id]?.set === set).length + this.talismans.filter((t) => TALISMAN_BY_ID[t.id]?.link?.set === set).length : 0; return n; },
     /** 귀 하나가 한 차례에 몇 번까지 듣는가. 같은 묶음이 2장 이상 조합되어야 연쇄가 열리고 모일수록 는다 */
     setTimes(set) { const n = this.setCount(set); return CHAIN.sets.reduce((a, [k, v]) => (n >= k ? v : a), 0); },
-    /** 부적 id의 연쇄 발동 한도. 극희소 단독 연쇄 부적(soloChain)은 1장으로도 1회 발동, 일반 연쇄 부적은 같은 묶음 2장 이상 또는 갈래 세트 조합 시에만 개방 */
+    /** 부적 id의 연쇄 발동 한도. 일반 연쇄 부적도 1장부터 1회 맛보기 연쇄 개방, 조합 성립 시 3→6→10→14회 폭증 · 극희소 단독 연쇄 부적(soloChain)은 1장부터 2회 발동 */
     talismanChainLimit(id) {
       const t = TALISMAN_BY_ID[id]; if (!t?.chain) return 0;
       const st = this.setTimes(t.link?.set), grpOn = !!(t.group && this.hasSet?.(t.group));
-      if (t.soloChain) return Math.max(1, st, grpOn ? 2 : 0);
-      return Math.max(st, grpOn ? 1 : 0);
+      if (t.soloChain) return Math.max(2, st ? st + 1 : 0, grpOn ? 3 : 0);
+      return Math.max(1, st, grpOn ? 2 : 0);
     },
     /** 현재 연쇄 조합식(같은 묶음 2장 이상, 갈래 3세트, 또는 극희소 단독 연쇄 부적)이 성립했는가 */
     hasComboChain() {
