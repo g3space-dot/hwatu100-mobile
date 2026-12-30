@@ -230,7 +230,7 @@ export function recordTalk(game,events,invited) {
   delete s.priority;
   if (!s.other) delete s.other;
   pan.talk=s; pan.lastComment=pan.turn||0;
-  const actor=t.people[s.id]; actor.said=s;
+  const actor=t.people[s.id]; if (actor) actor.said=s;
   chat.unshift(s);
   if (s.other && t.people[s.other]) {
     const reply={id:s.other, other:s.id, hand:count,why:nameOf(s.id)+'에게 답함',
@@ -244,7 +244,7 @@ export function recordTalk(game,events,invited) {
 // 발언 자체는 장부의 금액, 고·스톱, 상대 행동을 바꾸지 않는다.
 export const TOPICS={me:'나 기억해?',foe:'누가 신경 쓰여?',go:'고 좋아해?',mood:'오늘 기분은?'};
 export function answer(t,n,topic,previous,g){
-  const a=historyOf(t,n), k=nature(n,t), p=a.player, v=VOICES[n];
+  const a=historyOf(t,n), k=nature(n,t), p=a.player, v=VOICES[n] || ['', '', '', '', ''];
   const familiar=previous?.count>0, again=previous?.topic===topic && previous?.hand===(t?.hands||0);
   const base=previous?.count||0;
   const phrase=(one,two)=>base%2?two:one;
@@ -317,9 +317,10 @@ export function settlePot(game, out, rest, share, portion) {
   for(const g of out) {
     const slice=Math.floor(g.nyang*portion);
     const paid=base?Math.min(slice,Math.floor(remaining*slice/base)):0;
-    const r=game.town.people[soul(g)]; r.wealth=Math.max(0,r.wealth-paid);
+    const r=game.town.people[soul(g)];
+    if (r) r.wealth=Math.max(0,r.wealth-paid);
     g.nyang-=paid; remaining-=paid; base-=slice;
-    if (paid) r.pot={hand:game.town.hands,value:-paid};
+    if (paid && r) r.pot={hand:game.town.hands,value:-paid};
   }
-  for(const g of rest){ const r=game.town.people[soul(g)];r.wealth=add(r.wealth,share); r.pot={hand:game.town.hands,value:share}; }
+  for(const g of rest){ const r=game.town.people[soul(g)]; if (!r) continue; r.wealth=add(r.wealth,share); r.pot={hand:game.town.hands,value:share}; }
 }

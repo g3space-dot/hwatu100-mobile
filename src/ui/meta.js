@@ -57,15 +57,23 @@ mount('#dialogs', `
     <div class="set-line"><span>짝 고르기</span><div class="seg" id="set-pair"></div></div>
     <div class="set-tog" id="set-tog"></div>
     </div><div class="set-keys tex">
+      <div class="set-touch">
+        <h4>모바일 조작</h4>
+        <b>전투</b><span><u>1탭 미리보기</u> <u>2탭·위 스와이프 패 내기</u> <u>우상단 ☰ 설정</u></span>
+        <b>굿당</b><span><u>1탭 설명·리롤 고정</u> <u>2탭 구매</u> <u>리롤 2탭 확인</u></span>
+        <b>창 닫기</b><span><u>뒤로가기·우상단 ✕</u></span>
+      </div>
+      <div class="set-pc">
       <h4>자판</h4>
       <b>어디서나</b><span><u><kbd>방향키</kbd>고르기</u> <u><kbd>엔터</kbd>누르기</u> <u><kbd>ESC</kbd>뒤로·설정</u></span>
       <b>전투</b><span><u><kbd>1</kbd>~<kbd>0</kbd>손패 내기</u> <u><kbd>스페이스</kbd>추천 패 내기</u> <u><kbd>탭</kbd>패 읽기</u> <u><kbd>G</kbd>고</u> <u><kbd>S</kbd>스톱</u></span>
-      <b>굿당</b><span><u><kbd>1</kbd>~<kbd>6</kbd>바로 사기</u> <u><kbd>Z</kbd><kbd>C</kbd>부적 옮기기</u> <u><kbd>X</kbd>팔기</u> <u><kbd>R</kbd>리롤</u> <u><kbd>N</kbd>입장</u></span>
+      <b>굿당</b><span><u><kbd>1</kbd>~<kbd>6</kbd>바로 사기</u> <u><kbd>P</kbd>·우클릭 고정</u> <u><kbd>Z</kbd><kbd>C</kbd>부적 옮기기</u> <u><kbd>X</kbd>팔기</u> <u><kbd>R</kbd>리롤</u> <u><kbd>N</kbd>입장</u></span>
       <h4>패드</h4>
       <b>어디서나</b><span><u><kbd>십자</kbd><kbd>왼쪽 막대</kbd>고르기</u> <u><kbd>A</kbd>누르기</u> <u><kbd>B</kbd>뒤로·설정</u></span>
       <b>전투</b><span><u><kbd>X</kbd>추천 패 내기</u> <u><kbd>Y</kbd>패 읽기</u></span>
       <b>굿당</b><span><u><kbd>LB</kbd><kbd>RB</kbd>부적 옮기기</u> <u><kbd>X</kbd>팔기</u> <u><kbd>Y</kbd>리롤</u> <u><kbd>보기</kbd>입장</u></span>
       <b>정산</b><span><u><kbd>X</kbd>바로 다시</u></span>
+      </div>
     </div>
     <div class="dlg-row">
       <button class="btn btn-iron" id="btn-howto">놀이법</button>

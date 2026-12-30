@@ -93,15 +93,36 @@ html.is-mobile #hud-right {
 html.is-mobile #btn-battle-menu,
 html.is-mobile #btn-battle-speed {
   position: relative;
-  min-width: 46px;
-  height: 30px;
-  min-height: 30px;
+  min-width: 50px;
+  height: 34px;
+  min-height: 34px;
 }
 html.is-mobile #btn-battle-menu::before,
 html.is-mobile #btn-battle-speed::before {
   content: '';
   position: absolute;
-  inset: -7px -3px;
+  inset: -10px -8px;
+}
+html.is-mobile #btn-memory {
+  position: relative;
+  min-height: 34px;
+}
+html.is-mobile #btn-memory::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
+}
+html.is-mobile #dlg-codex .tabs button {
+  min-height: 40px;
+}
+.set-touch {
+  display: none;
+}
+html.is-mobile .set-keys .set-touch {
+  display: block;
+}
+html.is-mobile .set-keys .set-pc {
+  display: none;
 }
 html.is-mobile #btn-battle-speed {
   font-size: 14px;
@@ -654,11 +675,11 @@ html.low-spec #stage {
   box-shadow: none !important;
 }
 
-/* ── r259/r261/r267 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (칠기 .frame 텍스처 · #grid-top 회피) ── */
+/* ── r259/r261/r267/r281 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (타이틀 로고·부제 비차폐) ── */
 #lowspec-bar {
   position: absolute;
   left: 50%;
-  top: 102px;
+  top: 14px;
   transform: translateX(-50%);
   z-index: 95;
   display: flex;
@@ -675,6 +696,9 @@ html.low-spec #stage {
   line-height: 1.3;
   white-space: nowrap;
 }
+#stage.m-battle #lowspec-bar {
+  top: 48px;
+}
 #lowspec-bar b {
   color: #ffe48a;
 }
@@ -690,9 +714,12 @@ html.low-spec #stage {
   font-size: 13px;
 }
 html.is-mobile #lowspec-bar {
-  top: 102px;
+  top: 12px;
   font-size: 15px;
   padding: 9px 14px;
+}
+html.is-mobile #stage.m-battle #lowspec-bar {
+  top: 48px;
 }
 html.is-mobile #lowspec-bar .btn {
   min-height: 40px;

@@ -1057,6 +1057,15 @@ export const H = {
   async stop(e) {
     hideOverlays(); trialCast(); calmDown(); const mine = () => { if (!e.auto || e.score.own == null) return; const w = $('#stop-why'); w.textContent = `${autoWhy()} 스톱 · 내 점수 ${fmt(e.score.own)}점`; w.hidden = false; $('#score-plate').classList.remove('locked'); }; mine(); await bakSlam(e); const loot = bakLoot(e); try { await countCascade(e); } finally { loot(); } renderScore(e.score); mine(); renderHud(); updateGhosts();
   },
+  async halfGoal(e) {
+    audio.gong?.(0); audio.coin?.(2); haptic([12, 16, 20], 1);
+    if (!meta.settings.lowSpec) {
+      vfx.ring?.(640, 320, 420, 'gold');
+      vfx.burst(640, 320, 22, 'coin', 18);
+    }
+    granny('목표의 절반을 넘겼구나! 기세를 몰아 끝까지 밀어붙여라.', 'laugh', 3400, {}, 3);
+    await banner('목표 절반 돌파!', `누적 ${e.pct}% 달성 · 남은 목표 ${trialNumber(e.left)}냥`, { ms: 1350, cls: 'scroll gold' });
+  },
   async ghostStop(e) {
     if (!S.prac) renderScore(game.score()); /* 마지막에 먹은 패의 점수까지. 요약표와 점수판이 같은 수를 말한다 */ hideOverlays(); calmDown(); gEls[e.ghost]?.classList.add('warn'); await freezeOn(e.ghost, { ms: 460, tag: `${e.name} — 스톱!`, sub: `${raised() ? '내가 멈추기 전에 ' : ''}${e.score}점으로 먼저 났다` });
     if (e.charge) {

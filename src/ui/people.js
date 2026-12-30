@@ -108,7 +108,7 @@ function page(){
   text('#souls-habit','버릇　'+k.habit);
   const delta=g&&live.inclination(g), motive=g && delta!==g.resolve ? '앙숙의 마지막 고를 노림' : g?.motive;
   text('#souls-aim','속내　'+(delta ? motive+' · '+(delta>0?'스톱 쪽':'고 쪽') : thought.aim));
-  const directLine = answer(town, n, a.lost || a.took ? 'remember' : 'mood', null, g);
+  const directLine = answer(town, n, a.lost || a.took ? 'me' : 'mood', null, g);
   text('#souls-quote','“'+(fromDoor ? s.text : (directLine || s.text))+'”');
   text('#souls-why',fromDoor?('문 앞에서 건넨 말 · '+(s.other?seatName(s.other)+label(s.other)+' 상대':(a.player?.hand??town?.hands)+'판째 기억')):'내게 하는 한마디 · '+(a.said?s.hand+'판째 기억':thought.why));
   if(filed){

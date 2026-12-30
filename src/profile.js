@@ -34,7 +34,7 @@ export function readMeta(key) {
 
 /** 기록을 적는다. localStorage 는 바로, 파일은 뒤따라 */
 export function writeMeta(key, raw) {
-  if (!on) { localStorage.setItem(key, raw); return; }
+  if (!on) { try { localStorage.setItem(key, raw); } catch (e) { /* 저장 불가 환경 */ } return; }
   if (resetting || raw === last) return;
   const tag = readTag(); if (tag?.name === BOOT.name && (tag.gen !== gen || tag.rev > rev)) stale = true;
   if (stale) { tellStale(); return; }
@@ -64,7 +64,7 @@ if (on) window.addEventListener('pagehide', () => { if (queued && !resetting && 
 
 /** 모든 기록을 지운다. 실패하면 던지고 아무것도 지우지 않는다. 다시 열 주소를 돌려준다 (빈 글자면 새로 고침) */
 export async function resetMeta(key) {
-  if (!on) { localStorage.removeItem(key); return ''; }
+  if (!on) { try { localStorage.removeItem(key); } catch (e) { /* 저장 불가 환경 */ } return ''; }
   resetting = true;
   try {
     const r = await call({ op: 'reset', by: me }, { signal: AbortSignal.timeout(8000) }); if (!r.ok) throw new Error('profile ' + r.status);

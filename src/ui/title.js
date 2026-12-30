@@ -48,7 +48,7 @@ mount('#scr-title', `
     <button class="btn btn-gold big" id="btn-bonus" hidden></button>
     <button class="btn btn-dark big" id="btn-lotto">출석 · 오늘의 점괘</button>
     <button class="btn btn-dark big" id="btn-perma">영구 강화</button>
-    <button class="btn btn-dark big" id="btn-codex">족보 도감</button>
+    <button class="btn btn-dark big" id="btn-codex">도감</button>
   </nav>
   <nav id="title-sub">
     <button class="btn btn-iron" id="btn-daily">오늘의 도전</button>
@@ -154,7 +154,7 @@ export function renderTitle() {
 }
 /** 도감 단추의 새것 도장, 로고 옆의 후계자 현판 */
 function renderCodex() {
-  const fresh = codexNew(); $('#btn-codex').innerHTML = `족보 도감${fresh ? `<i class="codex-new">${fresh > 99 ? 99 : fresh}</i>` : ''}`;
+  const fresh = codexNew(); $('#btn-codex').innerHTML = `도감${fresh ? `<i class="codex-new">${fresh > 99 ? 99 : fresh}</i>` : ''}`;
   const heir = !!meta.deeds?.heir, h = $('#title-heir'); h.hidden = !heir; if (heir) $('.th-card', h).style.backgroundImage = `url('${art(cardDef(DEED_BY_ID.heir.card).img)}')`;
 }
 onSaved(() => { if (onTitle()) renderCodex(); });

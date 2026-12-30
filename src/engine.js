@@ -425,6 +425,7 @@ export class Game {
     this.target = 'top'; // 처음에는 누구나 가장 위험한 백귀부터 누른다
     this.rerolls = 0;
     this.shopPity = 0;
+    this.halfGoalDone = false;
 
     this.bought = 0; // 이번 굿당에서 산 횟수 (복돼지)
     this.bok = 0; // 한 게임 동안 굿당 진열 상품 전체에 쓰는 복전
@@ -2489,6 +2490,21 @@ export class Game {
     this._skull(ev, sk);
     this._mourn(ev, dead);
     this._afterPan(ev);
+    if (!this.over && !this.halfGoalDone && !this.isTrueYeomra && !this.yeomraP2 && !this.trueYeomraP2 && !this.practice && !this._imagined && !this._quick) {
+      let cash = 0, target = 0;
+      if (this.trial && this.stake) {
+        const fg = progress(this);
+        if (fg && !fg.won && fg.target > 0) { cash = fg.cash; target = fg.target; }
+      } else if (this.hunt && !this.stake && !this.loop && this.hunt.last > 0) {
+        cash = this.hunt.cash; target = this.hunt.last;
+      }
+      if (target > 0 && cash >= target * 0.5 && cash < target) {
+        this.halfGoalDone = true;
+        const halfEv = { t: 'halfGoal', cash, target, left: Math.max(0, target - cash), pct: Math.min(99, Math.floor((cash / target) * 100)) };
+        const endIdx = ev.findIndex((x) => x.t === 'panEnd');
+        if (endIdx >= 0) ev.splice(endIdx, 0, halfEv); else ev.push(halfEv);
+      }
+    }
   }
 
   /** 넘친 점수의 상: 모두 파산시키고도 남은 점수가 필요한 점수의 몇 자리 위인가. 자리마다 공덕이 조금. 한 런에 받는 몫은 정해져 있다 */
@@ -2605,7 +2621,8 @@ export class Game {
 
     this.perk = this.pan.result && this.pan.result.spill && !this.isFinal ? { reroll: this.pan.result.spill.reroll, edition: this.pan.result.spill.edition } : null; // 넘친 점수의 상은 이번 굿당에서만
     this.rerolls = 0;
-    this.shopPity = 0; this.bought = 0; this.paidN = 0; this._makeShop(); if (!(gift && gift.length) && this.pan.result && this.pan.result.gift) this.shop.jar = { id: 'jar_lotto', free: true, paid: 0, choices: this.pan.result.gift };
+    this.shopPity = 0;
+    this.bought = 0; this.paidN = 0; this._makeShop(); if (!(gift && gift.length) && this.pan.result && this.pan.result.gift) this.shop.jar = { id: 'jar_lotto', free: true, paid: 0, choices: this.pan.result.gift };
     if (gift && gift.length) this.shop.jar = { id: 'jar_yeomra', free: true, paid: 0, choices: gift };
     ev.push({ t: 'panEnd', result: this.pan.result, alive: this.aliveCount, nyang: this.nyang });
   }
@@ -3197,7 +3214,8 @@ export class Game {
       for (const g of this.ghosts) g.nyang = Math.min(SAFE, Math.round(g.nyang * this.scale * (1 + this.loop)));
       ev.push({ t: 'loop', loop: this.loop });
       this.rerolls = 0;
-    this.shopPity = 0; this.bought = 0; this.paidN = 0; this._makeShop();
+    this.shopPity = 0;
+    this.halfGoalDone = false; this.bought = 0; this.paidN = 0; this._makeShop();
       ev.push({ t: 'panEnd', result: this.pan.result, alive: this.aliveCount, nyang: this.nyang });
       return;
     }
@@ -3449,7 +3467,7 @@ export class Game {
       if(this.usesBok(it)) { this.bok-=it.price; this.stats.bokSpent=(this.stats.bokSpent||0)+it.price; }
       else { this.nyang-=it.price; this._spend(it.price); }
       this.paidN++;
-    } it.sold = true; delete it.pinned; this._bought(); this._reprice();
+    } it.sold = true; delete it.pinned; delete it.pityHit; this._bought(); this._reprice();
     let samhap = null;
     if (talisman) {
       const added=this.addTalisman(it.id,it.ed||null,it.price);
@@ -3558,10 +3576,20 @@ export class Game {
         }
       }
     }
-    const rolledRare = this.shop.items.some((x, idx) => idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3);
+    const rareIdxs = [];
+    for (let idx = 0; idx < this.shop.items.length; idx++) {
+      const x = this.shop.items[idx];
+      if (idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3) rareIdxs.push(idx);
+    }
+    const rolledRare = rareIdxs.length > 0;
+    let pityIdx = -1;
+    if (pityNow && rolledRare) {
+      pityIdx = rareIdxs.sort((a, b) => (TALISMAN_BY_ID[this.shop.items[b].id]?.rarity || 0) - (TALISMAN_BY_ID[this.shop.items[a].id]?.rarity || 0) || a - b)[0];
+      this.shop.items[pityIdx].pityHit = true;
+    }
     if (rolledRare) this.shopPity = 0;
     else if (this.hasAvailableRare(excludeIds)) this.shopPity = Math.min(3, (this.shopPity || 0) + 1);
-    return { ok: true, ...(pinned ? { pinnedIdx: pinnedSlot } : {}), ...(pityNow && rolledRare ? { pityHit: true } : {}) };
+    return { ok: true, ...(pinned ? { pinnedIdx: pinnedSlot } : {}), ...(pityNow && rolledRare ? { pityHit: true, pityIdx } : {}) };
   }
 
   // ── 저장 / 불러오기 ──
@@ -3576,7 +3604,7 @@ export class Game {
       ...(this.trueYeomraP2 ? { trueYeomraP2: this.trueYeomraP2 } : {}),
       ...(this._hiddenBossFlag ? { _hiddenBossFlag: true } : {}),
       nyang: this.nyang, talismans: this.talismans, slots: this.slots, relics: this.talismans.map((t) => t.id), locked: this.locked, bossPlan: this.bossPlan, specials: this.specials, bonusDeck: this.bonusDeck, lead: this.lead || undefined, ownedN: this.ownedN, banished: this.banished, blessedMonths: this.blessedMonths?.length ? this.blessedMonths : undefined, ssangMonths: this.ssangMonths, target: this.target, aimPin: this.aimPin,
-      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, ...(this.samhapDone && Object.keys(this.samhapDone).length ? { samhapDone: this.samhapDone } : {}), ...(this.shopPity ? { shopPity: this.shopPity } : {}), rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
+      guardian: this.guardian, guardianVersion: this.guardianVersion, heirloom: this.heirloom, novice: this.novice, help: this.help || undefined, helpSoft: this.helpSoft || undefined, rookie: this.rookie, rookieAid: this.rookieAid || undefined, practice: this.practice, perk: this.perk || undefined, easyJar: this.easyJar, books: this.books, feats: this.feats, ...(this.samhapDone && Object.keys(this.samhapDone).length ? { samhapDone: this.samhapDone } : {}), ...(this.shopPity ? { shopPity: this.shopPity } : {}), ...(this.halfGoalDone ? { halfGoalDone: true } : {}), rerolls: this.rerolls, bought: this.bought, paidN: this.paidN, last: this.last, dbl: this.dbl, rejected: this.rejected, shop: this.shop, pan: this.pan, lastPan: this.lastPan, over: this.over, stats: this.stats, ghosts: this.ghosts, tutorial: this.tutorial, uid: this.uidN });
   }
   /** v3 저장본과 옛 v2 저장본(relics 배열만 있는 것)을 모두 읽는다. */
   static load(json) {
@@ -3609,7 +3637,7 @@ export class Game {
     // 옛 저장의 굿당 외상은 더 걷지 않는다. 보유 냥과 부적, 백귀의 미룬 차례(pan.owed)는 그대로 둔다.
     delete g.credit;
     if (g.hunt && g.mode === 'normal' && !g.stake) { g.hunt = { cash: Math.min(SAFE, int(g.hunt.cash)), mid: int(g.hunt.mid) || 350000, last: int(g.hunt.last) || 8000000 }; } else delete g.hunt;
-    g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null; g.shopPity = Math.max(0, Math.min(3, int(g.shopPity)));
+    g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null; g.shopPity = Math.max(0, Math.min(3, int(g.shopPity))); g.halfGoalDone = !!g.halfGoalDone;
     if (!TARGET_MODES.some((m) => m.id === g.target)) g.target = 'top'; if (!TARGET_MODES.some((m) => m.id === g.aimPin)) delete g.aimPin; if (g.pan) delete g.pan.intents; // 없어진 도둑질과 역습
     g.bonusDeck = g.bonusDeck || []; g.lead = BONUS_BY_ID[g.lead]?.first ? g.lead : null; g.ownedN = Number.isInteger(g.ownedN) ? Math.max(0, Math.min(BONUS.length, g.ownedN)) : g.bonusDeck.length; g.locked = g.locked || []; g.bossPlan = g.bossPlan || DEFAULT_BOSS_PLAN.slice(); g.bought = int(g.bought); g.paidN = int(g.paidN);
     if (!GUARDIAN_BY_ID[g.guardian]) g.guardian = 'halmi'; g.heirloom = g.heirloom || null; g.books = { ...newBooks(), ...(g.books || {}) }; g.feats = g.feats || {}; g.samhapDone = g.samhapDone && typeof g.samhapDone === 'object' ? g.samhapDone : {};
@@ -3621,7 +3649,7 @@ export class Game {
     if (g.shop && g.shop.items) for (const it of g.shop.items) {
       if (it.kind === 'relic') it.kind = 'talisman';
       if (it.ed === undefined) it.ed = null;
-      if (it.sold) delete it.pinned;
+      if (it.sold) { delete it.pinned; delete it.pityHit; }
       delete it.credit; delete it.owed;
     }
     if (g.pan) for (const x of g.ghosts) if (x && !Array.isArray(x.took)) { x.took = []; x.cg = x.cr = x.cy = x.ct = x.cs = x.cp = 0; x.score = 0; x.warn = 0; x.go = 0; x.goAt = 0; x.plan = null; } /* 옛 저장: 백귀가 먹은 패를 적어 두지 않았다. 빈손에서 다시 먹는다 */
