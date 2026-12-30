@@ -105,7 +105,7 @@ export const SAFE = Math.floor(Number.MAX_SAFE_INTEGER / 4); // 무한 모드에
 
 /** 판 시작 「삼신 점괘 3패」 테이블 (한국 무속 판타지 신탁 — 카지노 슬롯 외형/용어 미사용) */
 export const ORACLE_POOL = [
-  { id: 'gold',   w: 22, tier: '대길',   name: '황금 광패',   desc: '이번 판 수금 ×2배',             payX: 2, cards: ['c01_1', 'c03_1', 'c08_1'] },
+  { id: 'gold',   w: 22, tier: '대길',   name: '황금 광패',   desc: '이번 판 수금 ×2배',             payX: 2, cards: ['c01_1', 'c03_1', 'c12_1'] },
   { id: 'bomb',   w: 18, tier: '길',     name: '화약 폭탄패', desc: '저승 폭탄 1장 무료 투하',        bomb: 1, cards: ['c03_1', 'c03_1', 'c11_1'] },
   { id: 'piggy',  w: 18, tier: '길',     name: '복돼지 풍년', desc: '백귀 지갑 ×2배 · 복전 +2',      walletX: 2, bok: 2, cards: ['c08_1', 'c08_1', 'c01_1'] },
   { id: 'fever',  w: 12, tier: '대길',   name: '도깨비 광기', desc: '1고 이상 스톱 시 수금 ×3배',    goPayX: 3, cards: ['c11_1', 'c11_1', 'c12_1'] },
@@ -2158,16 +2158,18 @@ export class Game {
       ...(offer?.estimate ? {estimate:{...offer.estimate,go:pan.go,stop:offer.sum}} : {}) });
     // 3고 · 5고 「신내림 피버 타임」: 고를 밀어붙일 때 자동 축복 1종 발동 (튜토리얼·염라 1:1 제외)
     if (!this._quick && !this._imagined && !this.tutorial && !this.isYeomra1 && !this.isTrueYeomra && !this.yeomraP2 && !this.trueYeomraP2 && (pan.go === 3 || pan.go === 5)) {
-      const fPick = hashSeed(`피버/${this.seed}/${this.round}/${this.stats.pans}/${pan.go}`) % 3;
-      if (fPick === 0) {
+      const rolled = this._feverRoll(pan.go) || { kind: 'mult2', fromShield: false };
+      let granted = rolled.kind;
+      if (rolled.kind === 'mult2') {
         pan.feverPayX = (pan.feverPayX || 1) * 2;
-        ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: '이번 판 수금 ×2배 추가!' });
-      } else if (fPick === 1) {
+        ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: rolled.fromShield ? '호신 중복 → 이번 판 수금 ×2배 추가!' : '이번 판 수금 ×2배 추가!' });
+      } else if (rolled.kind === 'steal') {
         const piBefore = pan.stolenPi || 0;
         this._steal(ev, 'fever');
         if ((pan.stolenPi || 0) > piBefore) {
           ev.push({ t: 'fever', go: pan.go, kind: 'steal', label: '신내림 강탈!', desc: '살아 있는 백귀 전원의 피 강탈!' });
         } else {
+          granted = 'mult2';
           pan.feverPayX = (pan.feverPayX || 1) * 2;
           ev.push({ t: 'fever', go: pan.go, kind: 'mult2', label: '신내림 폭주!', desc: '이번 판 수금 ×2배 추가!' });
         }
@@ -2175,6 +2177,7 @@ export class Game {
         pan.oracleShield = true;
         ev.push({ t: 'fever', go: pan.go, kind: 'shield', label: '신내림 호신!', desc: '이번 판 백귀 스톱 1회 방어!' });
       }
+      if (pan.go === 3) pan.fever3Kind = granted;
     }
     if (this.cnt('foxtail')) this._draw(ev, 'foxtail', TV.foxtail.n * this.cnt('foxtail'));
     if (this.cnt('axeman')) this._behead(ev, TV.axeman.n * this.cnt('axeman'));
@@ -2189,6 +2192,21 @@ export class Game {
     if (pan.foxNext) this._foxPull(null, null);
     this._turnStart(ev);
     return ev;
+  }
+  /** 3고 · 5고 신내림 피버 결정론 추첨 (KEI H1/H2: 균등 33% Rng + 5고는 3고와 다른 축복 + 호신 중복 시 ×2배 전환) */
+  _feverRoll(goN = (this.pan?.go || 0) + 1) {
+    const pan = this.pan;
+    if (!pan || this.tutorial || this.isYeomra1 || this.isTrueYeomra || this.yeomraP2 || this.trueYeomraP2) return null;
+    if (goN !== 3 && goN !== 5) return null;
+    const KINDS = ['mult2', 'steal', 'shield'];
+    const pool = KINDS.filter((k) => !(goN === 5 && pan.fever3Kind === k) && !(goN === 5 && pan.fever3Kind === 'mult2' && pan.oracleShield && k === 'shield'));
+    const r = new Rng(hashSeed(`피버/${this.seed}/${this.round}/${this.stats.pans}/${goN}`));
+    const raw = pool[r.int(pool.length)];
+    const fromShield = raw === 'shield' && !!pan.oracleShield;
+    return { kind: fromShield ? 'mult2' : raw, fromShield };
+  }
+  feverPick(goN = (this.pan?.go || 0) + 1) {
+    return this._feverRoll(goN)?.kind ?? null;
   }
   /** 고를 외치고 다시 멈추지 않으면 앞선 백귀가 먼저 날 확률. 베낀 판에서 go()·playCard()·백귀 차례를 그대로 돌린다(따로 만든 어림식이 없다). 다른 것은 둘뿐이다:
    *  덱과 난수를 새로 섞고(앞일을 엿보지 않는다), 내 패는 봇이 고른다. 막을 부적이 있으면 실제 판처럼 첫 스톱에서 멈춘다. 그 밖에는 외칠 확률을 곱해 간다. 앞의 두 차례는 riskN 번, 그 뒤는 riskDeep 번 돌린다.
@@ -2398,16 +2416,18 @@ export class Game {
   /** 고를 외치고 다시 물을 때의 판으로 셈한다: 고가 하나 늘고, 다시 멈추려면 패를 한 장 더 내야 하니 차례도 하나 늘고 손패도 한 장 준다 (멧돼지 · 마지막 촛불 · 냥 세트) */
   _afterGo(f) {
     const p=this.pan,h=p.hand;
+    const fMult = (!this._quick && !this._imagined && this.feverPick?.(p.go + 1) === 'mult2') ? 2 : 1;
     if (sealing(this) && this.talismans.length) {
       // 이번 고의 강제 여부, 실제 봉인, 피 계산용 표식은 원래 판에 그대로 둔다.
       const next=Object.assign(Object.create(Object.getPrototypeOf(this)),this);
-      next.pan={...p,go:p.go+1,turn:p.turn+1,hand:h.slice(1)};
+      next.pan={...p,go:p.go+1,turn:p.turn+1,hand:h.slice(1),feverPayX:(p.feverPayX||1)*fMult};
       next.talismans=this.talismans.map(t=>({...t}));
       sealSlot(next,p.turn);
       return f(next);
     }
-    p.go++; p.turn++; p.hand=h.slice(1);
-    try { return f(this); } finally { p.go--; p.turn--; p.hand=h; }
+    const oldFx = p.feverPayX;
+    p.go++; p.turn++; p.hand=h.slice(1); if (fMult > 1) p.feverPayX = (oldFx || 1) * fMult;
+    try { return f(this); } finally { p.go--; p.turn--; p.hand=h; p.feverPayX = oldFx; }
   }
   /** 고를 외친 뒤 다시 물을 때의 점수(그 한 장으로 새로 얻을 패는 세지 않는다). score() 와 같은 모양. 화면은 고 뒤의 점수·배수를 이것으로만 읽는다 */
   goScore() { return this.pan ? this._afterGo(g => g.score()) : null; }

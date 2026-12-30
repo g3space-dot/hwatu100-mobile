@@ -3,7 +3,7 @@ import { trialNumber } from '../trials.js';
 import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
 import { openJournal } from './journal.js';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic } from '../core.js';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA } from '../core.js';
 import { ghostImg } from '../battle/view.js';
 import { playDawn } from '../dawn.js';
 import { portraitPath, BOSSES } from '../data/ghosts.js';
@@ -561,7 +561,7 @@ export function openResult() {
     : canQuick
       ? `몸주신 바꿔 도전<small>단계 · 몸주신 다시 고르기</small>`
       : `${daily ? '<kbd>R</kbd>오늘 판 바로 다시' : endless ? '바로 다시 무한 도전 ▶' : '바로 다시 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
-  scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.toggle('three', !canQuick); drawBonusBtn();
+  scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); menuShownAt = Infinity; $('#btn-same-seed').hidden = true; $('#result-menu').classList.toggle('three', !canQuick); drawBonusBtn();
   const nextStake = m.stake ? m.stake : g.stake;
   const retryMode=nextStake?'저승 '+nextStake+'단계':'기본';
   const retryPair=retryMode+' · '+guardianOf(g.guardian).name;
@@ -590,7 +590,7 @@ export function openResult() {
     pop($('#result-crest')); pop($('#result-ribbon')); pop($('#result-ink')); await wait(win ? 420 : 260);
     pop($('#result-title')); await wait(win ? 820 : 320); if (!live()) return;
     if (win) { pop($('#result-flag')); if (!fast) audio.seal?.(); } else { pop($('#result-stamp')); audio.stamp(); shake(); pop(cause); }
-    pop($('#result-menu')); pop($('#btn-copy')); await wait(win ? 420 : 420);
+    pop($('#result-menu')); menuShownAt = performance.now(); pop($('#btn-copy')); await wait(win ? 420 : 420);
     pop($('#result-stats'));
     const rollMs = win ? 480 : 240;
     const rowGap = win ? 140 : 50;
@@ -779,11 +779,12 @@ $('#btn-jr-end').addEventListener('click',()=>openJournal());
 $('#btn-copy').addEventListener('click', copyResult);
 const leave = (fn) => () => { audio.ui(); seq++; skipResult(); hideTalismanTip(); fn(); };
 /** 고르지 않고 곧바로. 같은 몸주신, 같은 저승 단계, 새 패 */
-let openedAt = 0; const quick = leave(() => { haptic(14); startRun(game?.mode || 'normal',null,game); });
-$('#btn-quick-again').addEventListener('click', () => quick());
-$('#btn-again').addEventListener('click', async () => { haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
+let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { haptic(14); startRun(game?.mode || 'normal',null,game); });
+const resultGuarded = () => !QA && !window.__REPLAYING__ && performance.now() - menuShownAt < 280;
+$('#btn-quick-again').addEventListener('click', () => { if (resultGuarded()) return; quick(); });
+$('#btn-again').addEventListener('click', async () => { if (resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
 $('#btn-same-seed').addEventListener('click', leave(() => startRun(game.mode, game.seed, game)));
-$('#btn-to-title').addEventListener('click', leave(() => openTitle()));
+$('#btn-to-title').addEventListener('click', () => { if (resultGuarded()) return; leave(() => openTitle())(); });
 /** 첫 런을 마친 정산에서 보너스패 가게가 처음 열린다 */
 function drawBonusBtn() { const on = bonusOpen(meta), b = $('#btn-result-bonus'), c = $('#result-menu').classList; b.hidden = !on; c.toggle('has-bonus', on); c.toggle('first', on && bonusFirst()); if (on) b.innerHTML = bonusFirst() ? '보너스패 선물<small>한 장 무료 선택</small>' : bonusBtn(); }
 $('#btn-result-bonus').addEventListener('click', async () => { audio.ui(); skipResult(); hideTalismanTip(); await openBonus(); if ($('#scr-result').hidden) return; drawBonusBtn(); renderShrine(); focusMain(); });

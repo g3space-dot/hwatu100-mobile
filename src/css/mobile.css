@@ -514,6 +514,10 @@ html.is-mobile #shop-grid .item.mob-pick::after {
   text-shadow: 0 1px 0 #000;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
+html.is-mobile #shop-grid .item:has(.iheir).mob-pick::after {
+  top: auto;
+  bottom: -26px;
+}
 
 /* ── r259/r261 모바일 기본 GPU 최적화 (저·중급 Android Mali-G57 프레임 드랍 해소 · 게임 시각 큐 100% 보존) ── */
 html.is-mobile #stage-wrap::before {

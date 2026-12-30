@@ -519,7 +519,10 @@ function fillGoStop(e) {
   const outcome = !deciding ? '' : clears ? 'win' : expires ? 'loss' : 'extra';
   ov.dataset.finish = outcome;
   // 한 번 더 고를 불렀을 때의 추정치와 지금 받을 돈을 분리한다. 잠김과 마지막 연장 패배는 확정으로 쓰지 않는다.
-  $('#gs-projection').textContent=lock?'':'다음 스톱 예상';
+  const nextFever = !lock && game.feverPick ? game.feverPick(pan.go + 1) : null;
+  const feverTag = nextFever === 'mult2' ? `${pan.go + 1}고 · 수금×2` : nextFever === 'steal' ? `${pan.go + 1}고 · 전원강탈` : nextFever === 'shield' ? `${pan.go + 1}고 · 호신` : '';
+  $('#gs-projection').textContent=lock?'':feverTag || '다음 스톱 예상';
+  $('#gs-projection').classList.toggle('fever-hint', !!feverTag);
   $('#gs-settlement').textContent=lock?'':expires?'마지막 수금':'지금 수금 확정';
   if (deciding) {
     const title = y1Win ? '염라대왕 1페이즈 격파! · 스톱으로 결판!'

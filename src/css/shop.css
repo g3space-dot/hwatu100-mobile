@@ -74,6 +74,10 @@
 .item .iframe { inset: 0; border: 0 solid transparent; border-image: url('../../assets/ui/itemcard.png') 734 0 92 0 fill / 150px 0 16px 0 stretch; }
 .item.r1 .iframe { filter: saturate(.3) brightness(1.08); } .item.r3 .iframe { filter: sepia(1) saturate(2.6) hue-rotate(-6deg) brightness(1.18); } .item.r4 .iframe { filter: hue-rotate(-82deg) saturate(1.35) brightness(1.12); }
 .item.k-special .iframe, .item.k-deck .iframe { filter: saturate(.75); }
+.item.samhap-ready .iframe { filter: sepia(0.8) saturate(2.4) hue-rotate(-14deg) brightness(1.18); box-shadow: 0 0 18px 2px rgba(255, 198, 74, 0.72); }
+.item .iheir.isamhap { background-image: url('../../assets/ui/btn_gold.png'); color: #3a0900; text-shadow: 0 1px 0 rgba(255, 240, 190, 0.85); animation: samhap-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes samhap-pulse { from { filter: brightness(1); } to { filter: brightness(1.22) drop-shadow(0 0 8px rgba(255, 210, 80, 0.9)); } }
+html.low-spec .item .iheir.isamhap { animation: none; }
 .item .iglow { left: 14px; top: 8px; width: 148px; height: 138px; background: radial-gradient(circle, var(--glow, rgba(120,60,160,.45)) 0%, transparent 68%); }
 .item.r1 { --glow: rgba(170,160,140,.3); } .item.r2 { --glow: rgba(205,40,36,.62); } .item.r3 { --glow: rgba(214,112,28,.72); } .item.r4 { --glow: rgba(140,50,235,.85); } .item.k-special { --glow: rgba(235,120,40,.42); } .item.k-deck { --glow: rgba(70,180,190,.5); }
 .item.r3 .iglow, .item.r4 .iglow { animation: glowbeat 1.9s ease-in-out infinite; }

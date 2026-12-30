@@ -913,7 +913,9 @@ window.addEventListener('pointerdown', (ev) => {
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
 function dragCard(e, uid, ev, wasLit = null) {
   if (e?._spring) { e._spring.cancel(); e._spring = null; }
-  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false, cachedPairs = null, prevDx = 0, dragRot = 0; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play');
+  const tableEl = $('#table');
+  let moved = false, over = false, cachedPairs = null, prevDx = 0, dragRot = 0, curMagX = 0, curMagY = 0; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
   const pairHit = (x, y) => {
     if (!PK.opts) return -1;
     if (!cachedPairs) cachedPairs = PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; });
@@ -922,7 +924,7 @@ function dragCard(e, uid, ev, wasLit = null) {
   const move = (m) => {
     if (m.pointerId !== id) return; const dx = (m.clientX - x0) / scale, dy = (m.clientY - y0) / scale; if (!can || (!moved && Math.hypot(dx, dy) < (isTouch ? 14 : 10))) return;
     if (!moved) {
-      moved = true; prevDx = dx; dragRot = 0; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
+      moved = true; prevDx = dx; dragRot = 0; curMagX = 0; curMagY = 0; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
       e.style.removeProperty('--tx'); e.style.removeProperty('--ty');
       e.classList.add('drag');
       cachedPairs = PK.opts ? PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; }) : null;
@@ -930,14 +932,25 @@ function dragCard(e, uid, ev, wasLit = null) {
     const vx = dx - prevDx; prevDx = dx;
     dragRot = Math.max(-14, Math.min(14, dragRot * 0.65 + vx * 0.55));
     e.style.setProperty('--drag-rot', dragRot.toFixed(1) + 'deg');
-    e.style.translate = `${dx}px ${dy}px`;
     const [x, y] = stageXY(m); const nextOver = (x > 200 && x < 1085 && y > 190 && y < 565) || dy < -42;
     if (isTouch && nextOver && !over) haptic(6);
-    over = nextOver; e.classList.toggle('drag-ready', over); $('#table').classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
+    over = nextOver; e.classList.toggle('drag-ready', over); tableEl?.classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
+    let tMagX = 0, tMagY = 0;
+    if (over && k >= 0 && cachedPairs?.[k]) {
+      const pr = cachedPairs[k], cx = pr.x + pr.w / 2, cy = pr.y + pr.h / 2;
+      const rx = pr.w / 2 + 8, ry = pr.h / 2 + 8;
+      const dist = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      const tent = Math.max(0, 1 - dist);
+      tMagX = (cx - x) * 0.16 * tent;
+      tMagY = (cy - y) * 0.16 * tent;
+    }
+    curMagX += (tMagX - curMagX) * 0.35;
+    curMagY += (tMagY - curMagY) * 0.35;
+    e.style.translate = `${(dx + curMagX).toFixed(1)}px ${(dy + curMagY).toFixed(1)}px`;
   };
   const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end]]; for (const [t, f] of on) window.addEventListener(t, f, true);
   function end(m) {
-    if (m.pointerId !== id) return; if (m.type === 'pointerup') move(m); for (const [t, f] of on) window.removeEventListener(t, f, true); $('#table').classList.remove('dropon');
+    if (m.pointerId !== id) return; if (m.type === 'pointerup') move(m); for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon');
     const [x, y] = stageXY(m); press = null; ptr.x = x; ptr.y = y; ptr.on = m.pointerType === 'mouse' && handAt(x, y) != null;
     if (!moved) {
       if (m.type === 'pointerup' && can) {
@@ -966,7 +979,7 @@ function dragCard(e, uid, ev, wasLit = null) {
     };
     if (m.type !== 'pointerup' || !over || !game?.pan || game.pan.phase !== 'play') { back(true); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
     if (isTouch) haptic(14);
-    const slow = () => { if (!busy) back(false); else setTimeout(() => back(false), 900 / spd()); }; if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
+    const slow = () => { if (!busy) back(false); else setTimeout(() => back(false), 900 / spd()); }; if (!busy && PK.uid !== uid) { hoverCard(uid, e, true); cachedPairs = null; } const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
     if (!busy && k >= 0) { takePair(k); slow(); } else if (!busy && askPair(uid)) back(true); else { onPlay(uid); slow(); }
   }
 }
@@ -2092,14 +2105,23 @@ export function renderHud() {
   }
   const oraEl = $('#hud-oracle'), ora = pan?.oracle;
   if (oraEl) {
-    const showOra = !!(ora && ora.id !== 'calm' && pan?.phase !== 'ended');
+    const hasOra = !!(ora && ora.id !== 'calm');
+    const hasFever = (pan?.feverPayX || 1) > 1 || !!pan?.oracleShield;
+    const showOra = !!(pan?.phase !== 'ended' && (hasOra || hasFever));
     oraEl.hidden = !showOra;
     if (showOra) {
-      const shieldTxt = ora.shield && !pan.oracleShield ? ' (방어 소모)' : '';
-      const fTxt = pan.feverPayX > 1 ? ` · 피버 ×${pan.feverPayX}` : '';
-      txt(oraEl, `점괘 · ${ora.name}${shieldTxt}${fTxt}`);
-      oraEl.title = `${ora.name}: ${ora.desc}`;
-      oraEl.dataset.tier = ora.id === 'divine' ? 'divine' : 'normal';
+      if (hasOra) {
+        const shieldTxt = ora.shield && !pan.oracleShield ? ' (방어 소모)' : '';
+        const fTxt = pan.feverPayX > 1 ? ` · 피버 ×${pan.feverPayX}` : '';
+        txt(oraEl, `점괘 · ${ora.name}${shieldTxt}${fTxt}`);
+        oraEl.title = `${ora.name}: ${ora.desc}`;
+        oraEl.dataset.tier = ora.id === 'divine' ? 'divine' : 'normal';
+      } else {
+        const fTxt = pan.feverPayX > 1 ? `피버 ×${pan.feverPayX}` : '신내림 호신';
+        txt(oraEl, `신내림 · ${fTxt}`);
+        oraEl.title = '3고/5고 신내림 피버 효과 활성';
+        oraEl.dataset.tier = 'divine';
+      }
     }
   }
   const seats=$('#entry-seats'), book=pan?.trace;

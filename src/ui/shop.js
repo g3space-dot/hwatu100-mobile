@@ -247,8 +247,11 @@ function itemNode(it, i) {
   if (it.ed) cls.push('ed-' + it.ed); if (it.sold) cls.push('sold'); if (trade ? !trade.can : balance(it)<due(it)) cls.push('poor'); else if (!trade && aft && worsensRent(it,aft)) cls.push('short'); if (it.free) cls.push('gift');
   if (it.heirloom) cls.push('heir'); if (mates.length) cls.push('kin'); if (swap === i) cls.push('want');
   const wt = it.sold ? null : worth(it), way = isT(it) ? wayOf(inf.group, it.id) : null, si = isT(it) && !it.sold ? setIf(it) : null, setWin = !!(si && mates.length && si.have === si.n);
-  const mate = isT(it) && !it.sold ? game.fuseHint?.(it.id) : null; if (mate) cls.push('mate'); if (setWin) cls.push('setwin');
   const exchange=!it.sold&&isT(it)&&it.id!=='soulbond'&&crammed();
+  const hasPlainSamhap = !it.ed || mates.some((m) => !m.ed);
+  const canKeepSamhap = !exchange || !study.exchanges[i] || study.exchanges[i].viable.some((v) => !mates.some((m) => m.uid === v.uid));
+  const samhapReady = isT(it) && !it.sold && mates.length >= 2 && hasPlainSamhap && canKeepSamhap && !game.samhapDone?.[inf.group];
+  const mate = isT(it) && !it.sold ? game.fuseHint?.(it.id) : null; if (mate) cls.push('mate'); if (setWin) cls.push('setwin'); if (samhapReady) cls.push('samhap-ready');
   if(exchange)cls.push('exchange');
   const prize = !it.sold && it.id && game.pan?.result?.winTalisman === it.id ? victoryOffer(game) : null;
   const earned = prize?.index === i;
@@ -261,7 +264,7 @@ function itemNode(it, i) {
     + (it.ed ? `<i class="ised"${missing.has(`assets/talismans/ed_${it.ed}.png`) ? '' : ` style="background-image:url('assets/talismans/ed_${it.ed}.png')"`}></i><i class="ised-shine"></i>` : '')
     + (isT(it) ? `<span class="igroup">${mates.length ? `<i class="ic ic-knot"></i>${groupTitle(inf.group)} ${way?.n && mates.length < way.n ? `${mates.length + 1}/${way.n}` : si ? `${it.ed ? '' : '부적 '}${si.have > si.n ? `${si.have}장` : `${si.have}/${si.n}`}` : `${it.ed ? '' : '부적 '}${mates.length + 1}장째`}` : groupTitle(inf.group)}</span>` : free ? '<span class="igroup ifree">칸 필요 없음</span>' : '')
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
-    + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : '')
+    + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>삼합 2/3 · 주사 각성!</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : '')
     + `<span class="irare"><b>${inf.rarityName}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
     + (it.sold ? '<span class="isold">팔림</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
@@ -938,13 +941,15 @@ function itemTip(node, i) {
   const place = placeText(it, inf), set = setIf(it), full3 = set && mates.length && set.have === set.n; // 갈래가 이어지는 부적은 접힌 채로도 몇 장째인지, 모이면 무엇이 바뀌는지 보인다
   const novice = !meta.stats.runs, pair0 = isT(it) ? mateLine(it.id) : '', pair = pair0.startsWith('<b>') || (more && !novice) ? pair0 : ''; // 첫 런에는 지금 가진 것과 이어지는 말만 한다. 합굿 짝은 가지고 있을 때, 갈래의 길은 다음 런부터
   const setLine = !set || ((!more || novice) && (!mates.length || (set.on && !full3))) ? '' : `<div class="tp-kin${full3 ? ' tp-set' : ''}"><i class="ic ic-knot"></i><b>${full3 ? `사면 ${groupTitle(set.group)} 부적 ${num(set.n)}이 모인다` : set.on ? `${groupTitle(set.group)} 부적 ${num(set.n)}이 이미 모였다` : mates.length ? `${groupTitle(set.group)} 부적 ${set.have}/${set.n} · ${num(set.n)}이 모이면` : `${groupTitle(set.group)} 부적 ${num(set.n)}을 모으면`}</b>${set.on && !full3 && !more ? '' : `<br><span class="wdesc" data-short="${set.short}">${more ? termify(set.desc) : set.short}</span>`}</div>`;
+  const samhapPlain = isT(it) && !it.sold && mates.length >= 2 && !game.samhapDone?.[inf.group] ? [...mates, it].filter((x) => !x.ed).sort((a, b) => (TALISMAN_BY_ID[b.id]?.price || 0) - (TALISMAN_BY_ID[a.id]?.price || 0))[0] : null;
+  const samhapLine = samhapPlain ? `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>삼합 2/3 · 구매 시 주사(×1.5배) 무료 각성!</b><br>${TALISMAN_BY_ID[samhapPlain.id]?.name || inf.name} 승급 예정</div>` : '';
   const extra = termList([inf.desc, !mates.length ? '' : set ? '갈래.' : `${mates.length + 1}장째.`, pair ? '합굿. 신물.' : '', it.kind === 'book' ? '비법 단.' : ''].reverse().join(' '), lines()) + (place ? `<div class="tp-place">${place}</div>` : '')
     + (it.heirloom ? `<div class="tp-kin">${bok(it) ? '첫 굿당에서 맡긴 한 장만 반값 · 홀수는 내림, 최소 1복전' : '할머니가 맡아 둔 부적이다.'}</div>` : '') + (it.base && it.price > it.base ? `<div class="tp-kin">제값 <b>${fmt(it.base)}${unit(it)}</b></div>` : '')
     + (it.kind === 'book' ? `<div class="tp-kin">배우면 <b>+${bookUp(it.id, bookLevel(game, it.id))}</b> (${bookLevel(game, it.id) + 1}단)</div>` : '')
     + (mates.length && !(novice && set) ? `<div class="tp-kin tp-mates"><i class="ic ic-knot"></i><b>${set ? '함께 모은 것:' : `${groupTitle(inf.group)} ${mates.length + 1}장째`}</b> ${set ? '' : '· 지금 붙인 것: '} ${mates.map((t) => TALISMAN_BY_ID[t.id].name).join(', ')}</div>` : '')
     + (novice ? '' : wayLine(it, inf, mates, !!set));
   // 먼저 효과와 지난 판 견주기, 자릿세 뒤 남는 냥만 보인다. 나머지는 탭으로 편다
-  boxTip(node, `<div class="tt-head r${inf.rarity || 0}"><b>${inf.name}</b><em>${inf.rarityName}</em></div><div class="tt-desc">${ruleLines(termify(inf.desc))}</div>${nextJar(it)}${inf.ed ? `<div class="tt-ed ed-${inf.ed}"><b>${inf.edName}</b> ${it.ed==='holo'&&it.id==='monomania'?'곱한 뒤 +4 · 3배일 때 4장 미만 7배, 4장 10배, 6장 16배':inf.edDesc}</div>` : ''}${setLine}${isT(it) ? linkText(it.id) : ''}${pair ? `<div class="tp-kin tp-pair">${pair}</div>` : ''}${more ? extra : ''}${worthLine(it)}${bookHistory(it)}`
+  boxTip(node, `<div class="tt-head r${inf.rarity || 0}"><b>${inf.name}</b><em>${inf.rarityName}</em></div><div class="tt-desc">${ruleLines(termify(inf.desc))}</div>${nextJar(it)}${inf.ed ? `<div class="tt-ed ed-${inf.ed}"><b>${inf.edName}</b> ${it.ed==='holo'&&it.id==='monomania'?'곱한 뒤 +4 · 3배일 때 4장 미만 7배, 4장 10배, 6장 16배':inf.edDesc}</div>` : ''}${samhapLine}${setLine}${isT(it) ? linkText(it.id) : ''}${pair ? `<div class="tp-kin tp-pair">${pair}</div>` : ''}${more ? extra : ''}${worthLine(it)}${bookHistory(it)}`
 
     + (full ? '<div class="tp-full">새 부적 → 바꿀 부적 → 팔고 산다</div>' : '')
     + (trade ? '<div class="tp-money '+(trade.can?'bok-info':'bad')+'">'+trade.funds+trade.hint+(trade.can&&loss?'<br>'+loss:'')+'</div>' : bok(it) ? (balance(it)<due(it)?`<div class="tp-money bad">${shortFunds(it)}</div>`:`<div class="tp-money bok-info">사고 나면 <b>${fmt(balance(it)-due(it))}복전</b>${riskText}</div>`) : balance(it) < due(it) ? `<div class="tp-money bad">${fmt(it.price - game.nyang)}냥이 모자라 못 산다</div>` : `<div class="tp-money">${compare}</div>`) + (extra ? moreKey() : ''), true);
@@ -1105,6 +1110,7 @@ function openAct(t, confirm = false) {
       '<b>'+itemInfo(it).name+'</b> 사기 <b class="r">'+price+'</b>'
     ];
     if(plan.ok&&TX.isOf(t,'thread'))lines.push('<b class="r">팔면 이 부적의 파산 부활이 사라진다.</b>');
+    if(plan.ok&&isT(it)&&!game.samhapDone?.[TALISMAN_BY_ID[it.id]?.group]&&kin(it).length===2&&kin(it).some((m)=>m.uid===t.uid))lines.push('<b class="r">같은 갈래를 팔면 삼합 주사 각성이 발동하지 않는다.</b>');
     if(!plan.ok){
       const short=due(it)-balance(it)-(sellUnit(p)===unit(it)?p:0);
       lines.push('<b class="r">'+(short>0?fmt(short)+unit(it)+'이 모자라다':plan.reason)+'</b>','교체할 수 없어 팔지 않는다.');
