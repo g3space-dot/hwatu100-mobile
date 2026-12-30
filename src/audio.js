@@ -97,11 +97,12 @@ export class AudioSys {
   }
   /** 창이 완전히 가려지면 0.3초에 걸쳐 재운다. 시계째 멈추므로 효과음도 곡도 끊긴 자리에 그대로 있다. 설정 음량은 건드리지 않는다 */
   sleep() {
-    if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
+    if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; this._wdWall = 0; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
     this.napT = setTimeout(() => { if (!this.asleep) return; const e = this.cur; if (e) { clearTimeout(e.swap); e.swap = null; e.going = 0; e.cued = false; } for (const x of Object.values(this.tracks)) for (const d of x.decks || []) d.el.pause(); this.ctx.suspend().catch(() => {}); }, 340);
   }
   _restore(keepStuck = false) {
     if (this.asleep || !this.ctx || this.offline || this.ctx.state !== 'running') return;
+    this._wdWall = 0;
     if (!keepStuck) { this._clockStuck = 0; this.onAudioStuck?.(false); }
     if (this.master && !this.silent && (this._wasSleeping || this.master.gain.value < 0.88)) {
       this._wasSleeping = false;
@@ -136,7 +137,7 @@ export class AudioSys {
     })();
   }
   /** SUSU §3-2 Layer-6 최후 방어: iOS WebKit 오디오 스레드가 영구 정지(_clockStuck>=3)했을 때 AudioContext 재생성 */
-  _rebuildCtx() {
+  _rebuildCtx(fromGesture = false) {
     if (this.offline || this.muted || this._rebuilding) return;
     this._rebuilding = true;
     const prevKey = this.curKey;
@@ -145,11 +146,27 @@ export class AudioSys {
     this.ctx = null; this.buf = {}; this.tracks = {}; this.cur = null; this.curKey = null;
     this.held = false; this.airTo = null; this.voices = 0; this.on.clear(); this.seat = {};
     this.gut = null; this.gutHold = 0; this.cloth = null; this._resuming = false;
-    this._clockStuck = 0; this._iosKicked = false; this._rebuiltAt = performance.now();
+    this._clockStuck = 0; this._iosKicked = false; this._iosTagUnlocked = false; this._wdWall = 0; this._rebuiltAt = performance.now();
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       this._build(new AC());
       this._decodeSamples();
+      if (fromGesture && this.ctx) {
+        try {
+          const b = this.ctx.createBuffer(1, 1, 22050), s = this.ctx.createBufferSource();
+          s.buffer = b; s.connect(this.ctx.destination); s.start(0);
+          if (this.ctx.state === 'running') this._iosKicked = true;
+        } catch {}
+        if (typeof document !== 'undefined') {
+          this._iosTagUnlocked = true;
+          try {
+            const a = this._iosTag || (this._iosTag = document.createElement('audio'));
+            a.setAttribute('playsinline', ''); a.playsInline = true; a.preload = 'auto'; a.src = SILENT_WAV; a.volume = 0.001;
+            const p = a.play();
+            if (p && typeof p.catch === 'function') p.catch(() => { this._iosTagUnlocked = false; });
+          } catch { this._iosTagUnlocked = false; }
+        }
+      }
       if (prevKey) this.pendingBgm = prevKey;
     } catch { this.ctx = null; } finally { this._rebuilding = false; }
   }
@@ -172,6 +189,7 @@ export class AudioSys {
         }
         if (c.state === 'running') {
           this._iosKicked = true;
+          this._wdWall = 0;
           if (forceBounce) {
             const t0 = c.currentTime;
             await wait(260);
@@ -191,7 +209,7 @@ export class AudioSys {
     })();
   }
   wake() {
-    this.asleep = false; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
+    this.asleep = false; this._wdWall = 0; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
     if (this.unlocked) {
       if (c.state !== 'running' && c.state !== 'closed') {
         this._safeResume(false);
@@ -224,13 +242,13 @@ export class AudioSys {
     this.ctx = ctx; const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; if (to) g.connect(to); return g; };
     if ('onstatechange' in ctx) ctx.onstatechange = () => {
       if (ctx.state === 'interrupted') {
-        this._iosTagUnlocked = false; this._iosKicked = false;
+        this._iosTagUnlocked = false; this._iosKicked = false; this._wdWall = 0;
         if (this.cur) this.cur._needsRestart = true;
         if (typeof document !== 'undefined' && !document.hidden && !this.asleep && this.unlocked) {
           setTimeout(() => { if (this.ctx && this.ctx.state !== 'running' && !document.hidden && !this.asleep) this.ctx.resume().then(() => this._restore()).catch(() => {}); }, 160);
         }
       }
-      else if (ctx.state === 'running' && !this.asleep && this.unlocked) this._restore();
+      else if (ctx.state === 'running' && !this.asleep && this.unlocked) { this._wdWall = 0; this._restore(); }
     };
     this.master = gain(this.silent ? 0 : 0.92, ctx.destination);
     // 마지막 누름단: 0.75까지는 그대로 두고 그 위만 둥글게 눌러 어떤 겹침에서도 0.97을 넘지 않는다
@@ -299,12 +317,19 @@ export class AudioSys {
       if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
         this._safeResume(true, false);
       } else if (this.ctx.state === 'running') {
-        if ((this._clockStuck || 0) >= 3) {
-          this._rebuildCtx();
-          if (this.ctx) this._safeResume(true, false);
-        } else if ((this._clockStuck || 0) >= 2) {
-          this._clockStuck = 3;
-          this._safeResume(true, true);
+        if ((this._clockStuck || 0) >= 2) {
+          const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          // Fresh QA #7 H1: 단일 물리 탭의 4중 캡처 이벤트(pointerdown+touchstart+touchend+click)가 Layer-5 바운스를 건너뛰고 즉시 _rebuildCtx 하지 않게 450ms 디바운스
+          if (!this._resuming && (!this._lastRecoverAt || now - this._lastRecoverAt >= 450)) {
+            this._lastRecoverAt = now;
+            if ((this._clockStuck || 0) >= 3) {
+              this._rebuildCtx(true);
+              if (this.ctx) this._safeResume(true, false);
+            } else {
+              this._clockStuck = 3;
+              this._safeResume(true, true);
+            }
+          }
         } else {
           this._restore();
         }
@@ -667,7 +692,29 @@ export class AudioSys {
     const rate = Math.max(0.68, Math.min(1.85, freq / (hi ? 392 : 196)));
     this._sample(hi ? 'gayahi' : 'gaya', { rate, g: g * ease(freq), cut: dur, when, lp: lp || 3800 });
   }
-  _ok() { if (this.muted) return false; this._ensure(); if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return false; this.played++; return true; }
+  _ok() {
+    if (this.muted) return false;
+    this._ensure();
+    if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return false;
+    // Cycle 6: 플레이 중 iOS 블루투스/알림 전환으로 visibilitychange 없이 오디오 시계만 멈춘 상태 감지 (≥4초 간격 · 유휴 타이머 0)
+    if (!this.offline && !this.asleep && this.unlocked && typeof performance !== 'undefined') {
+      const now = performance.now(), ct = this.ctx.currentTime;
+      if (!this._wdWall) {
+        this._wdWall = now; this._wdCtxT = ct;
+      } else if (now - this._wdWall >= 4000) {
+        if (ct <= (this._wdCtxT ?? 0) + 0.01) {
+          this._clockStuck = Math.max(2, (this._clockStuck || 0) + 1);
+          if (typeof document === 'undefined' || !document.hidden) this.onAudioStuck?.(true);
+        } else if (this._clockStuck > 0 && ct > (this._wdCtxT ?? 0) + 0.05) {
+          this._clockStuck = 0;
+          this.onAudioStuck?.(false);
+        }
+        this._wdWall = now; this._wdCtxT = ct;
+      }
+    }
+    this.played++;
+    return true;
+  }
   /** 같은 소리가 너무 촘촘히 겹치거나(ms) 소리가 이미 가득 찼으면 건너뛴다 */
   /** 소리를 세울 시각. _once 안에서는 처음 읽은 값 하나를 함께 쓴다: 부르는 사이 시계가 3ms쯤 나아가면 낮은 북끼리 어긋나 칠 때마다 크기가 달라진다 */
   _t() { return this.t0 ?? this.ctx.currentTime; }

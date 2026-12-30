@@ -490,6 +490,35 @@ html.is-mobile #dlg-codex #codex-tabs button b {
 }
 html.is-mobile #shop-tip {
   pointer-events: auto;
+  touch-action: pan-y;
+}
+html.is-mobile #shop-tip .tt-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+html.is-mobile #shop-tip .tt-foot .tt-more {
+  margin-top: 0;
+  min-height: 42px;
+}
+html.is-mobile #shop-tip .tt-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 5px 14px 6px;
+  border: 0;
+  font: 900 14px/1 var(--body);
+  color: #ffe8b0;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  text-shadow: 0 1px 0 #000;
+  cursor: pointer;
+}
+html.is-mobile #shop-tip .tt-pin.on {
+  background-image: url('../../assets/ui/btn_gold.png');
+  color: #3a1400;
+  text-shadow: 0 1px 0 rgba(255, 244, 195, 0.85);
 }
 html.is-mobile #shop-tip .tt-more {
   display: inline-flex;

@@ -360,7 +360,7 @@ audio.onAudioStuck = (stuck) => {
       audio.unlock();
       setTimeout(() => {
         if (!chip.isConnected) return;
-        const alive = audio.ctx?.state === 'running' && (audio.ctx.currentTime > t0 || (audio._rebuiltAt || 0) > tapAt);
+        const alive = audio.ctx?.state === 'running' && (audio.ctx.currentTime > t0 || (audio._rebuiltAt || 0) >= tapAt - 500);
         if (alive) chip.remove();
         else { chip.disabled = false; chip.textContent = '탭해 소리 켜기'; }
       }, 750);

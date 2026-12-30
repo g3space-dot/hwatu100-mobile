@@ -48,7 +48,7 @@ mount('#scr-shop', `
 <div id="shop-fuse"></div>
 <div id="shop-grid"></div>
 <div id="shop-say" class="say frame"><img class="say-face" src="assets/granny/g1.png" alt=""><div class="shop-talk"><span id="shop-say-text"></span><div id="shop-piggy" role="status" hidden></div></div></div>
-<div id="shop-keys"><kbd>방향키</kbd>이동 <kbd>엔터</kbd>선택 <kbd>Z</kbd><kbd>C</kbd>부적 순서 <kbd>X</kbd>따로 팔기 <kbd>R</kbd>리롤 <kbd>N</kbd>입장 <kbd>ESC</kbd>설정</div>
+<div id="shop-keys"><kbd>방향키</kbd>이동 <kbd>엔터</kbd>선택 <kbd>P</kbd>고정 <kbd>Z</kbd><kbd>C</kbd>부적 순서 <kbd>X</kbd>따로 팔기 <kbd>R</kbd>리롤 <kbd>N</kbd>입장 <kbd>ESC</kbd>설정</div>
 <button id="shop-next-info" data-k="rent" aria-live="polite" aria-atomic="true"></button>
 <button class="btn btn-red big" id="btn-shop-next" data-k="next">다음 100인전 입장 ▶</button>
 `);
@@ -245,7 +245,7 @@ function itemNode(it, i) {
   const packed = !it.sold && crammed(), can = packed && aft.left >= 0 && balance(it) >= due(it), free = can && !isT(it) && it.id !== 'jar_tali' && !(it.id === 'jar_yogoe' && game.specials.length >= (game.pouchMax || CFG.pouch || 4));
   const cls = ['item', isT(it) ? 'r' + r : it.kind === 'special' ? 'k-special' : it.kind === 'book' ? 'k-book' : it.kind === 'jar' ? 'k-jar' : 'k-deck'];
   if (it.ed) cls.push('ed-' + it.ed); if (it.sold) cls.push('sold'); if (trade ? !trade.can : balance(it)<due(it)) cls.push('poor'); else if (!trade && aft && worsensRent(it,aft)) cls.push('short'); if (it.free) cls.push('gift');
-  if (it.heirloom) cls.push('heir'); if (mates.length) cls.push('kin'); if (swap === i) cls.push('want');
+  if (it.heirloom) cls.push('heir'); if (it.pinned && !it.sold) cls.push('pinned'); if (mates.length) cls.push('kin'); if (swap === i) cls.push('want');
   const wt = it.sold ? null : worth(it), way = isT(it) ? wayOf(inf.group, it.id) : null, si = isT(it) && !it.sold ? setIf(it) : null, setWin = !!(si && mates.length && si.have === si.n);
   const exchange=!it.sold&&isT(it)&&it.id!=='soulbond'&&crammed();
   const hasPlainSamhap = !it.ed || mates.some((m) => !m.ed);
@@ -266,6 +266,7 @@ function itemNode(it, i) {
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>삼합 2/3 · 주사 각성!</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : '')
     + `<span class="irare"><b>${inf.rarityName}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
+    + (it.pinned && !it.sold ? '<span class="ipin"><b>고정</b></span>' : '')
     + (it.sold ? '<span class="isold">팔림</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
     const cost = !exchange && prize.missing ? ' · '+fmt(prize.missing)+prize.unit+' 부족' : '';
@@ -287,6 +288,11 @@ function itemNode(it, i) {
     }
     clearTouchPick();
     buyItem(i);
+  });
+  b.addEventListener('contextmenu', (ev) => {
+    if (it.sold || swap != null || growUp() || rolling) return;
+    ev.preventDefault();
+    doTogglePin(i);
   });
   return b;
 }
@@ -894,6 +900,7 @@ function boxTip(node, html, side) {
     trimTerms(t,tall);
     for(const c of ['.tp-way','.tp-mates','.tp-place','.tl-more'])if(tall())$(c,t)?.remove();
     if(tall())t.classList.add('brief-fit');
+    if(tall()){t.style.maxHeight=Math.max(180,floor-top)+'px';t.style.overflowY='auto';}
   }
   const r=lrect(node),w=t.offsetWidth,h=t.offsetHeight;
   if(side){t.style.left=Math.max(16,652-w)+'px';t.style.top=(floor-h)+'px';}
@@ -958,16 +965,26 @@ function itemTip(node, i) {
     + (mates.length && !(novice && set) ? `<div class="tp-kin tp-mates"><i class="ic ic-knot"></i><b>${set ? '함께 모은 것:' : `${groupTitle(inf.group)} ${mates.length + 1}장째`}</b> ${set ? '' : '· 지금 붙인 것: '} ${mates.map((t) => TALISMAN_BY_ID[t.id].name).join(', ')}</div>` : '')
     + (novice ? '' : wayLine(it, inf, mates, !!set));
   // 먼저 효과와 지난 판 견주기, 자릿세 뒤 남는 냥만 보인다. 나머지는 탭으로 편다
+  const pinBtn = isMobile
+    ? `<button type="button" class="tt-pin${it.pinned ? ' on' : ''}">${it.pinned ? '고정 해제' : '리롤 고정'}</button>`
+    : `<div class="tt-pin-hint"><kbd>P</kbd>·우클릭 ${it.pinned ? '고정 해제' : '리롤 고정'}</div>`;
+  const footBar = isMobile
+    ? `<div class="tt-foot">${pinBtn}${extra ? moreKey() : ''}</div>`
+    : `${extra ? moreKey() : ''}${pinBtn}`;
   boxTip(node, `<div class="tt-head r${inf.rarity || 0}"><b>${inf.name}</b><em>${inf.rarityName}</em></div><div class="tt-desc">${ruleLines(termify(inf.desc))}</div>${nextJar(it)}${inf.ed ? `<div class="tt-ed ed-${inf.ed}"><b>${inf.edName}</b> ${it.ed==='holo'&&it.id==='monomania'?'곱한 뒤 +4 · 3배일 때 4장 미만 7배, 4장 10배, 6장 16배':inf.edDesc}</div>` : ''}${samhapLine}${setLine}${isT(it) ? linkText(it.id) : ''}${pair ? `<div class="tp-kin tp-pair">${pair}</div>` : ''}${more ? extra : ''}${worthLine(it)}${bookHistory(it)}`
 
     + (full ? '<div class="tp-full">새 부적 → 바꿀 부적 → 팔고 산다</div>' : '')
-    + (trade ? '<div class="tp-money '+(trade.can?'bok-info':'bad')+'">'+trade.funds+trade.hint+(trade.can&&loss?'<br>'+loss:'')+'</div>' : bok(it) ? (balance(it)<due(it)?`<div class="tp-money bad">${shortFunds(it)}</div>`:`<div class="tp-money bok-info">사고 나면 <b>${fmt(balance(it)-due(it))}복전</b>${riskText}</div>`) : balance(it) < due(it) ? `<div class="tp-money bad">${fmt(it.price - game.nyang)}냥이 모자라 못 산다</div>` : `<div class="tp-money">${compare}</div>`) + (extra ? moreKey() : ''), true);
+    + (trade ? '<div class="tp-money '+(trade.can?'bok-info':'bad')+'">'+trade.funds+trade.hint+(trade.can&&loss?'<br>'+loss:'')+'</div>' : bok(it) ? (balance(it)<due(it)?`<div class="tp-money bad">${shortFunds(it)}</div>`:`<div class="tp-money bok-info">사고 나면 <b>${fmt(balance(it)-due(it))}복전</b>${riskText}</div>`) : balance(it) < due(it) ? `<div class="tp-money bad">${fmt(it.price - game.nyang)}냥이 모자라 못 산다</div>` : `<div class="tp-money">${compare}</div>`) + footBar, true);
   if (isMobile) {
     $('#shop-tip .tt-more')?.addEventListener('click', (ev) => {
       ev.stopPropagation();
       more = !more;
       audio.ui();
       itemTip(node, i);
+    });
+    $('#shop-tip .tt-pin')?.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      doTogglePin(i);
     });
   }
   const pal = isT(it) && game.fuseHint?.(it.id); if (pal) for (const t of held()) if (t.id === pal.with) $(`#shop-mine [data-uid="${t.uid}"]`)?.classList.add('kinlit');
@@ -1072,10 +1089,10 @@ window.addEventListener('keydown', (ev) => {
   if (sp) { if (!calm && now - lastSpace > 700) calm = true; lastSpace = now; stop ||= !calm || $('#dlg-broke').open; } if (stop) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 window.addEventListener('keydown', (ev) => {
-  if ($('#scr-shop').hidden || !game || !game.shop || !$('#tut').hidden || growUp() || $('dialog[open]') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if ($('#scr-shop').hidden || !game || !game.shop || !$('#tut').hidden || growUp() || rolling || $('dialog[open]') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
   if (ev.code === 'Tab' && !ev.shiftKey && act == null && /^[it]:/.test(cur) && $('#shop-tip, #tali-tip:not([hidden])')) { ev.preventDefault(); if (ev.repeat || !$('#shop-tip .tt-more, #tali-tip:not([hidden]) .tt-more')) return; more = !more; audio.ui(); describe(nodeOf(cur)); return; } // 설명을 펴고 접는다. 물건 설명이 떠 있지 않으면 탭은 하던 대로 다음 자리로 간다
   const dir = DIR[ev.key], c = ev.code; const enter = c === 'Enter' || c === 'NumpadEnter' || c === 'Space';
-  if (!dir && !enter && !['KeyZ', 'KeyC', 'KeyX', 'KeyR', 'KeyN', 'Escape'].includes(c) && !/^Digit[1-6]$/.test(c)) return;
+  if (!dir && !enter && !['KeyZ', 'KeyC', 'KeyX', 'KeyR', 'KeyN', 'KeyP', 'Escape'].includes(c) && !/^Digit[1-6]$/.test(c)) return;
   ev.preventDefault(); if (ev.repeat && !dir) return;
   if (!$('#scr-shop').classList.contains('keys')) { setKeys(true); if (dir) { select(nodeOf(cur) || navNodes()[0]); if (act == null) return; } }
   if (act != null) {
@@ -1091,6 +1108,7 @@ window.addEventListener('keydown', (ev) => {
   else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
+  else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
   else if (uid && c === 'KeyX') openAct(findT(uid), true);
   else if (uid) move(findT(uid), c === 'KeyZ' ? -1 : 1);
 });
@@ -1233,6 +1251,7 @@ async function doSwap(t) {
   if (!sell(t, true)) return; swap = null; renderShop(); sure = i; buyItem(i, before,check);
 }
 export async function buyItem(i, from0 = null,exchange = null) {
+  if (rolling) return;
   clearTouchPick(); clearRerollArm();
   const it = game.shop.items[i]; if (!it || it.sold || growUp()) return; closeAct();
   if (swap != null) { if (swap === i) { endSwap(); return; } swap = null; renderShop(); }
@@ -1369,10 +1388,33 @@ function proof(t, wt) {
   all.slice(0, me + 1).forEach((n, k) => { const last = k === me; n.animate([{ scale: 1 }, { scale: last ? 1.3 : 1.13 }, { scale: 1 }], { duration: (last ? 260 : 150) * q, delay: k * 80 * q }); setTimeout(() => { if ($('#scr-shop').hidden || !n.isConnected) return; audio.tack?.(k * 2); if (!last) return; const r = lrect(n); audio.plus?.(3); vfx.burst(r.cx, r.cy, 10, 'coin', 12); floatNum(`지난 판 ${fmt(wt.was)}점 → ${fmt(wt.total)}점`, r.cx, r.y + r.h + 26, 'proof'); const f = $$('.float-num.proof').at(-1), half = f.offsetWidth * 0.63 + 8; /* 글자는 제 가운데로 서고 1.25배까지 부푼다 */ f.style.left = Math.max(half, Math.min(r.cx, 650 - half)) + 'px'; }, k * 80 * q); });
 }
 
-// ───────────────────────── 리롤 ─────────────────────────
+// ───────────────────────── 고정(붙들기) & 리롤 ─────────────────────────
+function doTogglePin(i) {
+  if (rolling || growUp() || $('dialog[open]') || swap != null || !game?.togglePin) return;
+  const hadTip = !!$('#shop-tip');
+  const prevPick = touchPick;
+  const r = game.togglePin(i);
+  if (!r.ok) { audio.deny?.(); tell(r.reason, true); return; }
+  (r.pinned ? (audio.seal || audio.ui) : audio.ui).call(audio);
+  haptic(r.pinned ? 12 : 7);
+  saveRun();
+  renderShop();
+  const node = nodeOf('i:' + i);
+  if (isMobile && prevPick === i && node) {
+    touchPick = i;
+    node.classList.add('mob-pick');
+    itemTip(node, i);
+  } else if (!isMobile && node && (hadTip || $('#scr-shop').classList.contains('keys'))) {
+    itemTip(node, i);
+    previewRent(game.shop.items[i]);
+  }
+  const nm = itemInfo(game.shop.items[i])?.name || '상품';
+  tell(r.pinned ? `${nm} 고정 — 리롤해도 이 자리에 남는다` : `${nm} 고정 해제`);
+}
 let rolling = false;
 async function doReroll(fromKey = false) {
   if(rolling||growUp()||$('dialog[open]'))return;
+  clearTouchPick();
   if(swap!=null)endSwap();
   closeAct();
   const cost = game.rerollCost(), shelf=game.shop, before=game.nyang, quote=rerollBudget(game);
@@ -1404,13 +1446,23 @@ async function doReroll(fromKey = false) {
   finishShopLesson();
   rolling = true; studyShop(); sure = -1; (audio.rerollFx || audio.whoosh).call(audio); shake(); $('#btn-reroll').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.1 }, { scale: 1 }], { duration: 220 * q }); hideTip(); saveRun(); money(before); renderReroll(); renderRent(); renderUp(); let top = 0;
   // 헌 물건이 쏟아져 내리고, 새 물건이 엎어진 채 탁탁 깔린 뒤 하나씩 뒤집힌다. 귀한 것은 맨 뒤에 덜컹거리다 열린다
-  const grid = $('#shop-grid'), items = game.shop.items.slice(), live = (k) => !grid.hidden && !$('#scr-shop').hidden && game.shop.items[k] === items[k], nodes = [];
+  const grid = $('#shop-grid'), items = game.shop.items.slice(), live = (k) => rolling && !grid.hidden && !$('#scr-shop').hidden && game.shop.items[k] === items[k], nodes = [];
   await Promise.all(items.map(async (it, k) => {
-    const o = old[k]; await rWait(k * 32); if (o) { o.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(-2deg)', opacity: 1, offset: 0.3 }, { transform: `translateY(120px) rotate(${k % 2 ? 14 : -14}deg) scale(.8)`, opacity: 0 }], { duration: 170 * q, easing: 'ease-in', fill: 'forwards' }); await rWait(150); }
-    if (!live(k)) return; const n = itemNode(it, k), back = el('i', 'iback'); if (o && o.parentNode === grid) o.replaceWith(n); else grid.appendChild(n); for (const x of $$('.iname, .ishort, .imark, .iprice', n)) squeeze(x); n.appendChild(back); n.classList.add('shut'); nodes[k] = n;
+    const o = old[k];
+    if (it.pinned) {
+      // 고정된 상품은 리롤 중에도 자리를 지키며 금빛 맥박으로 강조
+      const n = itemNode(it, k);
+      if (o && o.parentNode === grid) o.replaceWith(n); else if (!o) grid.appendChild(n); else return;
+      for (const x of $$('.iname, .ishort, .imark, .iprice', n)) squeeze(x);
+      n.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)', filter: 'brightness(1.3)' }, { transform: 'scale(1)' }], { duration: 240 * q, easing: 'ease-out' });
+      nodes[k] = n;
+      return;
+    }
+    await rWait(k * 32); if (o) { o.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(-2deg)', opacity: 1, offset: 0.3 }, { transform: `translateY(120px) rotate(${k % 2 ? 14 : -14}deg) scale(.8)`, opacity: 0 }], { duration: 170 * q, easing: 'ease-in', fill: 'forwards' }); await rWait(150); }
+    if (!live(k) || (o && o.parentNode !== grid)) return; const n = itemNode(it, k), back = el('i', 'iback'); if (o) o.replaceWith(n); else grid.appendChild(n); for (const x of $$('.iname, .ishort, .imark, .iprice', n)) squeeze(x); n.appendChild(back); n.classList.add('shut'); nodes[k] = n;
     back.animate([{ transform: 'translateY(-90px) scale(1.35) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.7 }, { transform: 'scale(.95)', offset: 0.85 }, { transform: 'none' }], { duration: 170 * q, easing: 'ease-in' }); await rWait(115); audio.slap?.(0.22);
   }));
-  const rare = (k) => rarityOf(items[k]) >= 3, order = [...items.keys()].sort((x, y) => rare(x) - rare(y) || rarityOf(items[x]) - rarityOf(items[y]) || x - y); await rWait(50);
+  const rare = (k) => rarityOf(items[k]) >= 3, order = [...items.keys()].filter((k) => !items[k]?.pinned).sort((x, y) => rare(x) - rare(y) || rarityOf(items[x]) - rarityOf(items[y]) || x - y); await rWait(50);
   for (const k of order) {
     const n = nodes[k], rr = rarityOf(items[k]); top = Math.max(top, rr); if (!n?.isConnected || !live(k)) continue; const back = $('.iback', n), p = lrect(n);
     if (rare(k)) { audio.talisman?.(rr + 2); for (let j = 1; j <= 3 && n.isConnected; j++) { audio.tack?.(j * 3); back.animate([{ transform: 'none' }, { transform: `rotate(${-j * 2.5}deg) scale(${1 + j * 0.03})` }, { transform: `rotate(${j * 2.5}deg) scale(${1 + j * 0.05})` }, { transform: 'none' }], { duration: 110 * q }); await rWait(115); } if (!live(k)) continue; }
@@ -1420,7 +1472,7 @@ async function doReroll(fromKey = false) {
     await rWait(rare(k) ? 190 : 62);
   }
   await rWait(110);
-  rolling = false; if ($('#scr-shop').hidden) return; renderUp(); const omen = $('#scr-shop').dataset.omen; $('#scr-shop').dataset.omen = '0'; if (top < 3) shopSay('reroll'); setOmen(); if (top >= 3 && omen !== String(top)) { (top === 4 ? audio.curse : audio.gong)?.call(audio, 1); flash(top === 4); }
+  rolling = false; if ($('#scr-shop').hidden) return; renderUp(); const omen = $('#scr-shop').dataset.omen; $('#scr-shop').dataset.omen = '0'; if (top < 3) shopSay('reroll'); setOmen(top >= 3); if (top >= 3 && omen !== String(top)) { (top === 4 ? audio.curse : audio.gong)?.call(audio, 1); flash(top === 4); }
   mark(); if ($('#scr-shop').classList.contains('keys')) describe(nodeOf(cur));
 }
 $('#btn-reroll').addEventListener('click', () => doReroll(false));

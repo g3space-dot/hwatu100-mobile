@@ -382,7 +382,11 @@ html.low-spec .item .iheir.isamhap { animation: none; }
 .entry-check .outcome td{font-size:20px;font-weight:900;color:#a4f5ca}
 .entry-check .outcome td:last-child,.entry-check .both-short td{color:#ff9b89}
 #short-body .short-note{color:#ffcfb6;font-size:17px}
-.combo-pop{position:absolute;left:50%;top:220px;z-index:85;pointer-events:none;min-width:340px;padding:12px 24px;text-align:center;background:radial-gradient(ellipse at center,rgba(104,16,22,.96),rgba(20,5,9,.96));border:2px solid #f2c14e;box-shadow:0 10px 32px rgba(0,0,0,.85),0 0 28px rgba(242,193,78,.42);display:flex;flex-direction:column;gap:3px}
+.item .ipin { right: 14px; top: 48px; height: 22px; padding: 0 9px; z-index: 4; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #3a1400; background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; text-shadow: 0 1px 0 rgba(255,244,195,.85); filter: drop-shadow(0 2px 4px rgba(0,0,0,.85)); }
+.item.pinned .iframe { box-shadow: 0 0 14px 2px rgba(255, 206, 84, .82); border-radius: 8px; }
+.tt-pin-hint { margin-top: 5px; font-size: 12px; font-weight: 800; color: #d6c3a0; text-align: right; }
+.tt-pin-hint kbd { padding: 0 4px; margin-right: 2px; }
+.combo-pop{position:absolute;left:50%;top:220px;z-index:85;pointer-events:none;min-width:340px;padding:12px 24px;text-align:center;--frame-w:14px;border:var(--frame-w) solid transparent;border-image:var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round;background:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.88)) drop-shadow(0 0 18px rgba(242,193,78,.42));display:flex;flex-direction:column;gap:3px}
 .combo-pop em{font-style:normal;font-size:14px;font-weight:900;letter-spacing:.08em;color:#ffd878;text-shadow:0 1px 0 #000}
 .combo-pop b{font-size:24px;font-weight:900;color:#fff7df;text-shadow:0 2px 0 #000}
 .combo-pop span{font-size:16px;font-weight:800;color:#f4d4a6}

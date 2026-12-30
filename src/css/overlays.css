@@ -646,19 +646,22 @@
 .big-text .pe-unlock :is(.pe-prize-effect,.pe-shelf) { font-size:18px; }
 /* 공개된 패 기준으로 염라까지의 누적 수금을 비교한다. 판 보기에서는 함께 사라진다. */
 #gs-hunt:not([hidden]) {
-  position:absolute; top:96px; left:50%; transform:translateX(-50%);
-  width:524px; box-sizing:border-box; display:grid; grid-template-columns:1fr 1fr;
-  z-index:2; padding:0 4px 1px; color:var(--paper); font-size:15px; line-height:1.15;
+  position:absolute; top:78px; left:50%; transform:translateX(-50%);
+  width:564px; box-sizing:border-box; display:grid; grid-template-columns:1fr 1fr;
+  z-index:2; padding:6px 8px 6px; color:var(--paper); font-size:15px; line-height:1.15;
   font-weight:800; letter-spacing:-.035em; white-space:nowrap; text-shadow:0 1px 2px #000;
-  font-variant-numeric:tabular-nums; background-color:#140c09;
+  font-variant-numeric:tabular-nums; background:none;
+  --frame-w:8px; border:var(--frame-w) solid transparent;
+  border-image:var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round;
+  filter:drop-shadow(0 6px 14px rgba(0,0,0,.78));
 }
 #gs-hunt .gate-top {display:flex; align-items:center; justify-content:space-between; grid-column:1/-1;
   padding:1px 8px 4px; color:#e2c9a5; font-size:15px;}
 #gs-hunt .gate-top b {font-size:18px; color:#ffdb8b;}
 #gs-hunt :is(.gate-go,.gate-stop) {display:grid; grid-template-columns:max-content 1fr; align-items:center;
-  column-gap:7px; padding:4px 8px 3px; border-top:1px solid #84562d; text-align:left;}
-#gs-hunt .gate-go {background:#512519; color:#ffcead; --bonus:#f98d67;}
-#gs-hunt .gate-stop {background:#4d3619; color:#ffdea1; --bonus:#ffcf53;}
+  column-gap:7px; padding:4px 8px 3px; border-top:1px solid #84562d99; text-align:left;}
+#gs-hunt .gate-go {background:rgba(81,37,25,.66); color:#ffcead; --bonus:#f98d67;}
+#gs-hunt .gate-stop {background:rgba(77,54,25,.66); color:#ffdea1; --bonus:#ffcf53;}
 #gs-hunt .gate-stop b,#gs-hunt .gate-go b {color:#fff6e4; text-align:right; font-size:17px;}
 #gs-hunt .reached {--bonus:#87efcd;}
 #gs-hunt .reached b {color:#9ef2d4;}

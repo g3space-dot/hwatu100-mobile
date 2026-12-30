@@ -3428,7 +3428,7 @@ export class Game {
       if(this.usesBok(it)) { this.bok-=it.price; this.stats.bokSpent=(this.stats.bokSpent||0)+it.price; }
       else { this.nyang-=it.price; this._spend(it.price); }
       this.paidN++;
-    } it.sold = true; this._bought(); this._reprice();
+    } it.sold = true; delete it.pinned; this._bought(); this._reprice();
     let samhap = null;
     if (talisman) {
       const added=this.addTalisman(it.id,it.ed||null,it.price);
@@ -3454,14 +3454,67 @@ export class Game {
     this._sync();
     return { group: grp, uid: target.uid, id: target.id, ed: 'jusa', name: TALISMAN_BY_ID[target.id]?.name || target.id };
   }
+  /** KEI §2-2: 굿당 진열품 1장 붙들기 (리롤 시 해당 슬롯 유지 · 최대 1장 · 구매/퇴장 시 해제) */
+  togglePin(idx) {
+    if (this.over || !this.shop || !this.pan || this.pan.phase !== 'ended') return { ok: false, reason: '판이 끝난 뒤에만 고정할 수 있다' };
+    if (this.shop.jar) return { ok: false, reason: '열어 둔 단지부터 골라라' };
+    const it = this.shop.items?.[idx];
+    if (!it || it.sold) return { ok: false, reason: '팔린 상품은 고정할 수 없다' };
+    if (it.pinned) {
+      delete it.pinned;
+      return { ok: true, pinned: false, idx };
+    }
+    for (const x of this.shop.items) if (x) delete x.pinned;
+    it.pinned = true;
+    return { ok: true, pinned: true, idx };
+  }
+  _pinStillValid(it) {
+    if (!it || it.sold) return false;
+    if ((it.kind === 'talisman' || it.kind === 'relic') && this.owns(it.id)) return false;
+    if (it.kind === 'book' && (this.books?.[it.id] || 0) >= GV.bookMax) return false;
+    if (it.id === 'jar_yogoe' && this.specials.length >= this.pouchMax) return false;
+    if (it.id === 'jar_tali' && this.availableTalismans() < 3) return false;
+    if (it.kind === 'special' && !this.shopSpecials().some((s) => s.id === it.id)) return false;
+    if (it.kind === 'burn' && !this.specials.includes('sp_curse')) return false;
+    return true;
+  }
   reroll() {
     if (this.over || !this.shop || !this.pan || this.pan.phase !== 'ended') return { ok: false, reason: '판이 끝난 뒤에만 바꿀 수 있다' };
     if (this.shop.jar) return { ok: false, reason: '열어 둔 단지부터 골라라' };
     const c = this.rerollCost();
     if (this.nyang < c) return { ok: false, reason: '냥이 모자라다' };
+    const pinIdx = this.shop.items.findIndex((it) => it && it.pinned && !it.sold);
+    const pinned = pinIdx >= 0 && this._pinStillValid(this.shop.items[pinIdx])
+      ? { ...this.shop.items[pinIdx], pinned: true }
+      : null;
     if (this.perk && this.perk.reroll > 0) this.perk.reroll--; else { this.nyang -= c; this._spend(c); this.rerolls++; } this.paidN = Math.floor(this.paidN * CFG.rerollKeep); // 새로 뽑으면 값이 가라앉는다
     this._makeShop(this.shop.entry ?? null);
-    return { ok: true };
+    if (pinned && this.shop.items.length) {
+      const slot = Math.min(pinIdx, this.shop.items.length - 1);
+      const dup = this.shop.items.findIndex((x, k) => k !== slot && x && x.kind === pinned.kind && x.id === pinned.id);
+      if (dup >= 0) {
+        // 같은 품목이 다른 칸에 중복 등장하면 고정 칸의 새 후보와 맞바꿔 중복 0건 유지
+        this.shop.items[dup] = this.shop.items[slot];
+      }
+      // Fresh QA #7 H3: 고정 칸에 새로 배치된 맡긴 부적(heirloom)·첫 런 무료 선물(free)이 덮어써지지 않게 다른 부적 칸으로 피신
+      const displaced = this.shop.items[slot];
+      if (displaced && (displaced.heirloom || displaced.free) && !(displaced.kind === pinned.kind && displaced.id === pinned.id)) {
+        const alt = this.shop.items.findIndex((x, k) => k !== slot && x?.kind === 'talisman' && !x.heirloom && !x.free);
+        if (alt >= 0) this.shop.items[alt] = displaced;
+      }
+      if (pinned.free) {
+        for (let k = 0; k < this.shop.items.length; k++) {
+          const x = this.shop.items[k];
+          if (k !== slot && x?.free) {
+            delete x.free; delete x.say;
+            if (x.kind === 'talisman' && TALISMAN_BY_ID[x.id]) x.price = x.base = this.charmPrice(TALISMAN_BY_ID[x.id].price);
+          }
+        }
+      }
+      this.shop.items[slot] = pinned;
+      this._reprice();
+    }
+    return { ok: true, ...(pinned ? { pinnedIdx: Math.min(pinIdx, this.shop.items.length - 1) } : {}) };
   }
 
   // ── 저장 / 불러오기 ──
@@ -3521,6 +3574,7 @@ export class Game {
     if (g.shop && g.shop.items) for (const it of g.shop.items) {
       if (it.kind === 'relic') it.kind = 'talisman';
       if (it.ed === undefined) it.ed = null;
+      if (it.sold) delete it.pinned;
       delete it.credit; delete it.owed;
     }
     if (g.pan) for (const x of g.ghosts) if (x && !Array.isArray(x.took)) { x.took = []; x.cg = x.cr = x.cy = x.ct = x.cs = x.cp = 0; x.score = 0; x.warn = 0; x.go = 0; x.goAt = 0; x.plan = null; } /* 옛 저장: 백귀가 먹은 패를 적어 두지 않았다. 빈손에서 다시 먹는다 */
