@@ -118,7 +118,7 @@ function showCollection() {
   $('#ts-vault').textContent = (meta.vault || 0).toLocaleString('ko-KR') + '냥';
   const sk = $('#ts-skin'); if (sk) sk.textContent = skinLabel(activeCardSkin());
 }
-onSkinChanged((skin) => { const sk = $('#ts-skin'); if (sk) sk.textContent = skinLabel(skin); });
+onSkinChanged((skin) => { const sk = $('#ts-skin'); if (sk) sk.textContent = skinLabel(skin); if (onTitle()) renderCodex(); });
 $('#btn-skin-quick')?.addEventListener('click', () => {
   setCardSkin(nextCardSkin(activeCardSkin()));
   audio.ui();

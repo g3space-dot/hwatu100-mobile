@@ -48,10 +48,13 @@
 #beta-fb-btn[popover] {
   overflow: visible;
 }
+html.portrait-warn:not(.portrait-bypass) #beta-fb-btn {
+  display: none !important;
+}
 html.is-mobile #beta-fb-btn {
-  top: max(4px, env(safe-area-inset-top, 0px));
+  top: auto;
+  bottom: max(6px, env(safe-area-inset-bottom, 0px));
   left: max(4px, env(safe-area-inset-left, 0px));
-  bottom: auto;
   right: auto;
   max-width: 46px;
   padding: 4px 5px;
@@ -62,6 +65,21 @@ html.is-mobile #beta-fb-btn {
   line-height: 1.1;
   text-align: center;
   opacity: 0.78;
+}
+@media (max-aspect-ratio: 17/9) {
+  html.is-mobile #beta-fb-btn {
+    bottom: auto;
+    top: 44%;
+    transform: translateY(-50%);
+  }
+}
+html.is-mobile #beta-fb-dlg .bfb-x {
+  width: 40px;
+  height: 40px;
+}
+html.is-mobile #beta-fb-dlg .bfb-cats button,
+html.is-mobile #beta-fb-dlg .bfb-send {
+  min-height: 40px;
 }
 
 #beta-fb-dlg {

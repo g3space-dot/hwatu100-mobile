@@ -1323,8 +1323,8 @@
 .jr-pi-path span {display:flex;justify-content:space-between;gap:5px;padding:3px 0;font-size:16px;}
 .jr-pi-path span b {color:#f9deb1;white-space:nowrap;}
 
-/* r228: 트럼프·타로 스킨은 카드 위 한글 월/등급 오버레이 0% (마우스 오버 툴팁으로 상세 표시) */
-#stage:is([data-card-skin="poker"],[data-card-skin="tarot"]) .card :is(.mon,.suit-note) {display:none!important;}
+/* r228/r277: 트럼프·타로 스킨은 카드 자체(A~Q / I~XII)에 숫자가 있으므로 카드 위 한글 월/등급 오버레이 0% */
+#stage:is([data-card-skin="poker"],[data-card-skin="tarot"]) #scr-battle .card :is(.mon,.suit-note) {display:none!important;}
 /* 화투 스킨도 평소 바닥/손패의 과한 등급 텍스트(.suit-note)는 숨기고, 호버·선택 시에만 노출 */
 #stage[data-card-skin="hwatu"] #scr-battle #floor .card:not(:hover,.pair,.eyed,.wanted) .suit-note,
 #stage[data-card-skin="hwatu"] #scr-battle #hand .card:not(:hover,.rec,.pair,.eyed) .suit-note {display:none!important;}

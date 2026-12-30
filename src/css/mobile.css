@@ -44,7 +44,8 @@ html.is-mobile .jr-flow,
 html.is-mobile #jr-openings > div,
 html.is-mobile #jr-lab,
 html.is-mobile .jr-go-compare,
-html.is-mobile #credit-list {
+html.is-mobile #credit-list,
+html.is-mobile #dlg-broke.rent-guide {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
@@ -281,10 +282,11 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   border: 0;
   background: none;
   color: #b7a68a;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: underline;
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 10px 18px;
 }
 
 /* ── 타이틀 출석 · 행운복권 버튼 미수령 알림 배지 ── */
@@ -961,4 +963,41 @@ html.is-mobile #dlg-journal #jr-query,
 html.is-mobile #dlg-tactics :is(#tac-voices, #tac-hands, #tac-compare, #tac-duel button) {
   min-height: 44px;
   font-size: 16px;
+}
+
+/* ── r277 Cycle 11: 판종료 이중 버튼 겹침 해소 + 교체 취소·주머니 칩 터치 마감 (Fresh QA #14 C2 · M1) ── */
+html.is-mobile #ov-panend .panend-panel:has(#btn-pan-review:not([hidden])) #btn-pan-credits:not([hidden]),
+html.is-mobile #ov-panend #btn-pan-credits:not([hidden]) + #btn-pan-review {
+  min-height: 38px;
+  height: 38px;
+  bottom: 8px;
+}
+html.is-mobile #ov-panend .panend-panel:has(#btn-pan-review:not([hidden])) #btn-pan-credits:not([hidden]) {
+  bottom: 50px;
+}
+#shop-mine-lbl {
+  pointer-events: none;
+}
+#btn-swap-cancel {
+  pointer-events: auto;
+  margin-left: 10px;
+  padding: 3px 12px 4px;
+  border: 0;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  color: #fff3cc;
+  font: 900 14px/1.2 var(--body);
+  text-shadow: 0 1px 0 #000;
+  cursor: pointer;
+}
+html.is-mobile #scr-shop.swapping #shop-mine-lbl {
+  top: 80px;
+}
+html.is-mobile #btn-swap-cancel {
+  min-height: 36px;
+  padding: 4px 14px 5px;
+  font-size: 15px;
+}
+html.is-mobile #shop-pouch .pchip {
+  min-width: 30px;
+  min-height: 40px;
 }

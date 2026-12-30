@@ -1,6 +1,6 @@
 import { groupTitle } from '../data/relics.js';
 // 굿당의 큰 장면 둘 — 신줏단지(셋 중 하나 뽑기)와 합굿(부적 둘 → 신물). 규칙은 엔진(growth.js)이 정하고 여기서는 보여 주기만 한다.
-import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta } from '../core.js';
+import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js';
 import { CFG } from '../engine.js';
 import { termify, termList, termsDone, trimTerms } from './terms.js';
 import { talismanCard, hideTalismanTip } from './talisman.js';
@@ -104,7 +104,13 @@ function face(c, k) {
   if (c.kind === 'talisman') front.appendChild(talismanCard({ id: c.id, ed: c.ed }, { size: 'l', name: false })); else front.appendChild(el('div', 'jc-' + c.kind, `<i style="background-image:url('${c.kind === 'book' ? growArt(BOOK_BY_ID[c.id]) : art(inf.img, 'assets/cards/back.png')}')"></i>`));
   card.append(back, front); const mate = c.kind === 'talisman' && game.fuseHint?.(c.id);
   n.append(el('i', 'jc-halo'), card, el('div', 'jc-plate tex', `<b class="jc-n">${k + 1}</b><h3>${inf.name}</h3><em class="q${c.kind === 'talisman' ? inf.rarity : 2}">${inf.rarityName}${inf.ed ? ` · ${inf.edName}` : ''}${c.kind === 'talisman' ? ` · ${groupTitle(inf.group)}` : ''}</em>${legendSummary(c)}<p>${termify(inf.desc)}</p>${termList(inf.desc + (mate ? ' 합굿.' : ''), 5)}${inf.ed ? `<p class="ed">${inf.edDesc}</p>` : ''}${mate ? `<p class="mate">${mateLine(c.id)}</p>` : ''}`));
-  n.addEventListener('pointerenter', () => { if (state === 'pick' && sel !== k) { audio.hover(); mark(k); } }); n.addEventListener('click', (ev) => { if (state !== 'pick') return; ev.stopPropagation(); take(k); });
+  n.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch' && state === 'pick' && sel !== k) { audio.hover(); mark(k); } });
+  n.addEventListener('click', (ev) => {
+    if (state !== 'pick') return;
+    ev.stopPropagation();
+    if (isMobile && sel !== k) { mark(k); audio.hover(); haptic(8); return; }
+    take(k);
+  });
   return n;
 }
 const mark = (k) => { sel = k; $$('.jc', jar).forEach((n) => n.classList.toggle('sel', +n.dataset.j === k)); };
@@ -125,7 +131,7 @@ function skip(b = $('#jar-foot .btn')) {
 /** 앞면이 보이는 채로 세운다 (이어하기로 다시 열 때, 재촉했을 때) */
 function settle() {
   $('#jar-pot').innerHTML = ''; jar.classList.add('open', 'shown'); for (const n of $$('.jc', jar)) { n.getAnimations({ subtree: true }).forEach((a) => a.cancel()); n.classList.add('up', 'done'); }
-  state = 'pick'; ready = performance.now() + 260; foot(); jar.classList.add('pick'); if (sel < 0 && !fast) mark(Math.min(1,offer.choices.length - 1));
+  state = 'pick'; ready = performance.now() + 260; foot(); jar.classList.add('pick'); if (!isMobile && sel < 0 && !fast) mark(Math.min(1,offer.choices.length - 1));
 }
 /** 단지를 연다. from: 진열대에서 단지가 있던 자리. 없으면 이미 깨진 채로 보인다 */
 export async function openJar(from = null) {
@@ -134,7 +140,7 @@ export async function openJar(from = null) {
   const row = $('#jar-cards'); row.innerHTML = ''; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; offer.choices.forEach((c, k) => row.appendChild(face(c, k))); const cards = $$('.jc', row);
   jar.classList.add('gauge'); for (const p of $$('.jc-plate', row)) trimTerms(p, () => p.offsetHeight > 262); jar.classList.remove('gauge');
   jar.classList.toggle('has-summary', cards.length > 0 && cards.every(n=>!!$('.jc-compare',n)));
-  if (!from) { fast = true; settle(); fast = false; mark(Math.min(1,offer.choices.length - 1)); return; }
+  if (!from) { fast = true; settle(); fast = false; if (!isMobile) mark(Math.min(1,offer.choices.length - 1)); return; }
   // 1. 단지가 굿상 한가운데로 날아와 내려앉는다
   const src = growArt(J), pot = $('#jar-pot'); pot.innerHTML = `<div class="pot"><i class="pic" style="background-image:url('${src}')"></i><svg viewBox="0 0 200 200">${CRACKS.map((d) => `<path d="${d}"/>`).join('')}</svg></div>`; const P = $('.pot', pot), lines = $$('path', pot);
   audio.holdDuck?.(0.3); audio.whoosh(); play(P, [{ transform: `translate(${from.cx - 640}px, ${from.cy - 330}px) scale(.5)` }, { transform: 'translate(0, -120px) scale(1.12) rotate(-6deg)', offset: 0.62 }, { transform: 'translate(0, 0) scale(1.06, .9)', offset: 0.9 }, { transform: 'none' }], 520, { easing: 'cubic-bezier(.4,0,.7,1)' });
@@ -171,7 +177,7 @@ export async function openJar(from = null) {
 async function take(k) {
   if (state !== 'pick' || performance.now() < ready || !offer?.choices[k]) return; mark(k); const c = offer.choices[k], at = lrect($('.jc-card', $(`[data-j="${k}"]`, jar))), level = c.kind === 'book' ? 1 + (game.books?.[c.id] || 0) : 0; const r = game.pickJar(k);
   if (!r.ok) { audio.deny(); if (r.needSlot) askSell(k); else { const s = $('#jar-foot span'); if (s) { s.textContent = r.reason; s.className = 'bad'; } } return; }
-  state = 'end'; termsDone('jar'); const my = run; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; jar.classList.remove('pick'); saveRun(); hook.took?.(c); audio.buy();
+  state = 'end'; termsDone('jar'); const my = run; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; jar.classList.remove('pick'); saveRun(); hook.took?.(c); audio.buy(); haptic(16, 1);
   $$('.jc', jar).forEach((n, i) => { if (i === k) { n.classList.add('mine'); return; } n.classList.remove('sel'); vfx.talismanFire?.(X[i], CY + 30, { rarity: 1, h: 190 }); play(n, [{ filter: 'none', opacity: 1 }, { filter: 'brightness(2.4) sepia(1)', opacity: 0.9, offset: 0.3 }, { filter: 'brightness(0)', opacity: 0, transform: 'translateY(40px) scale(.9)' }], 460); });
   if (c.kind === 'book') { audio.rankUp?.(); const s = el('div', 'jc-lv', `<b>${level}단</b><i>▶</i><strong>${level + 1}단</strong>`); $(`[data-j="${k}"]`, jar).appendChild(s); vfx.ring?.(X[k], CY, 260, 'gold'); await nap(900); } else await nap(480);
   if (!live(my)) return; closeGrow(); hook.done?.(c, at, r.samhap || null);
@@ -186,7 +192,7 @@ function unsell() { sellFor = -1; jar.classList.remove('selling'); $('#jar-sell'
 function sellOne(t, b) {
   aim(b); if (sellUid !== b.dataset.uid) { sellUid = b.dataset.uid; audio.deny(); $('.js-name', jar).innerHTML = `<b>${hook.info({ kind: 'talisman', id: t.id }).name}</b> — 판 부적은 돌아오지 않는다. 한 번 더 누르면 판다.`; return; }
   const p = lrect(b), r = game.sellTalisman(t.uid); if (!r.ok) { audio.deny(); $('.js-name', jar).textContent = r.reason || '지금은 팔 수 없다'; return; }
-  audio.sell?.(); vfx.burst(p.cx, p.cy, 12, 'coin', 12); if (r.gain) floatNum(`${r.gain > 0 ? '+' : ''}${fmt(r.gain)}${game.bok!=null && r.gain>=0?'복전':'냥'}`, p.x, p.y - 20, r.gain > 0 ? 'nyup' : 'nydown'); const k = sellFor; sellFor = -1; jar.classList.remove('selling'); ready = 0; take(k);
+  audio.sell?.(); haptic(12, 1); vfx.burst(p.cx, p.cy, 12, 'coin', 12); if (r.gain) floatNum(`${r.gain > 0 ? '+' : ''}${fmt(r.gain)}${game.bok!=null && r.gain>=0?'복전':'냥'}`, p.x, p.y - 20, r.gain > 0 ? 'nyup' : 'nydown'); const k = sellFor; sellFor = -1; jar.classList.remove('selling'); ready = 0; take(k);
 }
 
 // ───────────────────────── 합굿 ─────────────────────────
@@ -208,7 +214,7 @@ async function doFuse() {
   const orbit = (n, x0, s) => { const fr = [{ transform: 'none', easing: 'ease-in-out' }, { transform: `translate(${640 + s * 210 - x0}px, 0) rotate(${s * 6}deg)`, offset: 0.2 }]; for (let k = 1; k <= 16; k++) { const q = k / 16, an = q * q * Math.PI * 5, R = 210 * (1 - q * q * 0.92); fr.push({ transform: `translate(${640 + s * Math.cos(an) * R - x0}px, ${s * Math.sin(an) * R * 0.42}px) scale(${1 + s * Math.sin(an) * 0.16}) rotate(${s * q * 24}deg)`, filter: `brightness(${1 + q * 1.8}) drop-shadow(0 0 ${8 + q * 22}px #ffd268)`, offset: 0.2 + q * 0.8 }); } return play(n, fr, 1500); };
   orbit(a, 330, -1); orbit(b, 560, 1); fus.classList.add('spin'); for (let k = 0; k < 6; k++) { await nap(k < 3 ? 300 : 190); if (!live(my)) return; if (!fast) { audio.talisman?.(k * 2 + 2); vfx.stream('soul', { x: k % 2 ? 200 : 1080, y: 560 - k * 40 }, { x: 640, y: 300 }, { dur: 420, tint: 'gold' }); } }
   await nap(40); if (!live(my)) return; a.remove(); b.remove(); fus.classList.add('born'); growFx?.burst();
-  audio.boom?.(); audio.gong?.(3); audio.jackpot(); flash(); shake(true); vfx.explosion(640, 280, 420); vfx.ring?.(640, 280, 520, 'gold'); vfx.burst(640, 280, 46, 'coin', 26); vfx.burst(640, 280, 20, 'soul', 26);
+  audio.boom?.(); audio.gong?.(3); audio.jackpot(); haptic([24, 24, 48], 2); flash(); shake(true); vfx.explosion(640, 280, 420); vfx.ring?.(640, 280, 520, 'gold'); vfx.burst(640, 280, 46, 'coin', 26); vfx.burst(640, 280, 20, 'soul', 26);
   const n = pic3(r.talisman, 's new', 640); $('#fuse-stage').appendChild(n); play(n, [{ transform: 'scale(2.3) rotate(-10deg)', filter: 'brightness(4)' }, { transform: 'scale(.94) rotate(2deg)', filter: 'brightness(1.6)', offset: 0.6 }, { transform: 'none', filter: 'none' }], 460, { fill: 'none' });
   await nap(560); if (!live(my)) return; $('#fuse-text').innerHTML = `<em>신물이 태어났다</em><h3>${S.name}</h3><p>${S.desc}</p>`; state = 'fend'; ready = performance.now() + 350; fast = false; spot = 0; $('#fuse-foot').append(btn('줄에 붙인다', 'btn-gold', () => endFuse(r))); lit(); audio.holdDuck?.(1);
 }

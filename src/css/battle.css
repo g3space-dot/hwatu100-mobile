@@ -451,7 +451,7 @@ html.low-spec #hand .card.drag { transition: none !important; box-shadow: 0 10px
 .big-text .mr { font-size: 14px; width: 63px; } .big-text .mr span { font-size: 18px; } .big-text .mr-head { font-size: 15px; line-height: 19px; }
 /* 내 보너스 더미: 손패 왼쪽 옆. 옥빛 뒷면이 내 것이다 */
 #bonus-pile { position: absolute; z-index: 4; left: 384px; top: 541px; width: 62px; height: 93px; pointer-events: auto; cursor: help; }
-#bonus-pile i { position: absolute; inset: 0; background: url('../../assets/bonus/back.png') center / 100% 100%, url('../../assets/cards/back.png') center / 100% 100%; box-shadow: 0 1px 0 #06201a, 1px 3px 5px rgba(0,0,0,.7); }
+#bonus-pile i { position: absolute; inset: 0; background: url('../../assets/bonus/back.png') center / 100% 100%, var(--card-back, url('../../assets/cards/back.png')) center / 100% 100%; box-shadow: 0 1px 0 #06201a, 1px 3px 5px rgba(0,0,0,.7); }
 #bonus-pile i:nth-child(1) { translate: 3px 3px; } #bonus-pile i:nth-child(2) { translate: 1px 0; } #bonus-pile i:nth-child(3) { translate: -1px -3px; }
 #bonus-pile[data-h="2"] i:nth-child(1), #bonus-pile[data-h="1"] i:nth-child(-n+2) { display: none; } #bonus-pile.none i { opacity: .3; } #bonus-pile.none i:nth-child(-n+2) { display: none; }
 #bonus-pile b { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: var(--head); font-size: 36px; line-height: 40px; color: #fff; text-shadow: 0 2px 0 #06201a, 0 0 5px #000, 0 0 8px #000; }

@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r276-beta';
+export const RELEASE_TAG = 'r277-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -250,16 +250,22 @@ function installFloatingFeedback() {
   document.body.appendChild(btn);
   promoteTopLayer(btn);
 
-  // 저장된 드래그 위치 복원
-  try {
-    const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
-    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-      btn.style.right = 'auto';
-      btn.style.bottom = 'auto';
-      btn.style.left = Math.max(6, Math.min(window.innerWidth - 110, saved.x)) + 'px';
-      btn.style.top = Math.max(6, Math.min(window.innerHeight - 40, saved.y)) + 'px';
-    }
-  } catch {}
+  // 저장된 드래그 위치 복원 및 화면 회전/리사이즈 시 재클램프
+  const clampBtnPos = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+      if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+        const bw = btn.offsetWidth || 56, bh = btn.offsetHeight || 40;
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+        btn.style.left = Math.max(6, Math.min(window.innerWidth - bw - 6, saved.x)) + 'px';
+        btn.style.top = Math.max(6, Math.min(window.innerHeight - bh - 6, saved.y)) + 'px';
+      }
+    } catch {}
+  };
+  clampBtnPos();
+  window.addEventListener('resize', clampBtnPos);
+  window.addEventListener('orientationchange', () => setTimeout(clampBtnPos, 150));
 
   const dlg = document.createElement('dialog');
   dlg.id = 'beta-fb-dlg';

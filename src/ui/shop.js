@@ -8,7 +8,7 @@ import { compareOffers } from '../offer.js';
 import { shopBudget, rerollBudget } from './shopBudget.js';
 import { rentPlan } from './rentGuide.js';
 import { missedStop, entryLines, actualPaid } from '../stopReview.js';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA } from '../core.js';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js';
 import { LINES } from '../data/lines.js';
 import { FACE, onceLine, josa } from '../granny.js';
 import { nextRound } from '../battle/events.js';
@@ -390,7 +390,8 @@ function renderMine() {
   row.classList.toggle('many', n > 7); row.style.setProperty('--mine', n > 9 ? Math.floor((640 - 6 * (n - 1)) / n) + 'px' : ''); row.classList.toggle('tight', n > 9); row.classList.toggle('swap', swap != null);
   saving = new Set(savers().map((t) => t.uid)); const prey = preyMap(); const plan=rentPlan(game); shift = plan?new Map():shifts(); const gain = swap == null && bestShift()?.[1]; row.classList.toggle('milling', prey.size > 0); for (const t of list) row.appendChild(mineNode(t, prey));
   for (let k = list.length; k < n; k++) { const s = talismanSlot('m'); if (missing.has('assets/talismans/slot.png')) s.classList.add('noart'); row.appendChild(s); }
-  $('#shop-mine-lbl').innerHTML = `내 부적 <b>${list.length} / ${n}</b>${crammed()&&swap==null?'<em class="jr-tight">칸 가득 · 새 부적부터 선택</em>':''}${swap == null && n && list.length >= n && game.fusions?.().some((f) => f.price <= game.nyang) ? '<em class="gain">합굿하면 칸이 하나 빈다</em>' : gain ? `<em class="gain">추천 ${gain.from}번→${gain.to}번 · ${gain.gain}</em>` : crammed() ? (swap==null?'':'<em>바꿀 부적 선택 → 값 확인</em>') : setSay() || (list.length > 1 ? '<em>왼쪽부터 차례로 발동한다</em>' : list.length ? '' : '<em>부적을 붙이면 여기 걸린다</em>')}`;
+  $('#shop-mine-lbl').innerHTML = `내 부적 <b>${list.length} / ${n}</b>${crammed()&&swap==null?'<em class="jr-tight">칸 가득 · 새 부적부터 선택</em>':''}${swap == null && n && list.length >= n && game.fusions?.().some((f) => f.price <= game.nyang) ? '<em class="gain">합굿하면 칸이 하나 빈다</em>' : gain ? `<em class="gain">추천 ${gain.from}번→${gain.to}번 · ${gain.gain}</em>` : crammed() ? (swap==null?'':'<em>바꿀 부적 선택 → 값 확인</em><button type="button" id="btn-swap-cancel">교체 취소</button>') : setSay() || (list.length > 1 ? '<em>왼쪽부터 차례로 발동한다</em>' : list.length ? '' : '<em>부적을 붙이면 여기 걸린다</em>')}`;
+  if (swap != null) $('#btn-swap-cancel')?.addEventListener('click', (ev) => { ev.stopPropagation(); audio.ui(); haptic(8); endSwap(); });
   if(plan && swap==null){
     const title=plan.kind==='move'?'메아리 '+(plan.from+1)+'번 → '+(plan.to+1)+'번':(plan.sold.length?'판매 후 ':'')+TB[plan.id].name;
     $('#shop-mine-lbl').innerHTML='내 부적 <b>'+list.length+' / '+n+'</b><em class="gain">'+title+' · 입장 후 '+exactCash(plan.budget.after)+'</em>';
@@ -398,7 +399,7 @@ function renderMine() {
 }
 function renderPouch() {
   const box = $('#shop-pouch'); box.innerHTML = ''; const group = (name) => { box.appendChild(el('span', 'lbl', name)); };
-  const chip = (k, img, tip, cls = '') => { const c = el('button', 'pchip ' + cls); c.dataset.k = 'c:' + k; c.style.backgroundImage = `url('${art(img)}')`; c._tip = tip; box.appendChild(c); };
+  const chip = (k, img, tip, cls = '') => { const c = el('button', 'pchip ' + cls); c.dataset.k = 'c:' + k; c.style.backgroundImage = `url('${art(img)}')`; c._tip = tip; c.addEventListener('click', (ev) => { ev.stopPropagation(); clearTouchPick(); audio.ui(); haptic(6); if ($('#shop-tip')?.dataset?.for === c.dataset.k) hideTip(); else { describe(c); if ($('#shop-tip')) $('#shop-tip').dataset.for = c.dataset.k; } }); box.appendChild(c); };
   if (game.specials.length) { group(`요괴패 <b>${game.specials.length}/${CFG.pouch || 4}</b>`); game.specials.forEach((id, k) => { const s = SPECIAL_BY_ID[id]; chip('s' + k, s.img, [s.name, carried(s, s.desc)], s.curse ? 'curse' : ''); }); }
   if (game.banished.length) { group('덱 봉인'); game.banished.forEach((m) => chip('b' + m, CARDS[(m - 1) * 4].img, [`${m}월 ${MONTH_NAMES[m]} 봉인`, `${m}월 기본패 ${baseMonthSize(m)}장을 뺐다. 이번 도전 내내 나와 백귀 모두에게 적용된다.`], 'off')); }
   if (game.blessedMonths?.length) { group('달 축복'); game.blessedMonths.forEach((m) => chip('l' + m, CARDS[(m - 1) * 4].img, [`${m}월 ${MONTH_NAMES[m]} 축복`, `${m}월 패를 짝지어 먹을 때마다 신령의 복으로 피 +2장을 추가로 얻는다.`])); }
@@ -872,8 +873,9 @@ let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0, sho
 function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
 function leaveShop() { shopGen++; audio.holdDuck?.(1); clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
-$('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
+$('#scr-shop').addEventListener('click', (ev) => { if (isMobile && (touchPick >= 0 || $('#shop-tip')) && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
+onSkinChanged(() => { if (game?.shop && !$('#scr-shop').hidden) renderShop(); });
 export function openShop() {
   openedAt = lastSpace = performance.now(); calm = false; closeGrow(); more = false; clearTouchPick(); if (game.pan?.cap && !lotto()) played = { g: game, pan: game.pan };
   swap = null; act = null; sure = -1; preySeen = ''; landing.clear(); cur = 'i:0'; $('#scr-shop').dataset.omen = '0'; setKeys(false);
@@ -1489,7 +1491,7 @@ async function doReroll(fromKey = false) {
   mark(); if ($('#scr-shop').classList.contains('keys')) describe(nodeOf(cur));
 }
 $('#btn-reroll').addEventListener('click', () => doReroll(false));
-$('#shop-next-info').addEventListener('click', () => describe($('#shop-next-info')));
+$('#shop-next-info').addEventListener('click', (ev) => { ev.stopPropagation(); clearTouchPick(); if ($('#shop-tip')?.dataset?.for === 'rent') hideTip(); else { describe($('#shop-next-info')); if ($('#shop-tip')) $('#shop-tip').dataset.for = 'rent'; } });
 $('#btn-shop-next').addEventListener('click', async () => {
   if (busy || growUp()) return; if (swap != null) endSwap(); closeAct(); const b = $('#btn-shop-next');
   if (shortBy() > 0 && !game.has('thread')) { audio.deny(); shopSay('poor', 'angry'); if (!(await askBroke())) return; }
@@ -1528,7 +1530,7 @@ export function pickMonth(op, price) {
           : bless ? row('축복 달', (game.blessedMonths || []).length, (game.blessedMonths || []).length + 1, '개') + row(`${m}월 획득 보너스`, '없음', '피 +2장', '') + row('일반패', fmt(A.total), fmt(A.total))
           : row('덱의 피 몫', A.piv, B.piv) + row(`${m}월 피 한 장`, 1, 2) + row('일반패', fmt(A.total), fmt(B.total)))
         + `</ul><div class="mwarn">${lost.length ? `<b class="r">${lost.join('·')}</b>을(를) 더는 만들 수 없다.`.replace(/(.)<\/b>을\(를\)/, (x, c) => `${c}</b>${(c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'}`) : press ? '막히는 족보가 없다.' : bless ? `${m}월 패를 먹을 때마다 덱을 줄이지 않고 피가 2장씩 추가로 쌓인다.` : '피가 두 배로 쌓여 피박을 피하고 밑천이 는다.'}${hurt.length ? `<br>붙인 부적 <b class="r">${hurt.join(', ')}</b>의 힘이 준다.` : ''}</div>`;
-      const b = el('button', 'btn btn-red', press ? `${m}월을 봉인한다` : bless ? `${m}월에 축복을 내린다` : `${m}월에 각인한다`); b.addEventListener('click', () => { done = true; (audio.seal || audio.stamp).call(audio); d.close(); res(m); }); side.appendChild(b);
+      const b = el('button', 'btn btn-red', press ? `${m}월을 봉인한다` : bless ? `${m}월에 축복을 내린다` : `${m}월에 각인한다`); b.addEventListener('click', () => { done = true; (audio.seal || audio.stamp).call(audio); haptic(14, 1); d.close(); res(m); }); side.appendChild(b);
       for (const n of g.children) n.classList.toggle('on', +n.dataset.m === m);
     };
     g.innerHTML = '';
@@ -1545,7 +1547,7 @@ function askBurn(price) {
     const d = $('#dlg-burn'), n = game.specials.filter((x) => x === 'sp_curse').length, cap = CFG.pouch || 4; let ok = false; $('#burn-price').innerHTML = priceMark('burn',price);
     $('#burn-body').innerHTML = `<div class="burn-pics">${`<i style="background-image:url('${art(SPECIAL_BY_ID.sp_curse.img, 'assets/cards/back.png')}')"></i>`.repeat(n)}</div><p>저주패 <b class="r">${n}장</b>을 불태운다. 다음 판부터 손패를 막지 않는다.<br>요괴패 주머니 <b>${game.specials.length}/${cap}</b> ▶ <b class="g">${game.specials.length - n}/${cap}</b></p>`;
     const oldGame=game,shelf=game.shop;
-    $('#btn-burn-ok').onclick=()=>{ok=true;audio.boom?.();d.close();};
+    $('#btn-burn-ok').onclick=()=>{ok=true;audio.boom?.();haptic(18,1);d.close();};
     d.onkeydown=ev=>{if(ev.repeat&&ev.key==='Enter')ev.preventDefault();};
     confirmDialog(d,()=>res(ok&&oldGame===game&&shelf===game.shop&&!$('#scr-shop').hidden));
     $('.dlg-row [data-close]',d).focus({focusVisible:$('#scr-shop').classList.contains('keys')});

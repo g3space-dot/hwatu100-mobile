@@ -2332,7 +2332,20 @@ export function renderRead() {
   put(box, html + '</div>');
 }
 export function toggleRead(on) { const box = $('#month-read'); box.classList.toggle('open', on == null ? !box.classList.contains('open') : !!on); renderRead(); }
-$('#deck').addEventListener('pointerenter', () => { if (!meta.seen.deck) { meta.seen.deck = 1; saveMeta(); paintVeil(); } $('#month-read').classList.add('peek'); renderRead(); }); $('#deck').addEventListener('pointerleave', () => $('#month-read').classList.remove('peek'));
+$('#deck').addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'touch') return; if (!meta.seen.deck) { meta.seen.deck = 1; saveMeta(); paintVeil(); } $('#month-read').classList.add('peek'); renderRead(); });
+$('#deck').addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'touch') return; $('#month-read').classList.remove('peek'); });
+$('#deck').addEventListener('click', (ev) => {
+  if (!game?.pan || $('#scr-battle').hidden || stage.classList.contains('deciding') || $('#scr-battle').classList.contains('modal')) return;
+  ev.stopPropagation();
+  if (!meta.seen.deck) { meta.seen.deck = 1; saveMeta(); paintVeil(); }
+  audio.ui(); haptic(8);
+  toggleRead();
+});
+$('#month-read')?.addEventListener('click', () => { if ($('#month-read').classList.contains('open')) { audio.ui(); toggleRead(false); } });
+window.addEventListener('pointerdown', (ev) => {
+  const box = $('#month-read');
+  if (box?.classList.contains('open') && !ev.target.closest('#month-read, #deck')) toggleRead(false);
+}, true);
 
 // ───────────────────────── 첫 런에 하나씩 켜는 칸 ─────────────────────────
 /** 첫 런의 길잡이가 도는 1라운드에는 파산 상자(kill)·앞선 셋(rivals)을 숨겨 두고, 길잡이가 말할 때 하나씩 켠다. 켠 것은 meta.seen.shown 에 남아 다시 숨지 않는다 */
@@ -2472,5 +2485,5 @@ onSkinChanged(() => {
     if (c.faceless) node.style.backgroundImage = `url('${art('assets/cards/back.png')}')`;
     else if (!BONUS_BY_ID[c.id]) node.style.backgroundImage = `url('${cardImg(c)}')`;
   }
-  if (game?.pan && !$('#scr-battle').hidden) renderCaps();
+  if (game?.pan && !$('#scr-battle').hidden) { renderCaps(); renderRead(); renderThreat(); renderHud(); }
 });

@@ -241,6 +241,7 @@ export function plateFire(n) { const r = still('#score-plate'); vfx.setScoreAnch
 
 // ── 출전 / 광팔이 ──
 const pct = (p) => { const v = p * 100; return (v < 10 ? Math.round(v * 10) / 10 : Math.round(v)) + '%'; };
+let choiceOpenedAt = 0;
 export function openChoice() {
   const {cards, own, fee} = game.saleInfo();
   $('#choice-title').textContent = '광팔이 · 내 손의 광 ' + own + '장';
@@ -272,12 +273,14 @@ export function openChoice() {
     (game.pan.dbl > 1 ? ' <b class="bad">이번 판 ' + game.pan.dbl + '배도 사라진다</b>' : '');
   $('#sell-sub').textContent = '+' + fmt(fee) + '냥 받기';
   $('#ov-choice').hidden = false;
+  choiceOpenedAt = performance.now();
   focusBtn($('#btn-fight'));
 }
+const choiceGuarded = () => !QA && !window.__REPLAYING__ && performance.now() - choiceOpenedAt < 300;
 /** 직접 친다. 판이 열리며 듣는 부적이 있으면 이어서 보여 준다 */
 export async function fight() { $('#ov-choice').hidden = true; const evs = [...heldOpening(), ...(game.chooseFight() || [])]; saveRun(); renderBattle(); if (evs.length) await run(evs); maybeTut('match'); }
-$('#btn-fight').addEventListener('click', () => { if (busy || $('#ov-choice').hidden) return; audio.ui(); fight(); });
-$('#btn-sell').addEventListener('click', async () => { if (busy || $('#ov-choice').hidden) return; audio.ui(); $('#ov-choice').hidden = true; heldOpening(); const ev = game.sellGwang(); if (ev.length) await run(ev); else await fight(); });
+$('#btn-fight').addEventListener('click', () => { if (busy || $('#ov-choice').hidden || choiceGuarded()) return; audio.ui(); haptic(12); fight(); });
+$('#btn-sell').addEventListener('click', async () => { if (busy || $('#ov-choice').hidden || choiceGuarded()) return; audio.ui(); haptic(12); $('#ov-choice').hidden = true; heldOpening(); const ev = game.sellGwang(); if (ev.length) await run(ev); else await fight(); });
 
 /** 키보드로 고른 단추 표시 */
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }

@@ -283,10 +283,12 @@ $('#btn-rot-full')?.addEventListener('click', async () => {
   audio.unlock();
   let locked = false;
   try { await document.documentElement.requestFullscreen?.(); } catch {}
-  try { await screen.orientation?.lock?.('landscape'); locked = true; } catch {}
-  if (!locked && isIOS) {
+  try { if (typeof screen.orientation?.lock === 'function') { await screen.orientation.lock('landscape'); locked = true; } } catch {}
+  if (!locked) {
     const p = $('#rotate-gate p');
-    if (p) p.textContent = '아이폰은 제어센터에서 화면 회전 잠금을 풀고 폰을 옆으로 돌려 주세요. 또는 아래 "세로로 계속 보기"로 바로 시작할 수 있습니다.';
+    if (p) p.textContent = isIOS
+      ? '아이폰은 제어센터에서 화면 회전 잠금을 풀고 폰을 옆으로 돌려 주세요. 또는 아래 "세로로 계속 보기"로 바로 시작할 수 있습니다.'
+      : '기기를 옆으로 돌리거나, 아래 "세로로 계속 보기"를 눌러 바로 시작해 주세요.';
   }
   setTimeout(fit, 180);
 });
@@ -391,6 +393,19 @@ if (isMobile && typeof history?.pushState === 'function') {
     const gd = $('#guardian');
     if (gd && !gd.hidden) {
       $('#gd-back')?.click();
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+      return;
+    }
+    const fuseEl = $('#fuse');
+    if (fuseEl && !fuseEl.hidden) {
+      const fb = $('#fuse-foot .btn:last-child');
+      if (fb) fb.click(); else fuseEl.click();
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+      return;
+    }
+    const jarEl = $('#jar');
+    if (jarEl && !jarEl.hidden && jarEl.classList.contains('selling')) {
+      $('#jar-foot .btn')?.click();
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
       return;
     }
