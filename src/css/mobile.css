@@ -161,6 +161,10 @@ html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after,
 html.is-mobile #hand .card.lit.drag::after {
   display: none !important;
 }
+/* Muse §1-4: 모바일 터치 드래그 시 엄지에 패가 가리지 않도록 손가락 위 +22px 오프셋 상승 */
+html.is-mobile #hand .card.drag {
+  transform: rotate(calc(var(--r, 0deg) * 0.25 + var(--drag-rot, 0deg))) translateY(-56px) scale(1.14) !important;
+}
 
 /* 모바일 빠른 전체화면 전환 버튼 (타이틀 우측 상단 · 칠기 텍스처 적용) */
 #btn-mob-full {
@@ -720,6 +724,20 @@ html.low-spec #scr-battle.fever-on #fever-rim {
 html.low-spec #btn-shop-next.ready-go,
 html.low-spec #btn-quick-again {
   animation: none !important;
+}
+/* Fresh QA #9 H1 & C4: 모바일 보스 2페이즈 3D 원근 완화(시인성·탭 정확도 향상) + 저사양 보스 필터 경량화 */
+html.is-mobile #scr-battle.yeomra-p2 #table {
+  transform: perspective(860px) rotateX(22deg) translateY(36px) scale(.94);
+}
+html.is-mobile #scr-battle.true-yeomra-fall #table {
+  transform: translate3d(calc(var(--ty-px) * -4px + var(--ty-bx)), calc(var(--ty-py) * -2px + var(--ty-by)), 0) rotate(var(--ty-rot)) perspective(860px) rotateX(22deg) translateY(36px) scale(.94);
+}
+html.is-mobile #scr-battle:is(.yeomra-p2, .true-yeomra-fall) #floor {
+  --floor-s: .94;
+}
+html.low-spec #scr-battle.yeomra-p2 :is(#yeomra-boss, .ym-saja) {
+  animation: none !important;
+  filter: none !important;
 }
 #scr-result #result-menu:has(#btn-quick-again:not([hidden])) {
   gap: 10px;

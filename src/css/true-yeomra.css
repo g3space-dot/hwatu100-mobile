@@ -237,7 +237,7 @@
   animation: ty-chain-pulse 1.1s ease-in-out infinite;
 }
 #scr-battle.true-yeomra-fall #floor .card.ty-chained::after {
-  content: '약점 치명타 -15%';
+  content: '약점 치명타 ×1.5';
   position: absolute; left: 50%; top: -15px;
   transform: translateX(-50%);
   white-space: nowrap; padding: 2px 8px;
@@ -263,9 +263,9 @@
 #scr-battle.true-yeomra-fall #hand { z-index: 9; }
 #scr-battle.true-yeomra-fall #ty-fg-canvas { opacity: 1; }
 
-/* 5) 단일 슬림 보스 체력 바 (상단 중앙 · 3단 구분선/단계 배지 없음) */
+/* 5) 단일 슬림 보스 체력 바 (상단 중앙 · #hud 하단 48px 정렬로 겹침 0px) */
 #ty-boss-hp {
-  position: absolute; left: 50%; top: 34px;
+  position: absolute; left: 50%; top: 48px;
   transform: translateX(-50%);
   width: 660px; padding: 2px 14px 4px;
   background: linear-gradient(90deg, rgba(10, 2, 4, 0) 0%, rgba(14, 3, 5, .86) 10%, rgba(14, 3, 5, .86) 90%, rgba(10, 2, 4, 0) 100%);
@@ -336,9 +336,9 @@
   text-shadow: 0 2px 6px #000;
 }
 
-/* 6) 무박스 다이에제틱 3초 도화선 타이머 */
+/* 6) 무박스 다이에제틱 3초 도화선 타이머 (상단 중앙 배치 · 모바일 손패 .lit 겹침 0px) */
 #ty-timer {
-  position: absolute; left: 50%; bottom: 158px;
+  position: absolute; left: 50%; top: 112px; bottom: auto;
   transform: translateX(-50%);
   width: 440px;
   display: flex; align-items: center; gap: 10px;
@@ -390,9 +390,10 @@
 #scr-battle.ty-letterbox #ty-boss-hp,
 #scr-battle.ty-letterbox #talisman-bar,
 #scr-battle.ty-letterbox #ty-timer,
-#scr-battle.ty-letterbox #hud-top,
+#scr-battle.ty-letterbox #hud,
 #scr-battle.ty-letterbox #score-plate,
-#scr-battle.ty-letterbox #cap {
+#scr-battle.ty-letterbox #cap-row,
+#scr-battle.ty-letterbox #ym-enemy-tray {
   opacity: 0 !important;
   pointer-events: none !important;
   transition: opacity .18s ease-out !important;
@@ -436,7 +437,7 @@
 }
 
 #ty-gust-flash {
-  position: absolute; left: 50%; bottom: 168px;
+  position: absolute; left: 50%; top: 142px; bottom: auto;
   transform: translateX(-50%);
   padding: 4px 16px;
   background: linear-gradient(90deg, rgba(120, 14, 10, 0) 0%, rgba(140, 18, 14, .92) 15%, rgba(140, 18, 14, .92) 85%, rgba(120, 14, 10, 0) 100%);
@@ -444,3 +445,8 @@
   color: #fff2d6; text-shadow: 0 2px 0 #000;
   z-index: 20; pointer-events: none; opacity: 0;
 }
+/* Fresh QA #9 C4: 저사양 모드 진염라 3D 터널·전경 캔버스·중첩 필터 경량화 */
+html.low-spec #ty-fg-canvas { display: none !important; }
+html.low-spec #ty-tunnel-3d .ty-wall { animation: none !important; will-change: auto; }
+html.low-spec #ty-boss,
+html.low-spec #ty-table-crack { animation: none !important; filter: none !important; }

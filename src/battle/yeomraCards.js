@@ -7,7 +7,7 @@ function ensureMount() {
   if (mounted && $('#ym-enemy-tray')) return;
   if (!$('#scr-battle')) return;
   mount('#scr-battle', `
-<aside id="ym-enemy-tray" aria-label="염라대왕 패 현황" hidden>
+<aside id="ym-enemy-tray" class="frame" aria-label="염라대왕 패 현황" hidden>
   <div class="yme-head">
     <span class="yme-title">염라 손패 <b id="yme-hand-n">8</b>장</span>
     <span class="yme-score">염라 <b id="yme-score-n">0</b>점</span>

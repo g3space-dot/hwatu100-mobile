@@ -1,6 +1,6 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, audio, game, busy, spd, sleep, shake } from '../core.js';
+import { $, $$, mount, audio, vfx, game, busy, spd, sleep, shake, haptic } from '../core.js';
 import { syncYeomraEnemyTray } from './yeomraCards.js';
 import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js';
 import { hideOverlays, pop } from './overlays.js';
@@ -413,13 +413,18 @@ function updateTurnTimer(dt) {
   const rotBlocked = document.documentElement.classList.contains('portrait-warn') && !document.documentElement.classList.contains('portrait-bypass');
   const canTick = !!(
     g && g.trueYeomraP2?.stage === 'fall' && g.pan && g.pan.phase === 'play' &&
-    !g.over && !busy && !timerPaused && !confirmOpen && !dialogOpen && !ovOpen && !rotBlocked && !$('#scr-battle')?.hidden
+    !g.over && !busy && !timerPaused && !confirmOpen && !dialogOpen && !ovOpen && !rotBlocked &&
+    !document.hidden && !$('#scr-battle')?.hidden &&
+    !$('#scr-battle')?.classList.contains('choosing-pair') &&
+    !$('#stage')?.classList.contains('inspect-board') &&
+    $('#tut')?.hidden !== false
   );
-  if (!canTick) { el.classList.remove('active', 'urgent'); timerActive = false; return; }
+  if (!canTick) { el.classList.remove('active', 'urgent'); return; }
 
   const limit = g.trueYeomraP2.limitSec || 3.0;
   const key = `${g.pan.turn}:${g.pan.hand.length}:${g.trueYeomraP2.intense ? 1 : 0}`;
-  if (!timerActive || key !== timerKey) { timerKey = key; timerActive = true; resetTrueTimer(limit); }
+  if (key !== timerKey) { timerKey = key; timerActive = true; resetTrueTimer(limit); }
+  else timerActive = true;
 
   timerLeft = max(0, timerLeft - dt);
   const ratio = unit(timerLeft / limit);
@@ -432,6 +437,7 @@ function updateTurnTimer(dt) {
   if (whole < timerLastWhole && whole > 0) {
     timerLastWhole = whole;
     audio.trueTimerTick?.(whole <= 1);
+    if (whole <= 1) haptic(16, 1);
   }
   if (timerLeft <= 0) {
     timerActive = false;
@@ -446,6 +452,7 @@ function updateTurnTimer(dt) {
       ], { duration: 760, easing: 'ease-out', fill: 'forwards' });
     }
     audio.trueChainSnap?.();
+    haptic([24, 20, 32], 2);
     shake?.();
     if (autoPlayCallback && g.pan?.hand?.length) {
       const pick = bestPick?.() || g.pan.hand.find((c) => !g.tied?.(c.uid)) || g.pan.hand[0];
@@ -464,18 +471,41 @@ function syncTrueCardMarks() {
   }
 }
 
+function clearFallFx(scr) {
+  const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
+  if (fgCtx) fgCtx.clearRect(0, 0, 1280, 720);
+  HIT_BURSTS.length = 0;
+  if (scr) {
+    scr.style.setProperty('--ty-px', '0');
+    scr.style.setProperty('--ty-py', '0');
+    scr.style.setProperty('--ty-bx', '0px');
+    scr.style.setProperty('--ty-by', '0px');
+    scr.style.setProperty('--ty-rot', '0deg');
+    scr.style.setProperty('--ty-roll', '0deg');
+  }
+}
+
 function startFallLoop() {
   if (fallRaf) return;
   initSpritePools();
   ensureFxAssets();
   bindInputs();
   fallLastTs = performance.now();
+  let lastWindAt = 0, lastWindSpd = -1, lastDepthAt = 0, lastChainSig = '', wasQuiet = false;
 
   const tick = (now) => {
     const scr = $('#scr-battle');
     if (!scr || !scr.classList.contains('true-yeomra-fall') || scr.hidden) {
       fallRaf = 0;
       audio.trueWindLoop?.(false);
+      return;
+    }
+    // Fresh QA #9 C2/C4: 백그라운드 탭에서는 추락·타이머·바람 루프를 즉시 정지
+    if (document.hidden) {
+      audio.trueWindLoop?.(false);
+      lastWindSpd = -1;
+      fallLastTs = now;
+      fallRaf = requestAnimationFrame(tick);
       return;
     }
     const dt = min(0.05, max(0.004, (now - fallLastTs) / 1000));
@@ -485,35 +515,49 @@ function startFallLoop() {
     const targetSpd = (game?.trueYeomraP2?.speed || 1.0) + fallSpeedBoost;
     fallSpeedCur += (targetSpd - fallSpeedCur) * min(1, dt * 4.5);
     fallSpeedBoost = max(0, fallSpeedBoost - dt * 1.4);
-    audio.trueWindLoop?.(true, fallSpeedCur);
-
-    tunnelScrollPx = (tunnelScrollPx + dt * 920 * fallSpeedCur) % 1024;
-    scr.style.setProperty('--ty-scroll', `${tunnelScrollPx.toFixed(1)}px`);
+    // 바람 루프 갱신 4Hz / 속도 변화 > 0.05 쓰로틀 (60Hz WebAudio 램프 폭주 차단)
+    if (now - lastWindAt >= 250 || Math.abs(fallSpeedCur - lastWindSpd) > 0.05) {
+      lastWindAt = now; lastWindSpd = fallSpeedCur;
+      audio.trueWindLoop?.(true, fallSpeedCur);
+    }
 
     fallDepthM += dt * 195 * fallSpeedCur;
-    const dEl = $('#tyb-depth');
-    if (dEl) dEl.textContent = `-${Math.floor(fallDepthM).toLocaleString()}m`;
+    if (now - lastDepthAt >= 160) {
+      lastDepthAt = now;
+      const dEl = $('#tyb-depth');
+      if (dEl) dEl.textContent = `-${Math.floor(fallDepthM).toLocaleString()}m`;
+    }
 
-    ptrX += (ptrTX - ptrX) * 0.1;
-    ptrY += (ptrTY - ptrY) * 0.1;
-    const t = fallElapsed, intense = isIntense();
-    const amp = min(1.55, 0.68 + fallSpeedCur * 0.32);
-    const bx = (sin(t * 4.7) * 2.0 + sin(t * 11.3) * 0.9) * amp * (intense ? 1.32 : 1);
-    const by = (cos(t * 3.9) * 3.0 + sin(t * 8.6) * 1.1) * amp * (intense ? 1.32 : 1);
-    const rot = (sin(t * 3.1) * (intense ? 0.72 : 0.34)) * amp;
-    const roll = intense ? sin(t * 1.65) * 2.6 : 0;
-    scr.style.setProperty('--ty-px', ptrX.toFixed(4));
-    scr.style.setProperty('--ty-py', ptrY.toFixed(4));
-    scr.style.setProperty('--ty-bx', `${bx.toFixed(2)}px`);
-    scr.style.setProperty('--ty-by', `${by.toFixed(2)}px`);
-    scr.style.setProperty('--ty-rot', `${rot.toFixed(3)}deg`);
-    scr.style.setProperty('--ty-roll', `${roll.toFixed(2)}deg`);
+    const quietFx = !!(vfx.calm || vfx.reduced);
+    if (quietFx && !wasQuiet) clearFallFx(scr);
+    wasQuiet = quietFx;
+    if (!quietFx) {
+      tunnelScrollPx = (tunnelScrollPx + dt * 920 * fallSpeedCur) % 1024;
+      scr.style.setProperty('--ty-scroll', `${tunnelScrollPx.toFixed(1)}px`);
 
-    const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
-    if (fgCtx) renderSpriteFg(fgCtx, dt, fallSpeedCur, t);
+      ptrX += (ptrTX - ptrX) * 0.1;
+      ptrY += (ptrTY - ptrY) * 0.1;
+      const t = fallElapsed, intense = isIntense();
+      const amp = min(1.55, 0.68 + fallSpeedCur * 0.32);
+      const bx = (sin(t * 4.7) * 2.0 + sin(t * 11.3) * 0.9) * amp * (intense ? 1.32 : 1);
+      const by = (cos(t * 3.9) * 3.0 + sin(t * 8.6) * 1.1) * amp * (intense ? 1.32 : 1);
+      const rot = (sin(t * 3.1) * (intense ? 0.72 : 0.34)) * amp;
+      const roll = intense ? sin(t * 1.65) * 2.6 : 0;
+      scr.style.setProperty('--ty-px', ptrX.toFixed(4));
+      scr.style.setProperty('--ty-py', ptrY.toFixed(4));
+      scr.style.setProperty('--ty-bx', `${bx.toFixed(2)}px`);
+      scr.style.setProperty('--ty-by', `${by.toFixed(2)}px`);
+      scr.style.setProperty('--ty-rot', `${rot.toFixed(3)}deg`);
+      scr.style.setProperty('--ty-roll', `${roll.toFixed(2)}deg`);
+
+      const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
+      if (fgCtx) renderSpriteFg(fgCtx, dt, fallSpeedCur, t);
+    }
 
     updateTurnTimer(dt);
-    syncTrueCardMarks();
+    const ty = game?.trueYeomraP2;
+    const sig = ty ? `${game?.pan?.turn}:${(ty.chainedFloor || []).join(',')}:${$('#floor')?.childElementCount || 0}` : '';
+    if (sig !== lastChainSig) { lastChainSig = sig; syncTrueCardMarks(); }
     fallRaf = requestAnimationFrame(tick);
   };
   fallRaf = requestAnimationFrame(tick);
@@ -523,6 +567,9 @@ function stopFallLoop() {
   if (fallRaf) { cancelAnimationFrame(fallRaf); fallRaf = 0; }
   audio.trueWindLoop?.(false);
   timerActive = false;
+  timerKey = '';
+  timerPaused = false;
+  clearFallFx($('#scr-battle'));
   $('#ty-timer')?.classList.remove('active', 'urgent');
 }
 

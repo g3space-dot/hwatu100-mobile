@@ -2,24 +2,24 @@
 #ym-enemy-tray {
   position: absolute;
   right: 14px;
-  top: 112px;
+  top: 162px;
   width: 244px;
   z-index: 12;
-  padding: 8px 10px 10px;
-  background: linear-gradient(180deg, rgba(24, 9, 12, 0.92), rgba(12, 5, 8, 0.94));
-  border: 2px solid #9d5e2e;
-  box-shadow: 0 0 0 1px #000, 0 8px 22px rgba(0, 0, 0, 0.72), inset 0 0 18px rgba(180, 32, 18, 0.24);
-  transition: transform 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out;
+  padding: 4px 8px 6px;
+  --frame-w: 10px;
+  border: var(--frame-w) solid transparent;
+  border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round;
+  background: none;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.78));
+  transition: transform 0.16s ease-out, filter 0.16s ease-out;
   pointer-events: none;
 }
 #ym-enemy-tray.acting {
-  border-color: #ff6b35;
-  box-shadow: 0 0 0 1px #000, 0 0 18px rgba(255, 76, 36, 0.72);
+  filter: drop-shadow(0 0 14px rgba(255, 76, 36, 0.85)) brightness(1.12);
   transform: scale(1.02);
 }
 #ym-enemy-tray.got {
-  border-color: #ffd166;
-  box-shadow: 0 0 0 1px #000, 0 0 20px rgba(255, 200, 74, 0.75);
+  filter: drop-shadow(0 0 16px rgba(255, 200, 74, 0.85)) brightness(1.12);
 }
 .yme-head {
   display: flex;

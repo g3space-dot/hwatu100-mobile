@@ -1,5 +1,5 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake } from '../core.js';
+import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic } from '../core.js';
 import { syncYeomraEnemyTray } from './yeomraCards.js';
 import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js';
 import { hideOverlays } from './overlays.js';
@@ -688,8 +688,10 @@ export async function playYeomraP2Enter() {
   };
 
   // ── Beat 1 (0.00 ~ 1.35s): 정적 · 레터박스 · 지진 전조 · "장난은 여기까지다." ──
+  try {
   setLetterbox(true);
-  audio.holdDuck(0.04, 0.2);
+  audio.holdDuck(0.04, 0.2, true);
+  haptic([30, 24, 50], 3);
   audio.yeomraRumble?.();
   audio.gong(3);
 
@@ -1083,7 +1085,14 @@ export async function playYeomraP2Enter() {
     stamp: '閻',
     btnLabel: '확인',
   });
-  setLetterbox(false);
+  } finally {
+    scr?.classList.remove('yeomra-entering');
+    if (scr) scr.style.transform = '';
+    clearCine();
+    setLetterbox(false);
+    audio.holdDuck(1, 0.35);
+    audio.heartbeat?.(0);
+  }
 }
 
 /**
@@ -1415,9 +1424,11 @@ export async function playHalmaeRescue() {
 
   // ── ① 1.5초 완전 무텍스트·무레터박스 빈 손패 멍때림! (유저가 진짜 어떡하지? 하고 빈 손을 보게 둠) ──
   $('#hand').innerHTML = '';
+  try {
   clearCine();
   setLetterbox(false);
-  audio.holdDuck(0.06, 0.25);
+  audio.holdDuck(0.06, 0.25, true);
+  haptic([24, 24, 42], 2);
   audio.heartbeat?.(64);
   await sleep(1500 / max(0.8, min(1.5, K)));
   audio.heartbeat?.(0);
@@ -1589,6 +1600,15 @@ export async function playHalmaeRescue() {
     btnLabel: '확인',
     theme: 'gold',
   });
+  } finally {
+    boss?.classList.remove('casting', 'recoil');
+    scr?.classList.remove('halmae-pending', 'halmae-empty-hold');
+    if (scr) scr.style.transform = '';
+    clearCine();
+    setLetterbox(false);
+    audio.holdDuck(1, 0.35);
+    audio.heartbeat?.(0);
+  }
 }
 
 /**
@@ -1798,8 +1818,10 @@ export async function playYeomraShatter(e) {
     crackImgEl.style.filter = 'brightness(1.14) drop-shadow(0 0 22px rgba(235, 168, 72, .85))';
   }
 
+  try {
   setLetterbox(true);
-  audio.holdDuck(0.02, 0.15);
+  audio.holdDuck(0.02, 0.15, true);
+  haptic([40, 28, 65], 3);
   audio.gong(5);
   audio.yeomraFireErupt?.();
 
@@ -2051,8 +2073,11 @@ export async function playYeomraShatter(e) {
     await waitFrame();
   }
 
-  clearCine();
-  setLetterbox(false);
-  audio.holdDuck(1, 0.35);
+  } finally {
+    if (scr) scr.style.transform = '';
+    clearCine();
+    setLetterbox(false);
+    audio.holdDuck(1, 0.35);
+  }
   await waitReal(220);
 }
