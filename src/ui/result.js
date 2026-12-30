@@ -314,7 +314,7 @@ function closeCall(g, s, m, daily) {
   const nextGod = guardians()[g.stake + 1];
   if (!m.fixed && !daily && !s.win && !s.loop && nextGod && !isOpen(nextGod) && g.round >= CFG.finalRound)
     c.push([0.24, '이번 난이도 제패 시 <b>' + nextGod.name + '</b>이 함께한다']);
-  if (!s.win && g.finalGoal && g.isFinal && !s.loop) c.push([0.12, '결승 목표까지 <b>' + trialNumber(g.finalGoal.left) + '냥</b> 남았다']);
+  if (!s.win && !g.isTrueYeomra && g.finalGoal && g.isFinal && !s.loop) c.push([0.12, '결승 목표까지 <b>' + trialNumber(g.finalGoal.left) + '냥</b> 남았다']);
   else if (!s.win && g.round >= CFG.finalRound && !s.loop) c.push([Math.min(0.5, (100 - s.out) / 100), `제패까지 백귀 <b>${99 - s.out}명</b> 남았다`]);
   if (st.maxSteal > 0 && st.maxSteal < m.old.steal) { const p = 1 - st.maxSteal / m.old.steal; if (p <= 0.25) c.push([p + 0.08, `최대 강탈 기록까지 <b>${fmt(m.old.steal - st.maxSteal)}피</b> 모자랐다`]); }
   if (!m.fixed && lockedList().length && meta.vault < DRAW_COST) {
@@ -395,7 +395,7 @@ const LEAVE = 12; let leavers = null;
 const callLeavers = () => (leavers ||= Promise.all(Array.from({ length: LEAVE }, (_, i) => new Promise((ok) => { const im = new Image(), p = `assets/gut/leave${String(i + 1).padStart(2, '0')}.png`; im.onload = () => ok({ p, r: im.naturalWidth / im.naturalHeight }); im.onerror = () => ok(null); im.src = p; }))).then((l) => l.filter(Boolean)));
 /** 결승에서 실제로 이긴 뒤에만 문을 연다. 첫 제패 기록은 난이도마다 따로 둔다. */
 async function farewell(g,live) {
-  const boss=g.trialBoss || (g.isFinal && g.boss) || BOSSES[6];
+  const boss=(g.isTrueYeomra && g.boss) || g.trialBoss || (g.isFinal && g.boss) || BOSSES[6];
   const stake=g.stake||0, fastEnd=!firstEnd('door'+stake);
   if(!meta.ends?.win) firstEnd('win');
   const leavers=await Promise.race([callLeavers(),new Promise(r=>setTimeout(()=>r([]),670))]);

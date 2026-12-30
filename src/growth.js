@@ -42,6 +42,7 @@ export function pickJar(game, k) {
   const jar = game.shop?.jar, c = jar?.choices[k]; if (!c) return { ok: false, reason: '고를 것이 없다' };
   let samhap = null;
   if (c.kind === 'talisman') {
+    if (game.owns(c.id)) return { ok: false, reason: '이미 붙인 부적이다' };
     if (game.talismans.length >= game.slots && c.id !== 'soulbond') return { ok: false, needSlot: true, reason: '부적 칸이 꽉 찼다. 하나를 팔아라' };
     const added = game.addTalisman(c.id, c.ed || null, jar.paid ?? V.jar.jar_tali); // 되파는 값은 실제로 치른 단지 값의 절반
     samhap = game._checkSamhap?.(added) || null;

@@ -424,11 +424,12 @@ export const H = {
       if (rv.ids.length && !e.boss && !e.overtime) toast('백귀 ' + rv.ids.length + '명 복귀 · 99명으로 시작', 1900);
     } else { await revenantsRise(rv); rose = true; } }
     if (e.overtime > 0) { audio.gong(1); const last = lastOvertime(); if (last) { audio.boom(); shake(true); } await banner(last && replaying() ? '마지막 연장, 다시!' : last ? '마지막 연장!' : `결승 연장 ${e.overtime}차전!`, game.finalGoal ? '제패까지 ' + trialNumber(game.finalGoal.left) + '냥 · 전원 파산도 승리' : last ? `못 끝내면 진다 — ${fmt(finishScore())}점이면 모두 파산` : `백귀 ${game.aliveCount}명 · ${fmt(finishScore())}점이면 모두 파산`, { ms: last ? 2000 : 1400 }); }
-    else { if (game.isFinal) { audio.gong(0); const say = (t) => (e.boss && vfx.bossIntro ? later(2600, () => toast(t, 4200)) : banner('결승 백귀야행', t, { ms: 1500 })); await say(game.finalGoal ? '결승 수금 ' + trialNumber(game.finalGoal.target) + '냥 또는 전원 파산 · 제패까지 ' + trialNumber(game.finalGoal.left) + '냥' : V.finalRule()); }
+    else { if (game.isFinal) { audio.gong(0); const fg = !game.isTrueYeomra && game.finalGoal; const say = (t) => (e.boss && vfx.bossIntro ? later(2600, () => toast(t, 4200)) : banner('결승 백귀야행', t, { ms: 1500 })); await say(fg ? '결승 수금 ' + trialNumber(fg.target) + '냥 또는 전원 파산 · 제패까지 ' + trialNumber(fg.left) + '냥' : V.finalRule()); }
     if (e.boss && vfx.bossIntro) { // 앞의 알림을 다 걷고 이 장면만 세운다
       $('#banner').hidden = $('#toast').hidden = true; for (const f of $$('.float-num')) f.remove(); hushGranny();
+      const fg = !game.isTrueYeomra && game.finalGoal;
       const say = e.boss.finalist ? e.boss.ruleDesc : BOSS_SAY[e.boss.rule] || e.boss.ruleDesc, rise = () => { if (back) V.reviveGhost(back.id, false); };
-      await vfx.bossIntro(e.boss, { seat:bossSource(e.boss), goal: e.boss.finalist && game.finalGoal ? '저승길 ' + game.stake + ' · 결승 수금 ' + trialNumber(game.finalGoal.target) + '냥 또는 전원 파산' : '', line: back && !e.boss.finalist ? `쓰러뜨린 ${josa(e.boss.name, '이')} 빚을 내어 돌아왔다 — ${say}` : say, ...(e.boss.finalist ? { ms: Math.max(2400, 1800 * spd()) } : back ? { ms: 2300 } : {}), speed: spd(), on: (k) => { if(k==='rush')audio.whoosh();
+      await vfx.bossIntro(e.boss, { seat:bossSource(e.boss), goal: e.boss.finalist && fg ? '저승길 ' + game.stake + ' · 결승 수금 ' + trialNumber(fg.target) + '냥 또는 전원 파산' : '', line: back && !e.boss.finalist ? `쓰러뜨린 ${josa(e.boss.name, '이')} 빚을 내어 돌아왔다 — ${say}` : say, ...(e.boss.finalist ? { ms: Math.max(2400, 1800 * spd()) } : back ? { ms: 2300 } : {}), speed: spd(), on: (k) => { if(k==='rush')audio.whoosh();
         if(k==='land') {const at=bossSource(e.boss);if(at){vfx.rite('break',at,{rule:e.boss.rule});audio.slap(.76);cellFlash(game.bossGhost.i);}}
         if (k === 'stand') audio.whoosh(); if (k === 'hit') {
         if (e.boss.rule === 'iron') audio.door();

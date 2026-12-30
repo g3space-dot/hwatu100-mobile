@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r277-beta';
+export const RELEASE_TAG = 'r278-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -386,6 +386,7 @@ function installFloatingFeedback() {
   // 드래그 이동 + 짧은 탭 시 즉시 스크린샷 캡처 후 열기
   let drag = null;
   btn.addEventListener('pointerdown', (ev) => {
+    if (ev.button || drag) return;
     const r = btn.getBoundingClientRect();
     drag = { id: ev.pointerId, sx: ev.clientX, sy: ev.clientY, ox: r.left, oy: r.top, moved: false };
     try { btn.setPointerCapture(ev.pointerId); } catch {}
@@ -413,7 +414,10 @@ function installFloatingFeedback() {
     }
     openFeedback();
   });
-  btn.addEventListener('pointercancel', () => { drag = null; });
+  const cancelBtnDrag = (ev) => { if (drag && (!ev || ev.pointerId == null || drag.id === ev.pointerId)) drag = null; };
+  btn.addEventListener('pointercancel', cancelBtnDrag);
+  btn.addEventListener('lostpointercapture', cancelBtnDrag);
+  window.addEventListener('blur', () => { drag = null; });
   // 키보드 접근성 / 프로그래매틱 click() 지원
   btn.addEventListener('click', (ev) => {
     if (ev.detail === 0) openFeedback();

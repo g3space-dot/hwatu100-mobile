@@ -777,7 +777,7 @@ export class Game {
   leavePreview() { const piggy = this._piggy(), have = this.nyang + piggy, rent = this.isFinal && this.overtime > 0 ? 0 : this.rentFor(this.nextRound, have); const help = this.rentHelp(have); return help ? { piggy, rent, left: 0, short: false, help: help.short } : { piggy, rent, left: have - rent, short: have < rent }; }
 
   /** 다음 라운드 진입. 자릿세를 내고 패를 돌린다. */
-  startRound() {
+  startRound(opts = {}) {
     const ev = [];
     if (this.over) return ev;
     if (this.pan && this.pan.phase !== 'ended') return ev;
@@ -786,8 +786,8 @@ export class Game {
     this._grown = null;
     if (this.shop && this.shop.jar) this.shop.jar = null; // 고르지 않고 나서면 덮는다
     this.perk = null;
-    { const pig = this._piggy(); if (pig > 0) { this._fire(ev, 'piggy', 'nyang'); this._gain(ev, pig, '복돼지 부적', 'piggy'); } } // 복돼지: 빈손으로 굿당을 나섰다
-    if (!(this.isFinal && this.pan && this.pan.result && this.overtime > 0)) {
+    if (!opts?.trueYeomraDirect) { const pig = this._piggy(); if (pig > 0) { this._fire(ev, 'piggy', 'nyang'); this._gain(ev, pig, '복돼지 부적', 'piggy'); } } // 복돼지: 빈손으로 굿당을 나섰다
+    if (!opts?.trueYeomraDirect && !(this.isFinal && this.pan && this.pan.result && this.overtime > 0)) {
       const prior = this.round, help = this.nextRound >= 2 ? this.rentHelp(this.nyang) : null; this.round = this.nextRound; if (this.rookie && this.round > 1) delete this.rookie;
       if (help) { this.nyang += help.short; ev.push({ t: 'rookieRent', short: help.short, rent: help.rent, have: help.have }); } // 바로 뒤의 rent 가 자릿세를 온전히 걷는다
       const rent = help ? help.rent : this.rentFor(this.round);
@@ -802,7 +802,7 @@ export class Game {
       this._debtors(ev);
       if (this.isFinal && !this.ghosts.some((g) => g.bossRound === CFG.finalRound && g.state === 'alive')) { this._yeomra(); ev.push({ t: 'yeomra', early: false, round: this.round }); } // 앞서 털렸어도 결승에는 반드시 돌아온다
     }
-    if (this.fullSeats && this.isFinal && this.overtime > 0) this._fillSeats(ev);
+    if (this.fullSeats && (opts?.trueYeomraDirect || (this.isFinal && this.overtime > 0))) this._fillSeats(ev);
     // 저승길 결승: 백귀 99명이 결승 목표 수금(GOALS)을 넉넉히 감당하도록 최소 지갑을 보장해 목표 미달 공짜 전원파산을 방지한다
     if (this.trial && this.isFinal && GOALS[this.stake] > 0) {
       const floorNyang = Math.min(SAFE, Math.round(GOALS[this.stake] / 35 / 10) * 10);
@@ -1311,7 +1311,7 @@ export class Game {
     const choices = wrap ? this.bojagiTargets() : [];
     const target = splitTarget == null ? choices[0] : choices.find(c => c.uid === +splitTarget);
     if (wrap && !target) return ev;
-    if (pan.hand[hi].bonus && !wrap) { this._playBonus(ev, pan.hand[hi], { dry }); this._bonusWake(ev, dry); if (dry || this.over || pan.phase !== 'play') return ev; if (this.aliveCount === 0) this._stop(ev, true); else if (this._noPlayableCard()) { this._bonusClose(ev); if (this.canAsk()) return this._ask(ev, true); this._nagari(ev, pan.go > 0 ? 'gobak' : ''); } return ev; } // 보너스는 차례를 쓰지 않는다
+    if (pan.hand[hi].bonus && !wrap) { this._playBonus(ev, pan.hand[hi], { dry }); this._bonusWake(ev, dry); if (dry || this.over || pan.phase !== 'play') return ev; if (this.aliveCount === 0) this._stop(ev, true); else if (this._noPlayableCard()) { this._bonusClose(ev); if (this.yeomraP2?.stage === 'sal') { this._triggerHalmaeRescue(ev); return ev; } if (this.yeomraP2?.stage === 'halmae') { this._ensureHalmaePlayable(ev); this._turnStart(ev); return ev; } if (this.trueYeomraP2?.stage === 'fall') { this._ensureTrueFallPlayable(ev); this._turnStart(ev); return ev; } if (this.canAsk()) return this._ask(ev, true); this._nagari(ev, pan.go > 0 ? 'gobak' : ''); } return ev; } // 보너스는 차례를 쓰지 않는다
     if (!dry && !this.aimPin) this.target = botAim(this); // 이번 백귀 차례에 무엇을 막고 늦출지
     const card = pan.hand[hi], pv = wrap ? { kind:'bomb', targets:[target.uid] } : this._preview(card, want, bomb), pick = floorOf(pan, pv.targets[0]); // 무엇을 먹을지는 판이 움직이기 전에 정한다: 미리보기와 같은 답이 나온다
     const _preScoreTotal = this.trueYeomraP2?.stage === 'fall' ? this.score().total : 0;
@@ -2188,7 +2188,7 @@ export class Game {
       if (this.yeomraP2?.stage === 'sal' && pan.hand.length === 0) { this._triggerHalmaeRescue(ev); return ev; }
       if (this.yeomraP2?.stage === 'halmae') this._ensureHalmaePlayable(ev);
       if (this.aliveCount === 0) { this._stop(ev, true); return ev; }
-      if (pan.deck.length === 0) { this._nagari(ev, 'gobak'); return ev; }
+      if (this._noPlayableCard() || pan.deck.length === 0) { this._nagari(ev, 'gobak'); return ev; }
     }
     if (pan.foxNext) this._foxPull(null, null);
     this._turnStart(ev);
@@ -2772,7 +2772,9 @@ export class Game {
   _enterTrueYeomraPhase1(ev) {
     this.trueYeomraMode = true;
     this.trueYeomraFromStake5 = true;
+    this.round = CFG.finalRound;
     this.overtime = 0;
+    this.shop = null;
     const yeomra = this.ghosts.find((x) => x.bossRound === CFG.finalRound) || this.ghosts[4];
     if (yeomra) {
       const yBoss = BOSS_BY_ID.yeomra;
@@ -2781,9 +2783,10 @@ export class Game {
       if (yBoss?.portrait) yeomra.portrait = yBoss.portrait;
       if (yBoss?.name) yeomra.kind = yBoss.name;
       yeomra.state = 'alive';
+      yeomra.fell = yeomra.fellRound = yeomra.fellNyang = 0;
       yeomra.nyang = Math.min(SAFE, Math.max(yeomra.nyang || 0, Math.round(this._bossWallet(CFG.finalRound) * 50)));
     }
-    const dealEv = this.startRound();
+    const dealEv = this.startRound({ trueYeomraDirect: true });
     ev.push({ t: 'trueYeomraIntro', boss: BOSS_BY_ID.yeomra || this.boss, fromStake5: true });
     ev.push(...dealEv);
   }

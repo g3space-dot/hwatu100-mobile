@@ -370,6 +370,10 @@ function positionTip(tip, node, side) {
       if(v<cost){X=a;Y=b;cost=v;}
     }
   }
+  if (tip.id === 'info-tip' && $('#ov-gostop').hidden) {
+    if (/^(score-(live|text)|stop-why)$/.test(node.id)) Y = Math.max(48, 556 - h);
+    else if (tip.dataset.of === 'cap') Y = Math.max(48, r.y - h - 2);
+  }
   tip.style.left = X + 'px'; tip.style.top = Y + 'px';
 }
 /** 고·스톱을 묻는 동안에는 쪽지가 창 밖으로 비킨다. 백귀 쪽지는 창 전체를, 다른 설명은 두 단추만 피한다. 가리키는 칸도 덮지 않는다 */
@@ -390,7 +394,6 @@ function drawInfo() {
   t.innerHTML = (more ? `<em class="tip-key"><kbd>탭</kbd>${open ? '접기' : '말풀이'}</em>` : '') + termify(wide ? full : short) + (wide ? list : ''); t.classList.toggle('sums', !!$('.sn-p', t)); t.dataset.of = node.classList.contains('tgt') ? 'aim' : /^cap-/.test(node.id) ? 'cap' : ''; t.hidden = false;
   if (node.id==='bonus-pile') { placePile(t); return; }
   if (wide) trimTerms(t, () => t.offsetHeight > (open ? 460 : 300)); placeTip(t, node, false);
-  if (/^(score-(live|text)|stop-why)$/.test(node.id)) t.style.top = 556 - t.offsetHeight + 'px'; else if (t.dataset.of === 'cap') t.style.top = Math.max(48, lrect(node).y - t.offsetHeight - 2) + 'px'; // 점수판의 해골과 불꽃 위로, 먹은 패는 바닥패를 덜 덮게 바짝
 }
 // 탭: 한 번 누르면 펴고 접는다. 누르고 있었으면 뗄 때 접는다
 let tabAt = 0;
@@ -407,7 +410,7 @@ for (const id of ['grid-top', 'grid-left', 'grid-right']) {
 }
 /** 창이나 다른 화면이 열리면 떠 있던 설명 상자를 모두 닫는다. 그 뒤로는 마우스가 실제로 움직이기 전까지 어떤 설명도 뜨지 않는다(결과·상점 화면의 것도) */
 let tipStop = null; const mouseAt = [-1, -1]; const stirred = (ev) => Math.hypot(ev.clientX - tipStop[0], ev.clientY - tipStop[1]) > 2;
-export function closeTips() { closeFloorRead(); tipStop = mouseAt.slice(); hideGhostTip(); $('#info-tip').hidden = true; if (pinned != null) unpin(); hideTalismanTip(); }
+export function closeTips() { cancelTaliDrag?.(); closeFloorRead(); $('#month-read')?.classList.remove('open', 'peek'); $('#talisman-bar')?.classList.remove('dragging'); tipStop = mouseAt.slice(); hideGhostTip(); $('#info-tip').hidden = true; if (pinned != null) unpin(); hideTalismanTip(); }
 for (const t of ['pointerover', 'pointerenter']) window.addEventListener(t, (ev) => { if (!tipStop || !ev.isTrusted) return; if (stirred(ev)) tipStop = null; else ev.stopImmediatePropagation(); }, true);
 window.addEventListener('pointermove', (ev) => {
   if (!ev.isTrusted) return; mouseAt[0] = ev.clientX; mouseAt[1] = ev.clientY; if (!tipStop || !stirred(ev)) return; tipStop = null; const o = { clientX: ev.clientX, clientY: ev.clientY, pointerId: ev.pointerId, pointerType: ev.pointerType }, up = []; // 같은 칸 안에서 움직이면 브라우저가 새 신호를 주지 않으므로 대신 준다
@@ -972,8 +975,12 @@ function dragCard(e, uid, ev, wasLit = null) {
   };
   const onBlur = () => end({ pointerId: id, type: 'pointercancel', clientX: x0, clientY: y0, pointerType: ev.pointerType });
   const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end], ['blur', onBlur]]; for (const [t, f] of on) window.addEventListener(t, f, true);
+  let ended = false;
   function end(m) {
-    if (m.pointerId !== id) return; if (m.type === 'pointerup') move(m); for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon', 'drop-miss'); clearMag();
+    if (ended || m.pointerId !== id) return;
+    if (m.type === 'pointerup') { move(m); if (ended) return; }
+    ended = true;
+    for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon', 'drop-miss'); clearMag();
     const [x, y] = stageXY(m); press = null; ptr.x = x; ptr.y = y; ptr.on = m.pointerType === 'mouse' && handAt(x, y) != null;
     if (!moved) {
       if (m.type === 'pointerup' && can) {
@@ -2390,7 +2397,7 @@ function taliWave(ms) {
 }
 /** 부적 줄을 다시 그린다. 바뀐 것이 없으면 그대로 둔다 */
 export function renderTalismans(force = false) {
-  const bar = $('#talisman-bar'), list = held(), n = slotCount(), kin = kinLines().find((x) => x.n > 1 && list.some((t) => linkOf(t.id)?.set === x.set))?.set; /* 붙인 부적이 있는 묶음 가운데 가장 많이 모은 것에 같은 고리를 단다 */ const key = n + '|' + kin + '|' + list.map((t) => [t.uid, t.id, t.ed, t.n, +!!t.asleep]).join('|'); if (key === taliKey && !force && bar.children.length) return; taliKey = key;
+  const bar = $('#talisman-bar'), list = held(), n = slotCount(), kin = kinLines().find((x) => x.n > 1 && list.some((t) => linkOf(t.id)?.set === x.set))?.set; /* 붙인 부적이 있는 묶음 가운데 가장 많이 모은 것에 같은 고리를 단다 */ const key = n + '|' + kin + '|' + list.map((t) => [t.uid, t.id, t.ed, t.n, +!!t.asleep]).join('|'); if (key === taliKey && !force && bar.children.length) return; cancelTaliDrag?.(); taliKey = key;
   const gap = n <= 5 ? 20 : n === 6 ? 17 : n === 7 ? 14 : n === 8 ? 11 : 6, pad = n >= 9 ? 29 : 40; bar.style.setProperty('--gap', gap + 'px'); bar.style.setProperty('--pad', pad + 'px'); bar.innerHTML = '<i class="tb-end"></i>';
   $('#scr-battle').style.setProperty('--side', Math.floor(640 - (n * 50 + (n - 1) * gap) / 2 - pad - 206) + 'px');
   for (let k = 0; k < n; k++) {
@@ -2453,16 +2460,23 @@ function shift(uid, to) {
   renderScore(); markHints(); saveRun();
 }
 /** 손을 올리면 설명, 누르면 단추, 끌면 자리 바꾸기 */
+let taliDragPid = null, cancelTaliDrag = null;
 function bindTalisman(c, t) {
   c.addEventListener('pointerenter', () => { if (pinned == null && !$('#talisman-bar').classList.contains('dragging')) { const tip = showTalismanTip(c, t, { sell: sellOf(t) }); appendTaliSynergy(tip, t); litTaliKin(t, true); } });
   c.addEventListener('pointerleave', () => { if (pinned == null) { hideTalismanTip(); litTaliKin(null, false); } });
   c.addEventListener('pointerdown', (ev) => {
-    if (ev.button) return; ev.preventDefault(); const bar = $('#talisman-bar'), x0 = ev.clientX; const list = held(), k = list.indexOf(t), pitch = 50 + parseFloat(bar.style.getPropertyValue('--gap')); let to = k, moved = false; const nodes = list.map((x) => taliNode(x.uid)); try { c.setPointerCapture(ev.pointerId); } catch (e) { /* 이미 뗀 손 */ }
-    const move = (m) => { const dx = (m.clientX - x0) / scale; if (!moved && Math.abs(dx) < 6) return; if (busy || !game.moveTalisman) return; if (!moved) { moved = true; unpin(); bar.classList.add('dragging'); c.classList.add('drag'); }
+    if (ev.button || taliDragPid != null) return; ev.preventDefault(); const pid = ev.pointerId; taliDragPid = pid;
+    const bar = $('#talisman-bar'), x0 = ev.clientX; const list = held(), k = list.indexOf(t), pitch = 50 + parseFloat(bar.style.getPropertyValue('--gap')); let to = k, moved = false, done = false; const nodes = list.map((x) => taliNode(x.uid)); try { c.setPointerCapture(pid); } catch (e) { /* 이미 뗀 손 */ }
+    const move = (m) => { if (done || m.pointerId !== pid) return; const dx = (m.clientX - x0) / scale; if (!moved && Math.abs(dx) < 6) return; if (busy || !game.moveTalisman) return; if (!moved) { moved = true; unpin(); bar.classList.add('dragging'); c.classList.add('drag'); }
       const lim = Math.max(-k * pitch - 12, Math.min((list.length - 1 - k) * pitch + 12, dx)); c.style.translate = `${lim}px -7px`; const at = Math.max(0, Math.min(list.length - 1, k + Math.round(lim / pitch))); if (at !== to) { to = at; audio.hover(); nodes.forEach((n, j) => { if (n && j !== k) n.style.translate = j > k && j <= to ? `${-pitch}px 0` : j < k && j >= to ? `${pitch}px 0` : ''; }); } };
-    const up = () => { c.removeEventListener('pointermove', move); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); bar.classList.remove('dragging'); c.classList.remove('drag');
-      if (!moved) { if (pinned === t.uid) unpin(); else { audio.ui(); pinTalisman(t); } return; } if (to !== k) shift(t.uid, to); for (const n of nodes) if (n) n.style.translate = ''; };
-    c.addEventListener('pointermove', move); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    const up = (m) => { if (done || (m && m.pointerId != null && m.pointerId !== pid)) return; done = true; if (taliDragPid === pid) taliDragPid = null; if (cancelTaliDrag === onBlur) cancelTaliDrag = null;
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); c.removeEventListener('lostpointercapture', up); window.removeEventListener('blur', onBlur);
+      bar.classList.remove('dragging'); c.classList.remove('drag');
+      if (!moved) { if (m && m.type === 'pointerup') { if (pinned === t.uid) unpin(); else { audio.ui(); pinTalisman(t); } } return; }
+      if (m && m.type === 'pointerup' && to !== k) shift(t.uid, to); for (const n of nodes) if (n) n.style.translate = ''; };
+    const onBlur = () => up(null);
+    cancelTaliDrag = onBlur;
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); c.addEventListener('lostpointercapture', up); window.addEventListener('blur', onBlur);
   });
 }
 window.addEventListener('pointerdown', (ev) => { if (pinned != null && !ev.target.closest('#tali-tip, #talisman-bar .tali')) unpin(); }, true);

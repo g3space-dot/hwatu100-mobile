@@ -123,6 +123,7 @@ export function talismanText(t, { sell = null } = {}) {
 /** 설명 쪽지. node 옆에 띄우고, actions 를 주면 단추를 단다 [{ label, cls, on }] */
 export function showTalismanTip(node, t, { sell = null, actions = [], below = true } = {}) {
   let tip = $('#tali-tip'); if (!tip) { tip = el('div'); tip.id = 'tali-tip'; stage.appendChild(tip); }
+  tip.style.maxHeight = ''; tip.style.overflowY = '';
   tip.className = actions.length ? 'has-act' : ''; tip.innerHTML = talismanText(t, { sell });
   if (actions.length) { const row = el('div', 'tt-act'); for (const a of actions) { const b = el('button', 'btn ' + (a.cls || 'btn-iron'), a.label); b.addEventListener('click', (ev) => { ev.stopPropagation(); a.on(); }); row.appendChild(b); } tip.appendChild(row); }
   tip.hidden = false; const r = lrect(node);

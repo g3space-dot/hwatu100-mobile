@@ -871,7 +871,7 @@ $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
 let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0, shopGen = 0;
 function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
-function leaveShop() { shopGen++; audio.holdDuck?.(1); clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+function leaveShop() { cancelDrag?.(); shopGen++; audio.holdDuck?.(1); clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && (touchPick >= 0 || $('#shop-tip')) && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
@@ -916,7 +916,7 @@ function boxTip(node, html, side) {
   }
   const r=lrect(node),w=t.offsetWidth,h=t.offsetHeight;
   if(side){t.style.left=Math.max(16,652-w)+'px';t.style.top=(floor-h)+'px';}
-  else { t.style.left = Math.max(8, Math.min(1272 - w, r.cx - w / 2)) + 'px'; t.style.top = (r.y > 400 ? r.y - h - 6 : r.y + r.h + 6) + 'px'; }
+  else { t.style.left = Math.max(8, Math.min(1272 - w, r.cx - w / 2)) + 'px'; t.style.top = Math.max(6, Math.min(714 - h, r.y > 400 ? r.y - h - 6 : r.y + r.h + 6)) + 'px'; }
 }
 /** 첫 굿당에서는 나온 용어를 셋까지 풀어 준다. 그다음부터는 둘까지 */
 const lines = () => (meta.termsSeen?.shop ? 2 : 3);
@@ -1012,6 +1012,7 @@ function preyTip(t) {
 }
 // 상품과 할머니 얼굴 사이 빈 자리에 장착 부적 설명을 놓는다.
 function placeMineGuide(tip) {
+  tip.style.maxHeight = ''; tip.style.overflowY = '';
   tip.classList.add('mine-guide');
   const right=634, bottom=lrect($('#shop-say')).y-6;
   // 긴 설명은 덱 변화와 장착 칸을 침범하지 않게 대사 위나 대사 자리에 펼친다.
@@ -1036,8 +1037,9 @@ function placeMineGuide(tip) {
       top=Math.max(398,678-tip.offsetHeight);
     }
   }
+  if (tip.offsetHeight > 708) { tip.style.maxHeight = '708px'; tip.style.overflowY = 'auto'; }
   tip.style.left=(right-tip.offsetWidth)+'px';
-  tip.style.top=top+'px';
+  tip.style.top=Math.max(6,Math.min(714-tip.offsetHeight,top))+'px';
 }
 function lastCreditNote(t) {
   const r = lastPan()?.result;
@@ -1049,6 +1051,7 @@ function lastCreditNote(t) {
   return `<div class="tt-calc${diff < 0 ? ' bad' : ''}">지난 판 스톱 기여 <b>${txt}</b>${cr.asleep ? ' (봉인)' : ''}</div>`;
 }
 function describe(node) {
+  if (act != null && $('#tali-tip')?.hidden) closeAct();
   if (act != null) return; hideTip(); if (!node) return; const [k, v] = node.dataset.k.split(':');
   // 다른 상품을 고르면 직전에 거절된 상품의 부족액만 거둔다. 자릿세·첫 도전 안내는 남겨 둔다.
   const notice=$('#shop-say-text small[data-for-item]');
@@ -1101,7 +1104,8 @@ window.addEventListener('keydown', (ev) => {
   if (sp) { if (!calm && now - lastSpace > 700) calm = true; lastSpace = now; stop ||= !calm || $('#dlg-broke').open; } if (stop) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 window.addEventListener('keydown', (ev) => {
-  if ($('#scr-shop').hidden || !game || !game.shop || !$('#tut').hidden || growUp() || rolling || $('dialog[open]') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if ($('#scr-shop').hidden || !game || !game.shop || !$('#tut').hidden || growUp() || rolling || drag || $('dialog[open]') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (act != null && $('#tali-tip')?.hidden) closeAct();
   if (ev.code === 'Tab' && !ev.shiftKey && act == null && /^[it]:/.test(cur) && $('#shop-tip, #tali-tip:not([hidden])')) { ev.preventDefault(); if (ev.repeat || !$('#shop-tip .tt-more, #tali-tip:not([hidden]) .tt-more')) return; more = !more; audio.ui(); describe(nodeOf(cur)); return; } // 설명을 펴고 접는다. 물건 설명이 떠 있지 않으면 탭은 하던 대로 다음 자리로 간다
   const dir = DIR[ev.key], c = ev.code; const enter = c === 'Enter' || c === 'NumpadEnter' || c === 'Space';
   if (!dir && !enter && !['KeyZ', 'KeyC', 'KeyX', 'KeyR', 'KeyN', 'KeyP', 'Escape'].includes(c) && !/^Digit[1-6]$/.test(c)) return;
@@ -1223,17 +1227,34 @@ function money(before, now = game.nyang,u='냥') {
   floatNum((d>0?'+':'-')+trialNumber(Math.abs(d))+u,r.cx-44,r.y+56,d>0?'nyup':'nydown');
   n.classList.remove('hit-up', 'hit-down'); void n.offsetWidth; n.classList.add(d > 0 ? 'hit-up' : 'hit-down');
 }
-// 끌어서 순서 바꾸기
-let drag = null;
+// 끌어서 순서 바꾸기 (멀티터치 pointerId·blur·leaveShop 안전 정리)
+let drag = null, dragPid = null, cancelDrag = null;
 function dragStart(ev, t, node) {
-  if (ev.button) return; ev.preventDefault(); const x0 = ev.clientX, y0 = ev.clientY; drag = null;
-  const mv = (e) => { const dx = (e.clientX - x0) / scale, dy = (e.clientY - y0) / scale; if (!drag && Math.hypot(dx, dy) < 7) return; if (!drag) { if (swap != null || held().length < 2) return; drag = node; closeAct(); hideTip(); node.classList.add('drag'); } node.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(${Math.max(-8, Math.min(8, dx / 14))}deg)`; };
-  const up = () => {
-    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+  if (ev.button || dragPid != null) return; ev.preventDefault(); const pid = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY; dragPid = pid; drag = null; let done = false;
+  const cleanup = () => {
+    window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', onCancel); window.removeEventListener('blur', onCancel);
+    if (dragPid === pid) dragPid = null;
+    if (cancelDrag === onCancel) cancelDrag = null;
+  };
+  const mv = (e) => {
+    if (done || e.pointerId !== pid) return;
+    const dx = (e.clientX - x0) / scale, dy = (e.clientY - y0) / scale; if (!drag && Math.hypot(dx, dy) < 7) return;
+    if (!drag) { if (swap != null || held().length < 2) return; drag = node; closeAct(); hideTip(); node.classList.add('drag'); }
+    node.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(${Math.max(-8, Math.min(8, dx / 14))}deg)`;
+  };
+  const onCancel = (e) => {
+    if (done || (e && e.pointerId != null && e.pointerId !== pid)) return;
+    done = true; cleanup();
+    if (drag) { node.classList.remove('drag'); node.style.transform = ''; drag = null; }
+  };
+  const up = (e) => {
+    if (done || e.pointerId !== pid) return;
+    done = true; cleanup();
     if (!drag) { setKeys(false); if (ev.target.closest?.('.sell-tag.go') && shift.has(t.uid)) { move(t, shift.get(t.uid).d); return; } if (act === t.uid && swap == null) closeAct(); else if (act === t.uid && $('#tali-tip .btn-red')) doSwap(t); else openAct(t); return; }
     const x = lrect(node).cx, others = $$('#shop-mine .tali[data-uid]').filter((n) => n !== node); node.classList.remove('drag'); node.style.transform = ''; drag = null; cur = 't:' + t.uid; if (moveTo(t, others.filter((n) => lrect(n).cx < x).length)) warnPrey(); else mark();
   };
-  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  cancelDrag = onCancel;
+  window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', onCancel); window.addEventListener('blur', onCancel);
 }
 
 // ───────────────────────── 사기 ─────────────────────────
