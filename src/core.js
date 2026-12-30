@@ -24,7 +24,9 @@ export function walletText(n) {
 export const params = new URLSearchParams(location.search);
 export const QA = params.get('qa') === '1';
 export const isMobile = params.get('mobile') === '1' || (!!window.matchMedia?.('(pointer: coarse)').matches && (navigator.maxTouchPoints > 0 || window.innerWidth <= 1024));
+export const isIOS = params.get('ios') === '1' || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 document.documentElement.classList.toggle('is-mobile', isMobile);
+document.documentElement.classList.toggle('is-ios', isIOS);
 export const stage = $('#stage');
 /** 화면 모듈이 자기 HTML을 index.html 빈 껍데기에 넣는다 */
 export const mount = (sel, html, where = 'beforeend') => $(sel).insertAdjacentHTML(where, html);
@@ -194,7 +196,7 @@ export function applySettings() {
   vfx.setPiBack?.(backPath);
   const low = !!s.lowSpec;
   document.documentElement.classList.toggle('low-spec', low);
-  vfx.setLowSpec?.(low, isMobile);
+  vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
   audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText);
   for (const fn of lowSpecListeners) fn(low);
@@ -225,12 +227,19 @@ export function fit() {
 }
 window.addEventListener('resize', fit);
 window.visualViewport?.addEventListener('resize', fit);
-window.addEventListener('orientationchange', () => setTimeout(fit, 120));
+const onOrient = () => { fit(); setTimeout(fit, 80); setTimeout(fit, 280); };
+window.addEventListener('orientationchange', onOrient);
+try { screen.orientation?.addEventListener?.('change', onOrient); } catch {}
 fit();
 $('#btn-rot-full')?.addEventListener('click', async () => {
   audio.unlock();
+  let locked = false;
   try { await document.documentElement.requestFullscreen?.(); } catch {}
-  try { await screen.orientation?.lock?.('landscape'); } catch {}
+  try { await screen.orientation?.lock?.('landscape'); locked = true; } catch {}
+  if (!locked && isIOS) {
+    const p = $('#rotate-gate p');
+    if (p) p.textContent = '아이폰은 제어센터에서 화면 회전 잠금을 풀고 폰을 옆으로 돌려 주세요. 또는 아래 "세로로 계속 보기"로 바로 시작할 수 있습니다.';
+  }
   setTimeout(fit, 180);
 });
 $('#btn-rot-skip')?.addEventListener('click', () => {

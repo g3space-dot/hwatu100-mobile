@@ -160,11 +160,12 @@ export class Vfx {
     this.cv.width = w;
     this.cv.height = h;
   }
-  setLowSpec(low, mobile = false) {
+  setLowSpec(low, mobile = false, ios = false) {
     this.lowSpec = !!low;
     this._mobile = !!mobile;
-    this.setResScale(this.lowSpec ? 0.55 : this._mobile ? 0.75 : 1);
-    this.quality = this.lowSpec ? 0.35 : this._mobile ? 0.65 : 1;
+    this._ios = !!ios;
+    this.setResScale(this.lowSpec ? 0.55 : this._ios ? 0.65 : this._mobile ? 0.75 : 1);
+    this.quality = this.lowSpec ? 0.35 : this._ios ? 0.55 : this._mobile ? 0.65 : 1;
     this._lowSec = 0;
     if (this.lowSpec) { this.embers.length = 0; this._ash.length = 0; }
   }

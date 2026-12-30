@@ -1,5 +1,5 @@
 // 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 시작점: 공통 버튼 소리, 키보드, 선로딩
-import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js';
+import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, isIOS, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js';
 import { prepareArt, preparePortraits, loadArt } from './load-art.js';
 import { skinCardPath } from './skins.js';
 import { FACE } from './granny.js';
@@ -93,36 +93,45 @@ function preload() {
   const lobby=new Set(['assets/bg/title.jpg','assets/bg/shop.jpg',cpath('assets/cards/back.png'),
     'assets/ui/panel.png','assets/ui/btn_red.png','assets/ui/btn_gold.png','assets/ui/btn_dark.png',
     'assets/ui/btn_iron.png','assets/ui/banner_gold.png','assets/ui/scroll.png',...Object.values(FACE)]);
-  for(const x of GHOSTS)lobby.add(x.img);
+  // 모바일/iOS 첫 로딩 단축(38초→수 초): 문 열리기 전엔 로비 핵심 16명만 선로딩하고 나머지 백귀는 지연 로드
+  const initGhosts = isMobile ? GHOSTS.slice(0, 16) : GHOSTS;
+  for(const x of initGhosts)lobby.add(x.img);
   for(let i=1;i<=16;i++)lobby.add('assets/icons/i'+String(i).padStart(2,'0')+'.png');
   const table=new Set(['assets/bg/battle.jpg',cpath('assets/cards/pb_blank.png'),
     'assets/ui/banner_ink.png','assets/ui/banner_scroll.png','assets/ui/itemcard.png','assets/ui/scoreplate.png','assets/ui/lotto_frame.png']);
   for(const c of [...CARDS,...SPECIAL_CARDS])table.add(cpath(c.img));
   for(const b of BOSSES.filter(Boolean))table.add(b.portrait);
-  // 대형 보스전·승리 배경과 염라 컷신 스프라이트(~6MB)는 문이 열린 뒤 백그라운드(archive)로 지연 선로딩해 모바일 초기 로딩 대폭 단축
-  const archive=new Set([
+  if (isMobile) for(const x of GHOSTS.slice(16))table.add(x.img);
+  // 대형 보스전·승리 배경과 염라 컷신 스프라이트(~6MB / RGBA ~55MB)는 iOS Jetsam 메모리 리로드 방지를 위해 iOS에서는 온디맨드 로드
+  const archive=new Set(isIOS ? [] : [
     'assets/bg/yeomra_buckshot_25d.jpg','assets/bg/yeomra_cavern_only.jpg','assets/bg/yeomra_table_only.png',
     'assets/bg/yeomra_hell_cliff.jpg','assets/bg/yeomra_tunnel_wall.jpg','assets/bg/yeomra_tunnel_roof.jpg',
     'assets/bg/yeomra_true_table.png','assets/bg/victory.jpg',
     'assets/boss/yeomra_hand_palm.png','assets/boss/yeomra_canon_buckshot.png','assets/boss/yeomra_canon_sal.png',
     'assets/boss/yeomra_canon_obangfire.png','assets/boss/yeomra_true_fall.png','assets/boss/table_crack.png','assets/boss/halmae_block.png',
   ]);
-  for(let i=0;i<PORTRAIT_COUNT;i++)archive.add(portraitPath(i));
-  // 옛 저장에 얼굴 번호만 남은 백귀와 그림 대체가 필요한 경우까지 보장한다.
-  if(meta.save)for(const url of archive)table.add(url);
-  for(const url of talismanArt())table.add(url);
+  if (!isMobile) {
+    for(let i=0;i<PORTRAIT_COUNT;i++)archive.add(portraitPath(i));
+    for(const url of talismanArt())table.add(url);
+  } else if (!isIOS) {
+    for(const url of talismanArt())archive.add(url);
+  }
+  const saved=meta.save&&Game.load(meta.save);
+  // 옛 저장·후반 결승 저장일 때만 archive를 table에 합쳐 초반 1~4R 메모리 폭주를 방지
+  if(saved && !isIOS && (saved.round >= 5 || saved.yeomraP2 || saved.trueYeomraP2 || saved.over)) {
+    for(const url of archive)table.add(url);
+  }
   const full=QA || !door.shut;
   const [title,play,all]=prepareArt([lobby,table,archive],missing,(part,value)=>{
     if(full)door.tick((part+value)/3);
     else if(!part)door.tick(value);
     if(part===1)tableArt.tick(value);
-  },portraitReady);
+  },portraitReady, isIOS ? 4 : 6);
   tableArt.watch(play);
   // 폰트는 font-display: swap으로 비동기 로드해 모바일 LTE 첫 문 열림 지연(15초→4초)을 제거한다
   document.fonts?.load('900 20px Hwatu').catch(()=>{});
   all.then(()=>{boot.ready=true;});
   // 정산은 타이틀 없이 나타나므로 해당 저장은 전부 준비한 뒤 연다. ?yeomra= 데모는 QA 모드에서만 허용한다.
-  const saved=meta.save&&Game.load(meta.save);
   const qParams = new URLSearchParams(location.search);
   const replayId = qParams.get('replay');
   const rawYm = QA ? qParams.get('yeomra') : null;

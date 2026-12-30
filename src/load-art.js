@@ -27,16 +27,16 @@ export async function preparePortraits(people) {
 }
 
 // 시동 그림을 한꺼번에 브라우저로 넘기지 않는다. 같은 경로는 한 번만 센다.
-export async function loadArt(paths, missing, tick, portraitReady) {
+export async function loadArt(paths, missing, tick, portraitReady, maxConc = 6) {
   const urls=new Set(paths);
   let n = 0; const all = [...urls];
-  // 이미지 수백 장을 동시에 요청하면 일부 PC의 네트워크 버퍼가 바닥난다.
+  // 이미지 수백 장을 동시에 요청하면 일부 PC/iOS의 네트워크·메모리 버퍼가 바닥난다.
   // 재시도도 같은 수로 제한하며 진행률은 이미지당 한 번만 올린다.
   const retry=[];
   const decode = u => new Promise(done => {
     const im = new Image();
-    im.onload = () => done(true);
-    im.onerror = () => done(false);
+    im.onload = () => { im.onload = im.onerror = null; done(true); };
+    im.onerror = () => { im.onload = im.onerror = null; done(false); };
     im.src = u;
   });
   async function load(path) {
@@ -62,14 +62,14 @@ export async function loadArt(paths, missing, tick, portraitReady) {
         tick(++n / all.length);
       }
     }
-    await Promise.all(Array.from({length:Math.min(6,list.length)}, worker));
+    await Promise.all(Array.from({length:Math.min(maxConc,list.length)}, worker));
   }
   await batch(all, false);
   if (retry.length) await batch(retry, true);
 }
 
 /** 같은 경로를 두 번 싣지 않는다. 다음 묶음은 실패 재시도까지 끝난 뒤 시작한다. */
-export function prepareArt(groups, missing, tick, portraitReady) {
+export function prepareArt(groups, missing, tick, portraitReady, maxConc = 6) {
   const seen=new Set();
   const queue=groups.map(paths=>{
     const list=[];
@@ -78,7 +78,7 @@ export function prepareArt(groups, missing, tick, portraitReady) {
   });
   let tail=Promise.resolve();
   return queue.map((list,i)=>{
-    tail=tail.then(()=>list.length?loadArt(list,missing,value=>tick(i,value),portraitReady):tick(i,1));
+    tail=tail.then(()=>list.length?loadArt(list,missing,value=>tick(i,value),portraitReady,maxConc):tick(i,1));
     return tail;
   });
 }

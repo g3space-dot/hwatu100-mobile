@@ -35,9 +35,9 @@ export const CFG = {
   pibakPi: 7,
   // 판돈은 한 사람의 1점 값이다. 저승 2~5단계는 저승 1단계의 판돈과 백귀 밑천을 함께 키운다.
   rate: 1, rateByRound: [0, 1, 2, 3, 4, 5, 10],
-  underworldRate: [0, 5, 8, 10, 20, 30, 100],
+  underworldRate: [0, 5, 10, 16, 28, 45, 120],
   stakeScale: [1, 2, 3, 10, 30, 100],
-  rentPoints: 1000,
+  rentPoints: 1600,
   overtimeRate: 25, // 결승 연장이 한 차 늘 때마다 점당 냥이 커지는 배율. 연장이 끝없이 늘어지지 않게 한다
   finalRound: 6,
   quota: [99, 77, 54, 34, 18, 8, 0], // 라운드 종료 후 남는 백귀 수 상한
@@ -72,8 +72,8 @@ export const CFG = {
   kinPull: 4, kinCap: 3, // 이미 붙인 부적과 같은 갈래가 한 장마다 이만큼 더 잘 진열된다 (세 장까지)
   // 백귀의 솜씨: 차례마다 이 확률로 제대로 친다(손패 lapLook 장을 견줘 비싼 패와 제 족보를 챙긴다). 아니면 아무 패나 내고 아무거나 먹는다
   // 판돈이 두둑한 계급일수록 고수다. 컷오프는 가난한 놈부터 떨어뜨리므로 라운드가 갈수록 고수만 남는다
-  skill: [0.06, 0.25, 0.6, 0.95], skillFace: 0.05, skillFinal: 1.6, skillOvertime: 1.5, skillNight: [1, 0.7, 0.8, 1.6, 8, 14, 32], loopSkill: 0.17, loopCurve: 1.8, lapLook: [0, 3, 3, 4, 16, 32, 48], loopLook: 4, yeomEye: 4, yeomAlone: 1, yeomPlays: 3, // 염라의 눈: 진짜로 오르는 1점을 이만큼 더 친다. 0이면 여느 고수와 같다 · 계급별 솜씨 · 얼굴마다의 들쭉날쭉 · 염라 판과 연장과 무한 모드에서 실수가 줄어드는 몫 · 밤이 깊을수록(라운드마다) 실수가 줄어드는 몫 · 라운드마다 제대로 칠 때 견주는 손패 수
-  stakeSpeedAt: [0, 0.1, 0.2, 0.3, 0.7, 1.3], stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
+  skill: [0.10, 0.34, 0.68, 0.96], skillFace: 0.05, skillFinal: 1.6, skillOvertime: 1.5, skillNight: [1, 0.85, 1.35, 2.4, 9, 15, 32], loopSkill: 0.17, loopCurve: 1.8, lapLook: [0, 3, 5, 7, 16, 32, 48], loopLook: 4, yeomEye: 4, yeomAlone: 1, yeomPlays: 3, // 염라의 눈: 진짜로 오르는 1점을 이만큼 더 친다. 0이면 여느 고수와 같다 · 계급별 솜씨 · 얼굴마다의 들쭉날쭉 · 염라 판과 연장과 무한 모드에서 실수가 줄어드는 몫 · 밤이 깊을수록(라운드마다) 실수가 줄어드는 몫 · 라운드마다 제대로 칠 때 견주는 손패 수
+  stakeSpeedAt: [0, 0.28, 0.48, 0.72, 1.1, 1.65], stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
   overtimeMax: 2, // 결승 연장은 여기까지
   finalPay: [0.1, 0.45, 1.2], // 결승과 연장 1·2차에서 백귀가 나면 적어도 이만큼은 문다 (가진 냥의 몫. 1을 넘으면 끝장이다)
   rivals: 3, rivalSwap: 2, // 화면이 따라가는 앞선 셋(족보를 노리는 놈들). 바깥의 놈이 이만큼 앞지르면 자리를 바꾼다
@@ -3132,7 +3132,7 @@ export class Game {
   balanceFor(it) { return this.usesBok(it) ? this.bok : this.nyang; }
   unitFor(it) { return this.usesBok(it) ? '복전' : '냥'; }
   static bokPrice(base,perma={}) {
-    return Math.max(1,Math.round(base*CFG.priceBase*(1-0.05*(perma.p_shop||0))/1000));
+    return Math.max(1,Math.round(base*CFG.priceBase*1.15*(1-0.05*(perma.p_shop||0))/1000));
   }
   static keptPrice(full) { return Math.max(1, Math.floor(full * CFG.heirloomRate)); }
   charmPrice(base) {
@@ -3141,7 +3141,8 @@ export class Game {
   _grantBok() {
     const r=this.pan?.result;
     if (this.bok==null || this._quick || this._imagined || !r || r.bokAward || (this.practice && (r.type==='ghostStop'||r.type==='nagari'))) return;
-    const x=this._gd.bokX || 1, base=5*x, bonus=r.type==='stop'?3*x:0;
+    const x=this._gd.bokX || 1, lateHunt = !!(this.hunt && (this.handNo || 0) > 8);
+    const base=(lateHunt ? 2 : 3)*x, goBonus=(r.type==='stop' && (this.pan?.go || 0) >= 2) ? 1*x : 0, bonus=r.type==='stop' ? ((lateHunt ? 1 : 2)*x + goBonus) : 0;
     r.bokAward={base,bonus,total:base+bonus};
     this.bok=Math.min(SAFE,this.bok+r.bokAward.total);
   }
