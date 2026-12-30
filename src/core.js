@@ -184,6 +184,7 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
   return true;
 }
 vfx.onLowFps = (fps) => suggestLowSpec(fps);
+if (QA) window.__QA_SUGGEST_LOWSPEC__ = (fps = 18) => suggestLowSpec(fps, { force: true });
 let _lastSkin = null, _lastLow = null;
 /** 설정값을 실제 장치에 반영한다. 설정 화면이 값을 바꾼 뒤 부른다 */
 export function applySettings() {

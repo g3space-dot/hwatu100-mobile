@@ -58,7 +58,6 @@ html.is-mobile #gd-keys,
 html.is-mobile #key-hint,
 html.is-mobile #btn-keys,
 html.is-mobile #shop-keys,
-html.is-mobile .set-keys,
 html.is-mobile #hand .card .no {
   display: none !important;
 }
@@ -115,11 +114,8 @@ html.is-mobile #btn-memory::before {
 html.is-mobile #dlg-codex .tabs button {
   min-height: 40px;
 }
-.set-touch {
-  display: none;
-}
 html.is-mobile .set-keys .set-touch {
-  display: block;
+  display: contents;
 }
 html.is-mobile .set-keys .set-pc {
   display: none;
@@ -385,11 +381,22 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
 
 /* ── r248 모바일 설정·도감·상점 터치 크기 및 가독성 개선 (M6 · L5 · L8) ── */
 html.is-mobile #dlg-settings.small {
-  width: 560px;
-  max-width: 560px;
+  width: 920px;
+  max-width: 920px;
 }
 html.is-mobile #dlg-settings .set-body {
-  grid-template-columns: 1fr;
+  grid-template-columns: 440px 1fr;
+  gap: 8px 16px;
+}
+html.is-mobile #dlg-settings .set-keys {
+  font-size: 15px;
+  line-height: 24px;
+  gap: 8px 10px;
+  padding: 10px 14px;
+}
+html.is-mobile #dlg-settings .set-keys h4 {
+  font-size: 18px;
+  margin-bottom: 4px;
 }
 html.is-mobile #set-rumble {
   display: flex;
@@ -618,10 +625,7 @@ html.is-mobile #grid-left,
 html.is-mobile #grid-right {
   contain: layout style;
 }
-/* 모바일 설정창 세로 여백 최적화 (스크롤 없이 한눈에 8개 토글 수납) */
-html.is-mobile #dlg-settings .set-body {
-  gap: 8px;
-}
+/* 모바일 설정창 세로 여백 최적화 (스크롤 없이 한눈에 8개 토글 + 모바일 조작 안내 수납) */
 html.is-mobile #dlg-settings .set-col {
   gap: 8px;
 }
@@ -675,11 +679,11 @@ html.low-spec #stage {
   box-shadow: none !important;
 }
 
-/* ── r259/r261/r267/r281 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (타이틀 로고·부제 비차폐) ── */
+/* ── r259/r261/r267/r283 저FPS 감지 시 비차단 저사양 모드 자동 제안 바 (타이틀 상태바·로고·독 완전 비차폐) ── */
 #lowspec-bar {
   position: absolute;
   left: 50%;
-  top: 14px;
+  top: 454px;
   transform: translateX(-50%);
   z-index: 95;
   display: flex;
@@ -699,6 +703,10 @@ html.low-spec #stage {
 #stage.m-battle #lowspec-bar {
   top: 48px;
 }
+#stage.m-shop #lowspec-bar {
+  top: 520px;
+  left: 340px;
+}
 #lowspec-bar b {
   color: #ffe48a;
 }
@@ -714,12 +722,16 @@ html.low-spec #stage {
   font-size: 13px;
 }
 html.is-mobile #lowspec-bar {
-  top: 12px;
+  top: 446px;
   font-size: 15px;
-  padding: 9px 14px;
+  padding: 8px 14px;
 }
 html.is-mobile #stage.m-battle #lowspec-bar {
   top: 48px;
+}
+html.is-mobile #stage.m-shop #lowspec-bar {
+  top: 516px;
+  left: 340px;
 }
 html.is-mobile #lowspec-bar .btn {
   min-height: 40px;
