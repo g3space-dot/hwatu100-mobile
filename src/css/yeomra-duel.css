@@ -338,6 +338,7 @@
   z-index: 7;
   color: var(--paper);
   opacity: 0; transform: translateY(-6px);
+  pointer-events: none;
   transition: opacity .35s, transform .35s;
 }
 #scr-battle.yeomra-p2 #yeomra-rule-badge {

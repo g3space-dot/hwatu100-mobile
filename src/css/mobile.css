@@ -98,7 +98,7 @@ html.is-mobile #hud-left {
 html.is-mobile #table-wager {
   flex: 0 1 auto;
   min-width: 118px;
-  max-width: 268px;
+  max-width: 312px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -127,19 +127,19 @@ html.is-mobile #btn-battle-menu,
 html.is-mobile #btn-battle-speed {
   position: relative;
   flex: none;
-  min-width: 48px;
-  height: 34px;
-  min-height: 34px;
+  min-width: 52px;
+  height: 40px;
+  min-height: 40px;
 }
 html.is-mobile #btn-battle-menu::before {
   content: '';
   position: absolute;
-  inset: -24px -3px -24px -2px;
+  inset: -6px -3px -38px -2px;
 }
 html.is-mobile #btn-battle-speed::before {
   content: '';
   position: absolute;
-  inset: -24px -2px -24px -10px;
+  inset: -6px -2px -38px -20px;
 }
 html.is-mobile #btn-memory {
   position: relative;
@@ -168,16 +168,28 @@ html.is-mobile {
   --tap: calc(44px / var(--dlg-scale, 1));
 }
 /* position:absolute 앵커(#btn-shop-next, #btn-copy, #btn-jr-shop, #btn-jr-end, #yc-confirm)는 이미 containing block이므로 절대 relative 덮어쓰기 금지! */
-html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
+html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
 }
-html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #title-dock .btn, #title-sub .btn, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+/* SUSU P1: 타이틀 1·2열 버튼 간 세로 겹침 제거 (100% 자기 적중률 보장) */
+html.is-mobile :is(#title-dock .btn, #title-sub .btn)::before {
+  content: '';
+  position: absolute;
+  inset: -4px -3px;
+}
+html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
+}
+html.is-mobile #dlg-perma .pm .btn::before {
+  inset-block: -6px;
+}
+html.is-mobile #dlg-codex .tx-filter button::before {
+  inset-block: -4px;
 }
 html.is-mobile #dlg-journal .jr-steps {
   gap: 8px;
@@ -188,23 +200,32 @@ html.is-mobile #dlg-journal .jr-steps button {
   padding: 6px 12px;
   font-size: 16px;
 }
+/* SUSU M3 + Dots r283: 설정 버튼 행간(8px) 절반 이내 확장(-3px) + 44px 실높이로 16버튼 100% 자기 적중률 & 0-오버플로우 동시 보장 */
+html.is-mobile #dlg-settings .set-tog {
+  gap: 8px;
+}
 html.is-mobile #dlg-settings :is(.seg button, .set-tog button) {
   position: relative;
-  min-height: 46px;
+  min-height: 44px;
+  height: 44px;
 }
 html.is-mobile #dlg-settings :is(.seg button, .set-tog button)::before {
   content: '';
   position: absolute;
-  inset: -14px -2px;
+  inset: -3px -2px;
 }
 html.is-mobile #shop-tip {
   font-size: 17px;
   line-height: 1.44;
 }
-/* SUSU N2/M1: 저사양 제안 막대가 굿당 툴팁 버튼이나 전투 할머니 말풍선(#granny-bubble.on)을 가리지 않도록 자동 비킴 */
-#stage:has(#scr-shop:not([hidden]) #shop-tip) #lowspec-bar,
-#stage:has(#scr-battle:not([hidden]) #granny-bubble.on) #lowspec-bar {
+/* SUSU N2/M1/L3: 굿당 툴팁 시 저사양 막대 숨김 · 전투 할머니 말풍선(.on) 시 숨김 깜빡임 없이 상단 46px 콤팩트 유지(말풍선 top:97px과 0겹침) */
+#stage:has(#scr-shop:not([hidden]) #shop-tip) #lowspec-bar {
   display: none !important;
+}
+#stage:has(#scr-battle:not([hidden]) #granny-bubble.on) #lowspec-bar {
+  top: 46px;
+  padding: 3px 12px;
+  font-size: 13px;
 }
 html.is-mobile #dlg-codex .tx-filter button {
   min-height: 40px;
@@ -267,8 +288,23 @@ html.is-mobile.big-text #dlg-shrine :is(.sr-offer small, .sr-info em, .sr-hint, 
   line-height: 1.38;
 }
 html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-body p) {
-  font-size: 19px;
-  line-height: 1.42;
+  font-size: 20px;
+  line-height: 1.4;
+}
+html.is-mobile.big-text #dlg-codex :is(.tc .tn, .tc .tl, .tx-filter button, .jk > em, .jk b, .gk b, .gk p, .gk span, .bk p, .bk em, .sg-t p, .sg-t span, .sg-t em, .bx-head, .bx-set, .bx-desc, .ts-tag, .ts-foot, .tx-vault) {
+  font-size: 20px;
+}
+html.is-mobile.big-text #dlg-codex :is(.ds p, .ds span) {
+  font-size: 16px;
+}
+html.is-mobile.big-text #dlg-codex :is(.ds b, #codex-tabs button) {
+  font-size: 18.5px;
+}
+html.is-mobile.big-text #dlg-help #help-body .lead {
+  font-size: 20px;
+}
+html.is-mobile.big-text #dlg-help :is(#help-body p, #help-body li, #help-nav button) {
+  font-size: 18.5px;
 }
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 18px;
@@ -819,12 +855,9 @@ html.is-mobile #grid-left,
 html.is-mobile #grid-right {
   contain: layout style;
 }
-/* 모바일 설정창 세로 여백 최적화 (스크롤 없이 한눈에 8개 토글 + 모바일 조작 안내 수납) */
+/* 모바일 설정창 세로 여백 최적화 (SUSU M3 + Dots r283: 44px 버튼 + 8px 간격으로 행간 비겹침 & 0-오버플로우) */
 html.is-mobile #dlg-settings .set-col {
   gap: 8px;
-}
-html.is-mobile #dlg-settings .set-tog button {
-  height: 40px;
 }
 html.is-mobile #scr-battle:not(.picking) #floor .card:not(.lit):not(.dim):not(.target):not(.pair):not(.focus),
 html.is-mobile #scr-battle:not(.picking) #hand:not(.locked) .card:not(.lit):not(.dim):not(.focus):not(.queued),

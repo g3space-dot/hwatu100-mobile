@@ -938,7 +938,7 @@ function syncHandLockAria() {
     else { e.removeAttribute('aria-disabled'); e.setAttribute('tabindex', '0'); }
   }
 }
-new MutationObserver(syncHandLockAria).observe($('#hand'), { attributes: true, attributeFilter: ['class'] });
+new MutationObserver(syncHandLockAria).observe($('#hand'), { attributes: true, attributeFilter: ['class'], childList: true });
 /** 밝힐 패를 바꾼다. seenU 는 실제로 화면에 그려진 뒤에야 따라온다 */
 function setLit(u) {
   litU = u; gleam(u);
@@ -1187,13 +1187,14 @@ export function markHints() {
   // 추천 및 폭탄 안내와 부딪히지 않는 대안만 손패 위에 띄운다. 나머지는 개별 풀이에서 확인한다.
   const occupied=[], alternatives=[];
   const visible=on&&!chase&&!lesson&&!covered(pan);
+  const handIsLocked = pan.phase !== 'play' || busy || !!$('#hand')?.classList.contains('locked');
   for (const e of cards) {
-    const uid = +e.dataset.uid, tied = game.tied(uid);
+    const uid = +e.dataset.uid, tied = game.tied(uid), off = tied || handIsLocked;
     ferryLabel(e,tied,!tied&&pan.ferryNext?.includes(uid));
     e.classList.toggle('ferry-tied', tied);
     e.setAttribute('role', 'button');
-    e.setAttribute('tabindex', tied ? '-1' : '0');
-    if (tied) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
+    e.setAttribute('tabindex', off ? '-1' : '0');
+    if (off) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
     const q = pvs.get(e); const k = q && q.pv.kind; let tag = null;
     const cardObj = q?.c || pan.hand.find((h) => h.uid === uid);
     if (cardObj) {
@@ -2133,7 +2134,8 @@ function renderWager() {
   const price = stamp?.rate ?? g.rate, r = stamp?.round || round, pNo = stamp?.panNo || panNo, extra = stamp?.extra ?? g.overtime;
   const where = extra ? '연장 ' + extra + '차'
     : r === CFG.finalRound ? (g.trial ? '6라운드 결승' : '6라운드 염라')
-    : (g.hunt && pNo > r) ? (pNo + '판 (' + r + '단계)')
+    : (g.hunt && !g.stake && pNo !== r) ? (pNo + '판 (' + r + '단계)')
+    : (g.trial && pNo > 1 && pNo !== r) ? (pNo + '판')
     : (r + '라운드');
   put(plate, '<span>' + (stamp?.stageName || stageName) + '</span> · ' + where + ' · <b>점당 ' + trialNumber(price) + '냥</b>');
 }
@@ -2221,8 +2223,8 @@ export function renderHud() {
     oraEl.hidden = !showOra;
     if (showOra) {
       if (hasOra) {
-        const shieldTxt = ora.shield && !pan.oracleShield ? ' (방어 소모)' : '';
         const fTxt = pan.feverPayX > 1 ? ` · 피버 ×${pan.feverPayX}` : '';
+        const shieldTxt = ora.shield && !pan.oracleShield ? (isMobile && fTxt ? ' (소모)' : ' (방어 소모)') : '';
         const prefix = isMobile && (shieldTxt || fTxt) ? '' : '점괘 · ';
         txt(oraEl, `${prefix}${ora.name}${shieldTxt}${fTxt}`);
         oraEl.title = `${ora.name}: ${ora.desc}`;

@@ -2492,7 +2492,7 @@ export class Game {
     pan.phase = 'ended';
     pan.result = { type: 'stop', auto, gobak, score: sc, ...(credits.length?{credits}:{}), sum, bonus, ...(this.town?{supplement:st.supplement,collected:st.took,debt}:{}), bankrupt: bankrupt.length, pibakN, gwangbakN, goBakN, axeN, censusN, over, spill, half: pays.filter((p) => p.half).length };
     if (this.trial) pan.result.finalGoal = this.finalGoal;
-    ev.push({ t: 'stop', rate: this.rate, ...(piLine?{piLine}:{}), auto, gobak, score: sc, sum, bonus, ...(this.town?{supplement:st.supplement,collected:st.took}:{}), pays, bankrupt, pibakN, gwangbakN, goBakN, axeN, censusN, dokbakN, debt, over, spill });
+    ev.push({ t: 'stop', boss: this.boss?.id, rate: this.rate, ...(piLine?{piLine}:{}), auto, gobak, score: sc, sum, bonus, ...(this.town?{supplement:st.supplement,collected:st.took}:{}), pays, bankrupt, pibakN, gwangbakN, goBakN, axeN, censusN, dokbakN, debt, over, spill });
     this._skull(ev, sk);
     this._mourn(ev, dead);
     this._afterPan(ev);

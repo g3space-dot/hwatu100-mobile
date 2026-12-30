@@ -510,6 +510,12 @@ export function openResult() {
     } else if (g.stake > 0) {
       recHtml = `다음 목표 · <b>저승 ${g.stake}단계</b> 제패 도전`;
       near = true;
+    } else if (g.hunt && g.hunt.last > 0) {
+      const leftGoal = Math.max(0, g.hunt.last - (g.hunt.cash || 0));
+      recHtml = leftGoal > 0
+        ? `다음 목표 · 염라 소환까지 <b>${fmt(leftGoal)}냥</b>`
+        : '다음 목표 · <b>염라대왕</b> 격파 도전';
+      near = true;
     }
   }
   rec.innerHTML = recHtml; rec.hidden = !recHtml; rec.classList.toggle('near', near); scr.classList.toggle('has-rec', !!recHtml);

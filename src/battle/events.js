@@ -796,7 +796,7 @@ export const H = {
   async ghostOut(e) {
     const kind = e.kind; const gap = Math.min(26, 420 / Math.max(1, e.ids.length));
     e.ids.forEach((i, k) => later(k * gap, () => { stampGhost(i, kind); const p = ghostPt(i); if (k % 2 === 0) vfx.ring?.(p.x, p.y, 78, kind === 'dead' ? 'purple' : 'red'); if (k % 3 === 0) audio.stamp(); }));
-    const bossId = game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); haptic([24, 20, 44], 2); bossTurningPoint('player'); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); if (!meta.settings.lowSpec) await hitstop(65 / spd()); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
+    const bossId = kind === 'talrak' ? null : game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); haptic([24, 20, 44], 2); bossTurningPoint('player'); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); if (!meta.settings.lowSpec) await hitstop(65 / spd()); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
     else if (e.label === '저승 명부') toast((game.fullSeats?'100명으로 시작 · ':'')+'저승 명부로 '+e.ids.length+'명 탈락', 2450);
     else if (e.label && e.ids.length >= 3) { const first = kind === 'talrak' && firstTime('talrak'); toast(first ? `자리가 모자라 가난한 백귀 ${e.ids.length}명이 정원 밖으로 밀려났다` : `${e.label}: ${e.ids.length}명 ${STAMP[kind]}`, first ? 2400 : 1500); }
     await nap(e.ids.length * gap + 90); hudHeld();
@@ -1084,6 +1084,21 @@ export const H = {
   },
   async stop(e) {
     hideOverlays(); trialCast(); calmDown(); if (game?.round === 1 && !game.loop) haptic([18, 22, 34], 2); const mine = () => { if (!e.auto || e.score.own == null) return; const w = $('#stop-why'); w.textContent = `${autoWhy()} 스톱 · 내 점수 ${fmt(e.score.own)}점`; w.hidden = false; $('#score-plate').classList.remove('locked'); }; mine(); await bakSlam(e); const loot = bakLoot(e); try { await countCascade(e); } finally { loot(); } renderScore(e.score); mine(); renderHud(); updateGhosts();
+    // Duet r290 M3-b: 스톱으로 중간 보스를 파산시켰을 때도 격파 연출 보장 (결승 전용 컷신과 비중복)
+    const down = !game.isFinal && e.boss ? (e.bankrupt || []).map((i) => game.ghosts[i]).find((g) => g?.bossId === e.boss) : null;
+    if (down) {
+      const p = ghostPt(down.i);
+      haptic([24, 20, 44], 2);
+      bossTurningPoint('player');
+      vfx.rite('break', p, { rule: game.boss?.rule });
+      vfx.explosion(p.x, p.y, 190);
+      shake(true);
+      audio.boom();
+      if (!meta.settings.lowSpec) await hitstop(65 / spd());
+      granny('bossDown', 'laugh', 3400, { name: down.name }, 3);
+      toast(`${josa(down.name, '이')} 쓰러졌다!`, 1600);
+      await nap(520);
+    }
   },
   async halfGoal(e) {
     audio.gong?.(0); audio.coin?.(2); haptic([12, 16, 20], 1);

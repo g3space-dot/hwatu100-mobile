@@ -524,11 +524,15 @@ function startFallLoop() {
       audio.trueWindLoop?.(true, fallSpeedCur);
     }
 
-    fallDepthM += dt * 195 * fallSpeedCur;
-    if (now - lastDepthAt >= 160) {
-      lastDepthAt = now;
-      const dEl = $('#tyb-depth');
-      if (dEl) dEl.textContent = `-${Math.floor(fallDepthM).toLocaleString()}m`;
+    // Dots r292 LOW: 설정 등 모달 일시정지 중에는 추락 심도(fallDepthM)도 함께 정지해 정산 메트릭 오염 차단
+    const dlgPaused = !!document.querySelector('dialog[open]');
+    if (!dlgPaused && !timerPaused) {
+      fallDepthM += dt * 195 * fallSpeedCur;
+      if (now - lastDepthAt >= 160) {
+        lastDepthAt = now;
+        const dEl = $('#tyb-depth');
+        if (dEl) dEl.textContent = `-${Math.floor(fallDepthM).toLocaleString()}m`;
+      }
     }
 
     const quietFx = !!(vfx.calm || vfx.reduced || vfx.lowSpec);
@@ -944,5 +948,23 @@ export async function playTrueYeomraFinale(e = {}) {
     setLetterbox(false);
     clearCine();
     syncTrueYeomra();
+  }
+}
+
+// KEI L-5 (r287 L-C): 진 염라 2페이즈 이어하기 시 즉시 3초 카운트다운 대신 1탭 준비 확인 후 재개
+export async function promptTrueYeomraResume() {
+  if (!game?.trueYeomraP2 || game.over) return;
+  pauseTrueTimer(true);
+  try {
+    const sec = (game.trueYeomraP2.limitSec || 3.0).toFixed(1).replace(/\.0$/, '');
+    await waitTrueConfirm({
+      text: '무간 추락전 재개',
+      sub: `한 수 ${sec}초 · 준비가 되면 눌러 결전을 이어가라.`,
+      stamp: '閻',
+      btnLabel: '결전 재개',
+    });
+  } finally {
+    pauseTrueTimer(false);
+    resetTrueTimer(game?.trueYeomraP2?.limitSec || 3.0);
   }
 }

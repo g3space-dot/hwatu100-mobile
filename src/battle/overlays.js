@@ -67,6 +67,7 @@ mount('#scr-battle', `
       <button class="btn btn-red huge" id="btn-go"><kbd>G</kbd><span class="gs-action">고!<span id="gs-projection" class="gs-kind"></span></span><span id="go-need" hidden></span><small id="go-sub"></small></button>
       <button class="btn btn-gold huge" id="btn-stop"><kbd>S</kbd><span class="gs-action">스톱!<span id="gs-settlement" class="gs-kind"></span></span><small id="stop-sub"></small></button>
     </div>
+    <div id="go-ledger" class="go-ledger tex" aria-live="polite" hidden></div>
     <div id="gostop-risk" class="tex"></div><div id="gostop-rent" class="tex" hidden></div>
   </div>
 </div>
@@ -724,10 +725,21 @@ function fillGoStop(e) {
   // 용어가 표시된 최종 문구로 폭을 잰다. 창이 열릴 때 같은 내용을 다시 만들지 않는다.
   terms($('#gostop-title'),risk);
   risk.classList.add('fitting');
+  const ledgerEl = $('#go-ledger');
+  if (ledgerEl) {
+    const showLedger = !!(e.canStop && !lock && !intro && !trueP1Any && !yFinisher);
+    ledgerEl.hidden = !showLedger;
+    if (showLedger) {
+      const stopTxt = choiceMoney(pv.sum);
+      const multTxt = mulNum(next.mult);
+      ledgerEl.innerHTML = `<span class="fit"><span class="ledger-stop">스톱 <b>${stopTxt}냥</b> 확정</span> <span class="ledger-sep" aria-hidden="true">·</span> <span class="ledger-go">고 하면 배수 <b>×${multTxt}</b>, 지면 <b>${stopTxt}냥</b> 무효</span></span>`;
+    }
+  }
   const fields = [[$('#gostop-title'),520,36],
     ...$$('#go-sub .fit, #stop-sub .fit').map(f => [f,236, intro?(f.classList.contains('gs-sum')?24:19):f.classList.contains('gs-sum')?(lock?18:23):f.classList.contains('gs-stats')?16:17]),
     ...$$('.fit',risk).map(f => [f,+f.dataset.w || 640,+f.dataset.s || 16]),
-    ...$$('.fit',rentEl).map(f => [f,640,16])];
+    ...$$('.fit',rentEl).map(f => [f,640,16]),
+    ...(ledgerEl && !ledgerEl.hidden ? $$('.fit', ledgerEl).map(f => [f, 640, 15]) : [])];
   for (const [node,,size] of fields) node.style.fontSize = size+'px';
   // 브라우저가 이미 배치를 마친 시점에 한 번만 측정한다. 빠른 연출에서도 강제 재배치를 피한다.
   cancelGoFit();

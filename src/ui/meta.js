@@ -23,6 +23,7 @@ import { drawBonus, bonusCount } from './bonus.js';
 import { bonusCard } from './bonuscard.js';
 import { BOSS_RUMOR } from '../data/stories.js';
 import { BONUS } from '../data/bonus.js';
+import { RELEASE_TAG } from '../qa-beta.js';
 import { bonusOpen, owned as ownedBonus } from './bonusbook.js';
 import { CFG, Game, dailySeed, goMult } from '../engine.js';
 import { CHAIN } from '../data/bonus.js';
@@ -80,7 +81,7 @@ mount('#dialogs', `
       <button class="btn btn-iron" id="btn-giveup" hidden>이번 판 포기</button>
       <button class="btn btn-iron" id="btn-reset">기록 지우기</button>
     </div>
-    <p class="legal-note">본 게임의 냥·복전·시주함은 현금·경품으로 교환 불가한 게임 내 가상 점수입니다.</p>
+    <p class="legal-note">본 게임의 냥·복전·시주함은 현금·경품으로 교환 불가한 게임 내 가상 점수입니다. · 버전 <span id="set-release-tag">${RELEASE_TAG}</span></p>
   </div>
 </dialog>
 <dialog id="dlg-reset" tabindex="-1" class="dlg frame small" aria-labelledby="reset-title">

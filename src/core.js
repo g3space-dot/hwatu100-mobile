@@ -216,6 +216,8 @@ let _stageRect = null;
 export function resetStageScroll() {
   const wrap = $('#stage-wrap');
   if (wrap && (wrap.scrollTop || wrap.scrollLeft)) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
+  const st = $('#stage');
+  if (st && (st.scrollTop || st.scrollLeft)) { st.scrollTop = 0; st.scrollLeft = 0; }
   if (document.documentElement.scrollTop || document.documentElement.scrollLeft) {
     document.documentElement.scrollTop = 0; document.documentElement.scrollLeft = 0;
   }

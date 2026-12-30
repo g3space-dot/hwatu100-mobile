@@ -736,7 +736,27 @@ html.low-spec #scr-battle.late-tension::after { animation: none; }
 
 #ov-gostop.gs-hush .gostop-row #btn-stop { animation: gsBtnIn 180ms cubic-bezier(.2, .9, .3, 1) both; }
 #ov-gostop.gs-hush .gostop-row #btn-go { animation: gsBtnIn 180ms 40ms cubic-bezier(.2, .9, .3, 1) both; }
+#ov-gostop.gs-hush #go-ledger:not([hidden]) { animation: gsBtnIn 160ms 80ms cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes gsBtnIn { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+
+/* Muse r293 §3 TOP 2: 고 결정 1줄 손익표 (한국어 말맛 + 실수치 바인딩, 말줄임 0%, 0ms 입력 유지) */
+#go-ledger {
+  margin-top: 7px;
+  padding: 2px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 24px;
+  color: #f6e7c8;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+}
+#go-ledger .ledger-stop b { color: #9effc4; }
+#go-ledger .ledger-go b { color: #ffd97a; }
+#go-ledger .ledger-sep { color: #a89270; margin: 0 4px; }
+html.low-spec #ov-gostop.gs-hush #go-ledger { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #ov-gostop.gs-hush #go-ledger { animation: none; }
+}
 
 #scr-battle.boss-turn-player::before,
 #scr-battle.boss-turn-boss::before {

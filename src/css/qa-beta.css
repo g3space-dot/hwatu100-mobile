@@ -72,9 +72,16 @@ html.is-mobile #beta-fb-btn {
     top: 44%;
     transform: translateY(-50%);
   }
-  html.is-mobile body:has(:is(#scr-battle, #scr-result, #scr-shop):not([hidden])) #beta-fb-btn {
+  html.is-mobile body:has(:is(#scr-battle, #scr-shop):not([hidden])) #beta-fb-btn {
     top: auto;
     bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    transform: none;
+    opacity: 0.42;
+  }
+  /* SUSU L2: 667 정산 화면에서 좌하단 #btn-copy(결과 복사) 가림 방지를 위해 좌상단으로 이동 */
+  html.is-mobile body:has(#scr-result:not([hidden])) #beta-fb-btn {
+    top: max(50px, calc(env(safe-area-inset-top, 0px) + 46px));
+    bottom: auto;
     transform: none;
     opacity: 0.42;
   }
