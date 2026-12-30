@@ -868,9 +868,9 @@ function shopJournal(tryFirst){
 }
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
-let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0;
+let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0, shopGen = 0;
 function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
-function leaveShop() { clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+function leaveShop() { shopGen++; audio.holdDuck?.(1); clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
@@ -1330,9 +1330,11 @@ function land(it, t, src, before = null, wt = null, combo = null, samhap = null)
     const no = ++purseNo; at(A - 40, () => { audio.buy(); if (no === purseNo) money(before, now,unit(it)); });
   }
   if (t) { const c = el('i', 'slotcall'); c.style.cssText = `left:${to.cx - to.w / 2}px;top:${to.cy - to.h / 2}px;width:${to.w}px;height:${to.h}px`; scr.appendChild(c); c.animate([{ opacity: 0.5, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1.08)' }], { duration: 170 * q, direction: 'alternate', iterations: Infinity }); setTimeout(() => c.remove(), E * q); } // 빈 자리가 저를 부른다
+  const myGen = shopGen;
   at(B, () => audio.whoosh()); if (big) at(C, () => audio.talisman?.(6));
   setTimeout(() => {
-    g.remove(); if (big) audio.holdDuck?.(1); if (t) landing.delete(t.uid); if (scr.hidden) return;
+    g.remove(); if (t) landing.delete(t.uid); if (myGen !== shopGen || scr.hidden) return;
+    if (big) audio.holdDuck?.(1);
     const own = t && $(`#shop-mine [data-uid="${t.uid}"]`); if (own) { own.style.visibility = ''; own.classList.add('slam'); }
     if (!t) { audio.stamp(); vfx.burst(to.cx, to.cy, 8, 'coin', 10); dst.isConnected && dst.animate([{ scale: 1 }, { scale: 1.35 }, { scale: 0.94 }, { scale: 1 }], { duration: 260 * q }); return; }
     (audio.seal || audio.stamp).call(audio); audio.slap?.(big ? 1 : 0.6); if (big) audio.gong(1); shake(big); if (r === 4) flash(true); /* 전설은 어둠이 걷히는 것으로 충분하다 */ vfx.ring?.(to.cx, to.cy, big ? 300 : 210, ['', 'red', 'red', 'gold', 'purple', 'gold'][r]); if (big) at(90, () => vfx.ring?.(to.cx, to.cy, 460, r === 4 ? 'purple' : 'gold')); vfx.talismanFire?.(to.cx, to.cy, { rarity: Math.min(r, 4), big }); vfx.burst(to.cx, to.cy + 30, big ? 20 : 14, 'soul', big ? 18 : 14);

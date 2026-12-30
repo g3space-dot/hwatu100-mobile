@@ -6,10 +6,10 @@
 #dlg-journal header nav {display:flex;margin-left:auto;gap:7px;}
 #dlg-journal header .x {position:relative; inset:auto;}
 #jr-night,#dlg-journal small {font-size:15px;color:#c6b495;}
-#dlg-journal button:not(.x,.btn) {font:inherit; color:#e4d5b4; border:1px solid #805736; background:#160e0b99; padding:6px 13px; cursor:pointer;}
+#dlg-journal button:not(.x,.btn) {font:inherit; color:#e4d5b4; border:0; background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat; padding:6px 13px; text-shadow:0 1px 0 #000; cursor:pointer;}
 #dlg-journal button:focus-visible {color:#ffe186;outline:2px solid #edbc62;outline-offset:-2px;}
 @media (hover: hover) { #dlg-journal button:hover:not(:disabled) {color:#ffe186;outline:2px solid #edbc62;outline-offset:-2px;} }
-#dlg-journal button:is([aria-pressed="true"],[aria-current="true"]) {background:#612420; border-color:#efad4c;color:#ffe39d;}
+#dlg-journal button:not(.x,.btn):is([aria-pressed="true"],[aria-current="true"]) {border:0;background:url('../../assets/ui/btn_red.png') center/100% 100% no-repeat;color:#ffe39d;}
 #dlg-journal header nav button:not(.x,.btn) {border:0;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;color:#edd7b0;padding:7px 14px 8px;text-shadow:0 1px 0 #000;}
 #dlg-journal header nav button:not(.x,.btn):is([aria-pressed="true"],[aria-current="true"]) {border:0;background:url('../../assets/ui/btn_red.png') center/100% 100% no-repeat;color:#ffe39d;}
 #dlg-journal button:disabled{opacity:.65;color:#d2cabd;cursor:default;}
@@ -120,7 +120,7 @@
 #jr-lab footer .btn {height:43px;min-height:0;font-size:17px;}
 #dlg-journal #jr-lab footer button:disabled {background:#160e0b99;border:1px solid #805736;box-shadow:none;color:#d2cabd;opacity:.65;text-shadow:none;filter:none;cursor:default;}
 #jr-advice {flex:1;}
-#dlg-journal #jr-lab button[data-jr="suggest"] {color:#ffdf92;border-color:#d2974e;white-space:nowrap;background:#492616;}
+#dlg-journal #jr-lab button[data-jr="suggest"] {color:#ffdf92;white-space:nowrap;}
 #jr-lab button[data-jr="suggest"]+#jr-advice {font-size:15px;line-height:18px;}
 #btn-jr-shop, #btn-jr-end {position:absolute;min-width:0;height:45px;min-height:0;padding:0 12px 3px;font-size:17px;z-index:4;white-space:nowrap;}
 #btn-jr-shop {left:42px;top:31px;width:190px;}
@@ -380,7 +380,7 @@
 #scr-battle.sold #cap-row {opacity:.35;}
 
 #dlg-journal .jr-bills :is(th,td):first-child {text-align:left;}
-#dlg-journal .jr-bills [data-payer] {font-size:14px;color:#ffdf89;font-weight:800;text-align:left;line-height:19px;padding:2px 5px;background:#341f15;scroll-margin:38px 0 4px;}
+#dlg-journal .jr-bills [data-payer] {font-size:14px;color:#ffdf89;font-weight:800;text-align:left;line-height:19px;padding:3px 8px;scroll-margin:38px 0 4px;}
 .jr-bills td:nth-child(2) {white-space:normal;word-break:keep-all;}
 .jr-bills table {table-layout:auto;}
 
@@ -454,7 +454,7 @@
 #jr-query::placeholder {color:#c9b18f;}
 #jr-query:focus {outline:2px solid #efba68;outline-offset:-2px;}
 #jr-found {margin-left:auto;color:#f7d69c;}
-#dlg-journal .jr-find button#jr-sort[aria-pressed=true] {background:#722222;border-color:#edba69;color:#ffefb7;}
+#dlg-journal .jr-find button#jr-sort[aria-pressed=true] {color:#ffefb7;}
 #dlg-journal .jr-receipt:has(.jr-find) {height:100%;display:flex;flex-direction:column;}
 #dlg-journal .jr-receipt:has(.jr-find) > .jr-bills {min-height:0;flex:1;max-height:none;}
 #dlg-journal .jr-receipt:has(.jr-find) p {margin:6px 0;}
@@ -624,14 +624,14 @@
 #stage #floor .suit-note.ribbon:not(.rain)::before {content:'띠 · ';color:#ffe6a8;}
 #stage #floor .suit-note.ribbon {font-size:15px;line-height:19px;padding:1px 4px;box-shadow:0 0 0 1px #4f1809;}
 #stage #floor .suit-note:not(.ribbon) {font-size:15px;line-height:19px;}
-#jr-practice .jr-pr-title button[aria-pressed=true] {color:#ffd588;border-color:#ffd584;background:#633020;}
+#jr-practice .jr-pr-title button[aria-pressed=true] {color:#ffd588;}
 #jr-practice th,#jr-practice td {padding-block:4px;}
 #jr-practice .jr-pr-title {gap:10px;}
 #jr-practice .jr-pr-title div {margin-left:auto;}
 
 /* 판세에서 자리를 찾고, 같은 세 사람의 지난 선택을 짚어 본다. */
-#tac-voices {font-size:17px;line-height:26px;padding:3px 10px;border:1px solid #b98651;background:#321712;color:#ffdb91;cursor:pointer;}
-#tac-voices[aria-pressed=true] {background:#72341f;}
+#tac-voices {font-size:17px;line-height:26px;padding:4px 12px 5px;border:0;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;color:#ffdb91;text-shadow:0 1px 0 #000;cursor:pointer;}
+#tac-voices[aria-pressed=true] {background-image:url('../../assets/ui/btn_red.png');color:#fff3cc;}
 #dlg-tactics button.tac-name {position:relative;width:100%;min-height:65px;padding:0;cursor:pointer;border:0;font:inherit;background:none;text-align:left;}
 #dlg-tactics button.tac-name i {position:absolute;right:0;top:2px;font-size:13px;font-weight:900;color:#ffce7a;font-style:normal;}
 #dlg-tactics button.tac-name:is(:focus-visible,:hover),#tac-voices:is(:focus-visible,:hover) {outline:2px solid #ffd571;outline-offset:3px;}
@@ -719,10 +719,11 @@
 #stage #floor .card.duel-mark {box-shadow:0 0 0 4px #ffdd80,0 0 18px 5px #d5801e;}
 #btn-tactics small.other {font-size:16px;letter-spacing:-.055em;}
 #btn-tactics.compact small.other {font-size:14px;letter-spacing:-.07em;}
-#tac-compare,#tac-duel button {font:inherit;cursor:pointer;color:#ffe4a8;background:#402013;border:1px solid #a07042;
- box-shadow:inset 0 0 8px #1c0907;padding:4px 13px;line-height:26px;white-space:nowrap;}
+#tac-compare,#tac-duel button {font:inherit;cursor:pointer;color:#ffe4a8;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;border:0;
+ text-shadow:0 1px 0 #000;padding:5px 14px 6px;line-height:26px;white-space:nowrap;}
 #tac-compare {margin-left:auto;font-size:17px;}
-#tac-duel button:is(:hover,:focus-visible),#tac-compare:is(:hover,:focus-visible) {outline:2px solid #ffd27d;outline-offset:2px;background:#673722;}
+#tac-duel button:focus-visible,#tac-compare:focus-visible {outline:2px solid #ffd27d;outline-offset:2px;}
+@media (hover: hover) { #tac-duel button:hover,#tac-compare:hover {filter:brightness(1.18);outline:2px solid #ffd27d;outline-offset:2px;} }
 #dlg-tactics.comparing :is(#tac-voices,#tac-hands),#dlg-tactics.comparing>:is(#tac-rivals,#tac-note,.tac-line,#tac-picks) {display:none;}
 .duel-head,.duel-nav,.duel-text,.duel-action {display:flex;justify-content:space-between;align-items:center;}
 .duel-head {margin:6px 1px 6px;font-size:17px;line-height:23px;}
@@ -1103,6 +1104,7 @@
 #btn-jr-try {position:absolute;right:20px;top:31px;width:164px;min-width:0;min-height:0;
   height:45px;padding:0 8px 3px;font-size:17px;z-index:4;white-space:nowrap;}
 #dlg-journal #jr-lab .jr-strip button,#dlg-journal #jr-lab [data-sample],#dlg-journal .jr-choices button {
+  border:1px solid transparent;
   background:linear-gradient(#201610c7,#170b09e0),url('../../assets/ui/banner_ink.png') center/cover;
   border-image:var(--frame) var(--frame-slice) / 14px 13px / 1px round;box-shadow:inset 0 0 14px #100606;}
 #dlg-journal #jr-lab :is(.jr-strip button,[data-sample])[aria-pressed=true],#dlg-journal .jr-choices button[aria-pressed=true] {
@@ -1219,7 +1221,7 @@
 #ov-panend #btn-pan-credits:not([hidden])+#btn-pan-review {height:33px;bottom:9px;}
 #ov-panend .panend-panel:has(#btn-pan-review:not([hidden])) #btn-pan-credits:not([hidden]) {bottom:44px;}
 #result-mvp {position:relative;left:50%;transform:translateX(-50%);margin-inline:0;}
-#result-mvp .result-credit, #dlg-journal .jr-talis button[data-jr="credits"] {margin-left:9px;background:#332116;color:#ffe2a4;border:1px solid #bb8849;font:800 15px/21px var(--head);padding:1px 8px;cursor:pointer;}
+#result-mvp .result-credit, #dlg-journal .jr-talis button[data-jr="credits"] {margin-left:9px;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;color:#ffe2a4;border:0;text-shadow:0 1px 0 #000;font:800 15px/21px var(--head);padding:3px 10px 4px;cursor:pointer;}
 #dlg-journal .jr-talis button[data-jr="credits"] {margin-left:auto;padding:6px 8px;flex:none;}
 #result-mvp .result-credit:hover,#result-mvp .result-credit:focus-visible {outline:2px solid var(--gold);color:white;}
 #result-talis .has-credit {cursor:pointer;}

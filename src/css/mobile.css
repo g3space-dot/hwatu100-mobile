@@ -933,3 +933,32 @@ html.is-mobile #guardian #gd-back {
   min-width: 148px;
   min-height: 54px;
 }
+
+/* ── r276 Cycle 10: 시드 입력 가상키보드 상단 고정 + 판세/승부첩 나머지 터치 타겟 44px 보강 (Fresh QA #12 H4 · M2 & #13 H4 · M2) ── */
+html.is-mobile #dlg-seed:has(#seed-input:focus) {
+  top: calc(6px + var(--sat, 0px));
+  transform: translateX(-50%) scale(var(--dlg-scale, 1));
+  transform-origin: top center;
+}
+html.is-mobile #dlg-journal #jr-lab {
+  grid-template-rows: 54px auto minmax(84px, 1fr) auto minmax(62px, auto) auto auto;
+}
+html.is-mobile #dlg-journal #jr-lab .jr-calc strong {
+  min-width: 120px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+html.is-mobile #dlg-journal #jr-lab .jr-calc strong small {
+  width: 100%;
+}
+html.is-mobile #dlg-journal #jr-lab .jr-calc strong button,
+html.is-mobile #dlg-journal button[data-jr="practice"],
+html.is-mobile #dlg-journal .jr-bills [data-payer],
+html.is-mobile #dlg-journal #jr-pair,
+html.is-mobile #dlg-journal #jr-query,
+html.is-mobile #dlg-tactics :is(#tac-voices, #tac-hands, #tac-compare, #tac-duel button) {
+  min-height: 44px;
+  font-size: 16px;
+}

@@ -153,7 +153,8 @@ export const bgmBattle = () => {
   }
   if (game.yeomraP2) return audio.bgm('boss_yeomra');
   const isFinalBoss = !!(game.isFinal || game.isTrueYeomra || game.isYeomra1 || game.isHiddenBoss || game.boss?.id === 'yeomra' || game.boss?.id === 'hidden_yeomra');
-  return audio.bgm(isFinalBoss ? 'boss' : 'battle');
+  if (isFinalBoss) return audio.bgm('boss');
+  return audio.bgm((game.pan?.go || 0) >= 2 ? 'tension' : 'battle');
 };
 /** 전투곡의 겹: 고마다 한 겹, 질 확률이 크면 음악이 비켜선다 */
 export const bgmLayer = (go = 0, danger = 0) => { if (game) audio.bgmLayer?.(go, game.round, danger, game.isFinal); };
@@ -1456,6 +1457,7 @@ export async function onPlay(uid, opt) { // opt: { take: 먹을 바닥패 }
   touched(); hoverCard(null); snap(); const evs = game.playCard(+uid, opt); if (!evs.length) return; nextTurn(); await run(evs); afterTurn(evs);
 }
 let yeomraAutoBusy = false;
+export const isYeomraAutoBusy = () => yeomraAutoBusy;
 /** 1차 염라대왕 2페이즈 3고 이후: 실제 패 내기·연쇄작용 고속 오토플레이 + 주술/화염 역살 공격 → 5고 격파 */
 export async function runYeomraAutoPlay() {
   if (yeomraAutoBusy || !game || !game.pan || game.over) return;

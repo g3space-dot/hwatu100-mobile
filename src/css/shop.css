@@ -140,9 +140,9 @@ html.low-spec .item .iheir.isamhap { animation: none; }
 .sell-tag { position: absolute; left: -8px; right: -8px; bottom: -12px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 900; color: #2a1300; background: url('../../assets/ui/btn_gold.png') center / 100% 100%; white-space: nowrap; }
 .sell-tag.bad { color: #fff; background-image: url('../../assets/ui/btn_red.png'); }
 #shop-mine.swap .sell-tag { left:-2px; right:-2px; font-size:12px; }
-#shop-mine.swap .past-sell .sell-tag { background: #90e6c6; color:#182113; text-shadow:none; border:2px solid #1d281f; border-radius:4px; }
+#shop-mine.swap .past-sell .sell-tag:not(.bad) { background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; filter: hue-rotate(88deg) saturate(1.12); color:#102216; text-shadow:0 1px 0 rgba(255,255,255,.45); border:0; border-radius:0; }
 #shop-mine.swap .tali.swap-blocked[data-k] { animation:none; }
-#shop-mine.swap .swap-blocked .sell-tag { background:#261f1b; border:1px solid #867461; border-radius:4px; color:#eee3cf; }
+#shop-mine.swap .swap-blocked .sell-tag { background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat; border:0; border-radius:0; color:#e6d9c2; text-shadow:0 1px 0 #000; }
 #shop-mine.swap .tali[data-k] .sell-tag.bad { font-size:11px; }
 #shop-mine.swap.many .sell-tag { font-size:11px; }
 #shop-mine-lbl { position: absolute; left: 14px; top: 90px; width: 640px; text-align: center; font-size: 15px; font-weight: 900; color: #f6ead0; text-shadow: 0 1px 0 #000, 0 0 6px #000, 0 0 6px #000; line-height: 20px; z-index: 5; }

@@ -5,7 +5,7 @@ import { openShrine } from './shrine.js';
 import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js';
 import { resumeTrace } from '../chronicle.js';
 // 타이틀 로비와 런 시작
-import { $, $$, QA, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull } from '../core.js';
+import { $, $$, QA, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull, isMobile } from '../core.js';
 import { skinLabel, nextCardSkin } from '../skins.js';
 import { LINES } from '../data/lines.js';
 import { lockedTalismans } from './talisman.js';
@@ -267,13 +267,20 @@ function sure(b) {
   disarm(); armed = b; asked(b); b.classList.add('armed'); audio.deny(); const h = $('#title-hint'); h.textContent = '두고 온 판이 사라진다. 한 번 더 누르면 새로 시작한다.'; h.classList.add('on', 'warn'); armT = setTimeout(() => { disarm(); h.classList.remove('on'); }, 4000); return false;
 }
 /** 몸주신을 고르고 들어간다. 들어갔으면 true, 돌아 나왔으면 false. 첫 런은 고르기 없이 삼신할미, 오늘의 도전은 누가 실렸는지만 알린다 */
+let entering = false;
 export async function enter(mode = 'normal', seed = null) {
-  if(!tableArt.ready && !(await tableArt.wait()))return false;
-  if (bonusFirst()) { await openBonus(); if (onTitle()) renderTitle(); } // 첫 런을 마친 사람은 새 런 앞에서 가게를 한 번 꼭 만난다
-  if (mode === 'daily') { const g = dailyGuardian(); if (g && !(await showGuardian(g, '오늘의 도전, 영구 강화 없이 모두 같은 판'))) { renderTitle(); return false; } }
-  else if (meta.stats.runs) { if (!(await pickGuardian({ keep: !seed }))) { renderTitle(); return false; } }
-  else audio.gong(1);
-  startRun(mode, seed); return true;
+  if (entering) return false;
+  entering = true;
+  try {
+    if(!tableArt.ready && !(await tableArt.wait()))return false;
+    if (bonusFirst()) { await openBonus(); if (onTitle()) renderTitle(); } // 첫 런을 마친 사람은 새 런 앞에서 가게를 한 번 꼭 만난다
+    if (mode === 'daily') { const g = dailyGuardian(); if (g && !(await showGuardian(g, '오늘의 도전, 영구 강화 없이 모두 같은 판'))) { renderTitle(); return false; } }
+    else if (meta.stats.runs) { if (!(await pickGuardian({ keep: !seed }))) { renderTitle(); return false; } }
+    else audio.gong(1);
+    startRun(mode, seed); return true;
+  } finally {
+    entering = false;
+  }
 }
 $('#btn-start').addEventListener('click', (ev) => { if (!sure(ev.currentTarget)) return; audio.ui(); enter('normal'); });
 $('#btn-help').addEventListener('click', () => { audio.ui(); openHelp(0); });
@@ -281,7 +288,7 @@ $('#btn-bonus').addEventListener('click', () => { audio.ui(); openBonus(); });
 $('#btn-daily').addEventListener('click', (ev) => { if (!sure(ev.currentTarget)) return; audio.ui(); enter('daily'); });
 $('#btn-endless').addEventListener('click', (ev) => { if (!sure(ev.currentTarget)) return; audio.ui(); enter('endless'); });
 const isDaily = (v) => /^일일\s*-/.test(v.normalize('NFC'));
-$('#btn-seed').addEventListener('click', (ev) => { if (!sure(ev.currentTarget)) return; audio.ui(); $('#seed-warn').textContent = ''; renderSeeds(); $('#dlg-seed').showModal(); $('#seed-input').focus(); $('#seed-input').select(); }); // 열자마자 칠 수 있게. 앞서 친 글자는 골라 두어 바로 덮어쓴다
+$('#btn-seed').addEventListener('click', (ev) => { if (!sure(ev.currentTarget)) return; audio.ui(); $('#seed-warn').textContent = ''; renderSeeds(); $('#dlg-seed').showModal(); if (!isMobile) { $('#seed-input').focus(); $('#seed-input').select(); } }); // 모바일은 가상키보드가 시드창을 가리지 않게 자동 포커스 생략
 $('#btn-seed-go').addEventListener('click', () => { const v = $('#seed-input').value.trim(); if (!v) { audio.deny(); return; }
   if (isDaily(v)) { audio.deny(); $('#seed-warn').textContent = '오늘의 도전 시드는 쓸 수 없다.'; $('#seed-input').select(); return; } // 내일 판을 미리 보는 길을 막는다
   $('#dlg-seed').close(); enter('normal', v); });
@@ -305,12 +312,18 @@ export async function copyText(text) {
 $('#btn-seed-copy').addEventListener('click', async () => { const v = $('#seed-input').value.trim(), w = $('#seed-warn'); if (!v) { audio.deny(); w.textContent = '복사할 글자가 없다.'; $('#seed-input').focus(); return; } const ok = await copyText(v); if (ok) audio.seal?.(); else audio.deny(); w.innerHTML = ok ? '<b class="g">시드를 복사했다. 친구에게 붙여 넣어라.</b>' : '이 창에서는 복사할 수 없다.'; });
 $('#seed-input').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); if (!ev.repeat) $('#btn-seed-go').click(); } });
 $('#btn-continue').addEventListener('click', async () => {
-  if(!tableArt.ready && !(await tableArt.wait()))return;
-  audio.ui(); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
-  resumeTrace(g);
-  setGame(g); if (g.over) { import('./result.js').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
-  if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); $('#scr-battle')?.classList.toggle('fever-on', !!(game.pan.fever3Kind || (game.pan.feverPayX || 1) > 1 || game.pan.go >= 3)); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
-  else if (game.shop) openShop(); else nextRound();
+  if (entering) return;
+  entering = true;
+  try {
+    if(!tableArt.ready && !(await tableArt.wait()))return;
+    audio.ui(); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
+    resumeTrace(g);
+    setGame(g); if (g.over) { import('./result.js').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
+    if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); $('#scr-battle')?.classList.toggle('fever-on', !!(game.pan.fever3Kind || (game.pan.feverPayX || 1) > 1 || game.pan.go >= 3)); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); const g0 = Math.min(3, game.pan.go || 0); if (g0) { audio.heat?.(g0); vfx.heat?.(g0); vfx.setEmbers(Math.min(0.5, 0.08 + game.pan.go * 0.07)); } if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
+    else if (game.shop) openShop(); else nextRound();
+  } finally {
+    entering = false;
+  }
 });
 
 /** 화살표로 화면 안 단추를 오간다. 누른 방향에서 가장 가까운 단추로 가고, 끝이면 반대쪽 끝으로 돌아간다 */

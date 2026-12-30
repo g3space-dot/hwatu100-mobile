@@ -145,7 +145,9 @@ export class AudioSys {
     try { this.ctx?.close?.(); } catch {}
     this.ctx = null; this.buf = {}; this.tracks = {}; this.cur = null; this.curKey = null;
     this.held = false; this.airTo = null; this.voices = 0; this.on.clear(); this.seat = {};
-    this.gut = null; this.gutHold = 0; this.cloth = null; this._resuming = false;
+    this.gut = null; this.gutHold = 0; this._resuming = false;
+    this._trueWind = null; clearInterval(this.heart); this.heart = null; this.beatBpm = 0;
+    this.heatLv = 0; this.risk = 0; clearTimeout(this._prefT); this._bgmGen = (this._bgmGen || 0) + 1;
     this._clockStuck = 0; this._iosKicked = false; this._iosTagUnlocked = false; this._wdWall = 0; this._rebuiltAt = performance.now();
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -211,7 +213,10 @@ export class AudioSys {
   wake() {
     this.asleep = false; this._wdWall = 0; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
     if (this.unlocked) {
-      if (c.state !== 'running' && c.state !== 'closed') {
+      if (c.state === 'closed') {
+        this._clockStuck = 3;
+        if (!document.hidden && !this.muted && !this.silent) this.onAudioStuck?.(true);
+      } else if (c.state !== 'running') {
         this._safeResume(false);
       } else if (c.state === 'running') {
         const t0 = c.currentTime;
@@ -230,6 +235,7 @@ export class AudioSys {
   }
   _fetch() { this.raw = this.raw || Object.fromEntries(Object.entries(SAMPLES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)])); }
   _ensure() {
+    if (this.ctx && this.ctx.state === 'closed') { this._rebuildCtx(false); return !!this.ctx; }
     if (this.ctx || this.muted) return !!this.ctx;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; this._build(new AC());
@@ -288,7 +294,8 @@ export class AudioSys {
     if (typeof navigator !== 'undefined' && navigator.audioSession) {
       try { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch {}
     }
-    this._ensure();
+    if (this.ctx && this.ctx.state === 'closed') this._rebuildCtx(true);
+    else this._ensure();
     this.unlocked = true;
     this._bakeAhead();
     // 2) iOS 14~16 · 카톡 인앱(WKWebView) 폴백: 무음 1샘플 <audio> 1회 재생으로 AVAudioSession Playback 승격
@@ -314,7 +321,7 @@ export class AudioSys {
           if (this.ctx.state === 'running') this._iosKicked = true;
         } catch {}
       }
-      if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
+      if (this.ctx.state !== 'running') {
         this._safeResume(true, false);
       } else if (this.ctx.state === 'running') {
         if ((this._clockStuck || 0) >= 2) {
@@ -469,6 +476,7 @@ export class AudioSys {
     e.lastUsed = performance.now();
     this.cur = e;
     this._stopBufTrack(e);
+    const fadeSec = (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.22 : (key === 'boss' || key === 'tension') ? 0.35 : key === 'title' ? 0.85 : 0.55;
     e.ready.then(() => {
       if (this._bgmGen !== gen || this.cur !== e || !this.ctx) return;
       if (!e.loopBuf) {
@@ -517,9 +525,10 @@ export class AudioSys {
       e.nodes.push(loopSrc);
       e._needsRestart = false;
       e.used = true;
+      e.g.gain.cancelScheduledValues(c.currentTime);
+      e.g.gain.setValueAtTime(0, c.currentTime);
+      this._ramp(e.g.gain, e.level, fadeSec);
     });
-    const fadeSec = (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.22 : (key === 'boss' || key === 'tension') ? 0.35 : key === 'title' ? 0.85 : 0.55;
-    this._ramp(e.g.gain, e.level, fadeSec);
     e.beat = null; e.cut = null; e.bar = -1; this._air();
     if (key === 'title') {
       const mob = typeof document !== 'undefined' && (document.documentElement?.classList.contains('is-mobile') || document.documentElement?.classList.contains('is-ios'));
@@ -1607,26 +1616,6 @@ export class AudioSys {
   }
   /** 미리 굽기 비활성(실녹음 샘플 사용으로 오프라인 대기 0ms) */
   _bakeAhead() { this.ahead = true; }
-  * _breathSteps(kind) {
-    const sr = this.ctx.sampleRate, IN = (u) => Math.pow(u, 1.4) * Math.min(1, (1 - u) * 7), EX = (u) => Math.min(1, u * 9) * Math.pow(1 - u, 1.7);
-    const L = kind === 'crowd' ? Array.from({ length: 16 }, () => [rnd(0, 0.32), rnd(0.62, 1.05), IN, rnd(0.8, 1.2), rnd(0.35, 1), Math.random()]) : kind === 'near' ? [[0, 0.9, EX, 0.78, 1, 0.5]] : [[0, 0.34, IN, 1.08, 0.4, 0.5], [0.4, 1.35, EX, 0.92, 1, 0.5]];
-    const n = Math.round(sr * Math.max(...L.map((p) => p[0] + p[1])) + sr * 0.05), b = this.ctx.createBuffer(2, n, sr), A = b.getChannelData(0), B = b.getChannelData(1);
-    for (const [t0, d, env, size, g, pan] of L) {
-      const m = Math.round(d * sr), i0 = Math.round(t0 * sr), F = [[640, 520, 0.6], [1350, 620, 0.8], [2500, 900, 0.5], [4200, 1600, 0.22]].map(([f, bw, a]) => { const r = Math.exp(-Math.PI * bw / sr), w = 2 * Math.PI * f / size / sr; return { c: 2 * r * Math.cos(w), q: r * r, k: a * (1 - r), y1: 0, y2: 0 }; }); let fl = 0;
-      for (let i = 0; i < m && i0 + i < n; i++) { if (i % 2048 === 2047) yield; const z = Math.random() * 2 - 1; fl += (z - fl) * 0.002; let v = 0; for (const o of F) { const y = o.k * z + o.c * o.y1 - o.q * o.y2; o.y2 = o.y1; o.y1 = y; v += y; } v *= env(i / m) * g * (1 + Math.max(-0.15, Math.min(0.15, fl * 4))); A[i0 + i] += v * Math.cos(pan * Math.PI / 2); B[i0 + i] += v * Math.sin(pan * Math.PI / 2); }
-    }
-    let pk = 1e-6; for (const d of [A, B]) for (let i = 0; i < n; i++) { if (i % 16384 === 0) yield; pk = Math.max(pk, Math.abs(d[i])); } for (const d of [A, B]) for (let i = 0; i < n; i++) { if (i % 16384 === 0) yield; d[i] /= pk; } return b;
-  }
-  /** 아흔아홉 명의 옷자락이 한꺼번에 돌아가는 소리(두 귀에 넓게) */
-  _cloth() { return this.cloth || (this.cloth = this._bake('cloth', () => this._clothSteps())); }
-  * _clothSteps() {
-    const sr = this.ctx.sampleRate, n = Math.round(sr * 1.2), b = this.ctx.createBuffer(2, n, sr), L = b.getChannelData(0), R = b.getChannelData(1);
-    for (let k = 0; k < 64; k++) { if (k) yield;
-      const m = Math.round(rnd(0.18, 0.5) * sr), i0 = Math.round((0.02 + 0.3 * (Math.random() + Math.random()) * Math.random() ** 0.4) * sr), pan = Math.random(), a = rnd(0.04, 0.13), c = a * rnd(0.12, 0.3), g = rnd(0.4, 1), step = Math.round(sr / rnd(14, 38)); let lo = 0, hi = 0, h2 = 0, m0 = 0, m1 = Math.random();
-      for (let i = 0; i < m && i0 + i < n; i++) { if (i % 4096 === 4095) yield; const u = i % step; if (!u) { m0 = m1; m1 = Math.random() ** 2; } const z = Math.random() * 2 - 1; hi += (z - hi) * a; lo += (z - lo) * c; h2 += (hi - lo - h2) * a * 1.6; const v = h2 * g * Math.sin(Math.PI * Math.pow(i / m, 0.7)) ** 2 * (0.1 + m0 + (m1 - m0) * u / step); L[i0 + i] += v * Math.cos(pan * Math.PI / 2); R[i0 + i] += v * Math.sin(pan * Math.PI / 2); }
-    }
-    let pk = 1e-6; for (const d of [L, R]) for (let i = 0; i < n; i++) { if (i % 16384 === 0) yield; pk = Math.max(pk, Math.abs(d[i])); } for (const d of [L, R]) for (let i = 0; i < n; i++) { if (i % 16384 === 0) yield; d[i] /= pk; } return b;
-  }
   /** 마지막 라운드: 모든 소리가 끊기고 실녹음 옷자락·군중 숨·염라 징/대북 (사인파·합성 노이즈 제거) */
   hundredTurn() {
     if (!this._ok() || this._busy('hundred', 2500)) return; const k = this._spd(), z = Math.sqrt(k), a = 0.4 / k; for (const key of Object.keys(this.seat)) this._off(key, 0, 0.05); this.gut = null; this.gutHold = 0;

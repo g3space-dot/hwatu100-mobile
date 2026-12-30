@@ -415,8 +415,10 @@ async function farewell(g,live) {
 
 // ───────────────────────── 정산 ─────────────────────────
 const RIB = { own: { cx: 640, y: 264, r: 1290 }, art: { cx: 640, y: 262, r: 1290 } };
+let autoPopCancelled = false;
 export function openResult() {
   const s = game.summary(), g = game, win = s.win, st = s.stats, m = settle(g, s), scr = $('#scr-result'), endless = g.mode === 'endless', daily = g.mode === 'daily';
+  autoPopCancelled = false;
   const my = ++seq; skipResult(); wake = []; show('scr-result'); hideTalismanTip(); $$('.rs-open, .rs-keep, .rs-cloth', scr).forEach((x) => x.remove()); $('#result-blank').hidden = true;
   $('#btn-jr-end').hidden=!g.recentHands?.length;
   scr.classList.toggle('lose', !win); scr.classList.remove('done'); $$('.on', scr).forEach((x) => x.classList.remove('on'));
@@ -620,17 +622,17 @@ export function openResult() {
     fast = true; wake = []; scr.classList.add('done'); focusMain();
 
     // 보스 격파/승리 해금 축하 카드 + 보너스패 자동 뽑기 + 부적 뽑기/굿당 영구강화 자동 안내 (초보 배려, 언제든 ✕/ESC 스킵 가능)
-    if (window.__HOLD__ !== true && !document.hidden) {
+    if (window.__HOLD__ !== true && !document.hidden && !autoPopCancelled && live() && !picking() && !$('dialog[open]')) {
       if (win && (g.yeomraP2?.stage === 'shatter' || g.trueYeomraP2?.stage === 'defeated' || m.stake)) {
         await showVictoryBanner(g, m, won, live);
-        if (!live()) return;
+        if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
       }
       if (m.fresh.length) {
         await new Promise((r) => setTimeout(r, 420 / spd()));
-        if (live() && !picking() && !$('.rs-open', scr)) {
+        if (!autoPopCancelled && live() && !picking() && !$('dialog[open]') && !$('.rs-open', scr)) {
           await new Promise((done) => greet(m.fresh, true, done));
         }
-        if (!live()) return;
+        if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
       }
       if (win) {
         await autoOpenPostBossRewards(live);
@@ -687,20 +689,20 @@ function showVictoryBanner(g, m, won, live) {
 
 /** 보스 격파 후 무료 보너스패 자동 뽑기 → 부적 뽑기 → 굿당 영구강화 순차 자동 팝업 (✕/ESC로 언제든 스킵 가능) */
 async function autoOpenPostBossRewards(live) {
-  if (!live()) return;
+  if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
   if (bonusOpen(meta) && (freshShelf(meta) || onSale(meta).length > 0)) {
     await openBonus({ autoPick: true });
-    if (!live()) return;
+    if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
     drawBonusBtn(); renderShrine();
   }
   if (lockedList().length > 0 && (meta.vault || 0) >= DRAW_COST) {
     await openShrineAsync({ manage: false, refresh: () => renderShrine() });
-    if (!live()) return;
+    if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
     renderShrine();
   }
   if (canAffordPerma()) {
     await openPermaAsync();
-    if (!live()) return;
+    if (autoPopCancelled || !live() || picking() || $('dialog[open]')) return;
     renderShrine();
   }
   focusMain();
@@ -782,10 +784,10 @@ const leave = (fn) => () => { audio.ui(); seq++; skipResult(); hideTalismanTip()
 let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { haptic(14); startRun(game?.mode || 'normal',null,game); });
 const resultGuarded = () => !QA && !window.__REPLAYING__ && performance.now() - menuShownAt < 280;
 $('#btn-quick-again').addEventListener('click', () => { if (resultGuarded()) return; quick(); });
-$('#btn-again').addEventListener('click', async () => { if (resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
+$('#btn-again').addEventListener('click', async () => { if (resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
 $('#btn-same-seed').addEventListener('click', leave(() => startRun(game.mode, game.seed, game)));
 $('#btn-to-title').addEventListener('click', () => { if (resultGuarded()) return; leave(() => openTitle())(); });
 /** 첫 런을 마친 정산에서 보너스패 가게가 처음 열린다 */
 function drawBonusBtn() { const on = bonusOpen(meta), b = $('#btn-result-bonus'), c = $('#result-menu').classList; b.hidden = !on; c.toggle('has-bonus', on); c.toggle('first', on && bonusFirst()); if (on) b.innerHTML = bonusFirst() ? '보너스패 선물<small>한 장 무료 선택</small>' : bonusBtn(); }
-$('#btn-result-bonus').addEventListener('click', async () => { audio.ui(); skipResult(); hideTalismanTip(); await openBonus(); if ($('#scr-result').hidden) return; drawBonusBtn(); renderShrine(); focusMain(); });
-$('#btn-result-perma').addEventListener('click', () => { audio.ui(); skipResult(); openPerma(); });
+$('#btn-result-bonus').addEventListener('click', async () => { audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); await openBonus(); if ($('#scr-result').hidden) return; drawBonusBtn(); renderShrine(); focusMain(); });
+$('#btn-result-perma').addEventListener('click', () => { audio.ui(); autoPopCancelled = true; skipResult(); openPerma(); });

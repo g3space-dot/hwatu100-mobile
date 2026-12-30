@@ -5,7 +5,7 @@ import { skinCardPath } from './skins.js';
 import { FACE } from './granny.js';
 import * as V from './battle/view.js';
 import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js';
-import { queued, onPlay } from './battle/events.js';
+import { queued, onPlay, isYeomraAutoBusy } from './battle/events.js';
 import { openTitle } from './ui/title.js';
 import { renderShop } from './ui/shop.js';
 import { openSettings } from './ui/meta.js';
@@ -49,7 +49,7 @@ window.addEventListener('keydown', (ev) => {
   const c = ev.code, dir = c === 'ArrowLeft' ? -1 : c === 'ArrowRight' ? 1 : 0, enter = c === 'Enter' || c === 'NumpadEnter', space = c === 'Space', phase = game.pan && game.pan.phase;
   if (dir || enter || space || c === 'Tab') ev.preventDefault(); if (ev.repeat && !dir) { if (space) spaceAt = performance.now(); return; }
   if (space && !spaceOk((shown('#ov-panend') && $('#btn-panend-ok')))) return;
-  if (c === 'Escape') { if ($('#month-read').classList.contains('open')) { V.toggleRead?.(false); audio.ui(); } else if (!busy) openSettings(); return; }
+  if (c === 'Escape') { if ($('#month-read').classList.contains('open')) { V.toggleRead?.(false); audio.ui(); } else if (!busy && !isYeomraAutoBusy()) openSettings(); return; }
   if(c==='KeyR'&&shown('#ov-panend')&&shown('#btn-pan-review')){
     ev.preventDefault();$('#btn-pan-review').click();return;
   }

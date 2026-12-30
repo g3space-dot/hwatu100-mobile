@@ -300,7 +300,6 @@
 #scr-battle.yeomra-p2 #floor .card {
   box-shadow: 0 8px 14px rgba(0, 0, 0, .78), 0 0 calc(4px + var(--boss-beat, 0) * 18px) rgba(255, 118, 42, calc(0.14 + var(--boss-beat, 0) * 0.52));
   transform: translateY(calc(var(--boss-beat, 0) * -5px)) scale(calc(1 + var(--boss-beat, 0) * 0.032)) rotate(var(--rot, 0deg));
-  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
 }
 #scr-battle.yeomra-p2 #floor .card:hover,
 #scr-battle.yeomra-p2 #floor .card.target {
@@ -316,14 +315,18 @@
   z-index: 9;
   transform: translate3d(calc(var(--yp-x) * 5px), calc(var(--yp-y) * 2px + var(--boss-beat, 0) * -4px), 0);
 }
-#scr-battle.yeomra-p2 #hand .card:not(.lit):not(.drag) {
+#scr-battle.yeomra-p2 #hand .card:not(.lit):not(.focus):not(.drag) {
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .82)) drop-shadow(0 0 calc(2px + var(--boss-beat, 0) * 14px) rgba(255, 138, 48, calc(0.12 + var(--boss-beat, 0) * 0.48)));
+  transition: transform .14s, filter .14s, left .2s, top .2s;
 }
-#scr-battle.yeomra-p2 #hand .card:nth-child(odd):not(.lit):not(.drag) {
-  margin-top: calc(var(--boss-beat, 0) * -5px);
+#scr-battle.yeomra-p2 #hand .card:nth-child(odd):not(.lit):not(.focus):not(.drag):not(.best):not(.queued) {
+  translate: 0 calc(var(--boss-beat, 0) * -5px);
 }
-#scr-battle.yeomra-p2 #hand .card:nth-child(even):not(.lit):not(.drag) {
-  margin-top: calc(var(--boss-beat, 0) * -2.5px);
+#scr-battle.yeomra-p2 #hand .card:nth-child(even):not(.lit):not(.focus):not(.drag):not(.best):not(.queued) {
+  translate: 0 calc(var(--boss-beat, 0) * -2.5px);
+}
+#scr-battle.yeomra-p2 #hand .card.best:not(.lit):not(.focus):not(.drag):not(.queued) {
+  translate: 0 calc(-15px + var(--boss-beat, 0) * -5px);
 }
 #scr-battle.yeomra-p2 #cap-row { z-index: 9; }
 

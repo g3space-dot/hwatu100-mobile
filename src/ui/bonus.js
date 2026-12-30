@@ -58,7 +58,7 @@ export function openBonus({ autoPick = false } = {}) {
   bannerDue = first; if (first) bannerGate = new Promise((r) => { openGate = r; }); draw(fresh || first); bannerDue = false; greet(fresh);
   $('#bs-why').replaceChildren(...why()); if (first) banner(); return new Promise((r) => { after = r; });
 }
-dlg.addEventListener('close', () => { live++; closePractice(); $('#bs-open').hidden = true; endBanner?.(); const f = after; after = null; f?.(); });
+dlg.addEventListener('close', () => { live++; audio.holdDuck?.(1); closePractice(); $('#bs-open').hidden = true; endBanner?.(); const f = after; after = null; f?.(); });
 for (const id of ['#bs-out', '#bs-x']) $(id).addEventListener('click', () => { audio.ui(); dlg.close(); });
 $('#bs-all').addEventListener('click', async () => { audio.ui(); const m = await import('./meta.js'); m.openCodex('bonus'); });
 
@@ -293,10 +293,13 @@ async function take(id, { autoClose = false } = {}) {
   box.className = `r${c.rarity}${r.first ? ' first' : ''}`; box.innerHTML = ''; box.hidden = false; dlg.focus({ focusVisible: false }); audio.holdDuck?.(0.35);
   const gachaFx = attachGachaVfx(box, { rarity: r.first ? 3 : c.rarity, cx: 640, cy: 226 });
   const card = el('div', 'bo-card'), face = bonusCard(id, { size: 216 }), back = bonusBack(); card.append(face, back); face.style.visibility = 'hidden'; card.style.zIndex = '2'; box.appendChild(card);
-  const from = slot ? (slot.offsetLeft + slot.offsetWidth / 2 + $('#bs-shelf').offsetLeft - 640) : 0; run(card, [{ transform: `translate(${from}px, -90px) scale(.65)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }); await sleep(320);
-  const steps = r.first ? 4 : big ? 3 : 2;
-  for (let k = 0; k < steps && on(); k++) { const a = 3 + k * 4; audio.tack?.(k * 4); audio.talisman?.(k * 3); gachaFx.pulse((k + 1) / steps); run(card, [{ transform: 'none' }, { transform: `rotate(${-a}deg) scale(${1.03 + k * 0.03})` }, { transform: `rotate(${a}deg) scale(${1.05 + k * 0.04})` }, { transform: 'none' }], { duration: 230 }); await sleep(r.first ? 330 : 240); }
-  audio.holdDuck?.(1);
+  try {
+    const from = slot ? (slot.offsetLeft + slot.offsetWidth / 2 + $('#bs-shelf').offsetLeft - 640) : 0; run(card, [{ transform: `translate(${from}px, -90px) scale(.65)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }); await sleep(320);
+    const steps = r.first ? 4 : big ? 3 : 2;
+    for (let k = 0; k < steps && on(); k++) { const a = 3 + k * 4; audio.tack?.(k * 4); audio.talisman?.(k * 3); gachaFx.pulse((k + 1) / steps); run(card, [{ transform: 'none' }, { transform: `rotate(${-a}deg) scale(${1.03 + k * 0.03})` }, { transform: `rotate(${a}deg) scale(${1.05 + k * 0.04})` }, { transform: 'none' }], { duration: 230 }); await sleep(r.first ? 330 : 240); }
+  } finally {
+    audio.holdDuck?.(1);
+  }
   if (on()) {
     run(card, [{ rotate: 'y 0deg' }, { rotate: 'y 90deg' }], { duration: 90 }); await sleep(90); back.remove(); face.style.visibility = ''; run(card, [{ rotate: 'y 90deg', scale: 1 }, { rotate: 'y -14deg', scale: 1.16, offset: 0.5 }, { rotate: 'y 0deg', scale: 1 }], { duration: 420, easing: 'ease-out' });
     box.classList.add('open'); gachaFx.burst(); haptic(big ? [26, 22, 48] : 16, 2); (r.first ? audio.jackpot : audio.unlockFx || audio.jackpot).call(audio); audio.coin?.(big ? 18 : 6); if (big) { audio.gong(1); shake(true); } const [n, all] = bonusCount();

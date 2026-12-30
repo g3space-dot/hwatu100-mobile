@@ -97,6 +97,7 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
   function frame(now) {
     if (!alive || !cv.isConnected) { alive = false; return; }
     raf = requestAnimationFrame(frame);
+    if (document.hidden) { last = now; return; }
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
     t += dt;
@@ -229,6 +230,8 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
     stop() {
       alive = false;
       if (raf) cancelAnimationFrame(raf);
+      cv.width = 0;
+      cv.height = 0;
       cv.remove();
     },
   };
