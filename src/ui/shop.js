@@ -823,7 +823,16 @@ function renderUp() {
 }
 /** 넘친 점수의 상: 공짜 리롤과 변형 기운. 이번 굿당에서만 듣는다. 엔진의 game.perk 에서 읽는다 */
 const perkText = () => { const p = game.perk || {}; return [p.reroll > 0 ? `공짜 리롤 <b class="g">${p.reroll}번</b>` : '', p.edition > 0 ? '변형이 <b class="g">더 잘 붙는다</b>' : ''].filter(Boolean).join(' · '); };
-function renderReroll() { const n = game.perk?.reroll || 0; put($('#reroll-say'), n > 0 ? `<b id="reroll-cost">공짜 ${n}번</b>` : `<b id="reroll-cost">${fmt(game.rerollCost())}</b>냥`); $('#btn-reroll')?.classList.toggle('free-roll', n > 0); }
+function renderReroll() {
+  const n = game.perk?.reroll || 0, cost = game.rerollCost();
+  const nextCost = game.nextRerollCost ? game.nextRerollCost() : cost * 2;
+  put($('#reroll-say'), n > 0 ? `<b id="reroll-cost">공짜 ${n}번</b>` : `<b id="reroll-cost">${fmt(cost)}</b>냥`);
+  const rb = $('#btn-reroll');
+  if (rb) {
+    rb.classList.toggle('free-roll', n > 0);
+    rb.title = n > 0 ? `공짜 리롤 ${n}회 남음` : `진열 새로고침 ${fmt(cost)}냥 (다음 ${fmt(nextCost)}냥)`;
+  }
+}
 export function renderShop() {
   clearRerollArm();
   $('#shop-funds').hidden=game.bok==null; $('#shop-bok').textContent=fmt(game.bok||0);
@@ -843,9 +852,9 @@ function shopJournal(tryFirst){
 }
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
-let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0;
+let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0;
 function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
-function leaveShop() { clearTimeout(_samhapT); _samhapT = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+function leaveShop() { clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
@@ -1383,29 +1392,34 @@ async function doReroll(fromKey = false) {
     if(!(await askShort(null,quote.after,'리롤')))return;
     if(game.shop!==shelf||rolling||game.nyang!==before||game.rerollCost()!==quote.cost)return;
   }
-  const old=$$('#shop-grid .item'), q=1/spd(), r=game.reroll();
+  const old=$$('#shop-grid .item'), baseQ=1/spd(), r=game.reroll();
   if (!r.ok) { audio.deny(); shopSay('poor', 'angry'); tell(r.reason,true,'reroll'); return; }
   _lastRerollAt = performance.now();
+  _shopRerollStreak++;
+  // KEI §2-2: 같은 굿당 2회차 이상 연속 리롤은 WAAPI + 대기 게이트 모두 1.6배속 동기화 가속
+  const streakMul = _shopRerollStreak >= 2 ? 1.6 : 1;
+  const q = baseQ / streakMul;
+  const rWait = (ms) => sleep(ms / streakMul);
   haptic(14, 1);
   finishShopLesson();
   rolling = true; studyShop(); sure = -1; (audio.rerollFx || audio.whoosh).call(audio); shake(); $('#btn-reroll').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.1 }, { scale: 1 }], { duration: 220 * q }); hideTip(); saveRun(); money(before); renderReroll(); renderRent(); renderUp(); let top = 0;
   // 헌 물건이 쏟아져 내리고, 새 물건이 엎어진 채 탁탁 깔린 뒤 하나씩 뒤집힌다. 귀한 것은 맨 뒤에 덜컹거리다 열린다
   const grid = $('#shop-grid'), items = game.shop.items.slice(), live = (k) => !grid.hidden && !$('#scr-shop').hidden && game.shop.items[k] === items[k], nodes = [];
   await Promise.all(items.map(async (it, k) => {
-    const o = old[k]; await sleep(k * 32); if (o) { o.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(-2deg)', opacity: 1, offset: 0.3 }, { transform: `translateY(120px) rotate(${k % 2 ? 14 : -14}deg) scale(.8)`, opacity: 0 }], { duration: 170 * q, easing: 'ease-in', fill: 'forwards' }); await sleep(150); }
+    const o = old[k]; await rWait(k * 32); if (o) { o.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-10px) rotate(-2deg)', opacity: 1, offset: 0.3 }, { transform: `translateY(120px) rotate(${k % 2 ? 14 : -14}deg) scale(.8)`, opacity: 0 }], { duration: 170 * q, easing: 'ease-in', fill: 'forwards' }); await rWait(150); }
     if (!live(k)) return; const n = itemNode(it, k), back = el('i', 'iback'); if (o && o.parentNode === grid) o.replaceWith(n); else grid.appendChild(n); for (const x of $$('.iname, .ishort, .imark, .iprice', n)) squeeze(x); n.appendChild(back); n.classList.add('shut'); nodes[k] = n;
-    back.animate([{ transform: 'translateY(-90px) scale(1.35) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.7 }, { transform: 'scale(.95)', offset: 0.85 }, { transform: 'none' }], { duration: 170 * q, easing: 'ease-in' }); await sleep(115); audio.slap?.(0.22);
+    back.animate([{ transform: 'translateY(-90px) scale(1.35) rotate(8deg)', opacity: 0 }, { transform: 'none', opacity: 1, offset: 0.7 }, { transform: 'scale(.95)', offset: 0.85 }, { transform: 'none' }], { duration: 170 * q, easing: 'ease-in' }); await rWait(115); audio.slap?.(0.22);
   }));
-  const rare = (k) => rarityOf(items[k]) >= 3, order = [...items.keys()].sort((x, y) => rare(x) - rare(y) || rarityOf(items[x]) - rarityOf(items[y]) || x - y); await sleep(50);
+  const rare = (k) => rarityOf(items[k]) >= 3, order = [...items.keys()].sort((x, y) => rare(x) - rare(y) || rarityOf(items[x]) - rarityOf(items[y]) || x - y); await rWait(50);
   for (const k of order) {
     const n = nodes[k], rr = rarityOf(items[k]); top = Math.max(top, rr); if (!n?.isConnected || !live(k)) continue; const back = $('.iback', n), p = lrect(n);
-    if (rare(k)) { audio.talisman?.(rr + 2); for (let j = 1; j <= 3 && n.isConnected; j++) { audio.tack?.(j * 3); back.animate([{ transform: 'none' }, { transform: `rotate(${-j * 2.5}deg) scale(${1 + j * 0.03})` }, { transform: `rotate(${j * 2.5}deg) scale(${1 + j * 0.05})` }, { transform: 'none' }], { duration: 110 * q }); await sleep(115); } if (!live(k)) continue; }
+    if (rare(k)) { audio.talisman?.(rr + 2); for (let j = 1; j <= 3 && n.isConnected; j++) { audio.tack?.(j * 3); back.animate([{ transform: 'none' }, { transform: `rotate(${-j * 2.5}deg) scale(${1 + j * 0.03})` }, { transform: `rotate(${j * 2.5}deg) scale(${1 + j * 0.05})` }, { transform: 'none' }], { duration: 110 * q }); await rWait(115); } if (!live(k)) continue; }
     back.animate([{ transform: 'none' }, { transform: 'perspective(600px) rotateY(88deg)' }], { duration: 70 * q, easing: 'ease-in', fill: 'forwards' });
     setTimeout(() => { back.remove(); n.classList.remove('shut'); if (!n.isConnected || $('#scr-shop').hidden) return; n.animate([{ transform: 'perspective(600px) rotateY(-88deg)' }, { transform: `perspective(600px) rotateY(10deg) scale(${rr >= 3 ? 1.14 : 1.06})`, offset: 0.65 }, { transform: 'none' }], { duration: (rr >= 3 ? 260 : 180) * q, easing: 'ease-out' }); audio.flip(items[k].ed != null);
       if (rr >= 3 || items[k].ed) { vfx.ring?.(p.cx, p.cy - 30, rr >= 3 ? 260 : 160, rr === 4 ? 'purple' : 'gold'); if (rr >= 3) { audio.slap?.(0.7); shake(); vfx.burst(p.cx, p.cy - 30, 14, 'soul', 15); } } }, 70 * q);
-    await sleep(rare(k) ? 190 : 62);
+    await rWait(rare(k) ? 190 : 62);
   }
-  await sleep(110);
+  await rWait(110);
   rolling = false; if ($('#scr-shop').hidden) return; renderUp(); const omen = $('#scr-shop').dataset.omen; $('#scr-shop').dataset.omen = '0'; if (top < 3) shopSay('reroll'); setOmen(); if (top >= 3 && omen !== String(top)) { (top === 4 ? audio.curse : audio.gong)?.call(audio, 1); flash(top === 4); }
   mark(); if ($('#scr-shop').classList.contains('keys')) describe(nodeOf(cur));
 }

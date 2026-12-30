@@ -354,12 +354,14 @@ audio.onAudioStuck = (stuck) => {
     chip.id = 'btn-audio-wake';
     chip.type = 'button';
     chip.addEventListener('click', () => {
+      const t0 = audio.ctx?.currentTime ?? -1, tapAt = performance.now();
       chip.disabled = true;
       chip.textContent = '복구 중…';
       audio.unlock();
       setTimeout(() => {
         if (!chip.isConnected) return;
-        if (audio.ctx?.state === 'running') chip.remove();
+        const alive = audio.ctx?.state === 'running' && (audio.ctx.currentTime > t0 || (audio._rebuiltAt || 0) > tapAt);
+        if (alive) chip.remove();
         else { chip.disabled = false; chip.textContent = '탭해 소리 켜기'; }
       }, 750);
     });

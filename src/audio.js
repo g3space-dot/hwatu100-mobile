@@ -100,10 +100,9 @@ export class AudioSys {
     if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
     this.napT = setTimeout(() => { if (!this.asleep) return; const e = this.cur; if (e) { clearTimeout(e.swap); e.swap = null; e.going = 0; e.cued = false; } for (const x of Object.values(this.tracks)) for (const d of x.decks || []) d.el.pause(); this.ctx.suspend().catch(() => {}); }, 340);
   }
-  _restore() {
+  _restore(keepStuck = false) {
     if (this.asleep || !this.ctx || this.offline || this.ctx.state !== 'running') return;
-    this._clockStuck = 0;
-    this.onAudioStuck?.(false);
+    if (!keepStuck) { this._clockStuck = 0; this.onAudioStuck?.(false); }
     if (this.master && !this.silent && (this._wasSleeping || this.master.gain.value < 0.88)) {
       this._wasSleeping = false;
       this._ramp(this.master.gain, 0.92, 0.25);
@@ -115,6 +114,44 @@ export class AudioSys {
       this.curKey = null;
       this.bgm(key);
     }
+  }
+  /** 핵심 타격 SFX 우선 순차 배치 디코딩(4개씩 분할) */
+  _decodeSamples() {
+    this._fetch();
+    const prio = ['slap1', 'slap2', 'slap3', 'slap4', 'tok', 'flip1', 'flip2', 'buk', 'daebuk', 'coin1', 'coin2', 'cineWoodClick', 'jing', 'janggu'];
+    const entries = Object.entries(this.raw).sort(([a], [b]) => {
+      const ia = prio.indexOf(a), ib = prio.indexOf(b);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
+    const myCtx = this.ctx;
+    this.ready = (async () => {
+      const BATCH = 4;
+      for (let i = 0; i < entries.length; i += BATCH) {
+        if (!this.ctx || this.ctx !== myCtx) break;
+        await Promise.all(entries.slice(i, i + BATCH).map(([k, p]) =>
+          p.then((ab) => ab && this.ctx === myCtx && this.ctx.decodeAudioData(ab.slice(0))).then((b) => { if (b && this.ctx === myCtx) this.buf[k] = b; }).catch(() => {})
+        ));
+        if (i + BATCH < entries.length) await new Promise((r) => setTimeout(r, 12));
+      }
+    })();
+  }
+  /** SUSU §3-2 Layer-6 최후 방어: iOS WebKit 오디오 스레드가 영구 정지(_clockStuck>=3)했을 때 AudioContext 재생성 */
+  _rebuildCtx() {
+    if (this.offline || this.muted || this._rebuilding) return;
+    this._rebuilding = true;
+    const prevKey = this.curKey;
+    try { this._stopOtherTracks(null); } catch {}
+    try { this.ctx?.close?.(); } catch {}
+    this.ctx = null; this.buf = {}; this.tracks = {}; this.cur = null; this.curKey = null;
+    this.held = false; this.airTo = null; this.voices = 0; this.on.clear(); this.seat = {};
+    this.gut = null; this.gutHold = 0; this.cloth = null; this._resuming = false;
+    this._clockStuck = 0; this._iosKicked = false; this._rebuiltAt = performance.now();
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this._build(new AC());
+      this._decodeSamples();
+      if (prevKey) this.pendingBgm = prevKey;
+    } catch { this.ctx = null; } finally { this._rebuilding = false; }
   }
   _safeResume(fromGesture = false, forceBounce = false) {
     const c = this.ctx;
@@ -133,8 +170,21 @@ export class AudioSys {
           try { await Promise.race([c.suspend().catch(() => {}), wait(280)]); } catch {}
           try { await Promise.race([c.resume().catch(() => {}), wait(600)]); } catch {}
         }
-        if (c.state === 'running') { this._iosKicked = true; this._restore(); }
-        else if (!document.hidden && this.unlocked && !this.muted && !this.silent) this.onAudioStuck?.(true);
+        if (c.state === 'running') {
+          this._iosKicked = true;
+          if (forceBounce) {
+            const t0 = c.currentTime;
+            await wait(260);
+            if (this.ctx === c && !this.asleep && c.state === 'running' && c.currentTime <= t0) {
+              this._clockStuck = Math.max(3, (this._clockStuck || 0) + 1);
+              if (!document.hidden && !this.muted && !this.silent) this.onAudioStuck?.(true);
+              return;
+            }
+          }
+          this._restore(false);
+        } else if (!document.hidden && this.unlocked && !this.muted && !this.silent) {
+          this.onAudioStuck?.(true);
+        }
       } finally {
         this._resuming = false;
       }
@@ -147,12 +197,15 @@ export class AudioSys {
         this._safeResume(false);
       } else if (c.state === 'running') {
         const t0 = c.currentTime;
-        this._restore();
+        this._restore(true);
         setTimeout(() => {
-          if (this.ctx === c && !this.asleep && !document.hidden && c.state === 'running' && c.currentTime === t0) {
+          if (this.ctx === c && !this.asleep && !document.hidden && c.state === 'running' && c.currentTime <= t0) {
             this._clockStuck = (this._clockStuck || 0) + 1;
             if (this._clockStuck >= 2) this.onAudioStuck?.(true);
-          } else { this._clockStuck = 0; }
+          } else {
+            this._clockStuck = 0;
+            this.onAudioStuck?.(false);
+          }
         }, 420);
       }
     }
@@ -162,23 +215,7 @@ export class AudioSys {
     if (this.ctx || this.muted) return !!this.ctx;
     try {
       const AC = window.AudioContext || window.webkitAudioContext; this._build(new AC());
-      this._fetch();
-      // 첫 판 BGM 재생 중 오디오 스레드 끊김 방지: 핵심 타격 SFX 우선 순차 배치 디코딩(4개씩 분할)
-      const prio = ['slap1', 'slap2', 'slap3', 'slap4', 'tok', 'flip1', 'flip2', 'buk', 'daebuk', 'coin1', 'coin2', 'cineWoodClick', 'jing', 'janggu'];
-      const entries = Object.entries(this.raw).sort(([a], [b]) => {
-        const ia = prio.indexOf(a), ib = prio.indexOf(b);
-        return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-      });
-      this.ready = (async () => {
-        const BATCH = 4;
-        for (let i = 0; i < entries.length; i += BATCH) {
-          if (!this.ctx) break;
-          await Promise.all(entries.slice(i, i + BATCH).map(([k, p]) =>
-            p.then((ab) => ab && this.ctx && this.ctx.decodeAudioData(ab.slice(0))).then((b) => { if (b) this.buf[k] = b; }).catch(() => {})
-          ));
-          if (i + BATCH < entries.length) await new Promise((r) => setTimeout(r, 12));
-        }
-      })();
+      this._decodeSamples();
     } catch (e) { this.ctx = null; }
     return !!this.ctx;
   }
@@ -262,8 +299,11 @@ export class AudioSys {
       if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
         this._safeResume(true, false);
       } else if (this.ctx.state === 'running') {
-        if ((this._clockStuck || 0) >= 2) {
-          this._clockStuck = 0;
+        if ((this._clockStuck || 0) >= 3) {
+          this._rebuildCtx();
+          if (this.ctx) this._safeResume(true, false);
+        } else if ((this._clockStuck || 0) >= 2) {
+          this._clockStuck = 3;
           this._safeResume(true, true);
         } else {
           this._restore();
@@ -502,11 +542,11 @@ export class AudioSys {
       g.linearRampToValueAtTime(1, t + 0.10 + keep + 0.55);
     }
   }
-  /** 결정의 순간: 배경음을 부드럽게 눌러 두었다가(최소 0.58) 풀어 준다(1) */
-  holdDuck(depth = 1, attack = 0.35) {
+  /** 결정의 순간: 배경음을 눌러 두었다가(일반 최소 0.58 · deep=true 시 대형 잭팟 진공 0.02까지 허용) 풀어 준다(1) */
+  holdDuck(depth = 1, attack = 0.35, deep = false) {
     if (!this.ctx) return;
-    const floor = depth < 1 ? Math.max(0.58, depth) : 1;
-    const seconds = floor < 1 ? Math.max(0.22, attack) : 0.35;
+    const floor = depth < 1 ? Math.max(deep ? 0.02 : 0.58, depth) : 1;
+    const seconds = floor < 1 ? Math.max(deep ? 0.015 : 0.22, attack) : Math.min(0.35, attack);
     this._ramp(this.duck.gain, floor, seconds); this._ramp(this.layDuck.gain, floor, seconds); this.held = floor < 1;
   }
   /** 화면이 부르는 한 가지 이름. go: 지금 부른 고(0이면 겹이 두 마디에 하나씩 빠진다), round: 1~6, danger: 질 확률(0~1, 0.5부터 음악이 비켜서고 심장 북만), final: 결승인가.

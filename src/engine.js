@@ -3250,6 +3250,10 @@ export class Game {
     let c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
     return Math.round(c / 100) * 100;
   }
+  nextRerollCost() {
+    const c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls + 1) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
+    return Math.round(c / 100) * 100;
+  }
   /** 진열할 부적을 뽑는다: 초반엔 일반 부적 위주, 단독 연쇄 부적(soloChain)은 극저확률로 등장하며 이미 붙인 부적과 같은 갈래·묶음은 인연이 끌린다 */
   _drawTalismans(n) {
     const rng = this.rng; const r = Math.min(Math.max(this.round, 1), CFG.finalRound);

@@ -556,10 +556,10 @@
 
 /* 목패의 윗줄은 선택과 정산 시점, 가운데는 수금액, 아랫줄은 차액과 결과. */
 #ov-gostop .gs-action {display:inline-flex;align-items:center;gap:9px;white-space:nowrap;}
-#ov-gostop .gs-kind:not(:empty) {font:800 15px/19px var(--head);padding:0 6px 1px;border:1px solid #ffda90a6;border-radius:3px;color:#ffeab7;background:#510e07cc;letter-spacing:-.02em;text-shadow:0 1px #311000;}
-#ov-gostop #btn-stop .gs-kind:not(:empty) {background:#492104;color:#ffeab5;border-color:#ffecae;}
-#ov-gostop[data-finish="loss"] #btn-stop .gs-kind {background:#740e07;color:#ffead3;}
-#ov-gostop #gs-projection.fever-hint {background:url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat;color:#3a0900;text-shadow:0 1px 0 rgba(255,244,195,.85);padding:1px 7px 2px;border:0;font-size:13px;}
+#ov-gostop .gs-kind:not(:empty) {font:800 14px/19px var(--head);padding:1px 8px 2px;border:0;color:#ffeab7;background:url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;letter-spacing:-.02em;text-shadow:0 1px #000;}
+#ov-gostop #btn-stop .gs-kind:not(:empty) {color:#ffeab5;}
+#ov-gostop[data-finish="loss"] #btn-stop .gs-kind:not(:empty) {background-image:url('../../assets/ui/btn_red.png');color:#ffead3;}
+#ov-gostop #gs-projection.fever-hint:not(:empty) {background:url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat;color:#3a0900;text-shadow:0 1px 0 rgba(255,244,195,.85);padding:1px 7px 2px;border:0;font-size:13px;}
 #ov-gostop .gostop-row:has(.has-count) .gs-sum {margin-top:2px;line-height:1.07;letter-spacing:-.022em;}
 #ov-gostop .gostop-row:has(.has-count) .gs-stats {margin-top:2px;}
 #stage #gostop-risk .gs-wallet .wallet-choice.if-go .fit:first-child {color:#ffd2b1;}

@@ -870,9 +870,10 @@ export async function countCascade(e) {
   const ov = $('#ov-count'), board = $('#count-board'), nums = $('#count-nums'), baseEl = $('#count-base'), multEl = $('#count-mult'); const cols = { pts: $('#count-pts'), mul: $('#count-muls') };
   // 줄 수에 맞춰 줄 높이와 판의 크기를 미리 정한다. 줄이 적으면 글씨와 그림이 커지고, 남는 자리는 판이 줄어든다
   const rowsN = Math.min(8, Math.max(1, [...steps, ...finals].filter((s) => s.kind !== 'x' && s.kind !== 'plus').length, steps.filter((s) => s.kind === 'x' || s.kind === 'plus').length)), rowH = [0, 52, 52, 48, 39, 31, 26, 24, 22][rowsN]; board.style.setProperty('--rh', rowH + 'px'); board.style.setProperty('--colh', rowH * rowsN + 'px'); $('#count-cols').classList.toggle('solo', !steps.some((s) => s.kind === 'x' || s.kind === 'plus'));
-  cols.pts.innerHTML = cols.mul.innerHTML = ''; $('#count-sum').textContent = ''; baseEl.textContent = '0'; multEl.textContent = '1'; baseEl.style.fontSize = multEl.style.fontSize = ''; board.className = 'frame'; $('#count-over')?.remove(); board.style.setProperty('--hot', 0); nums.className = '';
+  cols.pts.innerHTML = cols.mul.innerHTML = ''; $('#count-sum').textContent = document.documentElement.classList.contains('is-mobile') && steps.length >= 6 ? '화면을 탭해 빠르게 ▶▶' : ''; baseEl.textContent = '0'; multEl.textContent = '1'; baseEl.style.fontSize = multEl.style.fontSize = ''; board.className = 'frame'; $('#count-over')?.remove(); board.style.setProperty('--hot', 0); nums.className = '';
   $('#count-title').textContent = e.gobak ? '고박 — 동아줄로 절반만 건진다' : e.auto ? `${autoWhy()} 저절로 스톱!` : '스톱! 족보 정산'; terms($('#count-title'));
   for (const f of $$('.float-num, .tb-pop')) f.remove(); vfx.clear(); vfx.setEmbers(0.05); ov.hidden = false; stage.classList.remove('landed'); stage.classList.add('counting'); audio.stopGong();
+  try {
   await P.wait(260);
   const nr = lrect(nums); const plateTop = { x: nr.x + 46, y: nr.y + 8, w: nr.w - 92, h: 70 }; const br = lrect(board); vfx.setScoreAnchor?.(plateTop);
   const pBase = { x: lrect(baseEl).cx, y: nr.cy }, pMult = { x: lrect(multEl).cx, y: nr.cy };
@@ -886,7 +887,7 @@ export async function countCascade(e) {
   let k = 0, heat = 0, prevMult = 1;
   for (const [i, s] of steps.entries()) {
     const now = s.base * s.mult; const fromTali = s.src !== 'jokbo'; const huge = s.mult >= 16;
-    const goN = s.key === 'gox' ? Math.min(5, Math.max(1, parseInt(s.label, 10) || 1)) : 0; if (goN) { audio.holdDuck(0.2,.04); board.classList.add('hush'); await P.wait(110 + goN * 40 + (goN===5?95:0)); board.classList.remove('hush'); audio.holdDuck(1);
+    const goN = s.key === 'gox' ? Math.min(5, Math.max(1, parseInt(s.label, 10) || 1)) : 0; if (goN) { if (P.fast === 1) audio.holdDuck(0.2, .04, true); board.classList.add('hush'); await P.wait(110 + goN * 40 + (goN===5?95:0)); board.classList.remove('hush'); audio.holdDuck(1);
       if(goN===5 && P.fast===1){audio.gong(2,false);if(!vfx.calm){shake(true);vfx.ring?.(640,315,390,'gold');}} }
     row(s.kind === 'pts' ? cols.pts : cols.mul, s);
     if (s.zone) { const box = $('#cap-' + s.zone); if (box) { kick(box, 'bump'); if (!fromTali) { const r = lrect(box); pop(opText(s), r.cx, r.y - 12, 'zone'); } } }
@@ -921,8 +922,9 @@ export async function countCascade(e) {
     if (goN) await goBlast(goN, s, pMult, P); else await P.wait(spun?Math.min(T[i],118):T[i]);
   }
   if (sc.mult >= 40) granny('talismanBig', 'shock', 3000, { n: sc.mult }, 3);
-  // 숨을 한 번 죽였다가 두 숫자가 맞부딪친다
-  audio.holdDuck(0.15,.04); board.classList.add('hush'); await P.wait([130, 210, 300, 340][tier]);
+  // 숨을 한 번 죽였다가 두 숫자가 맞부딪친다 (SUSU §1-3: T2/T3 대형 잭팟 직전 무음 진공으로 휴대폰 스피커 다이내믹 대비 극대화)
+  const preDuck = tier >= 3 ? 0.02 : tier >= 2 ? 0.06 : 0.15;
+  if (P.fast === 1) audio.holdDuck(preDuck, tier >= 2 ? 0.02 : 0.04, true); board.classList.add('hush'); await P.wait([130, 210, 280, 360][tier]);
   board.classList.remove('hush', 'rattle'); nums.classList.add('smash'); await P.wait(120);
   stage.classList.add('landed'); fireAt({ x: br.x + 40, y: br.y + 12, w: br.w - 80, h: 60 }, { x: 500, w: 280 }, fireLevel(sc.total)); const total = $('#count-final'), product = sc.total - (sc.final || 0); board.classList.add('landed', 't' + tier); const size = [58, 72, 88, 104][tier];
   const land = (n, last) => { total.textContent = reelFace(n); fitText(total, 500, size); kick($('#count-total'), 'slam'); setLiveScore(sc.base, sc.mult, { hot: tier >= 1, total: n }); if (last) { audio.holdDuck(1); audio.pang(tier === 0 ? 1 : 2, k); if (tier >= 2) haptic([24, 24, 48], 3); else if (tier >= 1) haptic(18, 2); if (tier >= 1) shake(tier >= 2); if (tier >= 2) flash(false); vfx.scoreFire?.(fireLevel(n)); const L = br.x + 6, X = br.x + br.w - 6, y = nr.cy; if (tier >= 1) { vfx.burst(L, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.burst(X, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.ring?.(640, y + 60, 620 + tier * 120, tier >= 2 ? 'gold' : 'red'); } if (tier >= 2) { vfx.explosion(L, y, 250 + tier * 40); setTimeout(() => vfx.explosion(X, y, 250 + tier * 40), 80 / spd()); } if (tier >= 3) setTimeout(() => { vfx.explosion(L + 40, br.y + br.h - 20, 300); vfx.explosion(X - 40, br.y + br.h - 20, 300); shake(true); }, 210 / spd()); } };
@@ -930,7 +932,8 @@ export async function countCascade(e) {
   if (finals.length) { audio.pang(1, k++); shake(); await P.wait(260); let sum = product; for (const [i, s] of finals.entries()) { const p = fireTalisman(s.tuid, opText(s), 'pts big'); vfx.talismanFire?.(p.x, p.y, { rarity: 3, big: true }); vfx.stream('coin', p, { x: 640, y: nr.cy }, { dur: 200, size: 20, clear: false }); audio.talisman?.(k++); row(cols.pts, s); await P.wait(200); sum = Math.min(sc.total, sum + s.v); land(sum, i === finals.length - 1); await P.wait(120); } }
   $('#count-over')?.remove(); if (sc.capped) { await P.wait(180); const o = el('b', 'slam', '저승 장부가 넘쳤다'); o.id = 'count-over'; board.appendChild(o); audio.stamp(); audio.gong(2); shake(true); vfx.ring?.(640, nr.cy + 60, 420, 'red'); granny('capped', 'shock', 3600, {}, 4); await P.wait(520); }
   $('#count-sum').innerHTML = e.pays.length ? `백귀 <b>${e.pays.length}명</b> · 수금 <b>+${choiceMoney(e.sum)}냥</b>` : '';
-  await P.wait([330, 420, 480, 500][tier]); P.end();
+  await P.wait([330, 420, 480, 500][tier]);
+  } finally { P.end(); audio.holdDuck(1); }
   board.classList.add('off'); setTimeout(() => { ov.hidden = true; stage.classList.remove('counting', 'landed'); }, 170 / spd()); vfx.scoreFire?.(0);
   await collect(e, tier);
 }

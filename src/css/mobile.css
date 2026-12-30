@@ -53,6 +53,21 @@ html.is-mobile #hand .card .no {
 /* 모바일 터치 영역 확대 (엄지 오터치 방지) */
 html.is-mobile .btn {
   min-height: 48px;
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+html.is-mobile .btn:hover {
+  transform: none;
+  filter: none;
+}
+html.is-mobile :is(.btn, .hud-btn, .link-btn, #btn-inspect):not(:disabled):active {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(0.92);
+}
+html.is-mobile #ov-gostop #btn-go:not(:disabled):active {
+  animation-play-state: paused;
+}
+html.is-mobile .gostop-row {
+  gap: 32px;
 }
 html.is-mobile .dlg .x {
   width: 44px;

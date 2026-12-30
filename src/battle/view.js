@@ -2086,7 +2086,11 @@ export function renderHud() {
     const x = game.finalGoal;
     const gates = game.stake === 5 && game.isFinal ? ' · 문 ' + x.gates + '/3' : '';
     const dawn = x.pansLeft > 0 ? '새벽까지 ' + x.pansLeft + '판' : '마지막 판';
-    const label = '<strong class="trial-meter" style="--progress:' + Math.min(100, Math.floor(x.cash / Math.max(1, x.target) * 100)) + '%">' + dawn + ' · 누적 ' + trialPair(x) + gates + '</strong>';
+    // KEI §1 + Fresh QA #6 M4: NaN 방어 + 제곱 로그 스케일로 초반(1~5판) 과장 없이 살아 있는 진행 막대
+    const cVal = Number.isFinite(x.cash) ? x.cash : 0, tVal = Number.isFinite(x.target) ? x.target : 0;
+    const rawLog = tVal > 0 ? Math.pow(Math.log10(1 + Math.max(0, cVal)) / Math.log10(1 + tVal), 2) * 100 : 100;
+    const logPct = cVal <= 0 ? 0 : cVal >= tVal ? 100 : Math.max(4, Math.min(99, Math.round(rawLog)));
+    const label = '<strong class="trial-meter" style="--progress:' + logPct + '%">' + dawn + ' · 누적 ' + trialPair(x) + gates + '</strong>';
     if (head.innerHTML !== label) head.innerHTML = label;
     head.removeAttribute('title');
     head.setAttribute('aria-label', dawn + ' · 10판 누적 스톱 수금 ' + x.cash.toLocaleString('ko-KR') + '냥 / 목표 ' + x.target.toLocaleString('ko-KR') + '냥 · ' + x.left.toLocaleString('ko-KR') + '냥 더 걷거나 결승 전원 파산 시 제패한다.');
