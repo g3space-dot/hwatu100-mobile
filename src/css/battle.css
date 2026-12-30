@@ -768,7 +768,7 @@ html.low-spec #scr-battle.late-tension::after { animation: none; }
   text-shadow: 0 1px 0 #000;
 }
 #result-cause:has(.rc-recap) {
-  top: 286px;
+  top: 288px;
   padding: 0 8px 1px;
 }
 #result-cause:has(.rc-recap) .rc-main {
@@ -811,7 +811,7 @@ html.low-spec #scr-battle.late-tension::after { animation: none; }
 /* KEI r295 M-3n + SUSU §3-7 + Dots r296 LOW: 소형 모바일(<=960px) 및 큰 글자(.big-text)에서 중복 .rc-tip을 접어 외곽 카드 겹침 0px²·여백 >=4px 및 복기/다음행동 >=9.2~18px 보장 */
 html.big-text #result-cause:has(#rc-next-action),
 #stage.big-text #result-cause:has(#rc-next-action) {
-  top: 294px;
+  top: 292px;
   padding: 2px 10px 4px;
 }
 html.big-text #result-cause:has(#rc-next-action) .rc-tip,
@@ -829,8 +829,8 @@ html.big-text #result-cause:has(#rc-next-action) .rc-tip,
   html.is-mobile #result-cause:has(#rc-next-action) .rc-recap {
     margin: 4px 0 1px;
     padding: 3px 6px 1px;
-    font-size: 17px;
-    line-height: 21px;
+    font-size: 19px;
+    line-height: 22px;
   }
   html.is-mobile #result-cause:has(#rc-next-action) #rc-next-action {
     margin: 2px 0 0;

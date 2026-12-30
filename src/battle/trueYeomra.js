@@ -187,6 +187,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
       closeTrueConfirm = null;
       btn.blur?.();
       if (hand) hand.inert = false;
+      box.dataset.closedAt = quiet === true ? '0' : String(performance.now());
       box.hidden = true;
       $('#ty-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);

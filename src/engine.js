@@ -1991,8 +1991,8 @@ export class Game {
     return top ? { i: top.i, name: top.name, score: top.score, need: this.ghostNeed(top), warn: top.warn, plan: top.plan || null, rest: list.length && !awake ? top.stun || 0 : 0 } : null;
   }
 
-  /** 그 백귀가 피로 점수를 내는가. 남이 났을 때 내 피박은 이때만 매긴다(내가 났을 때의 hasPiPts 와 같은 룰) */
-  ghostHasPi(g) { return this.ghostPi(g) + 2 * this._gukOf(g) >= 10; }
+  /** 그 백귀가 피로 점수를 내는가. 남이 났을 때 내 피박은 이때만 매긴다(내가 났을 때의 hasPiPts 와 같은 룰 · ghostScoringPi 단일 원천) */
+  ghostHasPi(g) { return this.ghostScoringPi(g) >= 10; }
   /** 그 백귀가 나면 내가 무는 벌금. fore 는 아직 나지 않은 백귀의 어림: 피를 노리고 있으면 피로 나는 것으로 본다 */
   _ghostBase(g) { return g.score * this.rate; }
   _ghostTable(g, charge) {
@@ -2035,22 +2035,31 @@ export class Game {
     const dokbak = !caller && pan.go > this.needGo(); // 염라가 억지로 외치게 한 고는 독박으로 치지 않는다
     if (pibak) pay *= 2;
     pay *= pan.dbl || 1; // 지난 판이 나가리면 이 판은 두 배
-    if (dokbak) pay = Math.max(pay * 2, this.nyang * CFG.dokbakShare);
-    if (this.isFinal) pay = Math.max(pay, this.nyang * CFG.finalPay[Math.min(this.overtime, CFG.finalPay.length - 1)]); // 결승은 판돈이 다르다
+    let dokbakFloor = false, finalFloor = false;
+    if (dokbak) {
+      const dMin = this.nyang * CFG.dokbakShare;
+      if (pay * 2 < dMin) dokbakFloor = true;
+      pay = Math.max(pay * 2, dMin);
+    }
+    if (this.isFinal) {
+      const fMin = this.nyang * CFG.finalPay[Math.min(this.overtime, CFG.finalPay.length - 1)];
+      if (pay < fMin) finalFloor = true;
+      pay = Math.max(pay, fMin); // 결승은 판돈이 다르다
+    }
     pay *= Math.pow(TV.bugeo.x, this.cnt('bugeo')) * this.ghostGoX(g);
-    return { pay: Math.min(SAFE, Math.round(pay)), pibak, dokbak };
+    return { pay: Math.min(SAFE, Math.round(pay)), pibak, dokbak, dokbakFloor, finalFloor };
   }
 
   _ghostStop(ev, g) {
     const pan = this.pan;
-    const { pay, pibak, dokbak, charge } = this.ghostPay(g);
+    const { pay, pibak, dokbak, charge, dokbakFloor, finalFloor } = this.ghostPay(g);
     const had = this.nyang; const paid = Math.min(this.nyang, pay), my = this.score(); this._best(my); // 백귀가 먼저 나도 그때의 내 점수는 기록에 남는다
     this.nyang -= pay;
     g.nyang = Math.min(SAFE, g.nyang + paid);
     // 고박 당사자는 한 번만 낸다. 승자에게 실제로 넘어간 냥을 장부에 남긴다.
     const pool = this._ghostTable(g, charge);
     pan.phase = 'ended';
-    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g), scoringPi: this.ghostScoringPi(g), go: pan.go, myScore: my.total };
+    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(dokbakFloor?{dokbakFloor}:{}), ...(finalFloor?{finalFloor}:{}), ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g), scoringPi: this.ghostScoringPi(g), go: pan.go, myScore: my.total };
     if (!charge) this._lost({ type: 'ghostStop', lost: paid, pibak, dokbak, name: g.name, score: g.score, stopSum: pan.stopSum ?? null });
     if (!charge && this.cnt('bugeo')) this._fire(ev, 'bugeo', 'guard');
     ev.push({ t: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g) }); g.sets = this.ghostLines(g);

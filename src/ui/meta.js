@@ -57,6 +57,7 @@ mount('#dialogs', `
     <div class="set-line"><span>패 스킨</span><div class="seg" id="set-skin"></div></div>
     <div class="set-line"><span>짝 고르기</span><div class="seg" id="set-pair"></div></div>
     <div class="set-tog" id="set-tog"></div>
+    <div id="set-more-hint" aria-hidden="true">▼ 아래로 스크롤 · 저사양·진동·힌트 더 있음</div>
     </div><div class="set-keys tex">
       <div class="set-touch">
         <h4>모바일 조작</h4>
@@ -474,7 +475,14 @@ $('#set-sfx').addEventListener('change', () => audio.slap?.());
 for (const b of $$('#set-speed button')) b.addEventListener('click', () => { meta.settings.speed = +b.dataset.v; changed(); audio.ui(); });
 export function openSettings() {
   if (window.event && window.event.type === 'keydown') window.event.preventDefault(); // ESC 로 열면 같은 ESC 가 창까지 닫아 버린다
-  drawSettings(); $('#btn-giveup').hidden = !game || !!game.over || !$('#scr-title').hidden; delete $('#btn-giveup').dataset.sure; $('#btn-giveup').textContent = '이번 판 포기'; if (!$('#dlg-settings').open) show($('#dlg-settings')); }
+  drawSettings(); $('#btn-giveup').hidden = !game || !!game.over || !$('#scr-title').hidden; delete $('#btn-giveup').dataset.sure; $('#btn-giveup').textContent = '이번 판 포기'; if (!$('#dlg-settings').open) show($('#dlg-settings'));
+  const col = $('#dlg-settings .set-col'), hint = $('#set-more-hint');
+  if (col && hint) {
+    const syncHint = () => { hint.hidden = (col.scrollHeight - col.clientHeight - col.scrollTop) <= 16; };
+    if (!col._hintWired) { col._hintWired = true; col.addEventListener('scroll', syncHint, { passive: true }); }
+    requestAnimationFrame(syncHint);
+  }
+}
 whenReady(() => $('#btn-settings').addEventListener('click', () => { audio.ui(); openSettings(); }));
 whenReady(() => $('#btn-battle-menu').addEventListener('click', () => { audio.ui(); openSettings(); }));
 $('#btn-howto').addEventListener('click', () => { audio.ui(); $('#dlg-settings').close(); openHelp(0); });

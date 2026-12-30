@@ -82,8 +82,8 @@ html.is-mobile .gostop-row {
   gap: 32px;
 }
 html.is-mobile .dlg .x {
-  width: 46px;
-  height: 46px;
+  width: 48px;
+  height: 48px;
   font-size: 20px;
 }
 html.is-mobile #hud {
@@ -157,7 +157,7 @@ html.is-mobile #btn-memory {
 html.is-mobile #btn-memory::before {
   content: '';
   position: absolute;
-  inset: -6px -4px -38px -4px;
+  inset: -6px -4px -46px -4px;
 }
 html.is-mobile #codex-tabs button {
   position: relative;
@@ -180,7 +180,7 @@ html.is-mobile {
 html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #yc-confirm-btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
@@ -191,15 +191,33 @@ html.is-mobile :is(#title-dock .btn, #title-sub .btn)::before {
   position: absolute;
   inset: -5px -3px;
 }
-html.is-mobile :is(#souls-sort button, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(#souls-sort button, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
 }
-/* r297 SUSU 740x360 all-screens sweep: 상단 유틸 3버튼(전체화면·부적·스킨)·백귀명부판 실화면 ≥40px 보장 */
+/* Duet r297 L8: 진 염라 재개 확인 창을 손패 위로 이격 + #ty-confirm-btn 상향 전용 히트박스(하단 0px → 3·6번 손패 탭 오작동 차단) */
+html.is-mobile #ty-confirm {
+  bottom: 142px;
+}
+html.is-mobile #ty-confirm-btn::before {
+  content: '';
+  position: absolute;
+  inset: -16px -6px 0 -6px;
+}
+/* r298 SUSU 740x360 all-screens sweep: 상단 유틸 3버튼(전용 ::before + z-index 상향 + 하향 확장으로 .lobby-grid 및 뷰포트 상단 클립 회피)·백귀명부판 실화면 ≥40px 보장 */
+html.is-mobile #title-status,
+html.is-mobile #btn-mob-full,
+html.is-mobile #lobby-plate {
+  z-index: 30;
+}
 html.is-mobile #btn-mob-full::before {
-  inset: -14px -8px -28px -8px;
+  content: '';
+  position: absolute;
+  inset: -6px -8px -52px -8px;
 }
 html.is-mobile :is(#btn-shrine, #btn-skin-quick)::before {
-  inset: -18px -12px -28px -12px;
+  content: '';
+  position: absolute;
+  inset: -6px -14px -52px -14px;
 }
 html.is-mobile #lobby-plate {
   position: relative;
@@ -207,16 +225,16 @@ html.is-mobile #lobby-plate {
 html.is-mobile #lobby-plate::before {
   content: '';
   position: absolute;
-  inset: -16px 0;
+  inset: -24px 0;
 }
 html.is-mobile #dlg-perma .pm .btn::before {
   inset-block: -6px;
 }
-/* SUSU r293/r294 H1: 도감 필터 단추는 세로 적층이므로 --tap 확장 제외, inset-block:-1px로 844/740/667 100.0% 자기 적중률 보장 */
+/* SUSU r293/r294/r297 H1: 도감 필터 단추는 세로 적층이므로 --tap 확장 제외, inset:-1px로 844/740/667 100.0% 자기 적중률 보장 */
 html.is-mobile #dlg-codex .tx-filter button::before {
   content: '';
   position: absolute;
-  inset: -1px -2px;
+  inset: -1px -1px;
 }
 html.is-mobile #dlg-journal .jr-steps {
   gap: 8px;
@@ -235,6 +253,26 @@ html.is-mobile #dlg-settings .set-col {
   overscroll-behavior: contain;
   padding: 4px 6px 6px 2px;
   gap: 10px;
+}
+html.is-mobile #set-more-hint {
+  display: block;
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  text-align: center;
+  padding: 3px 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #ffe39c;
+  background: linear-gradient(180deg, rgba(18, 8, 10, .96), rgba(24, 9, 12, 1));
+  border-top: 1px solid rgba(212, 168, 86, .45);
+  border-radius: 0 0 6px 6px;
+  pointer-events: none;
+  text-shadow: 0 1px 0 #000;
+}
+html.is-mobile #set-more-hint[hidden],
+html:not(.is-mobile) #set-more-hint {
+  display: none;
 }
 html.is-mobile #dlg-settings .set-tog {
   gap: 10px;
@@ -281,17 +319,27 @@ html.is-mobile #dlg-help #help-nav button::before {
 }
 html.is-mobile #dlg-help .help-go .btn {
   position: relative;
-  min-height: 74px;
-  height: 74px;
+  min-height: 78px;
+  height: 78px;
   font-size: 18px;
 }
 html.is-mobile #dlg-help .help-go .btn::before {
   content: '';
   position: absolute;
-  inset: -6px -3px;
+  inset: -8px -3px;
+}
+/* r298 SUSU #1/#5: #dlg-shrine 646px 고정 높이 내 #sr-foot .btn(80px) 0-오버플로우·0-클리핑 및 740x360 ≥40px 보장 */
+html.is-mobile #dlg-shrine #sr-main {
+  height: 422px;
 }
 html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .dlg-row .btn, .btn) {
-  min-height: 76px;
+  position: relative;
+  min-height: 80px;
+}
+html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, #sr-foot .btn)::before {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
 }
 html.is-mobile #btn-lowspec-no {
   min-width: 80px;
@@ -329,6 +377,51 @@ html.is-mobile .big-text #dlg-settings .set-keys,
 html.is-mobile.big-text #dlg-settings .set-keys {
   font-size: 19px;
   line-height: 26px;
+}
+/* SUSU r297 #5/#6: 큰 글자 설정 소제목·하단 단추·고지문·버전·도감 탭 개수·판돈 폭 보강 */
+html.is-mobile .big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn),
+html.is-mobile.big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn) {
+  font-size: 19px;
+}
+html.is-mobile .big-text #dlg-settings :is(.set-legal, .set-ver),
+html.is-mobile.big-text #dlg-settings :is(.set-legal, .set-ver) {
+  font-size: 16.5px;
+  line-height: 1.35;
+}
+html.is-mobile .big-text #codex-tabs button :is(span, small, em, b),
+html.is-mobile.big-text #codex-tabs button :is(span, small, em, b) {
+  font-size: 17.5px;
+}
+html.is-mobile .big-text #table-wager,
+html.is-mobile.big-text #table-wager {
+  max-width: 332px;
+}
+/* SUSU r297 #2: 큰 글자 놀이법 .hs 칸(1·4·11쪽) 고정 1fr 해제 → 0px 글 넘침 및 패 그림 겹침 완전 해소 */
+html.is-mobile.big-text #dlg-help .hq {
+  flex: 0 0 auto;
+  grid-auto-rows: auto;
+}
+html.is-mobile.big-text #dlg-help .hs {
+  height: auto;
+  min-height: 0;
+  justify-content: flex-start;
+  padding: 6px 10px 8px;
+  gap: 4px;
+}
+html.is-mobile.big-text #dlg-help .q-3 { --cw: 58px; --ic: 112px; }
+html.is-mobile.big-text #dlg-help .q-4 { --cw: 52px; --ic: 76px; }
+html.is-mobile.big-text #dlg-help .q-5,
+html.is-mobile.big-text #dlg-help .q-6 { --cw: 50px; --ic: 70px; }
+html.is-mobile.big-text #dlg-help .hs .hp {
+  flex-shrink: 0;
+  margin-bottom: 2px;
+}
+html.is-mobile.big-text #dlg-help .help-go {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 6px 0 2px;
+  background: linear-gradient(180deg, rgba(16, 7, 10, .86), rgba(16, 7, 10, .98));
 }
 html.is-mobile .big-text #title-status,
 html.is-mobile.big-text #title-status {
@@ -413,8 +506,8 @@ html.is-mobile.big-text #dlg-help #help-body .hm span {
   line-height: 21px;
 }
 html.is-mobile.big-text #scr-result :is(#result-cause .rc-recap, #rc-next-action) {
-  font-size: 17px;
-  line-height: 21px;
+  font-size: 19px;
+  line-height: 22px;
 }
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 18px;
@@ -1018,7 +1111,8 @@ html.low-spec #btn-continue,
 html.low-spec #gd-light.lit,
 html.low-spec .fbtn,
 html.low-spec #shop-mine .fusing,
-html.low-spec #btn-shop-next.broke {
+html.low-spec #btn-shop-next.broke,
+html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iheir, .wantby img) {
   animation: none !important;
 }
 html.low-spec #stage {

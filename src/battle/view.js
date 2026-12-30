@@ -948,7 +948,7 @@ function setLit(u) {
 }
 function light(u) { if (PK.ask || press != null || u === litU) return; if (u == null) { setLit(null); const L = lockedCard(); if (L != null) setFocus(L); linger(); return; } if (u === focusU) holdU = u; setFocus(null); setLit(u); hoverCard(u, cardEl(u)); }
 /** 끝 패는 들리고 내려오는 동안 제자리를 비운다. 그 밑에 전투 바탕만 있으면 손패 상자 밖이어도 손패로 친다 (창·단추 위는 아니다) */
-const onHand = (ev, x, y) => { const t = ev.target; if (!t.closest || $('#hand')?.inert || ($('#ty-confirm') && !$('#ty-confirm').hidden)) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
+const onHand = (ev, x, y) => { const t = ev.target, tyBox = $('#ty-confirm'); if (!t.closest || $('#hand')?.inert || (tyBox && (!tyBox.hidden || (Number(tyBox.dataset.closedAt || 0) > 0 && performance.now() - Number(tyBox.dataset.closedAt) < 250)))) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
 window.addEventListener('pointermove', (ev) => { if (!ev.isTrusted || press != null) return; const [x, y] = stageXY(ev); if (samePt(x, y)) return; if (holdU != null && !raised(holdU, x, y)) holdU = null; if (!onHand(ev, x, y)) { ptr.on = false; light(null); return; } ptr.on = true; ptr.x = x; ptr.y = y; light(handAt(x, y)); lean(x, y); }, true); // 패가 움직여서 생긴 신호(커서는 그대로)는 받지 않는다
 document.documentElement.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && press == null) { ptr.on = false; holdU = null; light(null); } });
 /** 누른 순간에 낼 패를 정한다. 터치 기기에서는 첫 탭으로 패를 들어 미리보고, 같은 패를 한 번 더 탭하거나 위로 끌어 낸다 */
@@ -2125,7 +2125,7 @@ const seatTip = () => { const p = game && game.pan; if (!p) return ''; const las
 const lastWager = new WeakMap();
 function renderWager() {
   const plate = $('#table-wager'), g = game, pan = g.pan;
-  const stageName = g.stake ? '저승 ' + g.stake + '단계' : g.mode === 'daily' ? '오늘의 판' : g.mode === 'endless' ? '무한 ' + (g.loop + 1) + '회차' : '기본';
+  const stageName = g.stake ? '저승 ' + g.stake + '단계' : g.mode === 'daily' ? '오늘의 판' : g.mode === 'endless' ? ('무한 ' + (g.loop + 1) + (isMobile ? '회' : '회차')) : '기본';
   const round = Math.min(CFG.finalRound, Math.max(1, g.round));
   const panNo = g.handNo || g.stats?.pans || round;
   // 정산에 들어가며 연장 횟수가 먼저 오를 수 있으므로 개시 때 기록한 단가를 쓴다.

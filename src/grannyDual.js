@@ -309,11 +309,14 @@ export function buildPanRecap(pan, result, g, narrow = false) {
         : (winG && typeof g?.ghostScoringPi === 'function' ? Number(g.ghostScoringPi(winG))
           : (Number.isFinite(result.cardPi) ? Number(result.cardPi)
             : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null)));
+      const floorNote = (result.finalFloor || g?.isFinal)
+        ? '기초 판돈 · 결승 최소 청구 별도'
+        : (result.dokbakFloor ? '기초 판돈 · 독박 최소 청구 별도' : '기초 판돈');
       if (scorePi != null) {
-        return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박으로 두 배를 물었다.`;
+        return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박 ×2 적용(${floorNote}).`;
       }
       const rawPi = winG?.pi != null ? Number(winG.pi) : piOpp;
-      return `내 피 ${piMine}장(상대 더미 피 ${rawPi}장), 피박으로 두 배를 물었다.`;
+      return `내 피 ${piMine}장(상대 더미 피 ${rawPi}장), 피박 ×2 적용(${floorNote}).`;
     }
     const pibakTxt = `${result.pibakN}명으`;
     return fillTemplate(GRANNY_DUAL_PAIRS.pibak.recap, { pi_mine: piMine, pi_opp: piOpp, pibak: pibakTxt, mult: multS });
