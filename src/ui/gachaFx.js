@@ -7,6 +7,36 @@ const THEMES = {
   2: { rgb: [255, 96, 62], core: '#ffe8d6', spark: ['#ff7849', '#fde047', '#ff3b30'] },
   3: { rgb: [255, 202, 74], core: '#fff9db', spark: ['#fde047', '#fbbf24', '#fffbeb', '#ff7b29'] },
 };
+const SPRITES = {};
+function getGachaSprites(key, R, G, B) {
+  if (SPRITES[key]) return SPRITES[key];
+  const halo = document.createElement('canvas');
+  halo.width = 256; halo.height = 256;
+  const hx = halo.getContext('2d');
+  const hg = hx.createRadialGradient(128, 128, 4, 128, 128, 128);
+  hg.addColorStop(0, 'rgba(255,252,235,0.92)');
+  hg.addColorStop(0.28, `rgba(${R},${G},${B},0.78)`);
+  hg.addColorStop(0.68, `rgba(${R},${G},${B},0.28)`);
+  hg.addColorStop(1, `rgba(${R},${G},${B},0)`);
+  hx.fillStyle = hg;
+  hx.fillRect(0, 0, 256, 256);
+
+  const ray = document.createElement('canvas');
+  ray.width = 256; ray.height = 64;
+  const rx = ray.getContext('2d');
+  const rg = rx.createLinearGradient(16, 32, 256, 32);
+  rg.addColorStop(0, `rgba(${R},${G},${B},1)`);
+  rg.addColorStop(0.55, `rgba(${R},${G},${B},0.35)`);
+  rg.addColorStop(1, `rgba(${R},${G},${B},0)`);
+  rx.fillStyle = rg;
+  rx.beginPath();
+  rx.moveTo(0, 32);
+  rx.lineTo(256, 0);
+  rx.lineTo(256, 64);
+  rx.closePath();
+  rx.fill();
+  return (SPRITES[key] = { halo, ray });
+}
 
 export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {}) {
   if (meta?.settings?.lowSpec) return { pulse() {}, burst() {}, stop() {} };
@@ -130,20 +160,14 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    // 1) 중심 신광(Soft Volumetric Halo)
+    // 1) 중심 신광(Soft Volumetric Halo — 사전 베이크 스프라이트, 프레임당 createRadialGradient 0건)
+    const sprites = getGachaSprites(rarity, R, G, B);
     const power = phase === 'charge' ? (0.35 + charge * 0.55) : phase === 'burst' ? (1.25 - burstT * 0.45) : (0.82 + 0.08 * Math.sin(t * 2.6));
     const haloR = (210 + power * 170) * (calm ? 0.75 : 1);
-    const grad = ctx.createRadialGradient(cx, cy, 8, cx, cy, haloR);
-    grad.addColorStop(0, `rgba(255,252,235,${Math.min(0.92, 0.45 * power).toFixed(3)})`);
-    grad.addColorStop(0.28, `rgba(${R},${G},${B},${Math.min(0.62, 0.38 * power).toFixed(3)})`);
-    grad.addColorStop(0.68, `rgba(${R},${G},${B},${Math.min(0.22, 0.14 * power).toFixed(3)})`);
-    grad.addColorStop(1, `rgba(${R},${G},${B},0)`);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, haloR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.globalAlpha = Math.min(1, 0.52 * power);
+    ctx.drawImage(sprites.halo, cx - haloR, cy - haloR, haloR * 2, haloR * 2);
 
-    // 2) 유기적 볼류메트릭 광선 (PNG/CSS conic-gradient 전면 대체)
+    // 2) 유기적 볼류메트릭 광선 (사전 베이크 웨지 스프라이트 — 14광선 0-할당)
     if (phase !== 'charge' || charge > 0.45) {
       const rayVis = phase === 'charge' ? (charge - 0.45) * 0.7 : Math.min(1, 0.85);
       const rayCount = 14;
@@ -152,19 +176,17 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
         const shimmer = 0.55 + 0.45 * Math.sin(t * 3.1 + i * 1.9);
         const spread = (0.045 + (i % 3) * 0.018) * (calm ? 0.65 : 1);
         const len = (280 + (i % 4) * 75) * (0.85 + power * 0.28);
-        const rg = ctx.createRadialGradient(cx, cy, 24, cx, cy, len);
         const a0 = 0.20 * rayVis * shimmer * (calm ? 0.55 : 1);
-        rg.addColorStop(0, `rgba(${R},${G},${B},${a0.toFixed(3)})`);
-        rg.addColorStop(0.55, `rgba(${R},${G},${B},${(a0 * 0.35).toFixed(3)})`);
-        rg.addColorStop(1, `rgba(${R},${G},${B},0)`);
-        ctx.fillStyle = rg;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, len, baseA - spread, baseA + spread);
-        ctx.closePath();
-        ctx.fill();
+        const hW = Math.max(8, len * Math.tan(spread) * 2);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(baseA);
+        ctx.globalAlpha = a0;
+        ctx.drawImage(sprites.ray, 0, -hW / 2, len, hW);
+        ctx.restore();
       }
     }
+    ctx.globalAlpha = 1;
 
     // 3) 회전 무속 진법 링 (이중 역회전)
     const ringAlpha = phase === 'charge' ? (0.18 + charge * 0.32) : 0.36;

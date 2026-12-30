@@ -1,6 +1,6 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, audio, vfx, game, busy, spd, sleep, shake, haptic } from '../core.js';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic } from '../core.js';
 import { syncYeomraEnemyTray } from './yeomraCards.js';
 import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js';
 import { hideOverlays, pop } from './overlays.js';
@@ -765,6 +765,8 @@ export async function playTrueYeomraHit(e) {
   if (boss) boss.classList.add('hit');
   spawnClashSlash(640, 235, big);
   fallSpeedBoost = min(1.4, fallSpeedBoost + (big ? 0.65 : 0.25));
+  haptic(big ? [26, 20, 42] : [14, 16], big ? 2 : 1);
+  if (!meta.settings.lowSpec) vfx.ring?.(640, 235, big ? 340 : 210, 'gold');
   if (big) {
     audio.trueParryBreak?.(!!e.jokboBlast);
     shake?.(true);
@@ -772,6 +774,7 @@ export async function playTrueYeomraHit(e) {
     audio.trueComboClash?.(1);
     shake?.();
   }
+  if (!meta.settings.lowSpec) await hitstop((big ? 75 : 48) / spd());
 
   const dmgTxt = Math.round(e.dmg || 0).toLocaleString('ko-KR');
   const label = e.jokboBlast && e.crit

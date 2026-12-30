@@ -273,6 +273,9 @@ html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-b
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 16.5px;
 }
+html.is-mobile.big-text #dlg-codex #codex-body .cm h4 small {
+  font-size: 19px;
+}
 html.is-mobile.big-text #dlg-perma :is(h3, b, strong) {
   font-size: 20px;
 }

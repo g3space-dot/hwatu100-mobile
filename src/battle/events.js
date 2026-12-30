@@ -30,7 +30,7 @@ import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomr
 
 // ───────────────────────── 도우미 ─────────────────────────
 /** 한 차례를 재생하는 동안의 기억. at: 마지막으로 패가 떨어진 자리, sc: 화면에 보이는 점수, stolen: 화면에 보이는 뜯은 피 */
-const S = { src: new Map(), at: { x: 640, y: 380 }, sc: null, stolen: 0, rank: 0, label: null, warnPan: null, bossPan: null, lastPan: null, rent: null };
+const S = { src: new Map(), at: { x: 640, y: 380 }, sc: null, stolen: 0, rank: 0, label: null, warnPan: null, bossPan: null, lastPan: null, rent: null, firstMatchRun: null };
 export let queued = null;
 /** 다음 패를 미리 눌러 두면 남은 연출이 두 배로 빨라진다 */
 const durationMs = ms => ms / spd() / (queued != null ? 2 : 1);
@@ -571,7 +571,15 @@ export const H = {
       const {node, box, origin, target} = paths[k];
       return fly(node, { x: target.cx, y: target.cy }, { origin, dur: 250 * q, delay: k * gap, scaleTo: 0.36, remove: true }).then(() => { audio.tack(k); bump(box); });
     })]);
-    H._keep(cards, cv); const now = shownScore(); S.sc = now; if (jokboPop(before, now)) await nap(60); else if (now.total > before.total) { renderScore(now); bump($('#score-plate')); } if (!S.track) whyMult(now); await nap(40);
+    H._keep(cards, cv); const now = shownScore(); S.sc = now;
+    if (game && game.round === 1 && !game.loop && (game.pan?.turn || 0) <= 1 && S.firstMatchRun !== game && e.cards.length >= 2) {
+      S.firstMatchRun = game;
+      audio.coin?.(1);
+      haptic([12, 16], 1);
+      if (!meta.settings.lowSpec) { vfx.ring?.(S.at.x, S.at.y, 165, 'gold'); vfx.burst(S.at.x, S.at.y, 10, 'coin', 12); }
+      pop('첫 짝!', S.at.x, S.at.y - 44, 'jokbo');
+    }
+    if (jokboPop(before, now)) await nap(60); else if (now.total > before.total) { renderScore(now); bump($('#score-plate')); } if (!S.track) whyMult(now); await nap(40);
   },
   /** 먹은 패를 화면의 칸에 넣는다 */
   _keep(cards, cv) { let pi = 0; for (const c of cards) { if (!cv[c.type].includes(c)) cv[c.type].push(c); if (c.type === 'pi') pi += piOf(c); } if (pi) view.pi += pi; renderCaps(); syncFloor(); },
@@ -642,9 +650,14 @@ export const H = {
   /** 갈래 세트가 들었다: 그 갈래의 부적이 함께 빛나고, 기운이 세트가 한 일이 벌어지는 곳으로 간다. 강탈이 뒤따르면 그 강탈에 갈래 이름이 붙는다 */
   async set(e) {
     const l = (game.talismans || []).filter((t) => TL.groupCount?.([t])[e.group] > 0), name = `${groupTitle(e.group)} 세트`, mid = l[l.length >> 1], from = l.map((t) => V.fireTalisman(t.uid, t === mid ? name + (e.left != null ? ` · ${e.left > 0 ? `${e.left}번 남음` : '이번이 끝'}` : '') : '', 'plus')); audio.talisman?.(0);
+    haptic([14, 18, 26], 1);
     if (from.length) {
-      const mid=from.reduce((a,p)=>({x:a.x+p.x/from.length,y:a.y+p.y/from.length}),{x:0,y:0});
-      vfx.rite('set',mid,{from,n:from.length});
+      const midPt=from.reduce((a,p)=>({x:a.x+p.x/from.length,y:a.y+p.y/from.length}),{x:0,y:0});
+      vfx.rite('set',midPt,{from,n:from.length});
+      if (from.length >= 2) {
+        if (!meta.settings.lowSpec) vfx.burst(midPt.x, midPt.y, 10, 'coin', 13);
+        pop(`${name} 공명!`, midPt.x, midPt.y + 42, 'jokbo');
+      }
     }
     if (!from.length) from.push({ x: 640, y: 138 }); for (const p of from) vfx.ring?.(p.x, p.y, 110, 'gold');
     const lone = e.uid == null && !e.ids && e.left == null; if (lone) S.label = name; // 피·광·월: 바로 뒤에 강탈이 온다
@@ -768,7 +781,7 @@ export const H = {
   async ghostOut(e) {
     const kind = e.kind; const gap = Math.min(26, 420 / Math.max(1, e.ids.length));
     e.ids.forEach((i, k) => later(k * gap, () => { stampGhost(i, kind); const p = ghostPt(i); if (k % 2 === 0) vfx.ring?.(p.x, p.y, 78, kind === 'dead' ? 'purple' : 'red'); if (k % 3 === 0) audio.stamp(); }));
-    const bossId = game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
+    const bossId = game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); haptic([24, 20, 44], 2); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); if (!meta.settings.lowSpec) await hitstop(65 / spd()); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
     else if (e.label === '저승 명부') toast((game.fullSeats?'100명으로 시작 · ':'')+'저승 명부로 '+e.ids.length+'명 탈락', 2450);
     else if (e.label && e.ids.length >= 3) { const first = kind === 'talrak' && firstTime('talrak'); toast(first ? `자리가 모자라 가난한 백귀 ${e.ids.length}명이 정원 밖으로 밀려났다` : `${e.label}: ${e.ids.length}명 ${STAMP[kind]}`, first ? 2400 : 1500); }
     await nap(e.ids.length * gap + 90); hudHeld();
@@ -1055,7 +1068,7 @@ export const H = {
     const sc = e.score || game.score(), more = game.askNeed && sc.own != null ? Math.max(1, game.askNeed() - sc.own) : 0; const yAuto = !!(game.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto); const tyFall = !!(game.trueYeomraP2?.stage === 'fall'); const goMs = yAuto ? 460 : tyFall ? 520 : ([0, 900, 820, 800, 820, 860][n] || 900); /* 여러 번 이어 부를수록 크기로 키우고 시간은 늘리지 않는다 */ const goSub = yAuto ? `배수 ×${fmt(sc.mult)} — 신내림 고속 오토 · 주술 역살 폭주!` : tyFall ? `배수 ×${fmt(sc.mult)} — 무간 추락 가속 ×${(game.trueYeomraP2.speed || 1).toFixed(1)}!` : (more ? `배수 ×${fmt(sc.mult)} — 내 점수를 ${fmt(more)}점 더 못 올리면 고박이다` : `배수 ×${fmt(sc.mult)} — 점수를 더 못 올리면 고박이다`); await Promise.all([banner(`${n}고!`, goSub, { ms: goMs, cls: n >= 4 || yAuto || tyFall ? 'gohot' : '' }), bigGo(n), swell(Math.min(1.4, 1 + (n - 1) * 0.1), goMs)]);
   },
   async stop(e) {
-    hideOverlays(); trialCast(); calmDown(); const mine = () => { if (!e.auto || e.score.own == null) return; const w = $('#stop-why'); w.textContent = `${autoWhy()} 스톱 · 내 점수 ${fmt(e.score.own)}점`; w.hidden = false; $('#score-plate').classList.remove('locked'); }; mine(); await bakSlam(e); const loot = bakLoot(e); try { await countCascade(e); } finally { loot(); } renderScore(e.score); mine(); renderHud(); updateGhosts();
+    hideOverlays(); trialCast(); calmDown(); if (game?.round === 1 && !game.loop) haptic([18, 22, 34], 2); const mine = () => { if (!e.auto || e.score.own == null) return; const w = $('#stop-why'); w.textContent = `${autoWhy()} 스톱 · 내 점수 ${fmt(e.score.own)}점`; w.hidden = false; $('#score-plate').classList.remove('locked'); }; mine(); await bakSlam(e); const loot = bakLoot(e); try { await countCascade(e); } finally { loot(); } renderScore(e.score); mine(); renderHud(); updateGhosts();
   },
   async halfGoal(e) {
     audio.gong?.(0); audio.coin?.(2); haptic([12, 16, 20], 1);

@@ -1434,7 +1434,7 @@ function celebrateSamhap(samhap) {
   audio.jackpot?.(); audio.comboUnlock?.(3); haptic([30, 30, 60]); shake(true); flash(true);
   const node = $(`#shop-mine .tali[data-uid="${samhap.uid}"]`);
   const pt = node ? lrect(node) : { cx: 640, cy: 130 };
-  vfx.ring?.(pt.cx, pt.cy, 340, 'gold'); vfx.burst(pt.cx, pt.cy, 28, 'coin', 20);
+  if (!meta.settings.lowSpec) { vfx.ring?.(pt.cx, pt.cy, 340, 'gold'); vfx.burst(pt.cx, pt.cy, 28, 'coin', 20); }
   if (node && meta.settings.shake) node.animate([{ scale: 1 }, { scale: 1.32, filter: 'brightness(2)', offset: 0.4 }, { scale: 1 }], { duration: 480 * q });
   const pop = el('div', 'combo-pop samhap frame', `<em>삼합 주사 각성!</em><b>「${groupTitle(samhap.group)}」 3장 공명</b><span><strong>${samhap.name}</strong> 무료 주사(×1.5배) 변형 승급!</span>`);
   scr.appendChild(pop);

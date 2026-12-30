@@ -146,10 +146,11 @@ export function termsDone(k) { const s = (meta.termsSeen ||= {}); if (s[k]) retu
 
 // ── 뜻 쪽지 ── 떠 있는 창(dialog)은 맨 위층이라, 쪽지도 그 창 안에 띄운다
 let tip = null, on = null;
-function hide() { on = null; if (tip) tip.hidden = true; }
+function hide() { if (on) on.setAttribute('aria-expanded', 'false'); on = null; if (tip) tip.hidden = true; }
 function showTerm(n) {
-  const T = TERMS[n.dataset.term]; if (!T) return; const host = n.closest('dialog') || stage; tip ||= el('div'); tip.id = 'term-tip'; if (tip.parentNode !== host) host.appendChild(tip);
-  on = n; tip.innerHTML = `<b>${n.dataset.term}</b>${T.text}`; tip.hidden = false;
+  const T = TERMS[n.dataset.term]; if (!T) return; const host = n.closest('dialog') || stage; tip ||= el('div'); tip.id = 'term-tip'; tip.setAttribute('role', 'tooltip'); if (tip.parentNode !== host) host.appendChild(tip);
+  if (on && on !== n) on.setAttribute('aria-expanded', 'false');
+  on = n; n.setAttribute('aria-expanded', 'true'); tip.innerHTML = `<b>${n.dataset.term}</b>${T.text}`; tip.hidden = false;
   const receipt = n.closest('.panend-panel');
   tip.classList.toggle('receipt-tip', !!receipt);
   const h = host.getBoundingClientRect(), r = n.getClientRects()[0] || n.getBoundingClientRect(), k = h.width / host.offsetWidth || 1, ox = host.clientLeft, oy = host.clientTop;
@@ -167,18 +168,28 @@ function showTerm(n) {
   tip.style.left = Math.max(4, Math.min(host.clientWidth - w - 4, x - w / 2)) + 'px'; tip.style.top = (y - t - 6 > host.scrollTop ? y - t - 6 : y + r.height / k + 6) + 'px';
 }
 const at = (ev) => ev.target.closest?.('.term');
-let held = null, shownByHover = false;
-document.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = at(ev); if (n) { if (on !== n) { showTerm(n); shownByHover = true; } } else if (on && document.activeElement !== on) hide(); });
-document.addEventListener('focusin', (ev) => { const n = at(ev); if (n) { if (on !== n) { showTerm(n); shownByHover = false; } } else hide(); });
+let held = null, sawPointer = false, openedBy = '';
+document.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = at(ev); if (n) { if (on !== n) { showTerm(n); openedBy = 'hover'; } } else if (on && document.activeElement !== on) hide(); });
+document.addEventListener('focusin', (ev) => { const n = at(ev); if (n) { if (on !== n) { showTerm(n); openedBy = 'focus'; } } else hide(); });
 document.addEventListener('focusout', (ev) => { if (at(ev)) hide(); });
 document.addEventListener('close', hide, true);
-document.addEventListener('pointerdown', () => { held = on; }, true);
-// 누르거나 엔터를 쳐도 뜻이 뜬다. 뒤의 단추는 눌리지 않는다. 터치에서 다시 누르거나 바깥을 누르면 닫힌다.
+document.addEventListener('pointerdown', () => { sawPointer = true; held = on; }, true);
+document.addEventListener('pointercancel', () => { sawPointer = false; held = null; }, true);
+// 누르거나 엔터를 쳐도 뜻이 뜬다. 뒤의 단추는 눌리지 않는다. 포인터·터치·키보드 모두 열림↔닫힘을 일관되게 토글한다.
 document.addEventListener('click', (ev) => {
   const n = at(ev);
-  if (n && n.tagName === 'BUTTON') { ev.stopPropagation(); if (on === n && held === n && !shownByHover) hide(); else { showTerm(n); shownByHover = false; } held = null; return; }
+  const fromPointer = sawPointer;
+  const prevHeld = held;
+  sawPointer = false;
   held = null;
-  if (on && !ev.target.closest?.('#term-tip')) hide();
+  if (n && n.tagName === 'BUTTON') {
+    ev.stopPropagation();
+    const shouldClose = fromPointer ? (on === n && prevHeld === n && openedBy !== 'hover') : (on === n);
+    if (shouldClose) { hide(); openedBy = ''; }
+    else { showTerm(n); openedBy = 'click'; }
+    return;
+  }
+  if (on && !ev.target.closest?.('#term-tip')) { hide(); openedBy = ''; }
 }, true);
 // 화면이 다시 그려져 말이 사라지면 쪽지도 걷는다
 new MutationObserver(() => { if (on && !on.isConnected) hide(); }).observe(stage, { childList: true, subtree: true });

@@ -1662,6 +1662,7 @@ export async function playCounterSalStrike({ power = 1, crack = 0.35, say = '' }
 
     if (u >= 0.32 && !hitDone) {
       hitDone = true;
+      haptic(power >= 2 ? [24, 18, 40] : [14, 16], power >= 2 ? 2 : 1);
       shake(power >= 2);
       // 3고 오토 폭주 전조 단계 상승: 부들부들 떨림 폭 확대 + 저음 지진 웅웅거림!
       overdriveLevel = min(3.4, max(1.2, overdriveLevel + 0.72));

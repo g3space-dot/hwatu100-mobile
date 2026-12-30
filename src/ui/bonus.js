@@ -252,9 +252,9 @@ function draw(deal = false) {
     s.appendChild(el('div', 'bs-info frame', `<h3>${c.name}</h3><em class="q${c.rarity}">${kindOf(c)}</em>${mySet(id) ? `<em class="bs-set"> · ${mySet(id).name} ${mySet(id).n > 1 ? mySet(id).n + '장째' : '묶음'}</em>` : ''}${c.first ? `<strong class="bs-first">${LEAD_SAY}</strong>` : ''}<p>${textOf(c)}</p>${c.first ? '<small class="bs-one">도전마다 무작위 1장</small>' : ''}`)); if (c.first) s.classList.add('lead');
     const buy = el('button', 'btn bs-buy btn-gold', '<b>무료 선택</b>'); buy.setAttribute('aria-label', c.name + ' 무료 선택');
     const lk = linksWith(id, owned(meta)), mine = lk.map((l) => l.id); if (lk.length) { card.appendChild(el('b', 'bs-link', `내 패 ${lk.length}장과 맞음`)); $('.bs-info', s).appendChild(el('small', 'bs-mate', lk[0].why)); }
-    const lit = (on) => { tellSet(on ? id : null); for (const m of $$('#bs-minis .bcard')) m.classList.toggle('kin', on && mine.includes(m.dataset.id)); }; s.addEventListener('pointerenter', () => lit(true)); s.addEventListener('pointerleave', () => lit(false)); buy.addEventListener('focus', () => lit(true)); buy.addEventListener('blur', () => lit(false));
+    const lit = (on) => { tellSet(on ? id : null); for (const m of $$('#bs-minis .bcard')) m.classList.toggle('kin', on && mine.includes(m.dataset.id)); }; s.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') lit(true); }); s.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') lit(false); }); buy.addEventListener('focus', () => lit(true)); buy.addEventListener('blur', () => lit(false));
     trial.addEventListener('focus',()=>lit(true));trial.addEventListener('blur',()=>lit(false));
-    buy.addEventListener('click', () => take(id)); buy.addEventListener('pointerenter', () => audio.hover()); const actions=el('div','bs-actions');actions.append(trial,buy);s.appendChild(actions);
+    buy.addEventListener('click', () => take(id)); buy.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); const actions=el('div','bs-actions');actions.append(trial,buy);s.appendChild(actions);
     box.appendChild(s); const inf = $('.bs-info', s); if (inf.scrollHeight > inf.clientHeight) inf.classList.add('tight'); if (inf.scrollHeight > inf.clientHeight) inf.classList.add('full'); /* 글이 아주 길면 까닭은 딱지에만 남긴다 */ if (deal) flipIn(card, i, live);
   });
   tellSet(); $('#bs-count').innerHTML = `모은 패<b>${n}<small> / ${all}</small></b>`; const minis = $('#bs-minis'); minis.innerHTML = ''; const got = owned(meta).slice(-9).reverse();
@@ -382,7 +382,7 @@ export function drawBonus(body, isNew, redraw) {
     n.addEventListener('click', () => { audio.ui(); choose(b); }); n.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) choose(b); }); grid.appendChild(n);
   }
   // 맨 끝의 빈 패: 거르개를 쓰지 않을 때만 놓이고, 모은 수에는 들지 않는다
-  if (!filt.r && !filt.w && !filt.left) { const n = el('button', 'tc bx-blank'); n.dataset.id = BLANK.id; n.append(blankCard({ size: 78 }), el('span', 'tn', BLANK.name)); const go = () => choose(BLANK); n.addEventListener('click', () => { audio.ui(); go(); }); n.addEventListener('pointerenter', () => audio.hover()); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) go(); }); grid.appendChild(n); if (picked === BLANK.id) { go(); return; } }
+  if (!filt.r && !filt.w && !filt.left) { const n = el('button', 'tc bx-blank'); n.dataset.id = BLANK.id; n.append(blankCard({ size: 78 }), el('span', 'tn', BLANK.name)); const go = () => choose(BLANK); n.addEventListener('click', () => { audio.ui(); go(); }); n.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) go(); }); grid.appendChild(n); if (picked === BLANK.id) { go(); return; } }
   // 인수 직후와 다시 켰을 때에는 마지막으로 산 패부터. 같은 도감에서 고른 다른 패도 존중한다.
   const last=owned(meta).at(-1);
   const first=list.find(b=>b.id===picked)||list.find(b=>b.id===last)||list[0];

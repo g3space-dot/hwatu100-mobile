@@ -223,7 +223,7 @@ const HINT = {
   'btn-help': () => '화투를 몰라도 된다. 고스톱을 알면 다른 점만 한 장으로 본다.',
 };
 const hint = (b) => { const h = $('#title-hint'), f = b && HINT[b.id]; if (f) h.textContent = f(); h.classList.toggle('on', !!f); };
-for (const b of $$('#title-dock .btn')) { b.addEventListener('pointerenter', () => hint(b)); b.addEventListener('pointerleave', () => { if (!armed) hint(null); }); b.addEventListener('focus', () => { if ($('#scr-title').classList.contains('keys')) hint(b); }); }
+for (const b of $$('#title-dock .btn')) { b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') hint(b); }); b.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && !armed) hint(null); }); b.addEventListener('focus', () => { if ($('#scr-title').classList.contains('keys')) hint(b); }); }
 $('#scr-title').addEventListener('pointermove', () => { const c = $('#scr-title').classList; c.remove('keys'); c.add('mouse'); });
 window.addEventListener('keydown', (ev) => { if (onTitle() && /^(Tab|Arrow)/.test(ev.code)) { const c = $('#scr-title').classList; c.add('keys'); c.remove('mouse'); } if (onTitle() && !picking() && !$('dialog[open]')) moveFocus(ev, $('#scr-title')); });
 whenReady(() => { for (const d of $$('dialog')) d.addEventListener('close', () => { if (onTitle()) renderTitle(); }); });

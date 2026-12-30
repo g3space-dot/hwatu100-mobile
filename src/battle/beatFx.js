@@ -61,7 +61,28 @@ let cv = null, ctx = null, raf = 0, running = false, lastDraw = 0;
 let smoothBass = 0, smoothKick = 0, activeAlpha = 0, t = 0;
 let flameSheet = null;
 const flameSheets = {};
+const edgeStrips = {};
 const embers = [];
+
+function getEdgeStrips(palKey, pal) {
+  if (edgeStrips[palKey]) return edgeStrips[palKey];
+  const make = (w, h, x0, y0, x1, y1) => {
+    const off = document.createElement('canvas');
+    off.width = w; off.height = h;
+    const x = off.getContext('2d');
+    const g = x.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, pal.glow + '1)');
+    g.addColorStop(1, pal.glow + '0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, w, h);
+    return off;
+  };
+  return (edgeStrips[palKey] = {
+    L: make(64, 1, 0, 0, 64, 0),
+    R: make(64, 1, 64, 0, 0, 0),
+    B: make(1, 64, 0, 64, 0, 0),
+  });
+}
 
 function bakePaletteSheet(base, pal) {
   const off = document.createElement('canvas');
@@ -130,23 +151,17 @@ function spawnEmbers(count, pal, power) {
 function drawEdgeFlames(c, pal, palKey, intensity, kick, calm) {
   const sc = (calm ? 0.58 : 1.0) * pal.scale;
 
-  // 1) 부드러운 외곽 대기 열기 비네팅 (평면 띠 0%, 순수 페더링 글로우만)
+  // 1) 부드러운 외곽 대기 열기 비네팅 (사전 베이크 스트립 — 프레임당 createLinearGradient 0건)
   const aGlow = Math.min(0.46, (0.08 + intensity * 0.22 + kick * 0.18) * (calm ? 0.5 : 1));
   const edgeD = 76 + intensity * 48 + kick * 36;
-  const gL = c.createLinearGradient(0, 0, edgeD, 0);
-  gL.addColorStop(0, pal.glow + aGlow.toFixed(3) + ')');
-  gL.addColorStop(1, pal.glow + '0)');
-  c.fillStyle = gL; c.fillRect(0, 0, edgeD, H);
-
-  const gR = c.createLinearGradient(W, 0, W - edgeD, 0);
-  gR.addColorStop(0, pal.glow + aGlow.toFixed(3) + ')');
-  gR.addColorStop(1, pal.glow + '0)');
-  c.fillStyle = gR; c.fillRect(W - edgeD, 0, edgeD, H);
-
-  const gB = c.createLinearGradient(0, H, 0, H - edgeD * 0.95);
-  gB.addColorStop(0, pal.glow + (aGlow * 0.95).toFixed(3) + ')');
-  gB.addColorStop(1, pal.glow + '0)');
-  c.fillStyle = gB; c.fillRect(0, H - edgeD * 0.95, W, edgeD * 0.95);
+  const strips = getEdgeStrips(palKey, pal);
+  c.save();
+  c.globalAlpha = aGlow;
+  c.drawImage(strips.L, 0, 0, edgeD, H);
+  c.drawImage(strips.R, W - edgeD, 0, edgeD, H);
+  c.globalAlpha = aGlow * 0.95;
+  c.drawImage(strips.B, 0, H - edgeD * 0.95, W, edgeD * 0.95);
+  c.restore();
 
   // 2) 실제 6프레임 픽셀아트 화염 스프라이트(flame.png) — 사전 베이킹(ctx.filter 0%, 저사양 모바일 60FPS)
   const sheet = flameSheets[palKey] || flameSheet;
