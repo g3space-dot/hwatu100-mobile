@@ -731,7 +731,7 @@ function fillGoStop(e) {
   }
   return { e, sc, pv, pan, left, gp, broke, now, later, calm, first1, fit };
 }
-let ready = null, cancelGoFit = () => {};
+let ready = null, cancelGoFit = () => {}, goStopOpenedAt = 0;
 export function prepGoStop(e) {
   if (!$('#ov-gostop').hidden || game?.pan?.phase !== 'gostop') return;
   const prepared = ready = fillGoStop(e);
@@ -752,6 +752,12 @@ export function openGoStop(e) {
   $('#banner').hidden = $('#toast').hidden = $('#hint-tip').hidden = true;
   stage.classList.remove('keys');
   ov.hidden = false; stage.classList.add('deciding');
+  goStopOpenedAt = performance.now();
+  const gsRow = $('.gostop-row', ov);
+  if (gsRow && !QA && !window.__REPLAYING__) {
+    gsRow.classList.add('gs-guard');
+    setTimeout(() => gsRow.classList.remove('gs-guard'), 280);
+  }
   const { sc, pv, pan, left, gp, broke, now, later, calm, first1 } = got;
   ov.classList.remove('prep');
   focusBtn(first1 ? $('#btn-stop') : null);
@@ -791,7 +797,7 @@ $('#gostop-risk').addEventListener('click', e=>{
   b.innerHTML=on?'위험과 고박<span class="kb-only">　[D]</span>':'배수와 세부 내역<span class="kb-only">　[D]</span>';
   b.setAttribute('aria-pressed',String(on));b.blur();
 });
-const decide = (fn) => async () => { if (stage.classList.contains('inspect-board') || busy || $('#ov-gostop').hidden || !game || !game.pan || game.pan.phase !== 'gostop') return; stopPour(); vfx.keepOut?.('threat', null); vfx.flames.length = 0; audio.heartbeat(0); audio.holdDuck(1); bgmLayer(game.pan.go); focusBtn(null); const evs = fn(); await run(evs); afterTurn(evs); };
+const decide = (fn) => async () => { if (stage.classList.contains('inspect-board') || busy || $('#ov-gostop').hidden || !game || !game.pan || game.pan.phase !== 'gostop') return; if (!QA && !window.__REPLAYING__ && performance.now() - goStopOpenedAt < 320) return; stopPour(); vfx.keepOut?.('threat', null); vfx.flames.length = 0; audio.heartbeat(0); audio.holdDuck(1); bgmLayer(game.pan.go); focusBtn(null); const evs = fn(); await run(evs); afterTurn(evs); };
 $('#btn-go').addEventListener('click', decide(() => { snap(); return game.go(); })); // 고 뒤에 미뤄 둔 백귀 차례가 이어질 수 있다
 $('#btn-stop').addEventListener('click', decide(() => { snap(); return game.stop(); }));
 

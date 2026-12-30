@@ -184,6 +184,7 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
   return true;
 }
 vfx.onLowFps = (fps) => suggestLowSpec(fps);
+let _lastSkin = null, _lastLow = null;
 /** 설정값을 실제 장치에 반영한다. 설정 화면이 값을 바꾼 뒤 부른다 */
 export function applySettings() {
   const s = meta.settings;
@@ -199,8 +200,14 @@ export function applySettings() {
   vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
   audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText);
-  for (const fn of lowSpecListeners) fn(low);
-  for (const fn of skinListeners) fn(skin);
+  const spBtn = $('#btn-battle-speed');
+  if (spBtn) {
+    const v = +s.speed || 1;
+    spBtn.textContent = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+    spBtn.classList.toggle('fast', v > 1.1);
+  }
+  if (low !== _lastLow) { _lastLow = low; for (const fn of lowSpecListeners) fn(low); }
+  if (skin !== _lastSkin) { _lastSkin = skin; for (const fn of skinListeners) fn(skin); }
 }
 applySettings();
 
@@ -317,6 +324,48 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pageshow', () => { resetStageScroll(); if (audio.unlocked) audio.wake(); });
 window.addEventListener('focus', () => { if (!document.hidden && audio.unlocked) audio.wake(); });
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
+whenReady(() => {
+  const spBtn = $('#btn-battle-speed');
+  if (spBtn) {
+    const SPEEDS = [1, 1.6, 2.4];
+    const syncSp = () => {
+      const v = +meta.settings.speed || 1;
+      spBtn.textContent = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+      spBtn.classList.toggle('fast', v > 1.1);
+    };
+    syncSp();
+    spBtn.addEventListener('click', () => {
+      const cur = +meta.settings.speed || 1;
+      const idx = SPEEDS.findIndex((x) => Math.abs(x - cur) < 0.15);
+      meta.settings.speed = SPEEDS[(idx + 1) % SPEEDS.length];
+      applySettings(); saveMeta(); audio.ui?.(); haptic(8);
+      spBtn.blur();
+    });
+  }
+});
+// SUSU §3-2: iOS 통화/앱 전환 뒤 WebAudio가 멈춰 있을 때만 1탭 복구 칩 표시
+audio.onAudioStuck = (stuck) => {
+  if (QA || audio.muted || audio.silent || !isMobile) return;
+  let chip = $('#btn-audio-wake');
+  if (!stuck) { chip?.remove(); return; }
+  if ((meta.settings?.bgm | 0) === 0 && (meta.settings?.sfx | 0) === 0) return;
+  if (!chip) {
+    chip = el('button', 'btn btn-red', '탭해 소리 켜기');
+    chip.id = 'btn-audio-wake';
+    chip.type = 'button';
+    chip.addEventListener('click', () => {
+      chip.disabled = true;
+      chip.textContent = '복구 중…';
+      audio.unlock();
+      setTimeout(() => {
+        if (!chip.isConnected) return;
+        if (audio.ctx?.state === 'running') chip.remove();
+        else { chip.disabled = false; chip.textContent = '탭해 소리 켜기'; }
+      }, 750);
+    });
+    stage.appendChild(chip);
+  }
+};
 // 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)
 if (isMobile && typeof history?.pushState === 'function') {
   let backArmed = 0, guardPushed = false;

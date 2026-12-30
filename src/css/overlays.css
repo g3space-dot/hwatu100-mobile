@@ -34,6 +34,7 @@
 .panel h2 { margin: 0 0 8px; font-family: var(--head); font-size: 28px; color: #ff7a66; text-shadow: 0 2px 0 #000; white-space: nowrap; }
 .panel h2 em { font-style: normal; font-size: 16px; color: var(--gold-hi); margin-left: 12px; }
 .choice-row, .gostop-row { display: flex; gap: 26px; justify-content: center; }
+.gostop-row.gs-guard { pointer-events: none; }
 @keyframes bannerin2 { 0% { transform: scale(1.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 .fit { display: inline-block; white-space: nowrap; }
 /* 지금 누를 수 있는 키 */

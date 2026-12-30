@@ -59,9 +59,60 @@ html.is-mobile .dlg .x {
   height: 44px;
   font-size: 20px;
 }
-html.is-mobile #btn-battle-menu {
+html.is-mobile #hud-right {
+  gap: 6px;
+}
+html.is-mobile #btn-battle-menu,
+html.is-mobile #btn-battle-speed {
+  position: relative;
   min-width: 46px;
-  min-height: 40px;
+  height: 30px;
+  min-height: 30px;
+}
+html.is-mobile #btn-battle-menu::before,
+html.is-mobile #btn-battle-speed::before {
+  content: '';
+  position: absolute;
+  inset: -7px -3px;
+}
+html.is-mobile #btn-battle-speed {
+  font-size: 14px;
+  padding: 0 8px 1px;
+}
+#stage:is(.deciding, .collecting, .linking) #hud-oracle {
+  display: none !important;
+}
+html.is-mobile #hud-oracle {
+  min-width: 0;
+  flex: 0 1 auto;
+  max-width: 155px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.is-mobile #ov-gostop .btn.huge {
+  padding-top: 12px;
+}
+html.is-mobile #btn-inspect {
+  min-height: 36px;
+  padding: 4px 14px;
+  font-size: 15px;
+}
+html.is-mobile #gostop-risk {
+  min-height: 44px;
+  padding: 4px 14px;
+}
+#btn-audio-wake {
+  position: absolute;
+  right: 16px;
+  top: 52px;
+  z-index: 98;
+  min-height: 44px;
+  padding: 6px 16px 8px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff6dc;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
 }
 html.is-mobile #hand .card.lit::after {
   content: '한 번 더 탭 · 위로 내기';
@@ -91,7 +142,8 @@ html.is-mobile #hand .card.lit:has(.tag)::after {
   top: -54px;
 }
 html.is-mobile #stage:is(.deciding, .collecting, .storming, .linking) #hand .card.lit::after,
-html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
+html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after,
+html.is-mobile #hand .card.lit.drag::after {
   display: none !important;
 }
 
@@ -289,9 +341,11 @@ html.is-mobile #set-rumble {
   display: flex;
 }
 html.is-mobile #btn-reroll {
-  min-height: 54px;
-  padding: 8px 16px;
-  font-size: 18px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 14px 2px;
+  font-size: 17px;
+  border: 0;
 }
 html.is-mobile #btn-dlotto-spin {
   min-height: 70px;

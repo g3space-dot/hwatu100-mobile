@@ -102,6 +102,8 @@ export class AudioSys {
   }
   _restore() {
     if (this.asleep || !this.ctx || this.offline || this.ctx.state !== 'running') return;
+    this._clockStuck = 0;
+    this.onAudioStuck?.(false);
     if (this.master && !this.silent && (this._wasSleeping || this.master.gain.value < 0.88)) {
       this._wasSleeping = false;
       this._ramp(this.master.gain, 0.92, 0.25);
@@ -114,11 +116,45 @@ export class AudioSys {
       this.bgm(key);
     }
   }
+  _safeResume(fromGesture = false, forceBounce = false) {
+    const c = this.ctx;
+    if (!c || this.offline || c.state === 'closed' || this._resuming) return;
+    this._resuming = true;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    (async () => {
+      try {
+        if (forceBounce && fromGesture) {
+          try { await Promise.race([c.suspend().catch(() => {}), wait(280)]); } catch {}
+        }
+        try { await Promise.race([c.resume().catch(() => {}), wait(600)]); } catch {}
+        if (!this.ctx || this.ctx !== c || this.asleep) return;
+        if (c.state !== 'running' && fromGesture && !forceBounce) {
+          // WebKit Bug 276016 / 276687: suspend 후 resume 2단 복구 핸드셰이크
+          try { await Promise.race([c.suspend().catch(() => {}), wait(280)]); } catch {}
+          try { await Promise.race([c.resume().catch(() => {}), wait(600)]); } catch {}
+        }
+        if (c.state === 'running') { this._iosKicked = true; this._restore(); }
+        else if (!document.hidden && this.unlocked && !this.muted && !this.silent) this.onAudioStuck?.(true);
+      } finally {
+        this._resuming = false;
+      }
+    })();
+  }
   wake() {
     this.asleep = false; clearTimeout(this.napT); if (!this.ctx || this.offline) return; const c = this.ctx;
     if (this.unlocked) {
-      if (c.state !== 'running' && c.state !== 'closed') c.resume().then(() => this._restore()).catch(() => {});
-      else if (c.state === 'running') this._restore();
+      if (c.state !== 'running' && c.state !== 'closed') {
+        this._safeResume(false);
+      } else if (c.state === 'running') {
+        const t0 = c.currentTime;
+        this._restore();
+        setTimeout(() => {
+          if (this.ctx === c && !this.asleep && !document.hidden && c.state === 'running' && c.currentTime === t0) {
+            this._clockStuck = (this._clockStuck || 0) + 1;
+            if (this._clockStuck >= 2) this.onAudioStuck?.(true);
+          } else { this._clockStuck = 0; }
+        }, 420);
+      }
     }
   }
   _fetch() { this.raw = this.raw || Object.fromEntries(Object.entries(SAMPLES).map(([k, u]) => [k, fetch(u).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)])); }
@@ -224,9 +260,14 @@ export class AudioSys {
         } catch {}
       }
       if (this.ctx.state !== 'running' && this.ctx.state !== 'closed') {
-        this.ctx.resume().then(() => { this._iosKicked = true; this._restore(); }).catch(() => {});
+        this._safeResume(true, false);
       } else if (this.ctx.state === 'running') {
-        this._restore();
+        if ((this._clockStuck || 0) >= 2) {
+          this._clockStuck = 0;
+          this._safeResume(true, true);
+        } else {
+          this._restore();
+        }
       }
     }
     if (this.pendingBgm) { const k = this.pendingBgm; this.pendingBgm = null; this.bgm(k); }
@@ -666,7 +707,7 @@ export class AudioSys {
     this._card(match ? 0.75 : 0.45, 0.03, 1.08 * v);
   }
   whoosh() { if (!this._ok()) return; const v = rnd(0.92, 1.12); if (!this._sample('cineWhoosh', { off: 0.85, rate: 1.25 * v, g: 0.85, at: 0.02, cut: 0.48, hp: 200 })) this._sample('slide', { rate: 1.25 * v, g: 0.72 }); }
-  tack(k = 0) { if (!this._ok()) return; if (this._running()) { if (this.run.n < 16) this._card(rnd(0.14, 0.2), 0, 1.25); return; } const r = (0.88 + Math.min(k, 12) * 0.045) * rnd(0.97, 1.03); this._card(0.32, 0, 1.1 + Math.min(k, 8) * 0.02); this._sample('tok', { rate: r, g: 0.45, cut: 0.09 }); }
+  tack(k = 0) { if (!this._ok() || this._busy('tack', 24)) return; if (this._running()) { if (this.run.n < 16) this._card(rnd(0.14, 0.2), 0, 1.25); return; } const PENT = [0, 2, 5, 7, 9, 12, 14, 17]; const semi = PENT[Math.min(Math.max(0, k | 0), 7)]; const r = Math.min(1.85, Math.pow(2, semi / 12)) * rnd(0.991, 1.009); this._card(0.32, 0, Math.min(1.42, 1.02 + semi * 0.022) * rnd(0.985, 1.015)); this._sample('tok', { rate: r, g: 0.46, cut: 0.09 }); }
   take() { if (!this._ok()) return; const v = rnd(0.92, 1.08); this._sample('slide', { rate: 1.05 * v, g: 0.72 }); this._card(0.55, 0.045, 0.96 * v); this._sample('deok', { rate: 1.08 * v, g: 0.42, when: 0.05 }); } // 실녹음으로 쓸어 담아 착 내려놓는다
   /** 족보 완성 — 장구·대북·꽹과리 + 따뜻한 가야금 5도 울림 (빠른 5음 뿅뿅 아르페지오 제거) */
   jokbo() { if (!this._ok()) return; this._sample('daebuk', { rate: 0.88, g: 0.62, cut: 0.4 }); this._sample('janggu', { rate: 1.02, g: 0.56, cut: 0.25 }); this._sample('kkwaeng', { rate: 0.88, g: 0.28, lp: 3400, cut: 0.28, when: 0.02 }); this._gaya(294, { g: 0.44, dur: 0.55, when: 0.01 }); this._gaya(440, { g: 0.42, dur: 0.65, when: 0.11 }); }

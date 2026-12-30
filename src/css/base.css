@@ -155,10 +155,27 @@ kbd { display: inline-block; font-family: inherit; font-size: 12px; font-weight:
   box-shadow: 0 0 0 3px #ffe9a3, 0 0 24px 6px rgba(255, 200, 74, 0.92);
   filter: brightness(1.16) saturate(1.12);
 }
-#scr-battle #table.dropon #floor .card.target {
+#scr-battle #table.dropon #floor .card.target:not(.ty-chained) {
   box-shadow: 0 0 0 4px #ffe48a, 0 0 26px 8px rgba(255, 210, 80, 0.95);
   transform: translateY(-7px) scale(1.12) rotate(var(--rot, 0deg));
 }
+#scr-battle #table.dropon #floor .card.target:not(.ty-chained)::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  background: none;
+  padding: 0;
+  border: 2px solid #ffe9a3;
+  border-radius: 6px;
+  box-shadow: 0 0 14px rgba(255, 214, 96, 0.95);
+  pointer-events: none;
+  animation: mag-reticle 0.55s ease-in-out infinite alternate;
+}
+#scr-battle.true-yeomra-fall #table.dropon #floor .card.target.ty-chained {
+  transform: translateZ(26px) translateY(-6px) scale(1.07);
+}
+@keyframes mag-reticle { from { transform: scale(0.96); opacity: 0.7; } to { transform: scale(1.05); opacity: 1; } }
+html.low-spec #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::after { animation: none; }
 #btn-shop-next.ready-go:not(.broke) {
   animation: pulse 1.35s ease-in-out infinite;
 }

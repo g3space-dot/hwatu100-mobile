@@ -488,6 +488,21 @@ export function openResult() {
   else { recHtml = closeCall(g, s, m, daily); near = !!recHtml; }
   if (m.stake) { near = false; recHtml = `<b>저승 ${m.stake}단계가 열렸다!</b>` + (m.rec ? ` ${fmt(won)}점 새 기록` : ''); }
   if (m.fresh.length) { near = false; const k = m.fresh.length, n = k > 2 ? `${k}명이` : josa(m.fresh.map((x) => x.name).join(', '), '이', '가'); recHtml = m.stake ? `<b>저승 ${m.stake}단계</b>와 새 몸주신 <b>${n}</b> 열렸다!` : `새 몸주신 <b>${n}</b> 찾아왔다!`; /* 이름은 뒤이어 뜨는 창이 하나씩 알린다 */ }
+  if (!recHtml && !win && !daily && !m.fixed) {
+    const canDrawMore = unopened(meta).length > 0;
+    const vaultNow = Math.floor(meta.vault || 0);
+    const needDraw = Math.max(0, DRAW_COST - vaultNow);
+    if (canDrawMore && vaultNow >= DRAW_COST) {
+      recHtml = `시주함 <b>${fmt(vaultNow)}냥</b> · 지금 바로 부적 뽑기 가능!`;
+      near = true;
+    } else if (canDrawMore && needDraw > 0 && needDraw <= DRAW_COST * 0.6) {
+      recHtml = `다음 부적 뽑기까지 시주함 <b>${fmt(needDraw)}냥</b> 남음!`;
+      near = true;
+    } else if (g.stake > 0) {
+      recHtml = `다음 목표 · <b>저승 ${g.stake}단계</b> 제패 도전`;
+      near = true;
+    }
+  }
   rec.innerHTML = recHtml; rec.hidden = !recHtml; rec.classList.toggle('near', near); scr.classList.toggle('has-rec', !!recHtml);
 
   // 이번 밤에 뒤집은 패

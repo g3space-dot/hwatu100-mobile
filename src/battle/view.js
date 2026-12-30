@@ -44,6 +44,7 @@ mount('#scr-battle', `
     <span class="hud-item hi-rank"><i class="ic ic-medal"></i><span id="hud-rank-label">순위</span> <b id="hud-rank">1위</b></span>
     <span class="hud-item"><i class="ic ic-coin"></i><b id="hud-nyang">0</b>냥</span>
     <span class="hud-item hi-deck" title="남은 덱"><i class="ic ic-deck"></i><b id="hud-deck"></b>/<span id="hud-deck-total"></span></span>
+    <button type="button" class="hud-btn hud-speed" id="btn-battle-speed" title="연출 속도 전환">1×</button>
     <button class="hud-btn" id="btn-battle-menu" title="설정">☰</button>
   </div>
 </header>
@@ -912,7 +913,7 @@ window.addEventListener('pointerdown', (ev) => {
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
 function dragCard(e, uid, ev, wasLit = null) {
   if (e?._spring) { e._spring.cancel(); e._spring = null; }
-  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false, cachedPairs = null; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false, cachedPairs = null, prevDx = 0, dragRot = 0; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
   const pairHit = (x, y) => {
     if (!PK.opts) return -1;
     if (!cachedPairs) cachedPairs = PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; });
@@ -921,11 +922,14 @@ function dragCard(e, uid, ev, wasLit = null) {
   const move = (m) => {
     if (m.pointerId !== id) return; const dx = (m.clientX - x0) / scale, dy = (m.clientY - y0) / scale; if (!can || (!moved && Math.hypot(dx, dy) < (isTouch ? 14 : 10))) return;
     if (!moved) {
-      moved = true; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
+      moved = true; prevDx = dx; dragRot = 0; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
       e.style.removeProperty('--tx'); e.style.removeProperty('--ty');
       e.classList.add('drag');
       cachedPairs = PK.opts ? PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; }) : null;
     }
+    const vx = dx - prevDx; prevDx = dx;
+    dragRot = Math.max(-14, Math.min(14, dragRot * 0.65 + vx * 0.55));
+    e.style.setProperty('--drag-rot', dragRot.toFixed(1) + 'deg');
     e.style.translate = `${dx}px ${dy}px`;
     const [x, y] = stageXY(m); const nextOver = (x > 200 && x < 1085 && y > 190 && y < 565) || dy < -42;
     if (isTouch && nextOver && !over) haptic(6);
@@ -948,6 +952,7 @@ function dragCard(e, uid, ev, wasLit = null) {
       return;
     }
     e.classList.remove('drag', 'drag-ready');
+    e.style.removeProperty('--drag-rot');
     const back = (spring = false) => {
       if (e._spring) { e._spring.cancel(); e._spring = null; }
       const from = e.style.translate;
@@ -959,7 +964,7 @@ function dragCard(e, uid, ev, wasLit = null) {
         e._spring.finished.then(() => { if (e._spring) e._spring = null; }, () => {});
       }
     };
-    if (m.type !== 'pointerup' || !over) { back(true); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
+    if (m.type !== 'pointerup' || !over || !game?.pan || game.pan.phase !== 'play') { back(true); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
     if (isTouch) haptic(14);
     const slow = () => { if (!busy) back(false); else setTimeout(() => back(false), 900 / spd()); }; if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
     if (!busy && k >= 0) { takePair(k); slow(); } else if (!busy && askPair(uid)) back(true); else { onPlay(uid); slow(); }

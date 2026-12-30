@@ -1,6 +1,0 @@
-<!doctype html><meta charset="utf-8"><link rel="icon" type="image/png" href="/assets/icons/i05.png"><title>보너스패 맛보기</title><script type="module">
-// 보너스패 18장과 길잡이패 다섯 장을 모아 둔 상태로 시작한다(맛보기 전용). 이미 하던 것이 있으면 건드리지 않는다
-const { BONUS } = await import('/src/data/bonus.js'), K = 'hwatu100_meta_v1'; const old = JSON.parse(localStorage.getItem(K) || 'null');
-if (!old?.stats?.runs) localStorage.setItem(K, JSON.stringify({ tutorialDone: true, vault: 150000, stats: { runs: 3 }, bonus: { own: Object.fromEntries([...BONUS.filter((b) => !b.first).slice(0, 18), ...BONUS.filter((b) => b.first)].map((b, i) => [b.id, i + 1])), shelf: [], at: 0, met: true } }));
-location.replace('/');
-</script>

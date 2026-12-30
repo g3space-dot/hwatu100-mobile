@@ -8,7 +8,7 @@ import { compareOffers } from '../offer.js';
 import { shopBudget, rerollBudget } from './shopBudget.js';
 import { rentPlan } from './rentGuide.js';
 import { missedStop, entryLines, actualPaid } from '../stopReview.js';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic } from '../core.js';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA } from '../core.js';
 import { LINES } from '../data/lines.js';
 import { FACE, onceLine, josa } from '../granny.js';
 import { nextRound } from '../battle/events.js';
@@ -820,8 +820,9 @@ function renderUp() {
 }
 /** 넘친 점수의 상: 공짜 리롤과 변형 기운. 이번 굿당에서만 듣는다. 엔진의 game.perk 에서 읽는다 */
 const perkText = () => { const p = game.perk || {}; return [p.reroll > 0 ? `공짜 리롤 <b class="g">${p.reroll}번</b>` : '', p.edition > 0 ? '변형이 <b class="g">더 잘 붙는다</b>' : ''].filter(Boolean).join(' · '); };
-function renderReroll() { const n = game.perk?.reroll || 0; put($('#reroll-say'), n > 0 ? `<b id="reroll-cost">공짜 ${n}번</b>` : `<b id="reroll-cost">${fmt(game.rerollCost())}</b>냥`); }
+function renderReroll() { const n = game.perk?.reroll || 0; put($('#reroll-say'), n > 0 ? `<b id="reroll-cost">공짜 ${n}번</b>` : `<b id="reroll-cost">${fmt(game.rerollCost())}</b>냥`); $('#btn-reroll')?.classList.toggle('free-roll', n > 0); }
 export function renderShop() {
+  clearRerollArm();
   $('#shop-funds').hidden=game.bok==null; $('#shop-bok').textContent=fmt(game.bok||0);
   hideTip(); $('#shop-bar').classList.toggle('wide-wallet',game.nyang >= 1e11); $('#shop-nyang').textContent = game.nyang.toLocaleString('ko-KR'); renderReroll(); $('#btn-reroll').classList.toggle('poor', game.nyang < game.rerollCost());
   $('#scr-shop').classList.toggle('swapping', swap != null);
@@ -839,8 +840,10 @@ function shopJournal(tryFirst){
 }
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
-let _samhapT = 0;
-function leaveShop() { clearTimeout(_samhapT); _samhapT = 0; clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0;
+function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
+function leaveShop() { clearTimeout(_samhapT); _samhapT = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
+$('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && touchPick >= 0 && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
 new MutationObserver(() => { if ($('#scr-shop').hidden) leaveShop(); }).observe($('#scr-shop'), { attributes: true, attributeFilter: ['hidden'] });
 export function openShop() {
@@ -1073,7 +1076,7 @@ window.addEventListener('keydown', (ev) => {
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
   else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
-  else if (c === 'KeyR') doReroll(); else if (c === 'KeyN') $('#btn-shop-next').click();
+  else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (uid && c === 'KeyX') openAct(findT(uid), true);
   else if (uid) move(findT(uid), c === 'KeyZ' ? -1 : 1);
 });
@@ -1088,6 +1091,7 @@ function moveTo(t, to) {
 function move(t, d) { closeAct(); if (moveTo(t, held().indexOf(t) + d)) { cur = 't:' + t.uid; mark(); shopSay('move'); describe(nodeOf(cur)); warnPrey(); } else audio.deny(); }
 /** 부적을 눌렀을 때: 옮기기와 팔기 단추가 달린 쪽지. confirm 이면 바로 팔지 묻는다 */
 function openAct(t, confirm = false) {
+  clearRerollArm();
   if (!t) return; const node = $(`#shop-mine [data-uid="${t.uid}"]`); if (!node) return; closeAct(); hideTip(); act = t.uid; node.classList.add('open'); audio.ui();
   const p = game.sellPrice ? game.sellPrice(t.uid) : 0, d = TALISMAN_BY_ID[t.id], gain = `${p < 0 ? '' : '+'}${fmt(p)}${sellUnit(p)}`; let tip;
   if (swap != null) {
@@ -1214,7 +1218,7 @@ async function doSwap(t) {
   if (!sell(t, true)) return; swap = null; renderShop(); sure = i; buyItem(i, before,check);
 }
 export async function buyItem(i, from0 = null,exchange = null) {
-  clearTouchPick();
+  clearTouchPick(); clearRerollArm();
   const it = game.shop.items[i]; if (!it || it.sold || growUp()) return; closeAct();
   if (swap != null) { if (swap === i) { endSwap(); return; } swap = null; renderShop(); }
   const node = $$('#shop-grid .item')[i];
@@ -1352,18 +1356,31 @@ function proof(t, wt) {
 
 // ───────────────────────── 리롤 ─────────────────────────
 let rolling = false;
-async function doReroll() {
+async function doReroll(fromKey = false) {
   if(rolling||growUp()||$('dialog[open]'))return;
   if(swap!=null)endSwap();
   closeAct();
-  const shelf=game.shop, before=game.nyang, quote=rerollBudget(game);
+  const cost = game.rerollCost(), shelf=game.shop, before=game.nyang, quote=rerollBudget(game);
+  // DUET S2: 모바일 유료 리롤 오터치 방지 (1탭 무장 → 2탭 실행, 2.5초 내 연속 리롤·자릿세 경고창·키보드 R은 즉시 진행)
+  if (isMobile && !fromKey && !QA && !window.__REPLAYING__ && cost > 0 && !quote.warn && game.nyang >= cost && performance.now() - _lastRerollAt > 2500) {
+    const rb = $('#btn-reroll');
+    if (rb && !rb.classList.contains('arm-roll')) {
+      rb.classList.add('arm-roll');
+      audio.hover?.(); haptic(8);
+      clearTimeout(_rerollArmT);
+      _rerollArmT = setTimeout(clearRerollArm, 2500);
+      return;
+    }
+  }
+  clearRerollArm();
   if(quote.warn){
     if(!(await askShort(null,quote.after,'리롤')))return;
     if(game.shop!==shelf||rolling||game.nyang!==before||game.rerollCost()!==quote.cost)return;
   }
   const old=$$('#shop-grid .item'), q=1/spd(), r=game.reroll();
   if (!r.ok) { audio.deny(); shopSay('poor', 'angry'); tell(r.reason,true,'reroll'); return; }
-  haptic(14);
+  _lastRerollAt = performance.now();
+  haptic(14, 1);
   finishShopLesson();
   rolling = true; studyShop(); sure = -1; (audio.rerollFx || audio.whoosh).call(audio); shake(); $('#btn-reroll').animate([{ scale: 1 }, { scale: 0.86 }, { scale: 1.1 }, { scale: 1 }], { duration: 220 * q }); hideTip(); saveRun(); money(before); renderReroll(); renderRent(); renderUp(); let top = 0;
   // 헌 물건이 쏟아져 내리고, 새 물건이 엎어진 채 탁탁 깔린 뒤 하나씩 뒤집힌다. 귀한 것은 맨 뒤에 덜컹거리다 열린다
@@ -1386,7 +1403,7 @@ async function doReroll() {
   rolling = false; if ($('#scr-shop').hidden) return; renderUp(); const omen = $('#scr-shop').dataset.omen; $('#scr-shop').dataset.omen = '0'; if (top < 3) shopSay('reroll'); setOmen(); if (top >= 3 && omen !== String(top)) { (top === 4 ? audio.curse : audio.gong)?.call(audio, 1); flash(top === 4); }
   mark(); if ($('#scr-shop').classList.contains('keys')) describe(nodeOf(cur));
 }
-$('#btn-reroll').addEventListener('click', doReroll);
+$('#btn-reroll').addEventListener('click', () => doReroll(false));
 $('#shop-next-info').addEventListener('click', () => describe($('#shop-next-info')));
 $('#btn-shop-next').addEventListener('click', async () => {
   if (busy || growUp()) return; if (swap != null) endSwap(); closeAct(); const b = $('#btn-shop-next');
