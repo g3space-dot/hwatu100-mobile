@@ -428,6 +428,7 @@ async function farewell(g,live) {
 const RIB = { own: { cx: 640, y: 264, r: 1290 }, art: { cx: 640, y: 262, r: 1290 } };
 let autoPopCancelled = false;
 export function openResult() {
+  window.__hwatuBootReady?.();
   const s = game.summary(), g = game, win = s.win, st = s.stats, m = settle(g, s), scr = $('#scr-result'), endless = g.mode === 'endless', daily = g.mode === 'daily';
   autoPopCancelled = false;
   const my = ++seq; skipResult(); wake = []; show('scr-result'); hideTalismanTip(); $$('.rs-open, .rs-keep, .rs-cloth', scr).forEach((x) => x.remove()); $('#result-blank').hidden = true;
@@ -493,7 +494,8 @@ export function openResult() {
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
     }
-    const narrow = typeof window !== 'undefined' && window.innerWidth < 900;
+    // KEI r298 L-13: CSS @media (max-width: 960px)와 동일 기준(960px)으로 932×430·915×412 폰 1.8px 겹침 제거
+    const narrow = typeof window !== 'undefined' && window.innerWidth <= 960;
     const recap = buildPanRecap(g.pan, g.pan?.result, g, narrow);
     if (recap) {
       const rEl = el('p', 'rc-recap', `복기 · ${recap}`);

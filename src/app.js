@@ -21,11 +21,9 @@ import './ui/pad.js';
 import './battle/night.js';
 import './ui/marks.js';
 
-window.__hwatuBootOk = true;
-try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch {}
-const doorReloadBtn = $('#btn-door-reload');
-if (doorReloadBtn) doorReloadBtn.hidden = true;
-runReady();
+if (window.__hwatuBootStarted) { throw new Error('hwatu_boot_duplicate'); }
+window.__hwatuBootStarted = true;
+try { runReady(); } catch (e) { console.error('boot_runReady_err', e); window.__hwatuBootRecover?.(); }
 for (const b of $$('[data-close]')) b.addEventListener('click', () => { audio.ui(); b.closest('dialog').close(); });
 // 창 바깥을 누르고 바깥에서 뗐을 때만 닫는다. 창 안의 두 곳에 걸쳐 누르고 떼면 클릭이 창의 것(target)이 되고, 테두리와 여백도 창의 것이라 target 만 봐서는 저절로 닫힌다
 for (const d of $$('dialog')) {
@@ -143,6 +141,7 @@ function preload() {
   const bootTarget = Promise.resolve(full||saved?.over ? all : (ym||replayId ? play : title));
   return Promise.race([bootTarget, new Promise((r) => setTimeout(r, 12000))]).catch(() => {}).then(()=>{
     if(!missing.has('assets/ui/banner_gold.png'))stage.dataset.gold='1';
+    window.__hwatuBootReady?.();
     door.ready(()=>{
       if (replayId) { startReplayFromUrl({ runId: replayId, rkey: qParams.get('rkey') || '', endpoint: QA_ENDPOINT }); return; }
       if (ym && window.__HWATU__?.yeomraDemo) { window.__HWATU__.yeomraDemo(ym); return; }

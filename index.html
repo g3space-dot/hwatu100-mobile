@@ -98,12 +98,19 @@
       };
     }
   }
+  window.__hwatuBootRecover = showRecover;
+  window.__hwatuBootReady = function () {
+    window.__hwatuBootOk = true;
+    try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch (_) {}
+    var btn = document.getElementById('btn-door-reload');
+    if (btn) btn.hidden = true;
+  };
   window.__hwatuBootFail = function () {
-    if (window.__hwatuBootOk) return;
+    if (window.__hwatuBootOk || window.__hwatuBootStarted || shown) return;
     if (!retried) {
       retried = true;
       setTimeout(function () {
-        if (window.__hwatuBootOk) return;
+        if (window.__hwatuBootOk || window.__hwatuBootStarted || shown) return;
         var s = document.createElement('script');
         s.type = 'module';
         s.src = 'src/app.js?boot=1&t=' + Date.now();
@@ -113,16 +120,15 @@
       return;
     }
     try {
-      var prev = Number(sessionStorage.getItem('hwatu_boot_reloaded') || 0);
-      if (!prev || Date.now() - prev > 15000) {
-        sessionStorage.setItem('hwatu_boot_reloaded', String(Date.now()));
+      if (sessionStorage.getItem('hwatu_boot_reloaded') !== '1') {
+        sessionStorage.setItem('hwatu_boot_reloaded', '1');
         location.reload();
         return;
       }
     } catch (_) {}
     showRecover();
   };
-  setTimeout(function () { if (!window.__hwatuBootOk) showRecover(); }, 12000);
+  setTimeout(function () { if (!window.__hwatuBootOk) showRecover(); }, 15000);
 })();
 </script>
 <script type="module" src="src/app.js" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>

@@ -203,21 +203,23 @@ html.is-mobile #ty-confirm-btn::before {
   position: absolute;
   inset: -16px -6px 0 -6px;
 }
-/* r298 SUSU 740x360 all-screens sweep: 상단 유틸 3버튼(전용 ::before + z-index 상향 + 하향 확장으로 .lobby-grid 및 뷰포트 상단 클립 회피)·백귀명부판 실화면 ≥40px 보장 */
+/* r300 SUSU 9.6+ 마감: 상단 부적/스킨·명부판 실화면 ≥40px 유지 + #btn-mob-full 하향 -6px로 축소해 백귀 54·55번 초상 100% 비침범 복구 */
 html.is-mobile #title-status,
-html.is-mobile #btn-mob-full,
 html.is-mobile #lobby-plate {
   z-index: 30;
+}
+html.is-mobile #btn-mob-full {
+  z-index: 5;
 }
 html.is-mobile #btn-mob-full::before {
   content: '';
   position: absolute;
-  inset: -6px -8px -52px -8px;
+  inset: -6px -8px -6px -8px;
 }
 html.is-mobile :is(#btn-shrine, #btn-skin-quick)::before {
   content: '';
   position: absolute;
-  inset: -6px -14px -52px -14px;
+  inset: -6px -14px -56px -14px;
 }
 html.is-mobile #lobby-plate {
   position: relative;
@@ -225,7 +227,7 @@ html.is-mobile #lobby-plate {
 html.is-mobile #lobby-plate::before {
   content: '';
   position: absolute;
-  inset: -24px 0;
+  inset: -28px 0;
 }
 html.is-mobile #dlg-perma .pm .btn::before {
   inset-block: -6px;
@@ -260,8 +262,8 @@ html.is-mobile #set-more-hint {
   bottom: 0;
   z-index: 4;
   text-align: center;
-  padding: 3px 8px;
-  font-size: 13.5px;
+  padding: 4px 8px;
+  font-size: 15px;
   font-weight: 800;
   color: #ffe39c;
   background: linear-gradient(180deg, rgba(18, 8, 10, .96), rgba(24, 9, 12, 1));
@@ -378,45 +380,48 @@ html.is-mobile.big-text #dlg-settings .set-keys {
   font-size: 19px;
   line-height: 26px;
 }
-/* SUSU r297 #5/#6: 큰 글자 설정 소제목·하단 단추·고지문·버전·도감 탭 개수·판돈 폭 보강 */
+/* SUSU r297/r298 #2/#5/#6: 큰 글자 설정 고지문(.legal-note)·버전·도감 탭 개수(#dlg-codex 특이도 승격)·판돈 폭 보강 */
 html.is-mobile .big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn),
 html.is-mobile.big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn) {
   font-size: 19px;
 }
-html.is-mobile .big-text #dlg-settings :is(.set-legal, .set-ver),
-html.is-mobile.big-text #dlg-settings :is(.set-legal, .set-ver) {
+html.is-mobile .big-text #dlg-settings :is(.legal-note, .set-legal, .set-ver),
+html.is-mobile.big-text #dlg-settings :is(.legal-note, .set-legal, .set-ver) {
   font-size: 16.5px;
   line-height: 1.35;
 }
-html.is-mobile .big-text #codex-tabs button :is(span, small, em, b),
-html.is-mobile.big-text #codex-tabs button :is(span, small, em, b) {
+html.is-mobile .big-text #dlg-codex #codex-tabs button :is(span, small, em, b),
+html.is-mobile.big-text #dlg-codex #codex-tabs button :is(span, small, em, b) {
   font-size: 17.5px;
 }
 html.is-mobile .big-text #table-wager,
 html.is-mobile.big-text #table-wager {
   max-width: 332px;
 }
-/* SUSU r297 #2: 큰 글자 놀이법 .hs 칸(1·4·11쪽) 고정 1fr 해제 → 0px 글 넘침 및 패 그림 겹침 완전 해소 */
-html.is-mobile.big-text #dlg-help .hq {
+/* SUSU r297/r298 #2/#3: 모바일 놀이법 보통·큰 글자 모두 .hs 칸 고정 1fr 해제 및 .hsm 줄바꿈 허용 → 12쪽 보통 글자 5.8px 넘침·따닥 잘림 완전 해소 */
+html.is-mobile #dlg-help .hq {
   flex: 0 0 auto;
   grid-auto-rows: auto;
 }
-html.is-mobile.big-text #dlg-help .hs {
+html.is-mobile #dlg-help .hs {
   height: auto;
   min-height: 0;
   justify-content: flex-start;
   padding: 6px 10px 8px;
   gap: 4px;
 }
+html.is-mobile #help-body .hsm p {
+  white-space: normal;
+}
 html.is-mobile.big-text #dlg-help .q-3 { --cw: 58px; --ic: 112px; }
 html.is-mobile.big-text #dlg-help .q-4 { --cw: 52px; --ic: 76px; }
 html.is-mobile.big-text #dlg-help .q-5,
 html.is-mobile.big-text #dlg-help .q-6 { --cw: 50px; --ic: 70px; }
-html.is-mobile.big-text #dlg-help .hs .hp {
+html.is-mobile #dlg-help .hs .hp {
   flex-shrink: 0;
   margin-bottom: 2px;
 }
-html.is-mobile.big-text #dlg-help .help-go {
+html.is-mobile #dlg-help .help-go {
   position: sticky;
   bottom: 0;
   z-index: 5;
@@ -1112,7 +1117,9 @@ html.low-spec #gd-light.lit,
 html.low-spec .fbtn,
 html.low-spec #shop-mine .fusing,
 html.low-spec #btn-shop-next.broke,
-html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iheir, .wantby img) {
+html.low-spec #talisman-bar::after,
+html.low-spec #hand .card.best::after,
+html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iheir, .wantby img, .tb-end, .tb-go, .n-paper, .n-flame, .n-fog, .n-fire, #more-play) {
   animation: none !important;
 }
 html.low-spec #stage {

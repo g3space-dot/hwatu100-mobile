@@ -191,8 +191,8 @@ export function pickGrannyDual(pan, g, opts = {}) {
       overrideShort: needGo > go ? `심판 ${needGo}고 전엔 스톱 불가.` : null,
     });
   }
-  // KEI L-11: 100인 판은 덱(~1500장)보다 손패가 먼저 소진되므로 손패 2장 이하·스톱 문턱 미달 시 실도달
-  if ((handLen > 0 && handLen <= 2 && ownScore < stopNeed) || deck <= 120) {
+  // KEI L-11 + r298 §3-2: 100인 판은 손패가 먼저 소진되므로 손패 2장 이하·스톱 문턱 미달 시 실도달 (염라 2P 삼신할매 구원 구간 제외)
+  if (!g?.yeomraP2 && !g?.trueYeomraP2 && ((handLen > 0 && handLen <= 2 && ownScore < stopNeed) || deck <= 120)) {
     const lowDeckOnly = deck <= 120 && !(handLen > 0 && handLen <= 2 && ownScore < stopNeed);
     cands.push({
       id: 'nagari',
@@ -310,12 +310,15 @@ export function buildPanRecap(pan, result, g, narrow = false) {
           : (Number.isFinite(result.cardPi) ? Number(result.cardPi)
             : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null)));
       const hasFinalFlag = typeof result.finalFloor === 'boolean';
-      const finalOn = hasFinalFlag ? result.finalFloor : Boolean(g?.isFinal);
-      const dokbakOn = Boolean(result.dokbakFloor);
+      const hasDokbakFlag = typeof result.dokbakFloor === 'boolean';
+      const finalOn = hasFinalFlag ? result.finalFloor : false;
+      const dokbakOn = hasDokbakFlag ? result.dokbakFloor : false;
+      const legacyFinal = !hasFinalFlag && Boolean(g?.isFinal);
       const floorNote = (dokbakOn && finalOn)
         ? '기초 판돈 · 독박·결승 최소 청구 별도'
         : (finalOn ? '기초 판돈 · 결승 최소 청구 별도'
-          : (dokbakOn ? '기초 판돈 · 독박 최소 청구 별도' : '기초 판돈'));
+          : (dokbakOn ? '기초 판돈 · 독박 최소 청구 별도'
+            : (legacyFinal ? '기초 판돈 · 결승 최소 청구 별도' : '기초 판돈')));
       if (scorePi != null) {
         return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박 ×2 적용(${floorNote}).`;
       }

@@ -165,6 +165,7 @@ function renderCodex() {
 }
 onSaved(() => { if (onTitle()) renderCodex(); });
 export function openTitle() {
+  window.__hwatuBootReady?.();
   show('scr-title'); audio.bgm('title'); vfx.setEmbers(0.06); setGame(game && !game.over ? game : null);
   const rng = new Rng('lobby' + new Date().getDate()); cells = [];
   const faces = rng.shuffle([...GHOSTS]); let fi = 0; // 아흔아홉 칸에 아흔아홉 얼굴. 겹치지 않는다

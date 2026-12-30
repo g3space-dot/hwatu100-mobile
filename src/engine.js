@@ -2059,7 +2059,7 @@ export class Game {
     // 고박 당사자는 한 번만 낸다. 승자에게 실제로 넘어간 냥을 장부에 남긴다.
     const pool = this._ghostTable(g, charge);
     pan.phase = 'ended';
-    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(dokbakFloor?{dokbakFloor}:{}), ...(finalFloor?{finalFloor}:{}), ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g), scoringPi: this.ghostScoringPi(g), go: pan.go, myScore: my.total };
+    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, dokbakFloor: Boolean(dokbakFloor), finalFloor: Boolean(finalFloor), ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g), scoringPi: this.ghostScoringPi(g), go: pan.go, myScore: my.total };
     if (!charge) this._lost({ type: 'ghostStop', lost: paid, pibak, dokbak, name: g.name, score: g.score, stopSum: pan.stopSum ?? null });
     if (!charge && this.cnt('bugeo')) this._fire(ev, 'bugeo', 'guard');
     ev.push({ t: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g) }); g.sets = this.ghostLines(g);
