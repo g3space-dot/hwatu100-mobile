@@ -7,6 +7,9 @@ import { isOf } from './talismans.js';
 function counter(game) {
   return Object.assign(Object.create(Object.getPrototypeOf(game)),game,{
     books:{...game.books},
+    feats:{...(game.feats||{})},
+    samhapDone:{...(game.samhapDone||{})},
+    specials:Array.isArray(game.specials)?game.specials.slice():[],
     talismans:game.talismans.map(t=>({...t})), stats:{...game.stats}, _grown:new Set(),
     pan:{...game.pan}, shop:{...game.shop,items:game.shop.items.map(it=>({...it}))}
   });

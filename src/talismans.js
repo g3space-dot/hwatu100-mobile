@@ -121,7 +121,7 @@ export const SCORE = {
   kingseal: () => ['x', V.kingseal.x, null],
   persimmon: (c, t) => { const v = V.persimmon.plus - V.persimmon.step * (t.n || 0); return v > 0 ? ['plus', v, null] : null; },
   totem: (c, t, i, list) => { const a = []; if (i === 0) a.push(['pts', V.totem.pts, null]); if (i === list.length - 1) a.push(['x', V.totem.x, null]); return a.length ? a : null; },
-  sotdae: (c, t, i, list) => { const a = list[i - 1], b = list[i + 1]; return a && b && TALISMAN_BY_ID[a.id].group === TALISMAN_BY_ID[b.id].group ? ['x', V.sotdae.x, null] : null; },
+  sotdae: (c, t, i, list) => { const a = list[i - 1], b = list[i + 1], ga = a && TALISMAN_BY_ID[a.id]?.group, gb = b && TALISMAN_BY_ID[b.id]?.group; return ga && ga === gb ? ['x', V.sotdae.x, null] : null; },
   millstone: (c, t) => (t.n > 0 ? ['plus', V.millstone.plus * t.n, null] : null),
   emptyaltar: (c) => { const k = c.slots - c.n; return k > 0 ? ['x', pow(V.emptyaltar.x, k), null] : null; },
   taxfree: () => ['x', V.taxfree.m, null],
@@ -153,13 +153,13 @@ const d2 = (x) => Math.round(x * 100) / 100;
 const GROW = {
   foxbead: (n) => `지금 +${V.foxbead.pts * n}점`, goldtoad: (n) => `지금 +${V.goldtoad.plus * n}배`, thorn: (n) => `지금 +${d2(V.thorn.plus * n)}배`, fireback: (n) => `지금 +${d2(V.fireback.plus * n)}배`, janggu: (n) => `지금 +${d2(V.janggu.plus * n)}배`,
   bat: (n) => `지금 +${V.bat.plus * Math.floor(n / V.bat.per)}배`, gravekeeper: (n) => `지금 +${d2(V.gravekeeper.plus * n)}배`,
-  persimmon: (n) => `지금 +${V.persimmon.plus - V.persimmon.step * n}배`, bloodbook: (n) => `지금 ×${d2(1 + V.bloodbook.x * n)}`,
+  persimmon: (n) => `지금 +${Math.max(0, V.persimmon.plus - V.persimmon.step * n)}배`, bloodbook: (n) => `지금 ×${d2(1 + V.bloodbook.x * n)}`,
 };
 export const GROWERS = [...Object.keys(GROW), 'millstone'];
 export function growthLabel(t, list = null) {
   if (t.id === 'millstone') {
     const food = list && millFood(list,list.indexOf(t)), now = d2(V.millstone.plus * (t.n || 0));
-    const price = food && TALISMAN_BY_ID[food.id].price, next = food ? now + V.millstone.plus * Math.floor(price / V.millstone.per) : now;
+    const price = food ? (TALISMAN_BY_ID[food.id]?.price || 0) : 0, next = food ? now + V.millstone.plus * Math.floor(price / V.millstone.per) : now;
     return '배수 +' + now + (!list ? '' : food ? ' · 다음 먹이: ' + TALISMAN_BY_ID[food.id].name + ' 소멸 (정가 ' + price.toLocaleString('ko-KR') + '냥) → 배수 +' + next : ' · 먹이 없음');
   }
   const k = [t.id, ...partsOf(t.id)].find((id) => GROW[id]); return k ? GROW[k](t.n || 0).replace(/지금 \+([\d.]+)배/, '배수 +$1').replace('지금 ×','배수 x') : '';

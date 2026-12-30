@@ -68,7 +68,7 @@ export function fusions(game) {
 }
 /** 진열된 부적 id 를 사면 되는 합굿. 짝을 이미 붙이고 있을 때만 { id, with } */
 export function fuseHint(game, id) {
-  for (const x of SINMUL) { const i = x.from.indexOf(id); if (i >= 0 && game.talismans.some((t) => t.id === x.from[1 - i])) return { id: x.id, with: x.from[1 - i] }; }
+  for (const x of SINMUL) { const i = x.from.indexOf(id); if (i >= 0 && !game.talismans.some((t) => t.id === x.id) && game.talismans.some((t) => t.id === x.from[1 - i])) return { id: x.id, with: x.from[1 - i] }; }
   return null;
 }
 const ED = { foil: 1, holo: 2, jusa: 3 };

@@ -44,7 +44,7 @@ export function noteTable(g,events,meta) {
     noteOpening(g,p.trace);
     const log=startLedger(g);
     if(log)p.trace.bonusLedger=log;
-    if(g.isFinal && g.trial)p.trace.openTarget=g.finalGoal.target;
+    if(g.isFinal && g.trial && !g.isTrueYeomra && g.finalGoal)p.trace.openTarget=g.finalGoal.target;
     delete g.entryCash;
   }
   const book=p.trace;
@@ -128,7 +128,7 @@ export function noteTable(g,events,meta) {
     cards:(r.score?.lines||[]).slice(0,8).map(x=>[cuts(x.label,20),x.pts])});
   if(r.type==='stop'&&r.credits?.length)book.credits=r.credits.map(t=>({...t}));
   // 무한 회차를 넘기면 원귀와 목표가 초기화된다. 스톱은 그 전에 남긴 결산을 우선한다.
-  const goal=r.finalGoal || (g.isFinal && g.trial ? g.finalGoal : null);
+  const goal=r.finalGoal || (g.isFinal && g.trial && !g.isTrueYeomra ? g.finalGoal : null);
   if(goal && whole(goal.target) && whole(goal.cash)===goal.cash){
     const cleared=events.some(e=>e.t==='loop'||(e.t==='gameOver'&&e.win));
     const sweep=evt?.pays && evt?.bankrupt ? evt.pays.length===evt.bankrupt.length : !g.aliveCount;

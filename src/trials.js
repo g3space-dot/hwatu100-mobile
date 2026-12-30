@@ -34,8 +34,8 @@ export function progress(g, add = 0) {
   const pansLeft = Math.max(0, MAX_PANS - pan);
   return { target, cash, left, gates, clock: g.trial.clock, won: left === 0, pan, maxPans: MAX_PANS, pansLeft };
 }
-export const sealing = g => !!g.trial && g.isFinal && (g.stake === 3 || (g.stake === 5 && g.overtime >= 1));
-export const burning = g => !!g.trial && g.isFinal && (g.stake === 4 || (g.stake === 5 && g.overtime >= 2));
+export const sealing = g => !!g.trial && g.isFinal && !g.isTrueYeomra && (g.stake === 3 || (g.stake === 5 && g.overtime >= 1));
+export const burning = g => !!g.trial && g.isFinal && !g.isTrueYeomra && (g.stake === 4 || (g.stake === 5 && g.overtime >= 2));
 export const heatStep = g => GOALS[g.stake] / 10;
 // 차례 시작 시 봉인한다. 고·스톱 창에서 turn은 방금 마친 차례 수다.
 export const sealIndex = (g, turn) => sealing(g) && g.talismans.length ? turn % g.talismans.length : -1;
@@ -72,7 +72,7 @@ function options(g) {
   return g.pan.hand.filter(c => !c.bonus && !c.blank && !c.wild && !bombReady(g,c));
 }
 export function tieHand(g) {
-  if (!g.trial || !g.isFinal || g.stake !== 2) return;
+  if (!g.trial || !g.isFinal || g.isTrueYeomra || g.stake !== 2) return;
   const p = g.pan, prev = p.ferry || [], next = p.ferryNext || [];
   const pool = options(g).map(c => c.uid);
   const count = Math.min(Math.floor(p.hand.length / 2), pool.length, Math.max(0, p.hand.filter(c => !c.bonus).length - 1));
@@ -83,7 +83,7 @@ export function tieHand(g) {
 }
 // 뒤집을 패와 상대의 다음 수는 보지 않는다. 화면에 공개된 패를 낸 직후의 후보만 구한다.
 export function ferryCandidates(g, projected) {
-  if (!g.trial || !g.isFinal || g.stake !== 2 || !g.pan) return [];
+  if (!g.trial || !g.isFinal || g.isTrueYeomra || g.stake !== 2 || !g.pan) return [];
   if (!projected) return g.pan.ferryNext || [];
   const trial=Object.create(g);
   trial.pan={...projected};
@@ -92,7 +92,7 @@ export function ferryCandidates(g, projected) {
 }
 export function isTied(g, uid) {
   const p = g.pan;
-  if (!p?.ferry?.includes(uid) || !g.trial || g.stake !== 2 || !g.isFinal) return false;
+  if (!p?.ferry?.includes(uid) || !g.trial || g.isTrueYeomra || g.stake !== 2 || !g.isFinal) return false;
   // 연계로 손패가 사라지거나 폭탄이 생긴 경우 즉시 풀어 준다.
   const c = p.hand.find(x => x.uid === uid);
   if (!c || c.bonus || bombReady(g,c)) return false;

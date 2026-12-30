@@ -15,7 +15,7 @@ const styles = {
 };
 export function signature(rule) { return styles[rule] || [gold,'judge',8]; }
 export function glow(c,x,y,r,hue,a,fy=1) {
-  if (a <= .001 || r <= 0) return;
+  if (!(a > .001) || !(r > 0)) return;
   c.save(); c.translate(x,y); c.scale(1,fy); c.globalAlpha *= unit(a);
   const f = c.createRadialGradient(0,0,0,0,0,r);
   f.addColorStop(0,white); f.addColorStop(.12,hue); f.addColorStop(.4,hue+'68'); f.addColorStop(1,hue+'00');
@@ -27,7 +27,7 @@ function ring(c,r,w,color,start=0,end=tau) {
 }
 // 열두 달 눈금과 괘, 부채살. 열린 문에서는 역회전한다.
 export function wheel(c,x,y,r,hue,turn,a,months=12) {
-  if(r<2 || a<=0) return;
+  if(!(r>=2) || !(a>0)) return;
   c.save(); c.translate(x,y); c.rotate(turn); c.scale(r/200,r/200); c.globalAlpha *= unit(a);
   c.globalCompositeOperation='lighter';
   ring(c,184,8,hue+'42'); ring(c,184,1.7,hue); ring(c,142,1,hue); ring(c,137,2,hue+'aa');
@@ -66,7 +66,7 @@ export function rays(c,x,y,r,hue,t,a,count=32) {
 // 입체로 돌며 날아가는 빗장, 물결, 칼날, 귀화, 무간의 문. 공격과 파훼 때는 반대로 흩어진다.
 export function seal(c,x,y,r,rule,t,a,split=0) {
   const [hue,kind,n]=signature(rule);
-  if(r<1||a<=0) return;
+  if(!(r>=1)||!(a>0)) return;
   c.save(); c.translate(x,y); c.scale(r/100,r/100); c.globalAlpha*=unit(a);
   c.globalCompositeOperation='lighter'; c.lineCap='round';
   c.strokeStyle=hue; c.lineWidth=3; c.fillStyle=hue+'a0';
@@ -161,7 +161,7 @@ const leap = {
   anvil:[340,-260,1.55], furnace:[0,480,1], abyss:[0,-40,.26]
 };
 export function invade(c,pic,rule,seat,p,quiet) {
-  if(!seat||!pic) return;
+  if(!seat||!pic||!pic.height) return;
   const [dx,dy,z]=leap[rule]||leap.mustGo, [hue]=signature(rule);
   const inAir=1-ease(p/.42), dive=unit((p-.52)/.4)**2;
   const X=640+dx*inAir+(seat.x-640)*dive, Y=335+dy*inAir+(seat.y-335)*dive-124*sin(Math.PI*dive);
@@ -256,7 +256,7 @@ function detonate(c,x,y,p,k,r,hue,n) {
 const valid = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
 const duration={curse:660,bomb:760,fuse:292,link:350,bonus:525,peak:645,finish:950,set:790,guard:480,break:800};
 const hues=['#ff5966','#62c7ff','#ffb837','#6ee6b2','#e990ff'];
-export function enqueue(V,kind,at,opts) {
+export function enqueue(V,kind,at,opts={}) {
   if(!valid(at)||!duration[kind]||document.hidden) return;
   const {n=1,rule,from,card}=opts;
   const calm=V.calm||V.reduced;
@@ -288,7 +288,7 @@ function paint(c,e,q) {
   const k=unit((t-flight)/(1-flight)), p=ease(k*1.5), out=1-k*k;
   const size=final?min(367,212+n*5):bomb?198:set?177:kind==='break'?166:big?154:curse?(e.compact?38:89):min(108,58+n*3);
   const budget=Math.ceil((big?44:13)*q);
-  if(curse && sources[0] && pic && t<.68) {
+  if(curse && sources[0] && pic && pic.height > 0 && t<.68) {
     const a=sources[0], u=unit(t/.68), grow=sin(Math.PI*u)**.65;
     const X=min(1170,max(110,a.x+(x-a.x)*.22)),Y=min(535,max(116,a.y+(y-a.y)*.22));
     const h=54+grow*149,w=h*pic.width/pic.height;
