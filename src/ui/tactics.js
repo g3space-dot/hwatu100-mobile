@@ -303,7 +303,7 @@ export function installTactics(view) {
     memory.hidden=false;dlg.classList.add('remembering');
     $('#tac-title').textContent=g.name+'의 기억';
     fit();
-    $('[data-event="'+at+'"]',memory).focus({preventScroll:true,focusVisible:false});
+    $('[data-event="'+at+'"]',memory)?.focus({preventScroll:true,focusVisible:false});
     audio.flip?.();
   }
   function closeMemory(restore=true){

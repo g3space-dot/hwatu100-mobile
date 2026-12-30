@@ -904,7 +904,17 @@ function lean(x, y) {
   e.style.setProperty('--ty', (kx * 13).toFixed(1) + 'deg'); e.style.setProperty('--tx', (-ky * 5).toFixed(1) + 'deg');
 }
 /** 밝힐 패를 바꾼다. seenU 는 실제로 화면에 그려진 뒤에야 따라온다 */
-function setLit(u) { litU = u; gleam(u); for (const e of $$('#hand .card')) e.classList.toggle('lit', u != null && +e.dataset.uid === u); spread(); requestAnimationFrame(() => { drawn.v = litU; drawn.c.port2.postMessage(0); }); }
+function setLit(u) {
+  litU = u; gleam(u);
+  for (const e of $$('#hand .card')) {
+    const on = u != null && +e.dataset.uid === u;
+    e.classList.toggle('lit', on);
+    e.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && isMobile) e.setAttribute('aria-description', '한 번 더 누르면 낸다');
+    else e.removeAttribute('aria-description');
+  }
+  spread(); requestAnimationFrame(() => { drawn.v = litU; drawn.c.port2.postMessage(0); });
+}
 function light(u) { if (PK.ask || press != null || u === litU) return; if (u == null) { setLit(null); const L = lockedCard(); if (L != null) setFocus(L); linger(); return; } if (u === focusU) holdU = u; setFocus(null); setLit(u); hoverCard(u, cardEl(u)); }
 /** 끝 패는 들리고 내려오는 동안 제자리를 비운다. 그 밑에 전투 바탕만 있으면 손패 상자 밖이어도 손패로 친다 (창·단추 위는 아니다) */
 const onHand = (ev, x, y) => { const t = ev.target; if (!t.closest) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
@@ -1202,7 +1212,10 @@ export function markHints() {
     if(old&&(old.textContent!==label||old.className!==cls))old.remove();
     if(label&&!old?.isConnected)e.appendChild(el('span',cls,label));
   }
-  $('#hand').classList.toggle('locked', pan.phase !== 'play' || busy); paintMore();
+  const handLocked = pan.phase !== 'play' || busy;
+  $('#hand').classList.toggle('locked', handLocked);
+  if (handLocked) for (const e of cards) e.setAttribute('aria-disabled', 'true');
+  paintMore();
 }
 /** 보너스를 낸 뒤에도 내 차례다: 화투를 낼 때까지 한 장 더 내라고 붙잡아 말한다 */
 function paintMore() { const p = game && game.pan, on = !!p && p.phase === 'play' && !busy && (p.chain || 0) > 0, n = $('#more-play'); if (n.hidden === on) n.hidden = !on; }
@@ -1962,6 +1975,10 @@ $('#floor').addEventListener('pointerover',ev=>{
   signalTarget([game?.pan?.floor.find(c=>c.uid===+card.dataset.uid)],true);
 });
 $('#floor').addEventListener('pointerout',ev=>{const e=ev.target.closest('.card.wanted');if(e&&!e.contains(ev.relatedTarget))signalTarget();});
+export function clearPreview() {
+  showPreview(null);
+  setLit(null);
+}
 function showPreview(q) {
   signalTarget(q?.tg||[]);
   const sp = $('#score-plate'); shown = q && q.sc ? q.sc : null; if (!q || !q.sc) { if (sp.classList.contains('pre') && lastScore) { sp.classList.remove('pre', 'up', 'down'); txt($('#score-go'), goText()); $('#score-label').textContent = '판 점수'; paintScore(lastScore.base, lastScore.mult, lastScore.total); paintWhy(stopWhy(lastScore)); } return; }

@@ -1,7 +1,8 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, stage, game, audio, art, scale, isMobile } from '../core.js';
+import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js';
+import { clearPreview } from '../battle/view.js';
 import { bombFactor, sameBombPi } from '../battle/compare.js';
 import { cardDef, MONTH_NAMES } from '../data/cards.js';
 import { captureOnly, splitOptions, openBomb } from '../bombStudy.js';
@@ -32,11 +33,31 @@ window.visualViewport?.addEventListener('resize', fitBomb);
 function build() {
   const d = el('dialog', 'dlg frame bomb-dlg'); d.id = 'dlg-bomb'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'bomb-title');
   d.innerHTML = '<header><h2 id="bomb-title"></h2><button type="button" class="x" data-no aria-label="닫기">✕</button></header><div id="bomb-body"></div>';
-  const outside = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); }; let from = false;
-  d.addEventListener('pointerdown', (ev) => { from = outside(ev); }, true);
+  const outside = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); }; let from = false, downReadingUid = null;
+  d.addEventListener('pointerdown', (ev) => {
+    from = outside(ev);
+    const pickBtn = ev.target.closest?.('.bm-options .bm-pick');
+    downReadingUid = pickBtn && pickBtn.classList.contains('reading') ? pickBtn.dataset.uid : null;
+  }, true);
   d.addEventListener('click', (ev) => {
     const out = from && outside(ev), b = ev.target.closest('button'); from = false; if (ev.isTrusted && performance.now() - born < GUARD) return;
-    if (out) { d.close(); return; } if (!b || !d.open) return; audio.ui();
+    if (out) { d.close(); return; } if (!b || !d.open) return;
+    // KEI M1: 모바일에서는 보자기/폭탄 짝 1탭 = 상세 비교 미리보기, 같은 패 2탭 또는 하단 확정 버튼 = 실행
+    if (isMobile && b.matches('.bm-options .bm-pick') && downReadingUid !== b.dataset.uid) {
+      downReadingUid = null;
+      audio.hover?.(); haptic(8);
+      paintChoice(b);
+      return;
+    }
+    downReadingUid = null;
+    audio.ui();
+    if (b.dataset.commit) {
+      const sel = $('.bm-options .bm-pick.reading', d) || $('.bm-options .bm-pick', d);
+      const uid = sel?.dataset.uid;
+      const f = done; done = null; d.close();
+      if (uid != null) f?.(+uid);
+      return;
+    }
     const f = done, v = b.dataset.pick, uid = b.dataset.uid; done = null; d.close(); if (v) f?.(v); else if (uid != null) f?.(+uid);
   });
   d.addEventListener('pointerover', (ev) => { const b = ev.target.closest('.btn, .bm-pick'); if (b && !b.contains(ev.relatedTarget)) audio.hover(); });
@@ -55,7 +76,7 @@ function open(title, html, accept) {
   dlg ||= build(); if (dlg.open) return; done = accept; born = performance.now();
   $('#bomb-title', dlg).textContent = title; $('#bomb-body', dlg).innerHTML = html;
   if (window.event?.type === 'keydown') window.event.preventDefault(); // 창을 연 엔터가 첫 단추까지 누르지 않게 한다
-  audio.ui(); stage.classList.add('bomb-modal-open'); dlg.showModal(); fitBomb(); ($('[data-first]', dlg) || $$('button', dlg).pop()).focus({ focusVisible: true });
+  audio.ui(); clearPreview(); stage.classList.add('bomb-modal-open'); dlg.showModal(); fitBomb(); ($('[data-first]', dlg) || $$('button', dlg).pop()).focus({ focusVisible: true });
 }
 
 /** 가려진 같은 달이 있어야만 가능한 폭탄은 별도 단추로 시도한다. */
@@ -81,7 +102,8 @@ function chooseMate(mode, hand, floor, accept, covered) {
   open(card.month + '월 ' + (bomb ? '폭탄' : '한 장 내기') + ' · 바닥패 선택',
     '<div class="bm-intro">' + face(card) + '<p><b>바닥패 한 장을 고르세요.</b><br>' + hint + '</p></div>' +
     '<div class="bm-study" aria-live="polite"></div><div class="bm-list bm-options">' + options +
-    '</div><div class="bm-foot bm-decide"><span>' + (isMobile ? '원하는 바닥패를 탭해 선택하세요' : '패를 누르거나 ← → 로 이동 후 엔터') + '</span>' +
+    '</div><div class="bm-foot bm-decide"><span>' + (isMobile ? '1탭 비교 · 2탭 또는 아래 버튼 확정' : '패를 누르거나 ← → 로 이동 후 엔터') + '</span>' +
+    (isMobile ? '<button type="button" class="btn btn-gold" data-commit="1">이 패로 내기</button>' : '') +
     '<button type="button" class="btn btn-dark" data-no>취소<small><kbd>ESC</kbd></small></button></div>',
     uid => accept(mode, uid));
   paintChoice($('[data-first]', dlg));
@@ -126,7 +148,7 @@ function marks(view) {
   return changes.length?changes.join(' · '):Object.entries(view.counts).map(([k,x])=>zoneName[k]+' '+sign(x)+'장').join(' · ');
 }
 function estimate(view){
-  return '<div class="bm-read"><strong>바닥패만 족보 '+view.before+'점 → '+view.after+'점</strong><span>'+marks(view)+'</span><small>직접 먹는 패만 계산 · 뒤집기·피 강탈·배수는 발동 시 추가</small></div>';
+  return '<div class="bm-read"><strong>먹는 패만 족보 '+view.before+'점 → '+view.after+'점</strong><span>'+marks(view)+'</span><small>뒤집기·강탈·배수는 발동 시 별도 추가</small></div>';
 }
 function splitFace(c){
   const data=cardDef(c.id), txt=c.type==='pi'&&c.piValue===2?'쌍피':c.type==='tti'?data.name.split(' ').at(-1):zoneName[c.type];
@@ -167,7 +189,8 @@ export function chooseBojagi(card,targets,accept){
       '<i>+</i><div class="bm-one"><b>바닥</b>'+splitFace(a[3])+'</div>'+estimate(view)+'</template></button>';
   }).join('');
   const body=l.length?'<div class="bm-study" aria-live="polite"></div><div class="bm-list bm-options">'+rows+'</div>':'<p class="bm-none">지금은 한 장만 깔린 달이 없다. 다른 패를 먼저 내자.</p>';
-  const hint=l.length?(isMobile?'<span>바닥패를 탭해 선택하세요</span>':'<span>패에 마우스를 올리거나 ← → 로 비교<br>클릭하거나 엔터로 선택</span>'):'';
-  open(nameOf(card),lead+body+'<div class="bm-foot bm-decide">'+hint+'<button type="button" class="btn btn-dark" data-no>'+(l.length?'취소':'닫기')+'<small><kbd>ESC</kbd></small></button></div>',accept);
+  const hint=l.length?(isMobile?'<span>1탭 비교 · 2탭 또는 아래 버튼 확정</span>':'<span>패에 마우스를 올리거나 ← → 로 비교<br>클릭하거나 엔터로 선택</span>'):'';
+  const commitBtn=l.length&&isMobile?'<button type="button" class="btn btn-gold" data-commit="1">이 패로 분열</button>':'';
+  open(nameOf(card),lead+body+'<div class="bm-foot bm-decide">'+hint+commitBtn+'<button type="button" class="btn btn-dark" data-no>'+(l.length?'취소':'닫기')+'<small><kbd>ESC</kbd></small></button></div>',accept);
   paintChoice($('[data-first]',dlg));
 }

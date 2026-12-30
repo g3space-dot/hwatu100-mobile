@@ -116,7 +116,7 @@ function page(){
     text('#souls-quote','승부첩 '+filed.hand+'판째　당시 '+filed.seat+'번'+(position>=0?' → 지금 '+(position+1)+'번':''));
     text('#souls-why',filed.paid!=null?'내게 낸 돈 '+money(filed.paid)+(filed.cover?'　·　판에서 보탠 돈 '+money(filed.cover):''):'이 판의 상대 · 자세한 내역은 승부첩에 있습니다');
   }
-  const total=g && !live.pan?.remembered ? Math.max(0,a.wealth+g.nyang-g.inHandCash) : a.wealth;
+  const total=g && !live.pan?.remembered ? Math.max(0,(a.wealth ?? 0)+(g.nyang || 0)-(g.inHandCash || 0)) : a.wealth;
   text('#souls-cash',money(total));
   $('#souls-stake').title=g?'판돈 한도 '+money(g.stakeLimit)+(a.restarts?' · 재기 '+a.restarts+'회':''):''; text('#souls-stake',money(g?.nyang));
   text('#souls-record',a.won+' / '+a.visits); text('#souls-go',a.gos+' / '+a.caught);

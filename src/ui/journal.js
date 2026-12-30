@@ -104,7 +104,7 @@ function replay(){
   root.innerHTML='<section class="jr-receipt"><header><button data-jr="return-log">◀ 판 요약</button><h3>연계가 이어진 이유</h3><strong>'+n(r.hand)+'번째 판</strong></header>'+
     '<p>같은 차례에 이어진 효과를 순서대로 적었다. 한 수에서 폭탄과 뻑 먹기가 함께 터질 수도 있다.</p>'+
     '<div class="jr-sums">까닭　→　일어난 일　·　오른쪽은 먹은 피와 강탈한 피를 합친 변화량</div><ol class="jr-flow" tabindex="0">'+rows+'</ol></section>';
-  $('[data-jr="return-log"]',root).focus({preventScroll:true});
+  $('[data-jr="return-log"]',root)?.focus({preventScroll:true});
 }
 const points=x=>n(x).toLocaleString('ko-KR',{maximumFractionDigits:2});
 const formula=(r,display=fmt)=>display(n(r.base))+'점 × '+display(n(r.mult))+'배'+(r.final?' + '+display(n(r.final))+'점':'')+(r.capped?' (상한)':'');
@@ -209,7 +209,7 @@ function receipt(previous){
     }
   });
   reorder();
-  $('[data-jr="back"]',root).focus({preventScroll:true});
+  $('[data-jr="back"]',root)?.focus({preventScroll:true});
 }
 function finalLedger(r){
   const x=r.finale;
@@ -251,7 +251,7 @@ function showGoComparison() {
     line('피박만',a.pi,b.pi,'명')+line('광박만',a.light,b.light,'명')+line('피박과 광박 모두',a.both,b.both,'명')+
     (prices?line(group,a.units,b.units,'명분'):line('두 박 모두 없음',count(a),count(b),'명'))+'</tbody></table>'+
     rule+'<p>'+desc+(b.cover?' · 판 보전 '+exactMoney(b.cover)+' 포함':'')+(b.debt?' · 차용증 '+exactMoney(b.debt)+' 차감.':'')+'</p></section>';
-  $('[data-jr="from-go"]',root).focus({preventScroll:true});
+  $('[data-jr="from-go"]',root)?.focus({preventScroll:true});
   return true;
 }
 // 한 수의 짝, 강탈 인원, 피 점수를 함께 읽을 수 있도록 항목 단위로 이동한다.
@@ -425,7 +425,7 @@ function practice(times=1){
     <p>수비는 별도 판에서 내 피 ${ref.mine}장, 보유 1만 냥, 상대는 피 19장으로 ${ref.score}점입니다. 뇌물로 막으면 뇌물값은 따로 듭니다.</p>
     <small>강탈로 얻은 피만 점수에 넣습니다. 쪽의 짝과 판 시작 효과, 추가 연계는 제외합니다. 실제 지갑과 부적은 그대로입니다.</small>
   </div>`;
-  $('[data-jr="'+(times===3?'three':'one')+'"]',main).focus({preventScroll:true});
+  $('[data-jr="'+(times===3?'three':'one')+'"]',main)?.focus({preventScroll:true});
 }
 // 선택한 부적 하나만 옮겨 본다. 앞판의 패와 남은 부적의 순서는 그대로다.
 function betterSlot({list,score,focus},now){
@@ -474,7 +474,8 @@ function previewAt(index,pos){
   if(!item)return false;
   const basis=lab.sample==null?lab.list:lab.pre;
   const plans=trialPlaces(game,basis,item);
-  const plan=plans[pos??(plans[0].out?Math.min(lab.focus,basis.length-1):basis.length)];
+  if(!plans.length)return false;
+  const plan=plans[pos??(plans[0]?.out?Math.min(lab.focus,basis.length-1):basis.length)];
   if(!plan||plan.blocked){
     $('#jr-advice').textContent='혼 계약서를 빼면 칸이 줄어듭니다. 다른 부적을 고르세요.';audio.deny();return false;
   }
@@ -545,7 +546,7 @@ export function openJournal({pan,apply,returnTo,tryFirst=false}={}){
   $('[data-jr="deals"]',dlg).hidden=!pages.some(r=>dealtOf(r)?.size);
   $('#jr-night').textContent=(isRoom?'지난 밤':'이번 밤')+'　·　최근 '+pages.length+'판';
   mode=lab&&(tryFirst||!pages.length)?'mix':'log';render();dlg.showModal();size();setupTurns();
-  if(tryFirst&&lab&&lab.goods.length){$('[data-sample]',main).focus({preventScroll:true});return;}
+  if(tryFirst&&lab&&lab.goods.length){$('[data-sample]',main)?.focus({preventScroll:true});return;}
   if(returnTo){
     const chosen=$('[data-hand="'+pick+'"]',main);
     chosen?.scrollIntoView({block:'nearest'});
@@ -586,7 +587,7 @@ dlg.addEventListener('click',ev=>{
     if(!Number.isInteger(id)||id<1||id>101)return;
     const row=r.receipts?.find(x=>x[4]===id);
     const detail={id,index:pick,hand:r.hand,bill,seat:row?.[0]??n(r.foe?.i)+1,paid:row?.[1],cover:row?.[2]};
-    if(bill){detail.paired=$('#jr-pair',main)?.getAttribute('aria-pressed')==='true';detail.bySeat=$('#jr-sort',main).getAttribute('aria-pressed')==='true';detail.query=$('#jr-query',main).value;}
+    if(bill){detail.paired=$('#jr-pair',main)?.getAttribute('aria-pressed')==='true';detail.bySeat=$('#jr-sort',main)?.getAttribute('aria-pressed')==='true';detail.query=$('#jr-query',main)?.value||'';}
     dlg.close();dlg.dispatchEvent(new CustomEvent('journal-soul',{detail}));return;
   }
   if(hand!=null){pick=+hand;audio.flip?.();detail();return;}
@@ -605,11 +606,11 @@ dlg.addEventListener('click',ev=>{
   if(jr==='places'&&l.sample!=null){placePreview();audio.flip?.();return;}
   if(b.dataset.place!=null&&l.sample!=null){
     if(previewAt(l.sample,+b.dataset.place)){
-      mix();audio.flip?.();$('.jr-sample',main).focus({preventScroll:true});
+      mix();audio.flip?.();$('.jr-sample',main)?.focus({preventScroll:true});
     }
     return;
   }
-  if(jr==='practice'||jr==='one'||jr==='three'){practice(jr==='three'?3:1);if(jr!=='practice')$('[data-jr="'+jr+'"]',main).focus({preventScroll:true});audio.ui();return;}
+  if(jr==='practice'||jr==='one'||jr==='three'){practice(jr==='three'?3:1);if(jr!=='practice')$('[data-jr="'+jr+'"]',main)?.focus({preventScroll:true});audio.ui();return;}
   if(jr==='apply'){
     if(l.sample!=null||foodOf(l.list)!==foodOf(l.start)||game!==l.g||!game.shop||game.shop.jar||keyOf(game.talismans)!==keyOf(l.start))return;
     l.list.forEach((t,i)=>{ if(game.talismans[i].uid!==t.uid)game.moveTalisman(t.uid,i); });

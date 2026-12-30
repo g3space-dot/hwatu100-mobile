@@ -37,18 +37,18 @@ import * as RD from '../data/relics.js';
 import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js';
 
 mount('#dialogs', `
-<dialog id="dlg-codex" tabindex="-1" class="dlg frame wide">
-  <header><h2>도감</h2><nav id="codex-tabs"></nav><button class="x" data-close>✕</button></header>
+<dialog id="dlg-codex" tabindex="-1" class="dlg frame wide" aria-labelledby="codex-title">
+  <header><h2 id="codex-title">도감</h2><nav id="codex-tabs"></nav><button class="x" data-close aria-label="닫기">✕</button></header>
   <div id="codex-body"></div>
   <div id="unbox" hidden></div>
 </dialog>
-<dialog id="dlg-perma" tabindex="-1" class="dlg frame">
-  <header><h2>무당 굿당 — 영구 강화</h2><span id="perma-merit" class="plate small"></span><button class="x" data-close>✕</button></header>
+<dialog id="dlg-perma" tabindex="-1" class="dlg frame" aria-labelledby="perma-title">
+  <header><h2 id="perma-title">무당 굿당 — 영구 강화</h2><span id="perma-merit" class="plate small"></span><button class="x" data-close aria-label="닫기">✕</button></header>
   <p class="perma-lead"><b>공덕</b>으로 올리면 모든 판에 듣는다. 판 사이 굿당과는 따로다. <b>시주함</b>의 냥으로 부적을 뽑고 등장 빈도를 조절한다.</p>
   <div id="perma-body"></div>
 </dialog>
-<dialog id="dlg-settings" tabindex="-1" class="dlg frame small">
-  <header><h2>설정</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-settings" tabindex="-1" class="dlg frame small" aria-labelledby="settings-title">
+  <header><h2 id="settings-title">설정</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <div class="set-body"><div class="set-col">
     <div class="set-line"><span>배경 음악</span><input type="range" id="set-bgm" min="0" max="100" step="5" aria-label="배경 음악"><b id="val-bgm"></b></div>
     <div class="set-line"><span>효과음</span><input type="range" id="set-sfx" min="0" max="100" step="5" aria-label="효과음"><b id="val-sfx"></b></div>
@@ -83,20 +83,20 @@ mount('#dialogs', `
     <p class="legal-note">본 게임의 냥·복전·시주함은 현금·경품으로 교환 불가한 게임 내 가상 점수입니다.</p>
   </div>
 </dialog>
-<dialog id="dlg-reset" tabindex="-1" class="dlg frame small">
-  <header><h2>기록 지우기</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-reset" tabindex="-1" class="dlg frame small" aria-labelledby="reset-title">
+  <header><h2 id="reset-title">기록 지우기</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <p id="reset-text"></p>
   <div class="dlg-row"><button class="btn btn-gold" data-close>그만두기</button><button class="btn btn-iron" id="btn-reset-ok"></button></div>
 </dialog>
-<dialog id="dlg-lotto" tabindex="-1" class="dlg">
-  <h2 id="dlotto-title">출석 · 오늘의 점괘 (하루 한 번 무료)</h2><button class="x" data-close>✕</button>
+<dialog id="dlg-lotto" tabindex="-1" class="dlg" aria-labelledby="dlotto-title">
+  <h2 id="dlotto-title">출석 · 오늘의 점괘 (하루 한 번 무료)</h2><button class="x" data-close aria-label="닫기">✕</button>
   <div id="dlotto-streak" aria-label="7일 누적 출석 보상"></div>
   <div id="dlotto-reels"></div>
   <div id="dlotto-result"></div>
   <div id="dlotto-foot" class="frame"><div id="dlotto-table"></div><div id="dlotto-side"><p id="dlotto-desc"></p><button class="btn btn-gold" id="btn-dlotto-spin">출석 도장 + 점괘 보기</button></div></div>
 </dialog>
-<dialog id="dlg-help" tabindex="-1" class="dlg frame wide">
-  <header><h2>놀이법</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-help" tabindex="-1" class="dlg frame wide" aria-labelledby="help-title">
+  <header><h2 id="help-title">놀이법</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <div class="help-cols"><nav id="help-nav"></nav><div id="help-body"></div></div>
 </dialog>
 `);
@@ -169,11 +169,12 @@ function renderStreak(tier, att) {
 }
 export function openDailyLotto() {
   const d = $('#dlg-lotto'), today = dailySeed(), used = meta.dailyLotto === today, p = dailyP(), tier = dailyTier(meta), att = attendanceState(meta, today);
-  const chance = [0, 3 * p * (1 - p) ** 2, 3 * p * p * (1 - p), p ** 3];
+  $$('.spark', d).forEach((s) => s.remove());
+  const chance = [(1 - p) ** 3, 3 * p * (1 - p) ** 2, 3 * p * p * (1 - p), p ** 3];
   const dayMult = att.reward.mult || 1;
   renderStreak(tier, att);
   $('#dlotto-title').textContent = `출석 ${att.day}일차 · 오늘의 점괘 (${tier.label} ×${tier.mult * dayMult})`;
-  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>복주머니 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct(chance[h])}</em></div>`).join('');
+  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>복주머니 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct(chance[h])}</em></div>`).join('') + `<div class="dl r0"><b>참가</b><span>광 0장 (미적중)</span><span>출석 기본 보상</span><strong>+${fmt(Math.round(att.reward.nyang * tier.mult))}냥</strong><em>${pct(chance[0])}</em></div>`;
   $('#dlotto-desc').innerHTML = `오늘 출석 보너스 <b>+${fmt(att.reward.nyang * tier.mult)}냥 · 공덕 +${att.reward.merit}</b>${tier.next ? `<br>다음 진척 시 <b>×${tier.next.mult}</b>로 상승!` : '<br>최고 진척 보상 <b>×30</b> 적용 중!'}<br>시주함 <b class="g">${fmt(meta.vault)}냥</b>`;
   $('#dlotto-reels').classList.remove('won'); $('#dlotto-reels').innerHTML = DAILY.map((id) => `<div class="reel" style="background-image:url('${art(cardDef(id).img)}')"></div>`).join('');
   $('#dlotto-result').innerHTML = used ? '오늘 출석과 점괘를 마쳤다. 내일 다시 오너라.' : `출석 도장 즉시 지급 + 광 적중 확률 <b>${pct(p)}</b>`; const b = $('#btn-dlotto-spin'); b.disabled = used; b.textContent = used ? '내일 다시' : `${att.day}일차 출석 + 점괘 보기`; if (!d.open) show(d);
@@ -202,11 +203,14 @@ function dailyWon(hits, win) {
   if (hits === 3) audio.jackpot(); else { audio.pang(hits, hits * 5); if (hits === 2) audio.gong(1); }
   haptic(hits >= 2 ? [24, 24, 48] : 14, 2);
   if (hits < 2) return; if (!calm) d.animate([{ translate: '0 0' }, { translate: '-7px 4px' }, { translate: '6px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 260 * q });
-  for (let k = 0; k < (hits === 3 ? 44 : 20); k++) { const s = el('i', 'spark'), x = 30 + Math.random() * 760, z = 18 + Math.random() * 14; s.style.cssText = `left:${x}px;top:-30px;width:${z}px;height:${z}px;background-image:url('assets/icons/i01.png')`; d.appendChild(s); s.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(470px) rotate(${Math.random() * 500 - 250}deg)`, opacity: 1, offset: 0.9 }, { transform: 'translateY(500px)', opacity: 0 }], { duration: 760 * q, delay: (180 + k * 42) * q, easing: 'cubic-bezier(.5,0,.9,.7)', fill: 'both' }).onfinish = () => s.remove(); }
+  const rainN = meta.settings.lowSpec ? 8 : (hits === 3 ? 44 : 20);
+  for (let k = 0; k < rainN; k++) { const s = el('i', 'spark'), x = 30 + Math.random() * 760, z = 18 + Math.random() * 14; s.style.cssText = `left:${x}px;top:-30px;width:${z}px;height:${z}px;background-image:url('assets/icons/i01.png')`; d.appendChild(s); s.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(470px) rotate(${Math.random() * 500 - 250}deg)`, opacity: 1, offset: 0.9 }, { transform: 'translateY(500px)', opacity: 0 }], { duration: 760 * q, delay: (180 + k * 42) * q, easing: 'cubic-bezier(.5,0,.9,.7)', fill: 'both' }).onfinish = () => s.remove(); }
 }
+$('#dlg-lotto')?.addEventListener('close', () => { $$('.spark', $('#dlg-lotto')).forEach((s) => s.remove()); });
 /** 창 안에서 튀는 엽전과 불티 (이펙트 화면은 창 뒤에 깔려 보이지 않는다) */
 function sparks(box, x, y, n, imgs = ['assets/icons/i01.png', 'assets/icons/i02.png']) {
-  for (let k = 0; k < n; k++) {
+  const count = meta.settings.lowSpec ? Math.min(n, 4) : n;
+  for (let k = 0; k < count; k++) {
     const s = el('i', 'spark'); const a = Math.random() * Math.PI * 2, r = 110 + Math.random() * 270, z = 14 + Math.random() * 22; s.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z}px;background-image:url('${pick(imgs)}')`; box.appendChild(s);
     s.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px, ${Math.sin(a) * r - 60}px) scale(1) rotate(${a * 200}deg)`, opacity: 1, offset: 0.55, easing: 'ease-in' }, { transform: `translate(${Math.cos(a) * r * 1.15}px, ${Math.sin(a) * r + 190}px) scale(.7) rotate(${a * 420}deg)`, opacity: 0 }], { duration: (900 + Math.random() * 600) / spd(), easing: 'cubic-bezier(.1,.8,.4,1)', fill: 'forwards' });
     setTimeout(() => s.remove(), 1600 / spd());
@@ -259,8 +263,10 @@ import('../data/guardians.js').then((m) => {
   count.gods = () => [GODS.filter((g) => isOpen(g)).length, GODS.length]; TABS.splice(TABS.length - 1, 0, ['gods', '몸주신']); baseline('gods'); if ($('#dlg-codex').open && $('#unbox').hidden) openCodex(codexTab);
 }).catch(() => { /* 아직 없다 */ });
 for (const t of Object.keys(FOUND)) if (t !== 'gods') baseline(t);
-const filt = { r: 0, g: '', lock: false }; let picked = null, codexTab = 'talis';
+const filt = { r: 0, g: '', lock: false }; let picked = null, codexTab = 'talis', talisRO = null;
+$('#dlg-codex')?.addEventListener('close', () => { talisRO?.disconnect(); talisRO = null; });
 export function openCodex(tab = 'talis') {
+  talisRO?.disconnect(); talisRO = null;
   if (tab === 'relics' || !count[tab] || (tab === 'bonus' && !bonusOpen(meta))) tab = 'talis'; codexTab = tab; const d = $('#dlg-codex'); if (!d.open) stamps = {}; seeTab(tab); const tabs = $('#codex-tabs'), body = $('#codex-body'); const at = document.activeElement, inTab = tabs.contains(at), fk = at && at.dataset && at.dataset.f; tabs.innerHTML = '';
   tabs.classList.toggle('many', bonusOpen(meta)); for (const [id, name] of TABS) { if (id === 'bonus' && !bonusOpen(meta)) continue; const [a, b] = count[id](); const t = el('button', (id === tab ? 'on' : '') + (a >= b ? ' done' : ''), `${name} <b>${a} / ${b}</b>${freshIn(id).length ? `<i class="newmark">${freshIn(id).length}</i>` : ''}`); t.addEventListener('click', () => { audio.ui(); openCodex(id); }); tabs.appendChild(t); }
   const was = d.open && $('.tx-grid', body), keep = was ? [was.dataset.q, was.scrollTop] : null; body.className = 'cx-' + tab; body.removeAttribute('tabindex'); body.innerHTML = ''; ({ talis: drawTalis, cards: drawCards, jokbo: drawJokbo, ghosts: drawGhosts, bosses: drawBosses, gods: drawGods, sinmul: drawSinmul, bonus: (b) => drawBonus(b, isNew('bonus'), () => openCodex('bonus')), deeds: (b) => drawDeeds(b, isNew('deeds')) })[tab](body);
@@ -286,7 +292,7 @@ function drawTalis(body) {
     b.addEventListener('click', () => { audio.ui(); choose(t); if (b.matches(':focus-visible')) $('button:not(:disabled)', side)?.focus({ focusVisible: true }); }); b.addEventListener('pointerenter', () => audio.hover()); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) choose(t); }); grid.appendChild(b);
   }
   const choose = (t) => { picked = t.id; for (const n of grid.children) n.classList.toggle('on', n.dataset.id === t.id); drawPicked(side, t); fit(); };
-  const fit = () => { side.classList.remove('slim'); if (side.scrollHeight > side.clientHeight + 1) side.classList.add('slim'); const w = $('.wset', side), f = $('.ts-foot', side), over = () => side.scrollHeight > side.clientHeight + 1 || (f && f.previousElementSibling.getBoundingClientRect().bottom > f.getBoundingClientRect().top + 1); if (w && over()) w.textContent = w.dataset.short; }; new ResizeObserver(fit).observe(side); // 글이 길면 그림을 줄여 자리를 낸다
+  const fit = () => { side.classList.remove('slim'); if (side.scrollHeight > side.clientHeight + 1) side.classList.add('slim'); const w = $('.wset', side), f = $('.ts-foot', side), over = () => side.scrollHeight > side.clientHeight + 1 || (f && f.previousElementSibling.getBoundingClientRect().bottom > f.getBoundingClientRect().top + 1); if (w && over()) w.textContent = w.dataset.short; }; talisRO?.disconnect(); talisRO = new ResizeObserver(fit); talisRO.observe(side); // 글이 길면 그림을 줄여 자리를 낸다
   const first = list.find((t) => t.id === picked) || list[0]; if (first) { choose(first); }
 }
 function drawPicked(side, t) {
@@ -305,9 +311,9 @@ const cardNote = (c) => (c.type === 'gwang' ? (c.rain ? '비광. 석 장짜리 �
 function drawCards(body) {
   const wall = el('div', 'cw'), note = el('div', 'cw-note tex'), row = el('div', 'cw-low'); body.append(wall, row);
   const tell = (img, name, tag, text) => { note.innerHTML = `<i style="background-image:url('${art(img)}')"></i><div><b>${name}</b><em>${tag}</em><p>${text}</p></div>`; };
-  const cell = (img, seen, show) => { const b = el('button', 'cc' + (seen ? '' : ' shut')); b.style.backgroundImage = `url('${art(img, 'assets/cards/back.png')}')`; b.addEventListener('pointerenter', show); b.addEventListener('focus', show); b.addEventListener('click', show); return b; };
-  for (let m = 1; m <= 12; m++) { const col = el('div', 'cm', `<h4>${m}월<small>${MONTH_NAMES[m]}</small></h4>`); for (const c of CARDS.filter((x) => x.month === m)) { const s = meta.seen.cards[c.id]; col.appendChild(cell(c.img, s, () => tell(c.img, s ? c.name : '아직 먹어 보지 못한 패', `${m}월 · ${c.piValue === 2 ? '쌍피' : TYPE[c.type]}`, s ? cardNote(c) : `판에서 ${m}월 ${TYPE[c.type]}을(를) 먹으면 채워진다.`.replace(/(.)을\(를\)/, (x, k) => eul(k))))); } wall.appendChild(col); }
-  const sp = el('div', 'cs', '<h4>요괴패</h4>'); for (const s of SPECIAL_CARDS) { const got = meta.seen.specials[s.id]; const one = sp.appendChild(cell(s.img, got, () => tell(s.img, s.name, `요괴패 · ${s.short}`, s.desc))); if (isNew('cards')(s.id)) one.appendChild(el('b', 'newmark', '새')); } row.append(sp, note); tell(CARDS[0].img, '화투 48장', '열두 달 × 넉 장', isMobile ? '같은 달끼리 짝이 맞는다. 패를 누르면 무엇에 쓰는지 알려 준다.' : '같은 달끼리 짝이 맞는다. 패에 손을 올리면 무엇에 쓰는지 알려 준다.');
+  const cell = (img, seen, show, aria) => { const b = el('button', 'cc' + (seen ? '' : ' shut')); b.type = 'button'; b.setAttribute('aria-label', aria); b.style.backgroundImage = `url('${art(img, 'assets/cards/back.png')}')`; b.addEventListener('pointerenter', show); b.addEventListener('focus', show); b.addEventListener('click', show); return b; };
+  for (let m = 1; m <= 12; m++) { const col = el('div', 'cm', `<h4>${m}월<small>${MONTH_NAMES[m]}</small></h4>`); for (const c of CARDS.filter((x) => x.month === m)) { const s = meta.seen.cards[c.id]; col.appendChild(cell(c.img, s, () => tell(c.img, s ? c.name : '아직 먹어 보지 못한 패', `${m}월 · ${c.piValue === 2 ? '쌍피' : TYPE[c.type]}`, s ? cardNote(c) : `판에서 ${m}월 ${TYPE[c.type]}을(를) 먹으면 채워진다.`.replace(/(.)을\(를\)/, (x, k) => eul(k))), s ? `${m}월 ${c.name}` : `${m}월 아직 못 본 패`)); } wall.appendChild(col); }
+  const sp = el('div', 'cs', '<h4>요괴패</h4>'); for (const s of SPECIAL_CARDS) { const got = meta.seen.specials[s.id]; const one = sp.appendChild(cell(s.img, got, () => tell(s.img, s.name, `요괴패 · ${s.short}`, s.desc), `요괴패 ${s.name}`)); if (isNew('cards')(s.id)) one.appendChild(el('b', 'newmark', '새')); } row.append(sp, note); tell(CARDS[0].img, '화투 48장', '열두 달 × 넉 장', isMobile ? '같은 달끼리 짝이 맞는다. 패를 누르면 무엇에 쓰는지 알려 준다.' : '같은 달끼리 짝이 맞는다. 패에 손을 올리면 무엇에 쓰는지 알려 준다.');
 }
 /** 이번 런에서 배운 비법 단. 판을 쉬는 중이면 말하지 않는다 */
 const bookOf = (k) => { const b = game && !game.over && game.books && BOOKS.find((x) => x.keys.includes(k)); return b && game.books[b.id] ? ` <i class="jlv">비법 ${bookLevel(game, b.id)}단</i>` : ''; };
@@ -369,12 +375,12 @@ function bossLesson() {
   const k=selectedStake(), b=FINALISTS[k];
   if (b) return step(faces(b.id), b.name, b.ruleDesc);
   return step(faces('gumiho','yeomra'),'보스',hunting() ?
-    '수금 <b>'+fmt(game?.hunt?.mid || 1e6)+'냥</b>에 중간 보스, <b>'+fmt(game?.hunt?.last || 3e7)+'냥</b>에 염라가 열린다.' :
+    '수금 <b>'+fmt(game?.hunt?.mid || 350000)+'냥</b>에 중간 보스, <b>'+fmt(game?.hunt?.last || 8000000)+'냥</b>에 염라가 열린다.' :
     '2라운드부터 판을 비튼다. 털려도 제 라운드에 돌아온다.');
 }
 function trialIntro() {
   const k=selectedStake(), goal=game?.finalGoal?.target || GOALS[k];
-  return '<h3>저승길 '+k+' · 결승 수금 '+trialNumber(goal)+'냥</h3><div class="lead">결승과 연장 두 판의 <b>스톱 수금</b>을 합친다. 앞판의 보유금은 제외한다. 한 판에 <b>전원 파산</b>시켜도 제패한다.</div>';
+  return '<h3>저승길 '+k+' · 10판 누적 목표 '+trialNumber(goal)+'냥</h3><div class="lead"><b>10판 기한</b> 안에 스톱 수금을 합쳐 목표를 채우면 즉시 제패한다. 한 판에 <b>전원 파산</b>시켜도 제패한다.</div>';
 }
 export const HELP = () => [
   ['짝 맞추기', `<h3>같은 달끼리 짝이다</h3><div class="lead">화투는 열두 달, 달마다 넉 장이다. 나와 백귀 아흔아홉이 한 바닥에서 친다.</div>`
@@ -429,9 +435,9 @@ function fitHelp() {
 }
 export function openHelp(k = 0, only = false) { queueMicrotask(fitHelp); // only: '고스톱을 안다'로 들어와 다른 점 한 장만 본다
   const pages = HELP(); if (typeof k === 'string') k = pages.findIndex(([n]) => n === k); k = Math.max(0, Math.min(pages.length - 1, k | 0)); if (meta.stats.runs || (k >= HELP_FIRST && !only)) helpAll = true; const brief = !helpAll; if (window.event?.type === 'keydown') window.event.preventDefault();
-  helpAt = k; const nav = $('#help-nav'), body = $('#help-body'); nav.innerHTML = ''; pages.slice(0, brief ? HELP_FIRST : pages.length).forEach(([name], i) => { const b = el('button', i === k ? 'on' : '', `<b>${i + 1}</b>${name}`); if (!brief && !isMobile && pages.length > 13) b.style.height = '36px'; /* 열네 쪽도 한 줄로 다 선다 */ b.addEventListener('click', () => { audio.flip?.(); openHelp(i); $$('#help-nav button')[i].focus({ focusVisible: false }); }); nav.appendChild(b); });
-  const more = (cls, name) => { const b = el('button', cls, name); b.addEventListener('click', () => { audio.flip?.(); openHelp(HELP_FIRST); $$('#help-nav button')[HELP_FIRST].focus({ focusVisible: false }); }); return b; }; if (brief) nav.appendChild(more('more', '더 보기'));
-  body.innerHTML = pages[k][1]; $$('.wt button', body).forEach((b, i) => b.addEventListener('click', () => { audio.flip?.(); wordAt = i; openHelp(k); $$('.wt button', body)[i].focus({ focusVisible: false }); })); if (!$('.hg, .hw', body)) { const own = []; for (const p of $$('.lead, .hs h4, .hs p', body)) { p.innerHTML = termify(p.innerHTML, { focus: true, skip: own }); own.push(...$$('.term', p).map((n) => n.dataset.term)); } } for (const n of $$('.ht', body)) n.replaceWith(talismanCard(n.dataset.t, { size: 'm' })); for (const n of $$('.hb', body)) n.replaceWith(bonusCard(n.dataset.b, { size: 62 }));
+  helpAt = k; const nav = $('#help-nav'), body = $('#help-body'); nav.innerHTML = ''; pages.slice(0, brief ? HELP_FIRST : pages.length).forEach(([name], i) => { const b = el('button', i === k ? 'on' : '', `<b>${i + 1}</b>${name}`); if (!brief && !isMobile && pages.length > 13) b.style.height = '36px'; /* 열네 쪽도 한 줄로 다 선다 */ b.addEventListener('click', () => { audio.flip?.(); openHelp(i); $$('#help-nav button')[i]?.focus({ focusVisible: false }); }); nav.appendChild(b); });
+  const more = (cls, name) => { const b = el('button', cls, name); b.addEventListener('click', () => { audio.flip?.(); openHelp(HELP_FIRST); $$('#help-nav button')[HELP_FIRST]?.focus({ focusVisible: false }); }); return b; }; if (brief) nav.appendChild(more('more', '더 보기'));
+  body.innerHTML = pages[k][1]; $$('.wt button', body).forEach((b, i) => b.addEventListener('click', () => { audio.flip?.(); wordAt = i; openHelp(k); $$('.wt button', body)[i]?.focus({ focusVisible: false }); })); if (!$('.hg, .hw', body)) { const own = []; for (const p of $$('.lead, .hs h4, .hs p', body)) { p.innerHTML = termify(p.innerHTML, { focus: true, skip: own }); own.push(...$$('.term', p).map((n) => n.dataset.term)); } } for (const n of $$('.ht', body)) n.replaceWith(talismanCard(n.dataset.t, { size: 'm' })); for (const n of $$('.hb', body)) n.replaceWith(bonusCard(n.dataset.b, { size: 62 }));
   const row = el('div', 'dlg-row help-go');
   if (only) { const a = el('button', 'btn btn-iron', '처음부터 보기'), z = el('button', 'btn btn-gold', '이제 친다'); a.addEventListener('click', () => { audio.flip?.(); openHelp(0); }); z.addEventListener('click', () => { audio.flip?.(); $('#dlg-help').close(); }); row.append(a, z); body.appendChild(row); if (!$('#dlg-help').open) show($('#dlg-help')); return; }
   if (!k) { const b = el('button', 'btn btn-iron', '고스톱을 안다'); b.id = 'btn-help-know'; b.addEventListener('click', () => { audio.flip?.(); openHelp(DIFF, true); $('.help-go .btn-gold', body)?.focus({ focusVisible: false }); }); row.appendChild(b); }

@@ -92,7 +92,7 @@ function draw() {
 function drawStake() {
   const mx = topStake(), k = meta.stake = Math.min(meta.stake | 0, mx);
   const money = initialNyang(k, LIST[sel].id, meta.perma, meta.bonusNyang);
-  const more = k ? '점당 ' + stakeInfo(k).range + ' · 결승 ' + FINALISTS[k].name + ' <b>' + trialNumber(GOALS[k]) + '냥</b>' :
+  const more = k ? '점당 ' + stakeInfo(k).range + ' · 10판 목표 <b>' + trialNumber(GOALS[k]) + '냥</b> (' + FINALISTS[k].name + ')' :
     mx ? '가장 순한 밤 · 저승길 ' + mx + '단계까지 열렸다' : '기본 난이도를 제패하면 산신령과 저승길 1단계가 열린다';
   const box = $('#gd-stake-text');
   box.innerHTML = '<span>' + (k ? '저승길 <b>' + k + '단계</b> ' + STAKE_NAME[k] : '기본 · 이승') + '　시작 <b>' + money.toLocaleString('ko-KR') + '냥</b><small>' + more + '</small></span>';

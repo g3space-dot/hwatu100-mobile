@@ -53,23 +53,23 @@ mount('#scr-shop', `
 <button class="btn btn-red big" id="btn-shop-next" data-k="next">다음 100인전 입장 ▶</button>
 `);
 mount('#dialogs', `
-<dialog id="dlg-month" class="dlg frame">
-  <header><h2 id="month-title">월 고르기</h2><span id="month-price" class="plate small"></span><button class="x" data-close>✕</button></header>
+<dialog id="dlg-month" class="dlg frame" aria-labelledby="month-title">
+  <header><h2 id="month-title">월 고르기</h2><span id="month-price" class="plate small"></span><button class="x" data-close aria-label="닫기">✕</button></header>
   <p id="month-desc"></p>
   <div class="month-cols"><div id="month-grid"></div><div id="month-side" class="tex"></div></div>
 </dialog>
-<dialog id="dlg-burn" class="dlg frame small">
-  <header><h2>부정풀이</h2><span id="burn-price" class="plate small"></span><button class="x" data-close>✕</button></header>
+<dialog id="dlg-burn" class="dlg frame small" aria-labelledby="burn-title">
+  <header><h2 id="burn-title">부정풀이</h2><span id="burn-price" class="plate small"></span><button class="x" data-close aria-label="닫기">✕</button></header>
   <div id="burn-body"></div>
   <div class="dlg-row"><button class="btn btn-red" id="btn-burn-ok">모두 태운다</button><button class="btn btn-iron" data-close>그만두기</button></div>
 </dialog>
-<dialog id="dlg-broke" class="dlg frame small">
-  <header><h2>자릿세가 모자라다</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-broke" class="dlg frame small" aria-labelledby="broke-title">
+  <header><h2 id="broke-title">자릿세가 모자라다</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <div id="broke-body"></div>
   <div class="dlg-row"></div>
 </dialog>
-<dialog id="dlg-short" class="dlg frame small">
-  <header><h2>사면 자릿세가 모자란다</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-short" class="dlg frame small" aria-labelledby="short-title">
+  <header><h2 id="short-title">사면 자릿세가 모자란다</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <div id="short-body"></div>
   <div class="dlg-row"><button class="btn btn-gold" data-close>그만둔다</button><button class="btn btn-red" id="btn-short-ok">그래도 산다</button></div>
 </dialog>
@@ -222,7 +222,7 @@ let act = null;         // 단추 달린 쪽지를 연 부적 uid
 function clearTouchPick() {
   if (touchPick < 0) return;
   touchPick = -1;
-  $$('#shop-grid .item.mob-pick').forEach((n) => n.classList.remove('mob-pick'));
+  $$('#shop-grid .item.mob-pick').forEach((n) => { n.classList.remove('mob-pick'); n.removeAttribute('aria-description'); });
 }
 const landing = new Set(); // 날아오는 중이라 아직 안 보이는 부적
 
@@ -265,8 +265,8 @@ function itemNode(it, i) {
     + (isT(it) ? `<span class="igroup">${mates.length ? `<i class="ic ic-knot"></i>${groupTitle(inf.group)} ${way?.n && mates.length < way.n ? `${mates.length + 1}/${way.n}` : si ? `${it.ed ? '' : '부적 '}${si.have > si.n ? `${si.have}장` : `${si.have}/${si.n}`}` : `${it.ed ? '' : '부적 '}${mates.length + 1}장째`}` : groupTitle(inf.group)}</span>` : free ? '<span class="igroup ifree">칸 필요 없음</span>' : '')
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>삼합 2/3 · 주사 각성!</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : (it.pityHit && !it.sold) ? '<span class="iheir ipity"><b>천장 확정!</b></span>' : '')
-    + `<span class="irare"><b>${inf.rarityName}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
-    + (!it.sold ? `<span class="ipin${it.pinned ? ' on' : ''}" role="button" aria-pressed="${it.pinned ? 'true' : 'false'}" aria-label="${inf.name} ${it.pinned ? '고정 해제' : '리롤 고정'}"><b>${it.pinned ? '고정됨' : '고정'}</b></span>` : '')
+    + `<span class="irare"><b>${inf.rarityName}${it.pityHit && !it.sold ? '<em class="pity-flag"> · 천장</em>' : ''}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
+    + (!it.sold ? `<span class="ipin${it.pinned ? ' on' : ''}" aria-hidden="true"><b>${it.pinned ? '고정됨' : (isMobile ? '리롤 고정' : '고정')}</b></span>` : '')
     + (it.sold ? '<span class="isold">팔림</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
     const cost = !exchange && prize.missing ? ' · '+fmt(prize.missing)+prize.unit+' 부족' : '';
@@ -278,7 +278,14 @@ function itemNode(it, i) {
   b.setAttribute('aria-label', `${inf.name} · ${inf.rarityName} · ${it.sold ? '팔림' : it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}${it.pinned && !it.sold ? ' · 고정됨' : ''}${it.pityHit && !it.sold ? ' · 천장 확정' : ''}`);
   b.addEventListener('click', (ev) => {
     setKeys(false);
-    if (ev.target.closest?.('.ipin')) {
+    const pinEl = $('.ipin', b);
+    let nearPin = !!ev.target.closest?.('.ipin');
+    // SUSU H3: 선택된 카드에서 .ipin 근접 오탭(화면 기준 14px 이내)은 오구매 대신 고정 토글로 처리
+    if (!nearPin && isMobile && touchPick === i && pinEl && ev.clientX && ev.clientY) {
+      const pr = pinEl.getBoundingClientRect();
+      if (pr.width > 0 && ev.clientX >= pr.left - 18 && ev.clientX <= pr.right + 12 && ev.clientY >= pr.top - 14 && ev.clientY <= pr.bottom + 14) nearPin = true;
+    }
+    if (nearPin) {
       if (it.sold || swap != null || growUp() || rolling) return;
       ev.stopPropagation();
       clearTouchPick();
@@ -290,6 +297,7 @@ function itemNode(it, i) {
       clearTouchPick();
       touchPick = i;
       b.classList.add('mob-pick');
+      b.setAttribute('aria-description', '한 번 더 누르면 구매');
       audio.hover(); haptic(8);
       itemTip(b, i);
       return;
@@ -878,7 +886,14 @@ function shopJournal(tryFirst){
 $('#btn-jr-shop').addEventListener('click',()=>shopJournal(false));
 $('#btn-jr-try').addEventListener('click',()=>shopJournal(true));
 let _samhapT = 0, _rerollArmT = 0, _lastRerollAt = 0, _shopRerollStreak = 0, shopGen = 0;
-function clearRerollArm() { clearTimeout(_rerollArmT); _rerollArmT = 0; $('#btn-reroll')?.classList.remove('arm-roll'); }
+function clearRerollArm() {
+  clearTimeout(_rerollArmT); _rerollArmT = 0;
+  const rb = $('#btn-reroll');
+  if (rb && rb.classList.contains('arm-roll')) {
+    rb.classList.remove('arm-roll');
+    if (game?.shop) renderReroll();
+  }
+}
 function leaveShop() { cancelDrag?.(); shopGen++; audio.holdDuck?.(1); clearTimeout(_samhapT); _samhapT = 0; _shopRerollStreak = 0; clearRerollArm(); clearTouchPick(); for (const d of $$('#dlg-month[open], #dlg-burn[open], #dlg-broke[open], #dlg-short[open]')) d.close(); closeGrow(); closeAct(); hideTip(); swap = null; rolling = false; $$('#scr-shop :is(.buyfly, .buycoin, .buydim, .slotcall, .combo-pop), #scr-shop .gone, #scr-shop .sealhit').forEach((n) => n.remove()); }
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (!ev.target.closest?.('#btn-reroll')) clearRerollArm(); }, true);
 $('#scr-shop').addEventListener('click', (ev) => { if (isMobile && (touchPick >= 0 || $('#shop-tip')) && !ev.target.closest?.('#shop-grid .item, #shop-tip')) { clearTouchPick(); hideTip(); } });
@@ -904,7 +919,7 @@ function closeAct() { if (act == null) return; act = null; hideTalismanTip(); $$
 /** 주머니 줄(요괴패·봉인·쌍피·비법)의 아래 끝. 비어 있으면 부적 줄 바로 아래 */
 const pouchEnd = () => { const b = $('#shop-pouch'), n = b && [...b.children].filter((c) => c.offsetHeight); return n?.length ? Math.ceil(Math.max(...n.map((c) => { const r = lrect(c); return r.y + r.h; }))) + 3 : 226; };
 function boxTip(node, html, side) {
-  $('#shop-tip')?.remove(); const t = el('div', '', html); t.id = 'shop-tip'; $('#scr-shop').appendChild(t);
+  $('#shop-tip')?.remove(); const t = el('div', '', html); t.id = 'shop-tip'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); $('#scr-shop').appendChild(t);
   // 물건 쪽지는 말풍선 위에 서서 위로 자란다. 요괴패·봉인 줄이 있으면 그 아래까지만 자라고, 모자라면 옆으로 넓힌 뒤 그래도 넘치면 풀이를 덜어 낸다
   // 덱 변화 줄과 할머니 말풍선 사이에 남은 높이는 구매 직후와 큰 글자에서 달라진다.
   const floor=side?Math.min(584,Math.floor(lrect($('#shop-say')).y)-5):0;
@@ -987,7 +1002,7 @@ function itemTip(node, i) {
     + (novice ? '' : wayLine(it, inf, mates, !!set));
   // 먼저 효과와 지난 판 견주기, 자릿세 뒤 남는 냥만 보인다. 나머지는 탭으로 편다
   const pinBtn = isMobile
-    ? `<button type="button" class="tt-pin${it.pinned ? ' on' : ''}">${it.pinned ? '고정 해제' : '리롤 고정'}</button>`
+    ? `<button type="button" class="tt-pin${it.pinned ? ' on' : ''}" aria-pressed="${it.pinned ? 'true' : 'false'}">${it.pinned ? '고정 해제' : '리롤해도 남기기'}</button>`
     : `<div class="tt-pin-hint"><kbd>P</kbd>·우클릭 ${it.pinned ? '고정 해제' : '리롤 고정'}</div>`;
   const footBar = isMobile
     ? `<div class="tt-foot">${pinBtn}${extra ? moreKey() : ''}</div>`
@@ -1067,7 +1082,7 @@ function describe(node) {
   if(notice&&notice.dataset.forItem!==node.dataset.k)notice.remove();
   if (k === 'i') { itemTip(node, +v); previewRent(game.shop.items[+v]); return; }
   if(k==='t'&&swap==null&&$('#shop-next-info').dataset.preview)renderRent();
-  if (k === 't') { const t = findT(v); if (t) { const tip = showTalismanTip(node, t, { sell: game.sellPrice ? game.sellPrice(t.uid) : null }), has = termsIn($('.tt-desc', tip).innerHTML).length; const lc = lastCreditNote(t); if (lc) tip.insertAdjacentHTML('beforeend', lc); if (more) explain(tip, lines()); if (swap != null) previewRent(game.shop.items[swap], t.uid); else shiftNote($('#tali-tip'), t); preyTip(t); tip.insertAdjacentHTML('beforeend', linkText(t.id)); if (has) tip.insertAdjacentHTML('beforeend', moreKey()); placeMineGuide(tip); } return; }
+  if (k === 't') { const t = findT(v); if (t) { const tip = showTalismanTip(node, t, { sell: game.sellPrice ? game.sellPrice(t.uid) : null }), has = termsIn($('.tt-desc', tip).innerHTML).length; const lc = lastCreditNote(t); if (lc) tip.insertAdjacentHTML('beforeend', lc); if (more) explain(tip, lines()); if (swap != null) previewRent(game.shop.items[swap], t.uid); else shiftNote($('#tali-tip'), t); preyTip(t); tip.insertAdjacentHTML('beforeend', linkText(t.id)); if (has) { tip.insertAdjacentHTML('beforeend', moreKey()); if (isMobile) $('.tt-more', tip)?.addEventListener('click', (ev) => { ev.stopPropagation(); more = !more; audio.ui(); describe(node); }); } placeMineGuide(tip); } return; }
   renderRent(); if (node._tip) boxTip(node, `<div class="tt-head"><b>${node._tip[0]}</b></div><div class="tt-desc">${termify(node._tip[1])}</div>${termList(node._tip[1], lines())}`);
   if(k==='reroll')previewReroll(node);
 }
@@ -1462,14 +1477,18 @@ async function doReroll(fromKey = false) {
   if(swap!=null)endSwap();
   closeAct();
   const cost = game.rerollCost(), shelf=game.shop, before=game.nyang, quote=rerollBudget(game);
-  // DUET S2: 모바일 유료 리롤 오터치 방지 (1탭 무장 → 2탭 실행, 2.5초 내 연속 리롤·자릿세 경고창·키보드 R은 즉시 진행)
+  // DUET S2 + SUSU M5 + KEI H2: 모바일 유료 리롤 오터치 방지 (1탭 무장 → 2탭 실행, 4초 유지 · 버튼 텍스트 + 말풍선 동시 고지)
   if (isMobile && !fromKey && !QA && !window.__REPLAYING__ && cost > 0 && !quote.warn && game.nyang >= cost && performance.now() - _lastRerollAt > 2500) {
     const rb = $('#btn-reroll');
     if (rb && !rb.classList.contains('arm-roll')) {
       rb.classList.add('arm-roll');
+      const rs = $('#reroll-say', rb);
+      if (rs) rs.innerHTML = `한 번 더 탭 · <b>${fmt(cost)}</b>냥`;
+      const hasPinned = game.shop.items.some((x) => x && x.pinned && !x.sold);
+      tell(hasPinned ? '한 번 더 누르면 고정품을 남기고 리롤한다' : '남길 상품은 먼저 고정 · 한 번 더 누르면 리롤한다', false, 'reroll');
       audio.hover?.(); haptic(8);
       clearTimeout(_rerollArmT);
-      _rerollArmT = setTimeout(clearRerollArm, 2500);
+      _rerollArmT = setTimeout(clearRerollArm, 4000);
       return;
     }
   }

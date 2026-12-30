@@ -200,7 +200,7 @@ export function applySettings() {
   document.documentElement.classList.toggle('low-spec', low);
   vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
-  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText);
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText); document.documentElement.classList.toggle('big-text', !!s.bigText);
   const spBtn = $('#btn-battle-speed');
   if (spBtn) {
     const v = +s.speed || 1;

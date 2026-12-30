@@ -235,9 +235,9 @@ function lossStory(s) {
   if (c.type==='dawn' && game.finalGoal) {
     const goal=game.finalGoal;
     return {
-      main:'결승 수금 목표까지 <b>'+trialNumber(goal.left)+'냥</b> 남았다',
-      more:'결승과 연장 수금 '+trialNumber(goal.cash)+'냥 · 목표 '+trialNumber(goal.target)+'냥',
-      tip:'연장 2차까지 목표를 채우거나, 한 판에 백귀 99명을 모두 파산시키면 이긴다.',
+      main:'10판 누적 목표까지 <b>'+trialNumber(goal.left)+'냥</b> 남았다',
+      more:'10판 누적 수금 '+trialNumber(goal.cash)+'냥 · 목표 '+trialNumber(goal.target)+'냥',
+      tip:'10판 기한 안에 누적 수금 목표를 채우거나, 한 판에 백귀 99명을 모두 파산시키면 즉시 제패한다.',
       face:'calm'
     };
   }
@@ -254,7 +254,7 @@ function lossStory(s) {
     const had = c.had ?? r.had, w = worstLoss(s), past = !dok && w && had != null && w.lost > had && w.lost >= pay - had && w.round !== game.round;
     const q=missedStop(game.pan), end=game.isFinal && game.overtime >= CFG.overtimeMax;
     const late=!past && outpaced();
-    const tip = end && game.finalGoal ? '마지막 연장에선 수금 목표를 채우거나 전원 파산시켜야 해.'
+    const tip = end && game.finalGoal ? '10판 기한 안에 수금 목표를 채우거나 전원 파산시켜야 해.'
       : end ? '마지막 연장에서는 남은 백귀를 모두 파산시켜야 해.'
       : q ? (q.entry?q.go+'고 전 스톱 수금 '+q.sum.toLocaleString('ko-KR')+'냥. ':'')+stopReminder(q)
       : past ? lossTip(w)
@@ -314,7 +314,7 @@ function closeCall(g, s, m, daily) {
   const nextGod = guardians()[g.stake + 1];
   if (!m.fixed && !daily && !s.win && !s.loop && nextGod && !isOpen(nextGod) && g.round >= CFG.finalRound)
     c.push([0.24, '이번 난이도 제패 시 <b>' + nextGod.name + '</b>이 함께한다']);
-  if (!s.win && !g.isTrueYeomra && g.finalGoal && g.isFinal && !s.loop) c.push([0.12, '결승 목표까지 <b>' + trialNumber(g.finalGoal.left) + '냥</b> 남았다']);
+  if (!s.win && !g.isTrueYeomra && g.finalGoal && g.isFinal && !s.loop) c.push([0.12, '10판 목표까지 <b>' + trialNumber(g.finalGoal.left) + '냥</b> 남았다']);
   else if (!s.win && g.round >= CFG.finalRound && !s.loop) c.push([Math.min(0.5, (100 - s.out) / 100), `제패까지 백귀 <b>${99 - s.out}명</b> 남았다`]);
   if (st.maxSteal > 0 && st.maxSteal < m.old.steal) { const p = 1 - st.maxSteal / m.old.steal; if (p <= 0.25) c.push([p + 0.08, `최대 강탈 기록까지 <b>${fmt(m.old.steal - st.maxSteal)}피</b> 모자랐다`]); }
   if (!m.fixed && lockedList().length && meta.vault < DRAW_COST) {

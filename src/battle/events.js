@@ -1064,7 +1064,8 @@ export const H = {
       vfx.burst(640, 320, 22, 'coin', 18);
     }
     granny('목표의 절반을 넘겼구나! 기세를 몰아 끝까지 밀어붙여라.', 'laugh', 3400, {}, 3);
-    await banner('목표 절반 돌파!', `누적 ${e.pct}% 달성 · 남은 목표 ${trialNumber(e.left)}냥`, { ms: 1350, cls: 'scroll gold' });
+    const goalLabel = game?.hunt ? '염라까지' : '10판 목표까지';
+    await banner('목표 절반 돌파!', `누적 ${e.pct}% 달성 · ${goalLabel} ${trialNumber(e.left)}냥 남음`, { ms: 1350, cls: 'scroll gold' });
   },
   async ghostStop(e) {
     if (!S.prac) renderScore(game.score()); /* 마지막에 먹은 패의 점수까지. 요약표와 점수판이 같은 수를 말한다 */ hideOverlays(); calmDown(); gEls[e.ghost]?.classList.add('warn'); await freezeOn(e.ghost, { ms: 460, tag: `${e.name} — 스톱!`, sub: `${raised() ? '내가 멈추기 전에 ' : ''}${e.score}점으로 먼저 났다` });

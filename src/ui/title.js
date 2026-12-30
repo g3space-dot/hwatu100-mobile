@@ -61,8 +61,8 @@ mount('#scr-title', `
 </div>
 `);
 mount('#dialogs', `
-<dialog id="dlg-seed" class="dlg frame small">
-  <header><h2>시드 판</h2><button class="x" data-close>✕</button></header>
+<dialog id="dlg-seed" class="dlg frame small" aria-labelledby="seed-title">
+  <header><h2 id="seed-title">시드 판</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <p>같은 시드라도 강화와 보너스패, 할머니 도움에 따라 패가 달라진다.<br>백귀 명부와 별개로 진행하며 백귀의 판돈까지만 걷는다.<br>공덕과 시주함, 업적은 쌓이지 않는다.</p>
   <div class="sd-row"><input id="seed-input" maxlength="24" placeholder="시드 글자를 넣어라" autocomplete="off"><button class="btn btn-iron" id="btn-seed-copy">복사</button></div>
   <p id="seed-warn" role="alert"></p>
@@ -177,7 +177,7 @@ const onTitle = () => !$('#scr-title').hidden;
 function alive() {
   clearInterval(lifeT); clearTimeout(sayT);
   lifeT = setInterval(() => {
-    if (!onTitle()) { clearInterval(lifeT); return; } if (document.hidden) return;
+    if (!onTitle()) { clearInterval(lifeT); return; } if (document.hidden || meta.settings.lowSpec) return;
     const c = pick(cells), im = $('img', c), k = Math.random(); if (c.classList.contains('away')) return;
     if (k < 0.5 && !c.matches('.calling,.called')) { c.classList.toggle('turn'); setTimeout(() => c.classList.remove('turn'), 1400 + Math.random() * 1600); }
     else if (k < 0.86) { c.classList.add('stare'); setTimeout(() => c.classList.remove('stare'), 1100); }
@@ -203,7 +203,7 @@ function talk() {
 
 // ── 단추 설명 ──
 const HINT = {
-  'btn-start': () => meta.stake?'저승길은 매판 백귀 99명으로 시작한다. 결승에서 수금 목표를 채우거나 전원 파산시키면 이긴다.':'매 판 100명 · 백귀가 재산과 기억을 이어 간다. 스톱 수금을 모아 보스를 부른다.',
+  'btn-start': () => meta.stake?'저승길은 매판 백귀 99명으로 시작한다. 10판 기한 안에 누적 수금 목표를 채우거나 전원 파산시키면 즉시 제패한다.':'매 판 100명 · 백귀가 재산과 기억을 이어 간다. 스톱 수금을 모아 보스를 부른다.',
   'btn-continue': () => {const s=peekSave();return s?.stake ? '저승 ' + s.stake + '단계 · ' + (s.shop ? '다음 판에 탈락한 백귀도 돌아와 총 99명' : '보유금 '+s.nyang.toLocaleString('ko-KR')+'냥 · 다음 판 백귀 99명') : s?.hand ? (s.town?'백귀 명부와 이어진 판':'시드 판')+' · 누적 수금 '+fmt(s.cash)+'냥'+(s.shop?' · 다음 판에 100명이 다시 모인다.':'') : '두고 온 판으로 돌아간다. 패도 냥도 그대로다.';},
   'btn-bonus': () => '도전을 마칠 때마다 보너스패 한 장을 무료로 고른다. 새 도전부터 네 패에 섞인다.',
   'btn-lotto': () => '하루 한 번 무료 점괘. 복주머니 보상은 부적을 뽑는 시주함에 쌓인다.',

@@ -16,7 +16,7 @@ import { cardDef } from '../data/cards.js';
 const LEAD_SAY = '뽑히면 매판 첫손', kindOf = (c) => (c.first ? '길잡이패' : RARITY[c.rarity].name), textOf = (c) => (c.first ? (owned(meta).some(id=>!isLead(id))?'보너스패를 불러 피와 연쇄만 얻는다. 같은 묶음이 먼저 온다.':'부를 보너스패가 없으면 손의 화투 한 장이 자동으로 나간다.') : c.text);
 
 mount('#dialogs', `
-<dialog id="dlg-bonus" tabindex="-1"><div id="bs-room">
+<dialog id="dlg-bonus" tabindex="-1" aria-labelledby="bs-title"><div id="bs-room">
   <div id="bs-light"></div>
   <h2 id="bs-title">보너스패 선물</h2>
   <div id="bs-why"></div>

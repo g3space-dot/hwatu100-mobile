@@ -3526,6 +3526,7 @@ export class Game {
     const pinned = pinIdx >= 0 && this._pinStillValid(this.shop.items[pinIdx])
       ? { ...this.shop.items[pinIdx], pinned: true }
       : null;
+    if (pinned) delete pinned.pityHit;
     const excludeIds = pinned && (pinned.kind === 'talisman' || pinned.kind === 'relic') ? [pinned.id] : [];
     const pityNow = (this.shopPity || 0) >= 3 && this.hasAvailableRare(excludeIds);
     if (this.perk && this.perk.reroll > 0) this.perk.reroll--; else { this.nyang -= c; this._spend(c); this.rerolls++; } this.paidN = Math.floor(this.paidN * CFG.rerollKeep); // 새로 뽑으면 값이 가라앉는다
@@ -3560,8 +3561,8 @@ export class Game {
       this.shop.items[slot] = pinned;
       this._reprice();
     }
-    // Fresh QA #8 C1+C2 최종 불변 가드: 천장 발동(pityNow)인데도 비고정 희귀+ 부적이 없으면 즉시 비고정 슬롯에 1장 보장 (중복 0건)
-    if (pityNow && !this.shop.items.some((x, idx) => idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3)) {
+    // Fresh QA #8 C1+C2 + KEI H1 최종 불변 가드: 천장 발동(pityNow)인데도 비고정·비맡김 희귀+ 부적이 없으면 즉시 1장 보장 (중복 0건)
+    if (pityNow && !this.shop.items.some((x, idx) => idx !== pinnedSlot && x && !x.sold && !x.heirloom && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3)) {
       const shownIds = new Set(this.shop.items.filter((x) => x && (x.kind === 'talisman' || x.kind === 'relic')).map((x) => x.id));
       const pool = TALISMANS.filter((x) => x.rarity >= 3 && !this.owns(x.id) && !this.locked.includes(x.id) && !this.shopRest?.includes(x.id) && !shownIds.has(x.id));
       const pickRare = pool.filter((x) => !x.soloChain);
@@ -3579,7 +3580,7 @@ export class Game {
     const rareIdxs = [];
     for (let idx = 0; idx < this.shop.items.length; idx++) {
       const x = this.shop.items[idx];
-      if (idx !== pinnedSlot && x && !x.sold && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3) rareIdxs.push(idx);
+      if (idx !== pinnedSlot && x && !x.sold && !x.heirloom && x.kind === 'talisman' && (TALISMAN_BY_ID[x.id]?.rarity || 0) >= 3) rareIdxs.push(idx);
     }
     const rolledRare = rareIdxs.length > 0;
     let pityIdx = -1;

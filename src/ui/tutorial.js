@@ -275,7 +275,7 @@ const STEPS = {
   }, ready: () => still3('.gostop-wrap'), at: () => ['#btn-go', '#btn-stop', '#gostop-risk', ...reds()], shun: ['.scroll-banner', '#gs-granny', '#gostop-rent'] },
   shop: { when: () => !$('#scr-shop').hidden && !$('dialog[open]') && !growing(), text:shopLesson,
     at: () => [shopFocus(), '#shop-next-info', ...(game.bok != null ? ['#shop-funds', $('#shop-nyang')?.parentElement] : [])].filter(Boolean) },
-  help: { when: () => !$('#scr-shop').hidden && !!game && game.round > shopR && !$('dialog[open]') && !growing(), /* 부적을 가르친 굿당에서는 말풍선을 하나 더 띄우지 않고 다음 굿당에서 말한다 */ text: () => (game.trialBoss ? '결승은 <b>' + game.trialBoss.name + '</b> 차례다. 결승과 연장에서 스톱으로 <b>' + fmt(game.finalGoal.target) + '냥</b>을 걷거나 한 판에 모두 파산시키면 이긴다.' : game.hunt ? '백귀 <b>아흔아홉</b>은 다음 판에 돌아온다. <b>수금</b>을 쌓으면 중간 보스가, 더 쌓으면 <b>염라</b>가 나온다' : `<b>${NUM[CFG.finalRound] || CFG.finalRound}째 판</b>까지 백귀를 다 쓰러뜨리면 이긴다`), at: () => [], help: true },
+  help: { when: () => !$('#scr-shop').hidden && !!game && game.round > shopR && !$('dialog[open]') && !growing(), /* 부적을 가르친 굿당에서는 말풍선을 하나 더 띄우지 않고 다음 굿당에서 말한다 */ text: () => (game.trialBoss ? '저승 ' + game.stake + '단계(<b>' + game.trialBoss.name + '</b>): <b>10판 기한</b> 안에 스톱 누적 <b>' + fmt(game.finalGoal.target) + '냥</b>을 모으거나 한 판에 모두 파산시키면 즉시 제패한다.' : game.hunt ? '백귀 <b>아흔아홉</b>은 다음 판에 돌아온다. <b>수금</b>을 쌓으면 중간 보스가, 더 쌓으면 <b>염라</b>가 나온다' : `<b>${NUM[CFG.finalRound] || CFG.finalRound}째 판</b>까지 백귀를 다 쓰러뜨리면 이긴다`), at: () => [], help: true },
 };
 // ── 연계의 까닭 ── 방금 실제로 이어진 고리 하나를 골라 왜 이어졌는지 말한다. 글은 그 순간의 패 이름으로 짓는다
 let lesson = null; // { key, text, pan }
@@ -491,12 +491,20 @@ const inHole = (ev) => {
   return (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) ? target() : null;
 };
 let holeUid = null, holeWasLit = false;
+let holePid = null;
 window.addEventListener('pointerdown', (ev) => {
-  holeUid = (ev.isTrusted && ev.button === 0 && !ev.target.closest?.('button')) ? inHole(ev) : null;
+  if (holePid != null && ev.pointerId !== holePid) return;
+  const u = (ev.isTrusted && ev.button === 0 && !ev.target.closest?.('button')) ? inHole(ev) : null;
+  holeUid = u;
+  holePid = u != null ? ev.pointerId : null;
   holeWasLit = holeUid != null && !!$(`#hand .card[data-uid="${holeUid}"]`)?.classList.contains('lit');
 }, true);
+window.addEventListener('pointercancel', (ev) => {
+  if (ev.pointerId === holePid) { holeUid = null; holeWasLit = false; holePid = null; }
+}, true);
 window.addEventListener('pointerup', (ev) => {
-  const hitU = holeUid != null ? inHole(ev) : null, wasLit = holeWasLit, c = cur; holeUid = null; holeWasLit = false; if (hitU == null) return;
+  if (holePid != null && ev.pointerId !== holePid) return;
+  const hitU = holeUid != null ? inHole(ev) : null, wasLit = holeWasLit, c = cur; holeUid = null; holeWasLit = false; holePid = null; if (hitU == null) return;
   // 모바일 2탭 미리보기·바닥패 둘 중 고르기(choosing-pair)와 충돌하지 않게 이미 선택창이 열렸으면 끼어들지 않는다
   setTimeout(() => {
     if (cur !== c || !cur || !playing() || !tutForceAllow(hitU)) return;
