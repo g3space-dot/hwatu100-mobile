@@ -1745,6 +1745,8 @@ export class Game {
     if (gw) out.push({ kind: 'gwang', name: gwangLabel(g.cg, g.cr), pts: gw }); set(9, 'godori'); if (cy >= 5) out.push({ kind: 'yeol', name: `열끗 ${cy}장`, pts: cy - 4 }); set(0, 'hong'); set(3, 'cheong'); set(6, 'cho'); if (g.ct >= 5) out.push({ kind: 'tti', name: `띠 ${g.ct}장`, pts: g.ct - 4 }); if (pi >= 10) out.push({ kind: 'pi', name: `피 ${pi}장`, pts: piPoints(pi) }); return out;
   }
   ghostPi(g) { return Math.min(g.cp || 0, Math.floor(g.pi / this.pan.per)); }
+  /** 백귀의 국진 포함 실제 판정 족보 피 (ghostHasPi 단일 원천) */
+  ghostScoringPi(g) { return this.ghostPi(g) + 2 * this._gukOf(g); }
   /** 백귀의 국진 가운데 쌍피로 세는 장수. 나와 같은 셈이다 */
   _gukOf(g) { return g.c9 > 0 ? gukjin(g.cy, g.c9, this.ghostPi(g), 5, false, 1) : 0; }
   _ghostScore(g) { const c = g.cs || 0, guk = this._gukOf(g), cy = g.cy - guk, k = (a) => Math.min((c >> a) & 3, (c >> (a + 2)) & 3, (c >> (a + 4)) & 3); return (g.cg > 2 ? gwangPoints(g.cg, g.cr) : 0) + 3 * (k(0) + k(6) + k(12)) + 5 * k(18) + (cy > 4 ? cy - 4 : 0) + (g.ct > 4 ? g.ct - 4 : 0) + piPoints(this.ghostPi(g) + 2 * guk); }
@@ -2048,7 +2050,7 @@ export class Game {
     // 고박 당사자는 한 번만 낸다. 승자에게 실제로 넘어간 냥을 장부에 남긴다.
     const pool = this._ghostTable(g, charge);
     pan.phase = 'ended';
-    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), go: pan.go, myScore: my.total };
+    pan.result = { type: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g), scoringPi: this.ghostScoringPi(g), go: pan.go, myScore: my.total };
     if (!charge) this._lost({ type: 'ghostStop', lost: paid, pibak, dokbak, name: g.name, score: g.score, stopSum: pan.stopSum ?? null });
     if (!charge && this.cnt('bugeo')) this._fire(ev, 'bugeo', 'guard');
     ev.push({ t: 'ghostStop', ghost: g.i, name: g.name, score: g.score, pay, pibak, dokbak, ...(charge?{charge}:{}), pool, had, ghostGo: g.go || 0, goX: this.ghostGoX(g), lines: this.ghostLines(g), cards: g.took.slice(), cardPi: this.ghostPi(g) }); g.sets = this.ghostLines(g);

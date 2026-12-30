@@ -948,7 +948,7 @@ function setLit(u) {
 }
 function light(u) { if (PK.ask || press != null || u === litU) return; if (u == null) { setLit(null); const L = lockedCard(); if (L != null) setFocus(L); linger(); return; } if (u === focusU) holdU = u; setFocus(null); setLit(u); hoverCard(u, cardEl(u)); }
 /** 끝 패는 들리고 내려오는 동안 제자리를 비운다. 그 밑에 전투 바탕만 있으면 손패 상자 밖이어도 손패로 친다 (창·단추 위는 아니다) */
-const onHand = (ev, x, y) => { const t = ev.target; if (!t.closest) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
+const onHand = (ev, x, y) => { const t = ev.target; if (!t.closest || $('#hand')?.inert || ($('#ty-confirm') && !$('#ty-confirm').hidden)) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
 window.addEventListener('pointermove', (ev) => { if (!ev.isTrusted || press != null) return; const [x, y] = stageXY(ev); if (samePt(x, y)) return; if (holdU != null && !raised(holdU, x, y)) holdU = null; if (!onHand(ev, x, y)) { ptr.on = false; light(null); return; } ptr.on = true; ptr.x = x; ptr.y = y; light(handAt(x, y)); lean(x, y); }, true); // 패가 움직여서 생긴 신호(커서는 그대로)는 받지 않는다
 document.documentElement.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && press == null) { ptr.on = false; holdU = null; light(null); } });
 /** 누른 순간에 낼 패를 정한다. 터치 기기에서는 첫 탭으로 패를 들어 미리보고, 같은 패를 한 번 더 탭하거나 위로 끌어 낸다 */
@@ -2189,6 +2189,8 @@ export function renderHud() {
   const trialLate = !!(game?.trial && game.finalGoal && !game.finalGoal.won && game.finalGoal.pansLeft <= 2);
   const huntLate = !!(game?.hunt && !game.trial && !game.isFinal && game.hunt.last > 0 && game.hunt.cash >= game.hunt.last * 0.85);
   $('#scr-battle')?.classList.toggle('late-tension', !!(game && !game.over && !game.isTrueYeomra && !game.yeomraP2 && (trialLate || huntLate)));
+  // KEI L-10: 진 염라 1·2페이즈 모두 주홍 대비 CSS(.true-yeomra / .true-yeomra-fall) 실바인딩
+  $('#scr-battle')?.classList.toggle('true-yeomra', !!(game && !game.over && (game.isTrueYeomra || game.trueYeomraP2)));
   const head = $('#hud-left'), gate = game.gate;
   if (game.isTrueYeomra || game.trueYeomraP2) {
     head.removeAttribute('aria-label');

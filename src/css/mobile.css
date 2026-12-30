@@ -82,8 +82,8 @@ html.is-mobile .gostop-row {
   gap: 32px;
 }
 html.is-mobile .dlg .x {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   font-size: 20px;
 }
 html.is-mobile #hud {
@@ -157,7 +157,7 @@ html.is-mobile #btn-memory {
 html.is-mobile #btn-memory::before {
   content: '';
   position: absolute;
-  inset: -10px -4px;
+  inset: -6px -4px -38px -4px;
 }
 html.is-mobile #codex-tabs button {
   position: relative;
@@ -191,8 +191,23 @@ html.is-mobile :is(#title-dock .btn, #title-sub .btn)::before {
   position: absolute;
   inset: -5px -3px;
 }
-html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(#souls-sort button, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
+}
+/* r297 SUSU 740x360 all-screens sweep: 상단 유틸 3버튼(전체화면·부적·스킨)·백귀명부판 실화면 ≥40px 보장 */
+html.is-mobile #btn-mob-full::before {
+  inset: -14px -8px -28px -8px;
+}
+html.is-mobile :is(#btn-shrine, #btn-skin-quick)::before {
+  inset: -18px -12px -28px -12px;
+}
+html.is-mobile #lobby-plate {
+  position: relative;
+}
+html.is-mobile #lobby-plate::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0;
 }
 html.is-mobile #dlg-perma .pm .btn::before {
   inset-block: -6px;
@@ -214,7 +229,7 @@ html.is-mobile #dlg-journal .jr-steps button {
 }
 /* SUSU r293 M1 + Dots r283: 설정 .set-col 내부 스크롤 + 70px 실높이·10px 행간·-5px 확장(80무대px ≈ 실화면 40~43px, 100% 자기 적중, 외곽 모달 0-오버플로우) */
 html.is-mobile #dlg-settings .set-col {
-  max-height: 438px;
+  max-height: 422px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
@@ -240,37 +255,43 @@ html.is-mobile #dlg-settings .set-body input[type="range"] {
 }
 html.is-mobile #dlg-settings .dlg-row .btn {
   position: relative;
-  min-height: 56px;
-  height: 56px;
+  min-height: 68px;
+  height: 68px;
 }
 html.is-mobile #dlg-settings .dlg-row .btn::before {
   content: '';
   position: absolute;
-  inset: -6px -3px;
+  inset: -8px -3px;
 }
-/* SUSU r293/r294 L3: 놀이법 목차·하단·부적 뽑기·저사양 막대 주요 단추 실화면 ≥40px 확대 */
+/* SUSU r293/r294/r297 L3: 놀이법 목차·하단·부적 뽑기·저사양 막대 주요 단추 실화면 ≥40px 확대 */
 html.is-mobile #dlg-help #help-nav {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   gap: 6px;
 }
 html.is-mobile #dlg-help #help-nav button {
-  min-height: 72px;
-  height: 72px;
+  position: relative;
+  min-height: 76px;
+  height: 76px;
+}
+html.is-mobile #dlg-help #help-nav button::before {
+  content: '';
+  position: absolute;
+  inset: -3px -2px;
 }
 html.is-mobile #dlg-help .help-go .btn {
   position: relative;
-  min-height: 72px;
-  height: 72px;
+  min-height: 74px;
+  height: 74px;
   font-size: 18px;
 }
 html.is-mobile #dlg-help .help-go .btn::before {
   content: '';
   position: absolute;
-  inset: -4px -3px;
+  inset: -6px -3px;
 }
-html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .dlg-row .btn) {
-  min-height: 72px;
+html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .dlg-row .btn, .btn) {
+  min-height: 76px;
 }
 html.is-mobile #btn-lowspec-no {
   min-width: 80px;

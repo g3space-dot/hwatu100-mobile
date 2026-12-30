@@ -1,6 +1,6 @@
 // 할머니 이중 코딩 한마디 + 결정론적 1줄 복기 생성기 (Muse r293 확정 8쌍 · 확률 추정치 0%)
 // 표면은 할머니의 생활어, 이면은 실제 엔진 변수 바인딩. 장문(1280) / 667 단문 이원화.
-import { PLANS, CFG } from './engine.js';
+import { PLANS, CFG, piCount } from './engine.js';
 
 export const GRANNY_DUAL_PAIRS = {
   gwang: {
@@ -33,16 +33,16 @@ export const GRANNY_DUAL_PAIRS = {
   },
   go3: {
     id: 'go3',
-    long: '세 번을 불렀구나. 이제 물러설 문은 내가 닫았다.',
-    short: '쓰리고, 물러설 문은 없다.',
+    long: '세 번을 불렀구나. 배수는 커졌지만 꺾이면 잃는 값도 크다.',
+    short: '쓰리고, 배수도 위험도 크다.',
     recap: '고 {go}회 누적, 지면 {stake}냥 무효였다.',
     face: 'shock',
   },
   nagari: {
     id: 'nagari',
-    long: '패가 마르고 있다. 마른 우물에서는 아무도 못 마신다.',
-    short: '덱 {deck}장, 나가리가 가깝다.',
-    recap: '덱 소진으로 나가리, 판돈 {stake}냥 이월.',
+    long: '손패가 {hand}장 남았다. 족보가 안 맞으면 판돈이 다음 판으로 쌓인다.',
+    short: '손패 {hand}장, 나가리가 가깝다.',
+    recap: '패 소진으로 나가리, 판돈 {stake}냥 이월.',
     face: 'calm',
   },
   boss_turn: {
@@ -106,8 +106,19 @@ function cardIdsOf(list) {
   return new Set((list || []).map((c) => (typeof c === 'string' ? c : c?.id)).filter(Boolean));
 }
 
-function piCountOf(cap) {
-  return (cap?.pi || []).reduce((sum, c) => sum + (Number(c?.piValue) || 1), 0);
+/** Dots r296 P1-A: 엔진 piCount(pan) 단일 원천 사용 (강탈 피·쌍피부 piX·국화주·국진 100% 정합) */
+function piCountOfPan(pan) {
+  if (!pan) return 0;
+  const safePan = {
+    ...pan,
+    cap: {
+      gwang: pan.cap?.gwang || [],
+      yeol: pan.cap?.yeol || [],
+      tti: pan.cap?.tti || [],
+      pi: pan.cap?.pi || [],
+    },
+  };
+  return piCount(safePan);
 }
 
 function hasThreeSameMonth(hand) {
@@ -150,50 +161,73 @@ export function formatDualLine(id, vars = {}, narrow = false) {
   return fillTemplate(narrow ? spec.short : spec.long, vars);
 }
 
-/** 현재 판/상황에서 가장 선명한 할머니 이중 코딩 한마디를 고른다 (실규칙 수치 바인딩 · 확률 0%) */
+/** 현재 판/상황에서 가장 선명한 할머니 이중 코딩 한마디를 고른다 (실규칙 수치 바인딩 · 확률 0% · 쿨다운 시 차선 후보 자동 탐색) */
 export function pickGrannyDual(pan, g, opts = {}) {
   if (!pan) return null;
   const narrow = !!opts.narrow;
   const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
   const gwang = (cap.gwang || []).length;
   const yeol = (cap.yeol || []).length;
-  const piMine = piCountOf(cap);
+  const piMine = piCountOfPan(pan);
   const piOpp = opts.piOpp != null ? opts.piOpp : oppMinPi(g);
+  const oppPibakThr = typeof g?.pibakThr === 'function'
+    ? Number(g.pibakThr())
+    : Number(CFG?.pibakPi ?? 7) * Number(pan.per || 1);
   const deck = Array.isArray(pan.deck) ? pan.deck.length : Number(pan.deckLeft ?? opts.deck ?? 999);
+  const handLen = Array.isArray(pan.hand) ? pan.hand.length : 99;
   const go = Number(pan.go || 0);
+  const needGo = typeof g?.needGo === 'function' ? Number(g.needGo() || 0) : 0;
+  const stopNeed = typeof g?.askNeed === 'function' ? Number(g.askNeed()) : Number(CFG?.stopScore ?? CFG?.win ?? 7);
+  const ownScore = typeof g?.score === 'function' ? Number(g.score()?.own ?? g.score()?.total ?? 0) : 0;
   const { near: danNear } = findDanState(cap);
 
-  let picked = null;
-  if (opts.bossTurningPoint) {
-    picked = { id: 'boss_turn', vars: {} };
-  } else if (go >= 3) {
-    picked = { id: 'go3', vars: { go } };
-  } else if (deck <= 120 || (Array.isArray(pan.hand) && pan.hand.length <= 1 && deck <= 220)) {
-    picked = { id: 'nagari', vars: { deck } };
-  } else if (hasThreeSameMonth(pan.hand) || pan.shook || pan.bombs) {
-    picked = { id: 'shake_or_bomb', vars: {} };
-  } else if (piMine >= 10 && piOpp < 10) {
-    picked = { id: 'pibak', vars: { pi_mine: piMine, pi_opp: piOpp } };
-  } else if (gwang >= 3) {
-    picked = { id: 'gwang', vars: { gwang } };
-  } else if (danNear) {
-    picked = { id: 'dan', vars: { dan: danNear.name } };
-  } else if (yeol >= 5) {
-    picked = { id: 'yeol', vars: { yeol } };
+  const cands = [];
+  if (opts.bossTurningPoint) cands.push({ id: 'boss_turn', vars: {} });
+  if (go >= 3) {
+    cands.push({
+      id: 'go3',
+      vars: { go },
+      overrideLong: needGo > go ? `염라 심판이다. ${needGo}고를 채우기 전까진 멈출 수 없다.` : null,
+      overrideShort: needGo > go ? `심판 ${needGo}고 전엔 스톱 불가.` : null,
+    });
   }
+  // KEI L-11: 100인 판은 덱(~1500장)보다 손패가 먼저 소진되므로 손패 2장 이하·스톱 문턱 미달 시 실도달
+  if ((handLen > 0 && handLen <= 2 && ownScore < stopNeed) || deck <= 120) {
+    const lowDeckOnly = deck <= 120 && !(handLen > 0 && handLen <= 2 && ownScore < stopNeed);
+    cands.push({
+      id: 'nagari',
+      vars: { hand: handLen, deck },
+      overrideLong: lowDeckOnly ? '패가 마르고 있다. 마른 우물에서는 아무도 못 마신다.' : null,
+      overrideShort: lowDeckOnly ? `덱 ${deck}장, 나가리가 가깝다.` : null,
+    });
+  }
+  // KEI L-12: 이미 흔들기·폭탄 완료 후가 아니라 현재 손에 같은 달 3장을 들고 있을 때만 안내
+  if (hasThreeSameMonth(pan.hand)) {
+    cands.push({ id: 'shake_or_bomb', vars: {} });
+  }
+  if (piMine >= 10 && piOpp < oppPibakThr) cands.push({ id: 'pibak', vars: { pi_mine: piMine, pi_opp: piOpp } });
+  if (gwang >= 3) cands.push({ id: 'gwang', vars: { gwang } });
+  if (danNear) cands.push({ id: 'dan', vars: { dan: danNear.name } });
+  if (yeol >= 5) cands.push({ id: 'yeol', vars: { yeol } });
+
+  const picked = typeof opts.canPick === 'function'
+    ? cands.find((c) => opts.canPick(c.id))
+    : cands[0];
   if (!picked) return null;
   const spec = GRANNY_DUAL_PAIRS[picked.id];
+  const longText = picked.overrideLong || fillTemplate(spec.long, picked.vars);
+  const shortText = picked.overrideShort || fillTemplate(spec.short, picked.vars);
   return {
     id: picked.id,
-    long: fillTemplate(spec.long, picked.vars),
-    short: fillTemplate(spec.short, picked.vars),
-    text: fillTemplate(narrow ? spec.short : spec.long, picked.vars),
+    long: longText,
+    short: shortText,
+    text: narrow ? shortText : longText,
     face: spec.face,
     vars: picked.vars,
   };
 }
 
-/** 판 로그의 결정론적 사실만으로 1줄 복기를 생성한다 (결과 유형 우선 · 배수 소수 보존 · 확률 0%) */
+/** 판 로그의 결정론적 사실만으로 1줄 복기를 생성한다 (결과 유형 우선 · 배수 소수 보존 · 피 SSOT · 확률 0%) */
 export function buildPanRecap(pan, result, g, narrow = false) {
   if (!pan || !result) return '';
   const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
@@ -208,7 +242,7 @@ export function buildPanRecap(pan, result, g, narrow = false) {
   const stake = compactNyang(stakeRaw, narrow);
   const gwang = (cap.gwang || []).length;
   const yeol = (cap.yeol || []).length;
-  const piMine = piCountOf(cap);
+  const piMine = piCountOfPan(pan);
   const piOpp = oppMinPi(g);
   const { near: danNear, done: danDone } = findDanState(cap);
   const yeolIds = cardIdsOf(cap.yeol);
@@ -219,12 +253,19 @@ export function buildPanRecap(pan, result, g, narrow = false) {
   const shookN = Array.isArray(pan.shook) ? pan.shook.length : Number(pan.shook || 0);
   const won = result.type === 'stop';
 
-  // 1) 결과 유형 우선: 순수 나가리는 흔들기/폭탄/고와 겹쳐도 이월 배수를 누락하지 않는다 (Dots r295 P1)
-  if (result.type === 'nagari' && result.why !== 'gobak' && result.why !== 'mustGo') {
-    const cause = Array.isArray(pan.deck) && pan.deck.length === 0 ? '덱 소진' : '손패 소진';
-    const nextS = fmtMult(result.next || (pan.dbl ? pan.dbl * 2 : 2));
+  // 1) 결과 유형 우선: 모든 나가리(일반·고박·심판 미달)는 흔들기/폭탄과 겹쳐도 원인 + 다음 판 이월 배수를 함께 명시 (Dots r295/r296 P1-B)
+  if (result.type === 'nagari') {
+    const nextRaw = Number(result.next || (pan.dbl ? pan.dbl * 2 : 2));
+    const nextTxt = nextRaw > 1 ? `, 다음 판 ×${fmtMult(nextRaw)}배 이월` : '';
     const extra = bombN > 0 ? '(폭탄 포함)' : shookN > 0 ? '(흔들기 포함)' : '';
-    return `${cause}으로 나가리${extra}, 다음 판 ×${nextS}배 이월.`;
+    if (result.why === 'gobak') {
+      return `고 ${go}회 뒤 족보 미달로 고박${extra}${nextTxt}.`;
+    }
+    if (result.why === 'mustGo') {
+      return `심판 고 조건 미달로 나가리${extra}${nextTxt}.`;
+    }
+    const cause = Array.isArray(pan.deck) && pan.deck.length === 0 ? '덱 소진' : '손패 소진';
+    return `${cause}으로 나가리${extra}${nextTxt}.`;
   }
 
   // 2) 배수 변동 (폭탄/흔들기 · 쓰리고 · 보스 역전) — 소수 배수 보존 · 개별×전체·승패 분리
@@ -259,13 +300,15 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     });
   }
 
-  // 3) 박 (피박) — ghostStop 시 실제 승리 백귀의 족보 피(ghostPi/cardPi) vs 더미 피(g.pi) 구분 + 패배 시 내 배수(×1) 충돌 제거(KEI L-8)
+  // 3) 박 (피박) — ghostStop 시 실제 승리 백귀의 국진 포함 판정 피(scoringPi/ghostScoringPi) 우선 사용 (Dots r296 P1-A + KEI L-8)
   if (result.pibakN > 0 || result.pibak) {
     if (result.type === 'ghostStop') {
       const winG = result.ghost != null ? g?.ghosts?.[result.ghost] : null;
-      const scorePi = Number.isFinite(result.cardPi)
-        ? Number(result.cardPi)
-        : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null);
+      const scorePi = Number.isFinite(result.scoringPi)
+        ? Number(result.scoringPi)
+        : (winG && typeof g?.ghostScoringPi === 'function' ? Number(g.ghostScoringPi(winG))
+          : (Number.isFinite(result.cardPi) ? Number(result.cardPi)
+            : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null)));
       if (scorePi != null) {
         return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박으로 두 배를 물었다.`;
       }
@@ -317,12 +360,11 @@ export function buildPanRecap(pan, result, g, narrow = false) {
   return `내 ${totalScore.toLocaleString('ko-KR')}점 · 고 ${go}회로 판 종료.`;
 }
 
-/** Muse r295 TOP 1 + Dots r295 엔진 규칙 정합: 패배 직후 결정론적 다음 행동 1줄 (확률 0% · 미확인 금액 단정 금지 · 실엔진 기준점 바인딩) */
+/** Muse r295 TOP 1 + Dots r295/r296 엔진 규칙 정합: 패배 직후 결정론적 다음 행동 1줄 (확률 0% · 피 SSOT · 미확인 금액 단정 금지) */
 export function buildNextAction(pan, result, g, narrow = false) {
   if (!pan || !result || result.type === 'stop') return '';
-  const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
   const go = Number(pan.go || 0);
-  const piMine = piCountOf(cap);
+  const piMine = piCountOfPan(pan);
   const pay = Math.max(0, Number(result.pay || 0));
   const hadRaw = Number.isFinite(result.had) ? result.had : g?.over?.cause?.had;
   const had = Number.isFinite(hadRaw) ? Math.max(0, Number(hadRaw)) : null;
@@ -339,14 +381,26 @@ export function buildNextAction(pan, result, g, narrow = false) {
       ? `강제 ${needGo}고 구간 · 피박 방어 우선.`
       : `강제 고(${needGo}고) 구간이었다 · 고박·피박 방어가 핵심이다.`;
   }
-  // 2) 선택적 고 뒤 청구/파산: 실제 스톱 기록(stopSum) 유무와 보유(had) vs 청구(pay)를 엄격 분리
+  // 1.5) KEI L-9: 선택적 고 뒤 백귀 선스톱 패배(다른 백귀 고박 대납 등으로 내 청구가 0냥인 경우)
+  if (go >= 1 && pay === 0 && result.type === 'ghostStop') {
+    if (prevStopSum != null) {
+      const stopS = compactNyang(prevStopSum, narrow);
+      return narrow
+        ? `${go}고 전 스톱 시 +${stopS}냥.`
+        : `${go}고 전 스톱했다면 +${stopS}냥을 거뒀다.`;
+    }
+    return narrow
+      ? `${go}고 뒤 역전 · 앞선 스톱 검토.`
+      : `${go}고를 이어가다 역전당했다 · 앞선 스톱 기회를 먼저 살펴라.`;
+  }
+  // 2) 선택적 고 뒤 청구/파산: 실제 스톱 기록(stopSum) 유무와 보유(had) vs 청구(pay)를 엄격 분리 (중의성 제거)
   if (go >= 1 && pay > 0) {
     const payS = compactNyang(pay, narrow);
     if (prevStopSum != null) {
       const stopS = compactNyang(prevStopSum, narrow);
       return narrow
-        ? `${go}고 전 스톱 시 +${stopS}냥·청구 회피.`
-        : `${go}고 전 스톱했다면 +${stopS}냥 수금과 ${payS}냥 청구를 피했다.`;
+        ? `${go}고 전 스톱 시 +${stopS}냥 수금·청구 회피.`
+        : `${go}고 전 스톱했다면 +${stopS}냥 수금 기회가 있었고 ${payS}냥 청구도 피했다.`;
     }
     if (had != null && had < pay) {
       const hadS = compactNyang(had, narrow);

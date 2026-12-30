@@ -158,7 +158,12 @@ function setLetterbox(on) {
 function cineCtx() { return $('#ty-cine-canvas')?.getContext('2d'); }
 function clearCine() { const c = cineCtx(); if (c) c.clearRect(0, 0, 1280, 720); }
 
+let closeTrueConfirm = null;
+/** Duet r295 M7: 판 포기·런 전환 시 열린 진 염라 확인/재개 창과 #hand.inert를 즉시 조용히 해제 */
+export function cancelTrueConfirm() { closeTrueConfirm?.(true); }
+
 function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } = {}) {
+  cancelTrueConfirm();
   const box = $('#ty-confirm'), btn = $('#ty-confirm-btn');
   if (!box || !btn) return Promise.resolve();
   $('#tyc-text').textContent = text || '';
@@ -168,7 +173,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
   btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
   $('#ty-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
-  // Duet r293 M6: 확인·결전 재개 창이 떠 있는 동안 뒤쪽 손패 클릭·터치·숫자키 완전 차단
+  // Duet r293/r295 M6: 확인·결전 재개 창이 떠 있는 동안 뒤쪽 손패 클릭·터치(2탭 포함)·숫자키 완전 차단
   const hand = $('#hand');
   if (hand) hand.inert = true;
   btn.focus({ preventScroll: true });
@@ -176,19 +181,23 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
   return new Promise((resolve) => {
     const born = performance.now();
     let done = false;
-    const finish = () => {
+    const finish = (quiet = false) => {
       if (done) return;
       done = true;
+      closeTrueConfirm = null;
       btn.blur?.();
       if (hand) hand.inert = false;
       box.hidden = true;
       $('#ty-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey, true);
-      audio.ui?.();
-      audio.slap?.(0.8);
+      if (quiet !== true) {
+        audio.ui?.();
+        audio.slap?.(0.8);
+      }
       resolve();
     };
+    closeTrueConfirm = finish;
     const onClick = (ev) => { if (ev.isTrusted && performance.now() - born < 220) return; ev.stopPropagation(); finish(); };
     const onKey = (ev) => {
       if (/^(Digit|Numpad)\d$/.test(ev.code) || ev.code === 'ArrowLeft' || ev.code === 'ArrowRight' || ev.code === 'KeyK') {

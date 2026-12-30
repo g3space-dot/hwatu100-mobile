@@ -1504,9 +1504,10 @@ export async function run(evs) {
 /** 두 차례 내리 말이 없었으면 할머니가 판세를 짚는다. 앞서 짚은 것과 같은 이야기면 다음 것을, 그것도 없으면 입을 다문다 */
 function remark(t0) {
   S.mute = spokeAt() >= t0 ? 0 : (S.mute || 0) + 1; if (S.mute < 2 || !$('#tut').hidden) return; const pan = game.pan, sc = game.score(), left = game.askBlock?.() ? 0 : game.askNeed() - sc.own, near = game.rivals().find((g) => !(g.stun > 0) && g.score > 0 && game.ghostNeed(g) - g.score <= 1), n = pan.hand.length;
-  // KEI L-7 + Muse TOP 3: 전투 중 8쌍 이중 코딩(광·띠·피박·흔들기·쓰리고·나가리·열끗) 실노출 + 90초 쿨다운
-  const dual = pickGrannyDual(pan, game, { narrow: typeof window !== 'undefined' && window.innerWidth < 760 });
-  if (dual && shouldShowGrannyDual(dual.id)) { S.mute = 0; sayText(dual.text, dual.face, 3000, 1, true); return; }
+  // KEI r296: 백귀 스톱 임박(near) 경고를 최우선 출력, 그 외에는 8쌍 이중 코딩(90초 쿨다운 + 차선 후보 탐색)
+  if (near && S.told !== 'warn') { S.told = 'warn'; S.mute = 0; granny('warn', 'shock', 3000, { name: near.name }, 0); return; }
+  const dual = pickGrannyDual(pan, game, { narrow: typeof window !== 'undefined' && window.innerWidth < 760, canPick: shouldShowGrannyDual });
+  if (dual) { S.mute = 0; sayText(dual.text, dual.face, 3000, 1, true); return; }
   const say = [near && ['warn', 'shock', { name: near.name }], left > 0 && left <= 2 && ['nearGo', 'laugh', { n: left }], left > 0 && n <= 3 && ['lateHand', 'shock', { n }], game.aliveCount <= 12 && game.aliveCount > 1 && ['last', 'laugh', { n: game.aliveCount }], left > 2 && ['farGo', 'calm', { n: left }]].filter(Boolean).find((x) => x[0] !== S.told);
   if (!say) return; S.told = say[0]; S.mute = 0; granny(say[0], say[1], 3000, say[2], 0);
 }

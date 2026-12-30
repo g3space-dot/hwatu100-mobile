@@ -8,7 +8,7 @@ import { resetMeta } from '../profile.js';
 import { markHints } from '../battle/view.js';
 import { hideOverlays, spinReels } from '../battle/overlays.js';
 import { syncYeomraP2 } from '../battle/yeomraDuel.js';
-import { syncTrueYeomra } from '../battle/trueYeomra.js';
+import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js';
 import { syncYeomraEnemyTray } from '../battle/yeomraCards.js';
 import { isYeomraAutoBusy } from '../battle/events.js';
 import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js';
@@ -490,7 +490,7 @@ $('#btn-reset-ok').addEventListener('click', async () => {
   try { home = await resetMeta(META_KEY); } catch (e) { window.__HOLD__ = held; o.disabled = false; audio.deny(); $('#reset-text').innerHTML = '<b class="r">지우지 못했다.</b> 기록은 그대로 있다. 잠시 뒤 다시 눌러 다오.'; return; }
   if (home) location.replace(home); else location.reload();
 });
-$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy || isYeomraAutoBusy()) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); hideOverlays(); $('#scr-battle')?.classList.remove('fever-on'); syncYeomraP2(); syncTrueYeomra(); syncYeomraEnemyTray(); audio.heat?.(0); vfx.heat?.(0); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
+$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy || isYeomraAutoBusy()) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); cancelTrueConfirm(); hideOverlays(); $('#scr-battle')?.classList.remove('fever-on'); syncYeomraP2(); syncTrueYeomra(); syncYeomraEnemyTray(); audio.heat?.(0); vfx.heat?.(0); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
 // 백귀 도감: 자판으로 굴린다. 맨 위에서 위로, 맨 아래에서 아래로 누르면 늘 하던 대로 다른 단추로 간다
 $('#codex-body').addEventListener('keydown', (ev) => {
   const b = ev.currentTarget, by = { ArrowDown: 244, ArrowUp: -244, PageDown: 488, PageUp: -488, Home: -1e5, End: 1e5 }[ev.code]; if (ev.target !== b || !by) return;
