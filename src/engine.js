@@ -73,7 +73,12 @@ export const CFG = {
   // 백귀의 솜씨: 차례마다 이 확률로 제대로 친다(손패 lapLook 장을 견줘 비싼 패와 제 족보를 챙긴다). 아니면 아무 패나 내고 아무거나 먹는다
   // 판돈이 두둑한 계급일수록 고수다. 컷오프는 가난한 놈부터 떨어뜨리므로 라운드가 갈수록 고수만 남는다
   skill: [0.10, 0.34, 0.68, 0.96], skillFace: 0.05, skillFinal: 1.6, skillOvertime: 1.5, skillNight: [1, 0.85, 1.35, 2.4, 9, 15, 32], loopSkill: 0.17, loopCurve: 1.8, lapLook: [0, 3, 5, 7, 16, 32, 48], loopLook: 4, yeomEye: 4, yeomAlone: 1, yeomPlays: 3, // 염라의 눈: 진짜로 오르는 1점을 이만큼 더 친다. 0이면 여느 고수와 같다 · 계급별 솜씨 · 얼굴마다의 들쭉날쭉 · 염라 판과 연장과 무한 모드에서 실수가 줄어드는 몫 · 밤이 깊을수록(라운드마다) 실수가 줄어드는 몫 · 라운드마다 제대로 칠 때 견주는 손패 수
-  stakeSpeedAt: [0, 0.28, 0.48, 0.72, 1.1, 1.65], stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
+  // 발라트로 White→Gold 스테이크 계단식 곡선: 초반은 설계 여지를 남기고, 단계가 오를수록 백귀 솜씨·초반/후반 자릿세·굿당 물가·보스 룰·부적 칸 제약이 누적된다
+  stakeSpeedAt: [0, 0.25, 0.60, 1.05, 1.40, 1.65],
+  stakeRent: [1, 1.05, 1.32, 1.45, 1.60, 1.68],
+  stakeLateRent: [0, 0.15, 0.85, 1.30, 1.95, 2.15],
+  stakeShop: [1, 1.0, 1.08, 1.15, 1.20, 1.24],
+  stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
   overtimeMax: 2, // 결승 연장은 여기까지
   finalPay: [0.1, 0.45, 1.2], // 결승과 연장 1·2차에서 백귀가 나면 적어도 이만큼은 문다 (가진 냥의 몫. 1을 넘으면 끝장이다)
   rivals: 3, rivalSwap: 2, // 화면이 따라가는 앞선 셋(족보를 노리는 놈들). 바깥의 놈이 이만큼 앞지르면 자리를 바꾼다
@@ -116,11 +121,14 @@ export function initialNyang(stake, guardian, perma = {}, bonus = 0) {
 export function stakeInfo(k = 0) {
   k = Math.max(0, Math.min(5, k | 0));
   const speed = CFG.stakeSpeedAt[k], slots = CFG.stakeSlots[k];
+  const rentX = CFG.stakeRent?.[k] || 1, lateRent = CFG.stakeLateRent?.[k] || 0, shopX = CFG.stakeShop?.[k] || 1;
   const rates = Array.from({length:CFG.finalRound}, (_,i) => roundPrice(i+1,k));
   const range = rates[0].toLocaleString('ko-KR') + '→' + rates.at(-1).toLocaleString('ko-KR') + '냥';
-  return { k, rates, range, speed, slots, bossRule: k > 2,
+  return { k, rates, range, speed, slots, rentX, lateRent, shopX, bossRule: k > 2,
     text: k ? '점당 ' + range + ' · 대여패 없음 · 백귀 실수 -' + Math.round(100 * (1 - 1 / (1 + speed))) + '%' +
-      (k > 2 ? ' · 보스 룰 하나 더' : '') + (slots ? ' · 부적 칸 하나 적다' : '') : '가장 순한 밤' };
+      (rentX > 1.01 ? ' · 자릿세 ×' + rentX.toFixed(2).replace(/\.?0+$/, '') + (lateRent >= 0.5 ? '(후반 가중)' : '') : '') +
+      (shopX > 1.01 ? ' · 굿당 +' + Math.round((shopX - 1) * 100) + '%' : '') +
+      (k > 2 ? ' · 보스 룰 하나 더' : '') + (slots ? ' · 부적 칸 하나 적다' : '') : '입문 밤 · 염라 소환 360만 냥' };
 }
 
 /** 엔진이 차례마다 저절로 고르는 세 가지 일. 사람이 고르지 않는다 */
@@ -378,7 +386,7 @@ export class Game {
     this.uidN = 1;
     this.perma = this.mode === 'daily' ? {} : { ...(opts.perma || {}) }; // 오늘의 도전은 모두가 같은 조건에서 친다
     this.round = 0;
-    if (this.mode === 'normal' && !this.stake && opts.hunt !== false) this.hunt = { cash: 0, mid: 1000000, last: 30000000 };
+    if (this.mode === 'normal' && !this.stake && opts.hunt !== false) this.hunt = { cash: 0, mid: 200000, last: 3600000 };
     this.loop = 0; // 무한 백귀야행 회차
     this.overtime = 0;
     this.nyang = initialNyang(this.stake, this.guardian, this.perma, this.mode === 'daily' ? 0 : opts.bonusNyang);
@@ -677,9 +685,10 @@ export class Game {
   rentFor(round) { return this.rentBase(round); }
   rentBase(round) {
     if (round <= 1 || round > CFG.finalRound || this.cnt('taxfree') || (round === CFG.finalRound && this.overtime > 0)) return 0;
-    return Math.min(SAFE, Math.round(this.rateAt(round) * CFG.rentPoints * this.rentRate() / 10) * 10);
+    const lateX = 1 + Math.max(0, round - 3) * (CFG.stakeLateRent?.[this.stake || 0] || 0);
+    return Math.min(SAFE, Math.round(this.rateAt(round) * CFG.rentPoints * this.rentRate() * lateX / 10) * 10);
   }
-  rentRate() { return Math.pow(TV.nojat.x, this.cnt('nojat')) * (this._gd.rent || 1) * (1 - 0.05 * (this.perma.p_rent || 0)); }
+  rentRate() { return (CFG.stakeRent?.[this.stake || 0] || 1) * Math.pow(TV.nojat.x, this.cnt('nojat')) * (this._gd.rent || 1) * (1 - 0.05 * (this.perma.p_rent || 0)); }
   _tableBase(round) { return (CFG.tableBase[Math.min(round, CFG.finalRound)] || 0) * this.scale; }
 
   _stringIncome() {
@@ -1696,7 +1705,10 @@ export class Game {
   /** 백귀의 솜씨 0~1: 차례마다 이 확률로 제대로 친다. 내가 고를 부르거나(enrage) 저승 단계·무한 모드·염라 판·연장이면 실수가 준다 */
   skillOf(g, sharp = this._sharp()) { return Math.max(0, 1 - (1 - Math.pow(Math.max(0.02, Math.min(0.98, CFG.skill[g.tier] + CFG.skillFace * ((g.face || 3) % 5 - 2))), 1 / Math.min(1, this._night()))) / sharp); }
   /** 밤이 깊을수록 오르는 솜씨. 1보다 작은 초저녁은 솜씨 자체를 낮추고, 1보다 크면 실수가 그만큼 준다 */
-  _night() { return CFG.skillNight[Math.min(this.round, CFG.finalRound)]; }
+  _night() {
+    const v = CFG.skillNight[Math.min(this.round, CFG.finalRound)];
+    return !this.stake && this.round >= CFG.finalRound ? Math.min(10, v) : v;
+  }
   _sharp() {
     return this.pan.enrage * Math.max(1, this._night()) * (1 + CFG.stakeSpeedAt[this.stake || 0]) * (1 + CFG.loopSkill * Math.pow(this.loop, CFG.loopCurve)) * (this._rule('mustGo') ? CFG.skillFinal : 1) * (this.overtime ? CFG.skillOvertime * this.overtime : 1) / Math.pow(TV.taxfree.x, this.cnt('taxfree'));
   }
@@ -3131,12 +3143,13 @@ export class Game {
   usesBok(it) { return this.bok != null && ['talisman','relic','jar','book'].includes(it?.kind); }
   balanceFor(it) { return this.usesBok(it) ? this.bok : this.nyang; }
   unitFor(it) { return this.usesBok(it) ? '복전' : '냥'; }
-  static bokPrice(base,perma={}) {
-    return Math.max(1,Math.round(base*CFG.priceBase*1.15*(1-0.05*(perma.p_shop||0))/1000));
+  static bokPrice(base,perma={},stake=0) {
+    const sx = CFG.stakeShop?.[stake || 0] || 1;
+    return Math.max(1,Math.round(base*CFG.priceBase*1.15*sx*(1-0.05*(perma.p_shop||0))/1000));
   }
   static keptPrice(full) { return Math.max(1, Math.floor(full * CFG.heirloomRate)); }
   charmPrice(base) {
-    return this.bok==null ? this.priceOf(base) : Game.bokPrice(base,this.perma);
+    return this.bok==null ? this.priceOf(base) : Game.bokPrice(base,this.perma,this.stake);
   }
   _grantBok() {
     const r=this.pan?.result;
@@ -3148,13 +3161,15 @@ export class Game {
   }
   priceOf(base) {
     const r = Math.min(Math.max(this.round, 1), CFG.finalRound);
-    let p = base * CFG.priceBase * CFG.priceRound[r] * this.scale;
+    const sx = CFG.stakeShop?.[this.stake || 0] || 1;
+    let p = base * CFG.priceBase * CFG.priceRound[r] * sx * this.scale;
     p *= 1 - 0.05 * (this.perma.p_shop || 0);
     return Math.round(p / 100) * 100;
   }
   rerollCost() {
     if (this.perk && this.perk.reroll > 0) return 0; // 넘친 점수로 얻은 공짜 다시 뽑기
-    let c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
+    const sx = CFG.stakeShop?.[this.stake || 0] || 1;
+    let c = CFG.rerollBase * sx * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
     return Math.round(c / 100) * 100;
   }
   /** 진열할 부적을 뽑는다: 초반엔 일반 부적 위주, 단독 연쇄 부적(soloChain)은 극저확률로 등장하며 이미 붙인 부적과 같은 갈래·묶음은 인연이 끌린다 */
@@ -3395,7 +3410,7 @@ export class Game {
     g.perma = g.perma || {}; for (const k of Object.keys(g.perma)) g.perma[k] = Math.max(0, Math.min(PERMA_MAX[k] ?? 5, int(g.perma[k])));
     // 옛 저장의 굿당 외상은 더 걷지 않는다. 보유 냥과 부적, 백귀의 미룬 차례(pan.owed)는 그대로 둔다.
     delete g.credit;
-    if (g.hunt && g.mode === 'normal' && !g.stake) { g.hunt = { cash: Math.min(SAFE, int(g.hunt.cash)), mid: int(g.hunt.mid) || 1000000, last: int(g.hunt.last) || 30000000 }; } else delete g.hunt;
+    if (g.hunt && g.mode === 'normal' && !g.stake) { g.hunt = { cash: Math.min(SAFE, int(g.hunt.cash)), mid: int(g.hunt.mid) || 200000, last: int(g.hunt.last) || 3600000 }; } else delete g.hunt;
     g.uidN = Math.max(1, int(uid)); g.rejected = g.rejected || null;
     if (!TARGET_MODES.some((m) => m.id === g.target)) g.target = 'top'; if (!TARGET_MODES.some((m) => m.id === g.aimPin)) delete g.aimPin; if (g.pan) delete g.pan.intents; // 없어진 도둑질과 역습
     g.bonusDeck = g.bonusDeck || []; g.lead = BONUS_BY_ID[g.lead]?.first ? g.lead : null; g.ownedN = Number.isInteger(g.ownedN) ? Math.max(0, Math.min(BONUS.length, g.ownedN)) : g.bonusDeck.length; g.locked = g.locked || []; g.bossPlan = g.bossPlan || DEFAULT_BOSS_PLAN.slice(); g.bought = int(g.bought); g.paidN = int(g.paidN);
