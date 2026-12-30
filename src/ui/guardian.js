@@ -1,5 +1,5 @@
 // 몸주신 고르기 — 런을 시작하기 전에 여섯 신 가운데 하나를 모신다. 저승 단계도 여기서 고른다
-import { $, $$, el, mount, meta, saveMeta, audio, spd, art } from '../core.js';
+import { $, $$, el, mount, meta, saveMeta, audio, spd, art, haptic } from '../core.js';
 import { talismanCard } from './talisman.js';
 import { TALISMAN_BY_ID } from '../data/relics.js';
 import { Game, dailySeed, CFG, stakeInfo, initialNyang } from '../engine.js';
@@ -82,7 +82,7 @@ function card(g, i) {
   c.appendChild(el('span', 'gd-sub', !open ? g.unlockText : rec?.wins ? `<i class="ic ic-crown"></i>제패 ${rec.wins}회${rec.stake > 0 ? ` · 저승 ${rec.stake}` : ''}` : rec?.runs ? `함께한 밤 ${rec.runs}번` : '아직 모신 적 없다'));
   c.tabIndex = -1; c.addEventListener('click', () => { if (i === sel) go(); else pickAt(i); }); return c;
 }
-function pickAt(i) { const n = LIST.length; sel = (i + n) % n; draw(); if (isOpen(LIST[sel])) { audio.slotMove?.(); audio.tack(2); } else audio.deny(); }
+function pickAt(i) { const n = LIST.length; sel = (i + n) % n; draw(); if (isOpen(LIST[sel])) { audio.slotMove?.(); audio.tack(2); haptic(8); } else audio.deny(); }
 function draw() {
   const g = LIST[sel], open = isOpen(g); $$('.gd-card').forEach((c, i) => c.classList.toggle('sel', i === sel)); light(640 + (sel - (LIST.length - 1) / 2) * 196, open);
   $('#gd-info').innerHTML = open ? `${headHtml(g)}<div class="gd-deals">${dealHtml(g)}</div>`
@@ -99,11 +99,11 @@ function drawStake() {
   box.title = stakeWhat(k);
   $('#gd-less').disabled = k <= 0; $('#gd-more').disabled = k >= mx;
 }
-function stake(d) { const n = (meta.stake | 0) + d; if (n < 0 || n > topStake()) { audio.deny(); return; } meta.stake = n; saveMeta(); audio.ui(); drawStake(); }
+function stake(d) { const n = (meta.stake | 0) + d; if (n < 0 || n > topStake()) { audio.deny(); return; } meta.stake = n; saveMeta(); audio.ui(); haptic(8); drawStake(); }
 function go() {
-  if (solo) { audio.ui(); close(true); return; }
+  if (solo) { audio.ui(); haptic(14, 1); close(true); return; }
   const g = LIST[sel]; if (!isOpen(g)) { audio.deny(); return; }
-  meta.guardian = g.id; saveMeta(); audio.seal?.(); audio.gong(1); close(g.id);
+  meta.guardian = g.id; saveMeta(); audio.seal?.(); audio.gong(1); haptic(18, 2); close(g.id);
 }
 /** 고를 수 없는 판(오늘의 도전)에서 누가 실렸는지 알린다. 누르거나 잠시 뒤 넘어간다. 돌아가면 null */
 export function showGuardian(g, title) {

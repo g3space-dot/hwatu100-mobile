@@ -37,9 +37,15 @@ mount('#dialogs',`<dialog class="dlg frame" id="dlg-credits" aria-labelledby="cr
 </dialog>`);
 const dlg=$('#dlg-credits'),list=$('#credit-list'),paper=$('#credit-paper');
 function size(){
-  if(dlg.open)dlg.style.setProperty('--dlg-scale',Math.min(1.22,innerWidth*.965/dlg.offsetWidth,innerHeight*.97/dlg.offsetHeight));
+  if(!dlg.open)return;
+  const vv=window.visualViewport, vw=vv?vv.width:innerWidth, vh=vv?vv.height:innerHeight;
+  const cs=getComputedStyle(document.documentElement);
+  const safeW=Math.max(240,vw-(parseFloat(cs.getPropertyValue('--sal'))||0)-(parseFloat(cs.getPropertyValue('--sar'))||0));
+  const safeH=Math.max(180,vh-(parseFloat(cs.getPropertyValue('--sat'))||0)-(parseFloat(cs.getPropertyValue('--sab'))||0));
+  dlg.style.setProperty('--dlg-scale',Math.min(1.22,safeW*.965/dlg.offsetWidth,safeH*.97/dlg.offsetHeight));
 }
 window.addEventListener('resize',size);
+window.visualViewport?.addEventListener('resize',size);
 dlg.addEventListener('close',()=>{if(dlg.open)return;list.replaceChildren();paper.replaceChildren();});
 dlg.addEventListener('keydown',ev=>{
   if(ev.altKey||ev.ctrlKey||ev.metaKey)return;

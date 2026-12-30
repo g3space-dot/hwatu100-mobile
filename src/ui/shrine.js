@@ -1,4 +1,4 @@
-import { $, el, mount, audio, meta, saveMeta, spd } from '../core.js';
+import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js';
 import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js';
 import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js';
 import { talismanCard } from './talisman.js';
@@ -89,7 +89,7 @@ function reveal(play) {
     gachaFx = attachGachaVfx(main, { rarity: maxRarity, cx: Math.round((main.clientWidth || 1120) / 2), cy: Math.round((main.clientHeight || 466) / 2) });
     gachaFx.burst();
   }
-  if (play) { audio.unlockFx?.(); if (maxRarity >= 3) audio.gong?.(1); }
+  if (play) { audio.unlockFx?.(); if (maxRarity >= 3) audio.gong?.(1); haptic(maxRarity >= 3 ? [28, 24, 48] : 16, 2); }
   ids.forEach((id, i) => {
     const t = BY[id], b = button(main, '', () => manage(id), 'sr-card q' + t.rarity);
     b.style.position = 'relative'; b.style.zIndex = '2';
@@ -126,7 +126,7 @@ function manage(id, filter = '소장', top = null) {
     let last = 0;
     const render = () => manage(t.id, filter, list.isConnected ? list.scrollTop : last);
     const save = changes => {
-      if (setPreference(meta, t.id, changes)) { commit(); audio.seal?.(); }
+      if (setPreference(meta, t.id, changes)) { commit(); audio.seal?.(); haptic(12); }
       render();
     };
     const summary = el('div', 'sr-info');
@@ -137,18 +137,19 @@ function manage(id, filter = '소장', top = null) {
     if (t.unlock) button(current, p.stored ? '굿당에 넣기' : '보관하기', () => save({ stored: !p.stored }), 'btn btn-iron sr-rest');
     side.append(current);
     const levels = el('div', 'sr-levels');
+    const lackText = gap => gap >= 10000 ? Math.ceil(gap / 10000).toLocaleString('ko-KR') + '만 부족' : money(gap) + ' 부족';
     LABELS.forEach((name, i) => {
-      const level = i - 2, cost = tuneCost(meta, t, level);
-      const label = name + '<small>' + (cost ? short(cost) : level === p.level ? '선택 중' : '무료') + '</small>';
+      const level = i - 2, cost = tuneCost(meta, t, level), poor = cost > meta.vault;
+      const label = name + '<small>' + (cost ? short(cost) : level === p.level ? '선택 중' : '무료') + '</small>' + (poor ? '<em class="sr-lack">' + lackText(cost - meta.vault) + '</em>' : '');
       const b = button(levels, label, () => {
         if (!cost) return save({ level });
         last = list.scrollTop;
         const info = Math.abs(level) === 2 ? '이 부적의 다섯 단계가 모두 열린다.' : '이 부적의 가운데 세 단계가 열린다.';
         confirmCost(t.name + ' · ' + name, info + '<br>한번 열면 양쪽 모두 무료로 바꿀 수 있다.', cost, render, () => save({ level }));
       }, 'sr-level');
-      b.dataset.level = level; b.dataset.cost = cost; b.disabled = cost > meta.vault || level === p.level;
+      b.dataset.level = level; b.dataset.cost = cost; b.disabled = poor || level === p.level;
       b.setAttribute('aria-pressed', level === p.level);
-      if (cost > meta.vault) b.title = money(cost - meta.vault) + ' 부족';
+      if (poor) b.title = money(cost - meta.vault) + ' 부족';
     });
     side.append(levels, el('p', 'sr-hint', '부적마다 양쪽 한 칸씩 영구 개방 · 안쪽 500만 냥, 양끝 추가 1,500만 냥<br>' + (p.stored ? '보관을 풀면 이전에 정한 빈도로 굿당에 등장한다.' : '굿당에서 사면 이번 도전에 장착된다. 뽑기 전용만 보관할 수 있다.')));
   };
@@ -185,7 +186,11 @@ document.addEventListener('hwatu-deed-award', () => {
     const cost = Number(b.dataset.cost);
     if (!cost || b.getAttribute('aria-pressed') === 'true') continue;
     b.disabled = cost > meta.vault;
-    b.title = b.disabled ? money(cost - meta.vault) + ' 부족' : '';
+    const gap = cost - meta.vault;
+    b.title = b.disabled ? money(gap) + ' 부족' : '';
+    const lack = b.querySelector('.sr-lack');
+    if (!b.disabled) lack?.remove();
+    else if (lack) lack.textContent = gap >= 10000 ? Math.ceil(gap / 10000).toLocaleString('ko-KR') + '만 부족' : money(gap) + ' 부족';
   }
 });
 $('button.x', d).onclick = () => d.close();

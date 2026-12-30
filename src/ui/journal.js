@@ -1,5 +1,5 @@
 import { groupTitle } from '../data/relics.js';
-import { $, $$, el, game, meta, audio, art, fmt, mount, saveRun, toast, show, scale } from '../core.js';
+import { $, $$, el, game, meta, audio, art, fmt, mount, saveRun, toast, show, scale, isMobile } from '../core.js';
 import { entryLines, matchesEntry } from '../stopReview.js';
 import { goComparison } from '../goReview.js';
 import { stealLine, piReceipt, piTrail } from '../stealReview.js';
@@ -37,9 +37,16 @@ const dlg=$('#dlg-journal'), main=$('#jr-main');
 let pages=[],pick=0,mode='log',lab=null;
 function size(){
   if (!dlg.open)return;
-  dlg.style.setProperty('--dlg-scale',Math.min(1.22,innerWidth*.975/dlg.offsetWidth,innerHeight*.97/dlg.offsetHeight));
+  const ae=document.activeElement;
+  if (isMobile && ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName))return;
+  const vv=window.visualViewport, vw=vv?vv.width:innerWidth, vh=vv?vv.height:innerHeight;
+  const cs=getComputedStyle(document.documentElement);
+  const safeW=Math.max(240,vw-(parseFloat(cs.getPropertyValue('--sal'))||0)-(parseFloat(cs.getPropertyValue('--sar'))||0));
+  const safeH=Math.max(180,vh-(parseFloat(cs.getPropertyValue('--sat'))||0)-(parseFloat(cs.getPropertyValue('--sab'))||0));
+  dlg.style.setProperty('--dlg-scale',Math.min(1.22,safeW*.975/dlg.offsetWidth,safeH*.97/dlg.offsetHeight));
 }
 window.addEventListener('resize',size);
+window.visualViewport?.addEventListener('resize',size);
 
 function playedPairs(t,pairs,receipt){
   return pairs.map(x=>{
@@ -316,7 +323,7 @@ function detail(){
       <p>${review?'<button data-jr="go-compare">'+review.go+'고 수금 비교 · 바로 멈췄을 때보다 '+delta(review.profit)+' ▶</button>':route&&route.length<=53&&!r.bust&&!r.risk?route:story(r)}</p></div></div>
     ${finalLedger(r)}
     <div class="jr-columns"><section><h4>승부 흐름 <span class="jr-steps" hidden><button data-jr="up" aria-label="이전 수">▲</button><button data-jr="down" aria-label="다음 수">▼</button></span><small>강탈 ${fmt(n(r.stolen))}장　${r.flow?.length?'<button data-jr="replay">'+r.flow.length+'연쇄 복기 ›</button>':'최장 '+fmt(n(r.longest))+'연쇄'}</small></h4>
-    <ol class="jr-turns" tabindex="0" aria-label="승부의 흐름, 위아래 방향키로 한 수씩 보기">${r.firstBonus?'<li><small>시작</small><span><b>선 보너스 · 내 피 +'+n(r.firstBonus.pi)+'장</b><em>처음 깔린 공용 보너스패 '+n(r.firstBonus.count)+'장</em></span></li>':''}${(r.returned||r.opening?.length||r.finale)&&arrivalLine(r)?'<li class="jr-entry"><small>입장</small><span><b>'+arrivalLine(r)+'</b>'+(r.opening?.length?'<em>'+r.opening.map(i=>n(i)+'번').join(' · ')+' 자리</em>':'')+'</span></li>':r.opening?.length?'<li><small>시작</small><span><b>저승 명부로 '+n(r.opening.length)+'명 탈락</b><em>'+r.opening.map(i=>n(i)+'번').join(' · ')+' 자리</em></span></li>':''}${r.turns.length?r.turns.map(renderTurn).join('')+lastPi(r):'<li>패를 내기 전에 끝난 판</li>'}</ol>
+    <ol class="jr-turns" tabindex="0" aria-label="승부의 흐름">${r.firstBonus?'<li><small>시작</small><span><b>선 보너스 · 내 피 +'+n(r.firstBonus.pi)+'장</b><em>처음 깔린 공용 보너스패 '+n(r.firstBonus.count)+'장</em></span></li>':''}${(r.returned||r.opening?.length||r.finale)&&arrivalLine(r)?'<li class="jr-entry"><small>입장</small><span><b>'+arrivalLine(r)+'</b>'+(r.opening?.length?'<em>'+r.opening.map(i=>n(i)+'번').join(' · ')+' 자리</em>':'')+'</span></li>':r.opening?.length?'<li><small>시작</small><span><b>저승 명부로 '+n(r.opening.length)+'명 탈락</b><em>'+r.opening.map(i=>n(i)+'번').join(' · ')+' 자리</em></span></li>':''}${r.turns.length?r.turns.map(renderTurn).join('')+lastPi(r):'<li>패를 내기 전에 끝난 판</li>'}</ol>
     <div class="jr-talis">${r.build.length?'<span>'+(r.partial?'복귀 시 부적':'시작 부적')+'</span>':''}${r.build.map(id=>pic(T[id],T[id]?.name)+(r.build.length<=2?'<b>'+clean(T[id]?.name)+'</b>':'')).join('')||'붙인 부적 없음'}${r.credits?.length?'<button data-jr="credits">부적 점수</button>':''}</div></section>
     <section tabindex="0" aria-label="내 주머니 및 점수 계산"><h4>내 주머니 ${r.receipts?.length?'<button data-jr="bills">수금 '+r.receipts.length+'명 보기 ▶</button>':'<small>굿당 거래 전</small>'}</h4>${result}
     <div class="jr-score"><span>${r.type==='lotto'?'광값 '+money(r.fee):r.type==='stop'?formula(r,points):'내 판 점수'}</span><b>${r.type==='lotto'?'':points(r.score)+'점'}</b></div>

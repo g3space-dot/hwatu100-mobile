@@ -71,8 +71,8 @@
 .bk.shut b { color: #d98a7c; } .bk.shut p { font-size: 15px; line-height: 20px; color: #f0d9b8; }
 
 /* ── 영구 강화 ── */
-#dlg-perma { width: 1020px; max-width: 1020px; height: 590px; } .perma-lead b { color: var(--gold); } #dlg-perma .perma-lead { margin: 0 0 8px; }
-#perma-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+#dlg-perma { width: 1020px; max-width: 1020px; height: 590px; } #dlg-perma[open] { display: flex; flex-direction: column; } .perma-lead b { color: var(--gold); } #dlg-perma .perma-lead { margin: 0 0 8px; flex: none; }
+#perma-body { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; flex: 1; min-height: 0; overflow-y: auto; padding-right: 4px; align-content: start; }
 .pm { display: flex; align-items: center; gap: 12px; --frame-w: 12px; padding: 1px 4px; height: 108px; } .pmic { width: 66px; height: 66px; flex: none; background: center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 3px 4px rgba(0,0,0,.8)); }
 .pinfo { flex: 1; font-size: 14px; font-weight: 700; color: #d9c8a8; line-height: 1.4; } .pinfo > b { display: block; font-size: 18px; color: #fff; line-height: 22px; } .pinfo > div b { color: #fff; } .pnext b { color: var(--gold) !important; }
 .pips { display: flex; align-items: center; gap: 3px; height: 20px; } .pips i { width: 17px; height: 17px; background: url('../../assets/icons/i01.png') center / contain no-repeat; image-rendering: pixelated; filter: grayscale(1) brightness(.4); } .pips i.on { filter: none; } .pips em { font-style: normal; font-size: 13px; margin-left: 5px; }

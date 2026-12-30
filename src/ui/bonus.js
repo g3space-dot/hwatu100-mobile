@@ -1,6 +1,6 @@
 import { bonusHistoryPanel } from './bonusHistory.js';
 // 보너스패 가게(런 사이), 도감의 보너스패 칸, 새 런에 섞인 패 보여 주기
-import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber } from '../core.js';
+import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic } from '../core.js';
 import { FACE } from '../granny.js';
 import { RARITY } from '../data/relics.js';
 import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js';
@@ -288,7 +288,7 @@ let taking = false;
 async function take(id, { autoClose = false } = {}) {
   if (endBanner || taking) return; closePractice(); const slot = $(`.bs-slot[data-id="${id}"]`), c = BONUS_BY_ID[id], r = buyBonus(meta, id);
   if (!r.ok) { audio.deny(); if (slot) run(slot, [{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }], { duration: 200 }); return; }
-  picked=id;unfilter();taking = true; saveMeta(); const my = live, box = $('#bs-open'), on = () => my === live, big = r.first || c.rarity === 3;
+  picked=id;unfilter();taking = true; saveMeta(); haptic(12, 1); const my = live, box = $('#bs-open'), on = () => my === live, big = r.first || c.rarity === 3;
   audio.flip?.(true); await sleep(100); if (!on()) { taking = false; return; }
   box.className = `r${c.rarity}${r.first ? ' first' : ''}`; box.innerHTML = ''; box.hidden = false; dlg.focus({ focusVisible: false }); audio.holdDuck?.(0.35);
   const gachaFx = attachGachaVfx(box, { rarity: r.first ? 3 : c.rarity, cx: 640, cy: 226 });
@@ -299,7 +299,7 @@ async function take(id, { autoClose = false } = {}) {
   audio.holdDuck?.(1);
   if (on()) {
     run(card, [{ rotate: 'y 0deg' }, { rotate: 'y 90deg' }], { duration: 90 }); await sleep(90); back.remove(); face.style.visibility = ''; run(card, [{ rotate: 'y 90deg', scale: 1 }, { rotate: 'y -14deg', scale: 1.16, offset: 0.5 }, { rotate: 'y 0deg', scale: 1 }], { duration: 420, easing: 'ease-out' });
-    box.classList.add('open'); gachaFx.burst(); (r.first ? audio.jackpot : audio.unlockFx || audio.jackpot).call(audio); audio.coin?.(big ? 18 : 6); if (big) { audio.gong(1); shake(true); } const [n, all] = bonusCount();
+    box.classList.add('open'); gachaFx.burst(); haptic(big ? [26, 22, 48] : 16, 2); (r.first ? audio.jackpot : audio.unlockFx || audio.jackpot).call(audio); audio.coin?.(big ? 18 : 6); if (big) { audio.gong(1); shake(true); } const [n, all] = bonusCount();
     const txt = el('div', 'bo-text', `<em>${r.first ? '네 첫 보너스패' : autoClose ? '보너스패 자동 획득!' : c.first ? '길잡이패' : `${RARITY[c.rarity].name} 보너스패`}</em><h3>${c.name}</h3><p>${textOf(c)}</p><span>${c.first ? '모은 길잡이패 중 <b>한 장</b>만 매판 첫손에 온다' : '도전마다 <b>너만 쓰는</b> 더미에 섞인다'} · 모은 패 <b>${n} / ${all}</b></span>`);
     txt.style.zIndex = '2'; box.appendChild(txt); link(box, id, on);
     const ok = el('button', 'btn btn-gold', '좋다'); ok.style.zIndex = '3'; box.appendChild(ok); await sleep(r.first ? 700 : 350); if (on()) { ok.focus({ focusVisible: false }); await new Promise((done) => { const end = () => { box.removeEventListener('click', end); dlg.removeEventListener('close', end); done(); }; box.addEventListener('click', end); dlg.addEventListener('close', end); }); }

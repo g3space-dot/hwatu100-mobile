@@ -242,7 +242,7 @@ const STEPS = {
   bonusCard: { act: true, sit: true, when: () => !!(spotBonus = bonusCardSpot()), text: () => `이건 <b>보너스패(${spotBonus.name})</b>란다!<br>짝 없이 바로 눌러 <b>쓰기(내기)</b>하면 <b>피가 쌓이고, 새 패를 받아 한 장 더</b> 낼 수 있다!`, at: () => { V.focusCard?.(spotBonus.uid); return [`#hand .card[data-uid="${spotBonus.uid}"]`]; }, shun: [{ x: 300, y: 508, w: 680, h: 70 }] },
   bombTut: { act: true, sit: true, when: () => !!(spotBomb = bombTutSpot()), text: () => `손에 같은 달 <b>${spotBomb.month}월 석 장</b>과 바닥 짝이 모였구나! 이게 <b>폭탄</b>이다.<br>한꺼번에 터뜨리면 <b>피 강탈 + 배수 2배</b>! 빛나는 패를 눌러 폭탄을 써 보거라!`, at: () => { V.focusCard?.(spotBomb.uid); return [...spotBomb.uids.map((u) => `#hand .card[data-uid="${u}"]`), ...spotBomb.targets.map((u) => `#floor .card[data-uid="${u}"]`)]; }, shun: [{ x: 300, y: 508, w: 680, h: 70 }] },
   breakTut: { sit: true, when: () => !!breakCardEl(), text: () => `패 위의 <b>‘깨기’</b>는 백귀가 모으는 족보 패를 네가 먼저 먹어 <b>상대 족보를 부수고 ${CFG.rivalStun}차례 쉬게 하는 수</b>다.<br>손패를 눌러 <b>쓰기(내기)</b>하면 바로 견제할 수 있단다.`, at: () => [breakCardEl(), $('#threat:not(.empty) .rv:not(.off)')].filter(Boolean), shun: [{ x: 300, y: 508, w: 680, h: 70 }] },
-  lent: { act: true, when: () => playing() && !!lentCard() && (!isSplitBonus(lentCard().id)||game.bojagiTargets().length>0) && (!!(meta.tutSeen || {}).caps || game.pan.turn > 1), text: () => (isSplitBonus(lentCard()?.id) ? '<b>처음이니까</b> 할머니가 챙겨준 <b>초보자 대여패</b>란다! 손에 익으면 더 이상 못 챙겨준다.<br>먼저 <b>할머니의 보자기</b>를 누르고 바닥패를 고르면 <b>폭탄</b>이 된단다.' : '<b>처음이니까</b> 빌려준 <b>초보자 대여패</b>다(익숙해지면 제공 중단). 누르면 힘을 쓰고 <b>한 장 더</b> 낸다.'), at: () => [`#hand .card[data-uid="${lentCard().uid}"]`], shun: [{ x: 300, y: 508, w: 680, h: 70 }] },
+  lent: { act: true, when: () => playing() && !!lentCard() && (!isSplitBonus(lentCard().id)||game.bojagiTargets().length>0) && (!!(meta.tutSeen || {}).caps || game.pan.turn > 1), text: () => (isSplitBonus(lentCard()?.id) ? '<b>처음이니까</b> 할머니가 챙겨준 <b>초보자 대여패</b>란다! 손에 익으면 더 이상 못 챙겨준다.<br>먼저 <b>할머니의 보자기</b>를 누르고 바닥패를 고르면 <b>폭탄</b>이 된단다.' : '<b>처음이니까</b> 빌려준 <b>초보자 대여패</b>다(익숙해지면 제공 중단). 누르면 힘을 쓰고 <b>한 장 더</b> 낸다.'), at: () => { const c = lentCard(); V.focusCard?.(c.uid); return [`#hand .card[data-uid="${c.uid}"]`]; }, shun: [{ x: 300, y: 508, w: 680, h: 70 }] },
   caps: { when: playing, text: firstCatch, at: () => ['#cap-gwang', '#cap-yeol', '#cap-tti', '#cap-pi'], join: true, shun:['#hint-tip'] },
   score: { when: () => playing() && !!scoreWhy(), text: () => scoreWhy().text, at: () => [scoreWhy().at, '#score-plate'] },
   steal: { when: () => playing() && robbed(), text: () => '뺏은 피도 <b>네 점수</b>다! 쌍피는 둘로 센다.<br>피 <b>10장에 1점</b>, 그 뒤로 한 장마다 1점이다.', // 뺏는 연출이 다 끝나고 내 차례가 온 다음에 말한다
@@ -490,17 +490,17 @@ const inHole = (ev) => {
   const h = $('.tut-hole'), r = h && h.getBoundingClientRect();
   return (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) ? target() : null;
 };
-let holeUid = null;
-window.addEventListener('pointerdown', (ev) => { holeUid = (ev.isTrusted && ev.button === 0 && !ev.target.closest?.('button')) ? inHole(ev) : null; }, true);
+let holeUid = null, holeWasLit = false;
+window.addEventListener('pointerdown', (ev) => {
+  holeUid = (ev.isTrusted && ev.button === 0 && !ev.target.closest?.('button')) ? inHole(ev) : null;
+  holeWasLit = holeUid != null && !!$(`#hand .card[data-uid="${holeUid}"]`)?.classList.contains('lit');
+}, true);
 window.addEventListener('pointerup', (ev) => {
-  const hitU = holeUid != null ? inHole(ev) : null, c = cur; holeUid = null; if (hitU == null) return;
+  const hitU = holeUid != null ? inHole(ev) : null, wasLit = holeWasLit, c = cur; holeUid = null; holeWasLit = false; if (hitU == null) return;
   // 모바일 2탭 미리보기·바닥패 둘 중 고르기(choosing-pair)와 충돌하지 않게 이미 선택창이 열렸으면 끼어들지 않는다
   setTimeout(() => {
     if (cur !== c || !cur || !playing() || !tutForceAllow(hitU)) return;
-    if (document.documentElement.classList.contains('is-mobile')) {
-      const cardEl = $(`#hand .card[data-uid="${hitU}"]`);
-      if (cardEl && !cardEl.classList.contains('lit')) return;
-    }
+    if (document.documentElement.classList.contains('is-mobile') && !wasLit) return;
     close(); onPlay(hitU);
   }, 30);
 }, true);

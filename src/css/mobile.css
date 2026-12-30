@@ -29,10 +29,22 @@ html.is-mobile #souls-notes,
 html.is-mobile #souls-grid,
 html.is-mobile #codex-body,
 html.is-mobile .sr-list,
+html.is-mobile .sr-info p,
 html.is-mobile #perma-body,
 html.is-mobile #help-body,
 html.is-mobile #help-nav,
-html.is-mobile .bm-list {
+html.is-mobile .bm-list,
+html.is-mobile .bh-list,
+html.is-mobile .bh-side,
+html.is-mobile .jr-rail,
+html.is-mobile .jr-columns section,
+html.is-mobile .jr-turns,
+html.is-mobile .jr-bills,
+html.is-mobile .jr-flow,
+html.is-mobile #jr-openings > div,
+html.is-mobile #jr-lab,
+html.is-mobile .jr-go-compare,
+html.is-mobile #credit-list {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
@@ -332,9 +344,9 @@ html.is-mobile.portrait-warn:not(.portrait-bypass) #rotate-gate {
   white-space: nowrap;
 }
 #dlotto-streak .dst.done {
-  background: rgba(42, 22, 12, 0.92);
-  border-color: #c9973b;
-  opacity: 0.72;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  filter: brightness(0.74) saturate(0.72);
+  opacity: 0.85;
 }
 #dlotto-streak .dst.done span::after {
   content: ' ✓';
@@ -775,4 +787,149 @@ html.low-spec #scr-battle.yeomra-p2 :is(#yeomra-boss, .ym-saja) {
 }
 #scr-result.done:has(#btn-quick-again:not([hidden])) #btn-again {
   animation: none;
+}
+
+/* ── r275 Cycle 9: 모바일 전 다이얼로그 터치 타겟·가독성·칠기 정합성 완성 (Fresh QA #9 H2 · H4) ── */
+html.is-mobile #dlg-journal header nav button,
+html.is-mobile #dlg-journal .jr-steps button,
+html.is-mobile #dlg-journal button[data-jr="bills"],
+html.is-mobile #dlg-journal button[data-jr="replay"],
+html.is-mobile #dlg-journal button[data-jr="go-compare"],
+html.is-mobile #dlg-journal button[data-jr="credits"] {
+  min-height: 44px;
+  font-size: 16px;
+}
+html.is-mobile #dlg-souls header {
+  height: auto;
+  min-height: 48px;
+  padding-block: 2px;
+}
+html.is-mobile #dlg-souls .souls-book {
+  height: 534px;
+}
+html.is-mobile #dlg-souls .souls-roll,
+html.is-mobile #dlg-souls .souls-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+html.is-mobile #dlg-souls #souls-grid {
+  grid-template-columns: repeat(9, 1fr);
+  grid-auto-rows: 58px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+html.is-mobile #dlg-souls :is(#souls-sort button, #souls-nav button, #btn-jr-souls) {
+  min-height: 44px;
+  font-size: 15px;
+}
+html.is-mobile #dlg-souls #souls-foot {
+  height: auto;
+  min-height: 44px;
+  flex: none;
+}
+html.is-mobile #dlg-souls #souls-foot button {
+  width: 44px;
+  height: 44px;
+}
+html.is-mobile #dlg-souls #souls-notes {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+html.is-mobile #dlg-souls #souls-notes > *,
+html.is-mobile #dlg-souls .souls-stats div,
+html.is-mobile #dlg-souls #souls-money {
+  font-size: 16px;
+}
+html.is-mobile #dlg-bonus #bs-x,
+html.is-mobile .bt-close {
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
+  line-height: 44px;
+}
+html.is-mobile .bt-head {
+  height: 48px;
+}
+html.is-mobile .bt-hand {
+  height: 124px;
+}
+html.is-mobile #dlg-shrine .sr-filter,
+html.is-mobile #dlg-shrine #sr-main .sr-rest {
+  min-height: 48px;
+  font-size: 16px;
+}
+html.is-mobile #dlg-shrine .sr-level {
+  height: 88px;
+}
+html.is-mobile #dlg-shrine .sr-level .sr-lack {
+  font-size: 13px;
+}
+html.is-mobile #dlg-lotto #btn-dlotto-spin {
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 12px 8px;
+  font-size: 18px;
+}
+html.is-mobile #dlg-lotto #dlotto-side p {
+  margin-bottom: 4px;
+  line-height: 1.32;
+}
+html.is-mobile #dlotto-streak {
+  left: 84px;
+  right: 84px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+html.is-mobile #dlotto-streak .dst b,
+html.is-mobile #dlotto-streak .dst span {
+  font-size: 12px;
+  letter-spacing: -0.04em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.is-mobile #dlg-codex .dst b,
+html.is-mobile #dlg-codex .dst em,
+html.is-mobile #dlg-codex .dst p,
+html.is-mobile #dlg-codex .dst span,
+html.is-mobile #dlg-codex .dst strong {
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+html.is-mobile #dlg-codex .ds p {
+  white-space: normal;
+  font-size: 13px;
+  letter-spacing: -0.05em;
+}
+html.is-mobile #dlg-codex .dsc i {
+  width: 24px;
+  height: 36px;
+}
+html.is-mobile #help-nav {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+html.is-mobile #help-nav button {
+  flex: none;
+  min-height: 44px;
+}
+html.is-mobile #help-body {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+html.is-mobile #btn-tut-off {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+html.is-mobile #guardian #gd-less,
+html.is-mobile #guardian #gd-more {
+  min-width: 56px;
+  min-height: 54px;
+}
+html.is-mobile #guardian #gd-back {
+  min-width: 148px;
+  min-height: 54px;
 }

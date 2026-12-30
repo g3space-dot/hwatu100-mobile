@@ -388,6 +388,12 @@ if (isMobile && typeof history?.pushState === 'function') {
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
       return;
     }
+    const gd = $('#guardian');
+    if (gd && !gd.hidden) {
+      $('#gd-back')?.click();
+      try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
+      return;
+    }
     const tutEl = $('#tut'), tutOk = $('#btn-tut-ok');
     if (tutEl && !tutEl.hidden && tutOk && !tutOk.hidden && tutOk.offsetParent) {
       tutOk.click();

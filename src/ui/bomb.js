@@ -19,9 +19,14 @@ const tile = (c, me) => `<div class="bm-tile${me ? ' me' : ''}">${face(c)}<span>
 /** 무대 배율을 따르되, 세로로 긴 화면에서는 글이 읽히게 화면 폭까지 키운다 */
 function fitBomb() {
   if (!dlg?.open) return; const w = dlg.offsetWidth, h = dlg.offsetHeight; if (!w || !h) return;
-  dlg.style.setProperty('--dlg-scale', Math.min(Math.max(1, scale), (window.innerWidth * 0.97) / w, (window.innerHeight * 0.97) / h));
+  const vv = window.visualViewport, vw = vv ? vv.width : window.innerWidth, vh = vv ? vv.height : window.innerHeight;
+  const cs = getComputedStyle(document.documentElement);
+  const safeW = Math.max(240, vw - (parseFloat(cs.getPropertyValue('--sal')) || 0) - (parseFloat(cs.getPropertyValue('--sar')) || 0));
+  const safeH = Math.max(180, vh - (parseFloat(cs.getPropertyValue('--sat')) || 0) - (parseFloat(cs.getPropertyValue('--sab')) || 0));
+  dlg.style.setProperty('--dlg-scale', Math.min(Math.max(1, scale), (safeW * 0.97) / w, (safeH * 0.97) / h));
 }
 window.addEventListener('resize', fitBomb);
+window.visualViewport?.addEventListener('resize', fitBomb);
 
 /** 창은 처음 물을 때 한 번 만든다. app.js 가 묶는 닫기 단추와 바깥 누름은 이 창에 닿지 않으므로 여기서 받는다 */
 function build() {

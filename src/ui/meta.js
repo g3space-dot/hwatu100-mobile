@@ -2,7 +2,7 @@ import { groupTitle } from '../data/relics.js';
 import { openShrine } from './shrine.js';
 import { collected, DRAW_COST, LABELS, preference } from '../shrine.js';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js';
 import { CARD_SKINS } from '../skins.js';
 import { resetMeta } from '../profile.js';
 import { markHints } from '../battle/view.js';
@@ -121,7 +121,7 @@ export function openPerma() {
     const row = el('div', 'pm tex' + (full ? ' full' : can ? ' can' : ''), `<i class="pmic" style="background-image:url('${art(PERMA_IC[p.id] || 'assets/icons/i16.png')}')"></i><div class="pinfo"><b>${p.name}</b><div class="pips">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(p.max - lv)}<em>${lv} / ${p.max}</em></div>`
       + `${lv ? `<div class="pnow">지금 <b>${permaAt(p, lv)}</b></div>` : ''}<div class="pnext">${full ? '더 올릴 것이 없다' : `다음 <b>${permaAt(p, lv + 1)}</b>`}</div></div>`);
     const b = el('button', 'btn ' + (full ? 'btn-iron' : 'btn-gold'), full ? '끝까지 올림' : `<i class="ic ic-seal"></i>${fmt(cost)}${can ? '' : `<small>${meta.merit ? fmt(cost - meta.merit) + ' ' : ''}모자람</small>`}`); b.disabled = !can;
-    b.addEventListener('click', () => { if (meta.merit < cost) return; meta.merit -= cost; meta.perma[p.id] = lv + 1; saveMeta(); audio.buy(); audio.seal?.(); openPerma(); const n = $$('.pm', body)[PERMA.indexOf(p)]; n.classList.add('up'); refreshMerit(); });
+    b.addEventListener('click', () => { if (meta.merit < cost) return; meta.merit -= cost; meta.perma[p.id] = lv + 1; saveMeta(); audio.buy(); audio.seal?.(); haptic(14, 1); openPerma(); const n = $$('.pm', body)[PERMA.indexOf(p)]; n.classList.add('up'); refreshMerit(); });
     row.appendChild(b); body.appendChild(row);
   }
   if (PERMA.length % 2) body.appendChild(el('div', 'pm tex pm-note', `<i class="pmic" style="background-image:url('${art('assets/icons/i16.png')}')"></i><div class="pinfo"><b>공덕 쌓는 길</b><div>멀리 갈수록, 백귀를 많이 파산시킬수록 쌓인다.</div><div>마지막 판까지 이기면 <b>크게</b> 오른다.</div></div>`));
@@ -178,7 +178,7 @@ $('#btn-dlotto-spin').addEventListener('click', async () => {
   meta.dailyLotto = today; meta.attendStreak = ((meta.attendStreak | 0) || 0) + 1; meta.merit += merit; meta.vault = (meta.vault || 0) + win; const v0 = meta.vault; if (hits === 3) deedCount('lotto1'); else saveMeta(); // 도는 동안 창을 닫아도 상금은 남는다
   renderStreak(tier, attendanceState(meta, today));
   audio.seal?.();
-  $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
+  $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) { haptic(10, 1); sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); } }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
   $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + 점괘 ${['', '소길!', '대길!!', '초대길!!!'][hits]}` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
   $$('#dlotto-table .dl').forEach((n) => n.classList.toggle('won', hits > 0 && n.classList.contains('r' + hits))); $('#btn-dlotto-spin').textContent = '내일 다시'; $('#dlotto-desc .g').textContent = fmt(meta.vault) + '냥';
   const lb = $('#btn-lotto'); if (lb) lb.innerHTML = '출석 · 오늘의 점괘';
@@ -191,6 +191,7 @@ function dailyWon(hits, win) {
   t.animate([{ scale: 2.1, opacity: 0 }, { scale: 0.92, opacity: 1, offset: 0.7 }, { scale: 1 }], { duration: 300 * q, easing: 'cubic-bezier(.2,1.4,.4,1)' }); const t0 = performance.now(), roll = (now) => { if (!b.isConnected || !d.open) return; const k = Math.min(1, (now - t0) / (620 * q)); b.textContent = `+${fmt(Math.round(win * (1 - (1 - k) ** 3)))}냥`; if (k < 1) requestAnimationFrame(roll); }; roll(t0);
   $$('.reel.hit', wrap).forEach((n, k) => { n.animate([{ transform: 'none' }, { transform: `translateY(-${10 + hits * 5}px) scale(${1.04 + hits * 0.03})`, offset: 0.35 }, { transform: 'translateY(3px)', offset: 0.75 }, { transform: 'none' }], { duration: 420 * q, delay: k * 110 * q, iterations: hits }); setTimeout(() => { if (d.open) sparks(d, wrap.offsetLeft + n.offsetLeft + n.offsetWidth / 2, 260, 8 + hits * 6); }, k * 110 * q); });
   if (hits === 3) audio.jackpot(); else { audio.pang(hits, hits * 5); if (hits === 2) audio.gong(1); }
+  haptic(hits >= 2 ? [24, 24, 48] : 14, 2);
   if (hits < 2) return; if (!calm) d.animate([{ translate: '0 0' }, { translate: '-7px 4px' }, { translate: '6px -4px' }, { translate: '-3px 2px' }, { translate: '0 0' }], { duration: 260 * q });
   for (let k = 0; k < (hits === 3 ? 44 : 20); k++) { const s = el('i', 'spark'), x = 30 + Math.random() * 760, z = 18 + Math.random() * 14; s.style.cssText = `left:${x}px;top:-30px;width:${z}px;height:${z}px;background-image:url('assets/icons/i01.png')`; d.appendChild(s); s.animate([{ transform: 'none', opacity: 1 }, { transform: `translateY(470px) rotate(${Math.random() * 500 - 250}deg)`, opacity: 1, offset: 0.9 }, { transform: 'translateY(500px)', opacity: 0 }], { duration: 760 * q, delay: (180 + k * 42) * q, easing: 'cubic-bezier(.5,0,.9,.7)', fill: 'both' }).onfinish = () => s.remove(); }
 }
@@ -297,7 +298,7 @@ function drawCards(body) {
   const tell = (img, name, tag, text) => { note.innerHTML = `<i style="background-image:url('${art(img)}')"></i><div><b>${name}</b><em>${tag}</em><p>${text}</p></div>`; };
   const cell = (img, seen, show) => { const b = el('button', 'cc' + (seen ? '' : ' shut')); b.style.backgroundImage = `url('${art(img, 'assets/cards/back.png')}')`; b.addEventListener('pointerenter', show); b.addEventListener('focus', show); b.addEventListener('click', show); return b; };
   for (let m = 1; m <= 12; m++) { const col = el('div', 'cm', `<h4>${m}월<small>${MONTH_NAMES[m]}</small></h4>`); for (const c of CARDS.filter((x) => x.month === m)) { const s = meta.seen.cards[c.id]; col.appendChild(cell(c.img, s, () => tell(c.img, s ? c.name : '아직 먹어 보지 못한 패', `${m}월 · ${c.piValue === 2 ? '쌍피' : TYPE[c.type]}`, s ? cardNote(c) : `판에서 ${m}월 ${TYPE[c.type]}을(를) 먹으면 채워진다.`.replace(/(.)을\(를\)/, (x, k) => eul(k))))); } wall.appendChild(col); }
-  const sp = el('div', 'cs', '<h4>요괴패</h4>'); for (const s of SPECIAL_CARDS) { const got = meta.seen.specials[s.id]; const one = sp.appendChild(cell(s.img, got, () => tell(s.img, s.name, `요괴패 · ${s.short}`, s.desc))); if (isNew('cards')(s.id)) one.appendChild(el('b', 'newmark', '새')); } row.append(sp, note); tell(CARDS[0].img, '화투 48장', '열두 달 × 넉 장', '같은 달끼리 짝이 맞는다. 패에 손을 올리면 무엇에 쓰는지 알려 준다.');
+  const sp = el('div', 'cs', '<h4>요괴패</h4>'); for (const s of SPECIAL_CARDS) { const got = meta.seen.specials[s.id]; const one = sp.appendChild(cell(s.img, got, () => tell(s.img, s.name, `요괴패 · ${s.short}`, s.desc))); if (isNew('cards')(s.id)) one.appendChild(el('b', 'newmark', '새')); } row.append(sp, note); tell(CARDS[0].img, '화투 48장', '열두 달 × 넉 장', isMobile ? '같은 달끼리 짝이 맞는다. 패를 누르면 무엇에 쓰는지 알려 준다.' : '같은 달끼리 짝이 맞는다. 패에 손을 올리면 무엇에 쓰는지 알려 준다.');
 }
 /** 이번 런에서 배운 비법 단. 판을 쉬는 중이면 말하지 않는다 */
 const bookOf = (k) => { const b = game && !game.over && game.books && BOOKS.find((x) => x.keys.includes(k)); return b && game.books[b.id] ? ` <i class="jlv">비법 ${bookLevel(game, b.id)}단</i>` : ''; };
@@ -419,7 +420,7 @@ function fitHelp() {
 }
 export function openHelp(k = 0, only = false) { queueMicrotask(fitHelp); // only: '고스톱을 안다'로 들어와 다른 점 한 장만 본다
   const pages = HELP(); if (typeof k === 'string') k = pages.findIndex(([n]) => n === k); k = Math.max(0, Math.min(pages.length - 1, k | 0)); if (meta.stats.runs || (k >= HELP_FIRST && !only)) helpAll = true; const brief = !helpAll; if (window.event?.type === 'keydown') window.event.preventDefault();
-  helpAt = k; const nav = $('#help-nav'), body = $('#help-body'); nav.innerHTML = ''; pages.slice(0, brief ? HELP_FIRST : pages.length).forEach(([name], i) => { const b = el('button', i === k ? 'on' : '', `<b>${i + 1}</b>${name}`); if (!brief && pages.length > 13) b.style.height = '36px'; /* 열네 쪽도 한 줄로 다 선다 */ b.addEventListener('click', () => { audio.flip?.(); openHelp(i); $$('#help-nav button')[i].focus({ focusVisible: false }); }); nav.appendChild(b); });
+  helpAt = k; const nav = $('#help-nav'), body = $('#help-body'); nav.innerHTML = ''; pages.slice(0, brief ? HELP_FIRST : pages.length).forEach(([name], i) => { const b = el('button', i === k ? 'on' : '', `<b>${i + 1}</b>${name}`); if (!brief && !isMobile && pages.length > 13) b.style.height = '36px'; /* 열네 쪽도 한 줄로 다 선다 */ b.addEventListener('click', () => { audio.flip?.(); openHelp(i); $$('#help-nav button')[i].focus({ focusVisible: false }); }); nav.appendChild(b); });
   const more = (cls, name) => { const b = el('button', cls, name); b.addEventListener('click', () => { audio.flip?.(); openHelp(HELP_FIRST); $$('#help-nav button')[HELP_FIRST].focus({ focusVisible: false }); }); return b; }; if (brief) nav.appendChild(more('more', '더 보기'));
   body.innerHTML = pages[k][1]; $$('.wt button', body).forEach((b, i) => b.addEventListener('click', () => { audio.flip?.(); wordAt = i; openHelp(k); $$('.wt button', body)[i].focus({ focusVisible: false }); })); if (!$('.hg, .hw', body)) { const own = []; for (const p of $$('.lead, .hs h4, .hs p', body)) { p.innerHTML = termify(p.innerHTML, { focus: true, skip: own }); own.push(...$$('.term', p).map((n) => n.dataset.term)); } } for (const n of $$('.ht', body)) n.replaceWith(talismanCard(n.dataset.t, { size: 'm' })); for (const n of $$('.hb', body)) n.replaceWith(bonusCard(n.dataset.b, { size: 62 }));
   const row = el('div', 'dlg-row help-go');

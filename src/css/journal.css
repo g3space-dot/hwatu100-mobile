@@ -7,8 +7,11 @@
 #dlg-journal header .x {position:relative; inset:auto;}
 #jr-night,#dlg-journal small {font-size:15px;color:#c6b495;}
 #dlg-journal button:not(.x,.btn) {font:inherit; color:#e4d5b4; border:1px solid #805736; background:#160e0b99; padding:6px 13px; cursor:pointer;}
-#dlg-journal button:hover:not(:disabled),#dlg-journal button:focus-visible {color:#ffe186;outline:2px solid #edbc62;outline-offset:-2px;}
+#dlg-journal button:focus-visible {color:#ffe186;outline:2px solid #edbc62;outline-offset:-2px;}
+@media (hover: hover) { #dlg-journal button:hover:not(:disabled) {color:#ffe186;outline:2px solid #edbc62;outline-offset:-2px;} }
 #dlg-journal button:is([aria-pressed="true"],[aria-current="true"]) {background:#612420; border-color:#efad4c;color:#ffe39d;}
+#dlg-journal header nav button:not(.x,.btn) {border:0;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;color:#edd7b0;padding:7px 14px 8px;text-shadow:0 1px 0 #000;}
+#dlg-journal header nav button:not(.x,.btn):is([aria-pressed="true"],[aria-current="true"]) {border:0;background:url('../../assets/ui/btn_red.png') center/100% 100% no-repeat;color:#ffe39d;}
 #dlg-journal button:disabled{opacity:.65;color:#d2cabd;cursor:default;}
 #jr-main {display:flex;gap:22px;height:470px;}
 .jr-rail {flex:0 0 212px;overflow:auto;padding-right:8px;}
@@ -123,7 +126,7 @@
 #btn-jr-shop {left:42px;top:31px;width:190px;}
 #btn-jr-end {right:14px;bottom:23px;width:119px;visibility:hidden;}
 #scr-result.done #btn-jr-end {visibility:visible;}
-#btn-jr-souls {border:1px solid #997441;background:#27140f;color:#ffcf84;font-weight:800;font-size:16px;padding:6px 13px;cursor:pointer;}
+#btn-jr-souls {border:0;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;color:#ffdc96;font-weight:800;font-size:16px;padding:6px 14px 7px;text-shadow:0 1px 0 #000;cursor:pointer;}
 
 /* 플레이 중 필요한 설명만 펼친다. */
 .lobby-me {position:relative;display:grid;place-items:center;line-height:1.2;font-size:14px;color:#f6ce76;letter-spacing:-.04em;font-weight:800;background:#311811;border:2px solid #af803d;box-shadow:inset 0 0 0 3px #150a09,inset 0 0 0 4px #735029;}

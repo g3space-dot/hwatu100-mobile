@@ -537,9 +537,14 @@ export function installTactics(view) {
   }
   function fit(){
     if(!dlg.open)return;
-    dlg.style.setProperty('--dlg-scale',Math.min(1.25,innerWidth*.97/dlg.offsetWidth,innerHeight*.97/dlg.offsetHeight));
+    const vv=window.visualViewport, vw=vv?vv.width:innerWidth, vh=vv?vv.height:innerHeight;
+    const cs=getComputedStyle(document.documentElement);
+    const safeW=Math.max(240,vw-(parseFloat(cs.getPropertyValue('--sal'))||0)-(parseFloat(cs.getPropertyValue('--sar'))||0));
+    const safeH=Math.max(180,vh-(parseFloat(cs.getPropertyValue('--sat'))||0)-(parseFloat(cs.getPropertyValue('--sab'))||0));
+    dlg.style.setProperty('--dlg-scale',Math.min(1.25,safeW*.97/dlg.offsetWidth,safeH*.97/dlg.offsetHeight));
   }
   window.addEventListener('resize',fit);
+  window.visualViewport?.addEventListener('resize',fit);
   // 설정에서 짝 선택이나 힌트를 바꾼 즉시 기존 안내도 새로 맞춘다.
   document.addEventListener('close',e=>{
     if(e.target!==dlg&&e.target.tagName==='DIALOG'&&canRead())paint();

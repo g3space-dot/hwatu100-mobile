@@ -1,6 +1,6 @@
 import { openJournal } from './journal.js';
-import { $, $$, mount, whenReady, game, busy, meta, saveMeta, audio, fmt } from '../core.js';
-import { TOPICS, answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt } from '../core.js';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js';
 import { VOICES } from '../data/voices.js';
 
 mount('#dialogs', `
@@ -148,13 +148,6 @@ export function showSouls(id){
 dlg.addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b || b.hasAttribute('data-close')) return;
   audio.ui();
-  if (b.dataset.ask) {
-    const topic=b.dataset.ask, chats=meta.ghostChats ||= {}, prev=chats[focus];
-    const words=answer(town,focus,topic,prev,seat(focus));
-    chats[focus]={topic,words,hand:town?.hands||0,count:(prev?.count||0)+1};
-    meta.invitedGhost={id:focus,topic};
-    saveMeta(); notes(); $('[data-ask="'+topic+'"]',dlg).focus({preventScroll:true});
-  }
   if (b.dataset.sort) {sort=b.dataset.sort;grid();page();}
   if (b.dataset.what) {category=b.dataset.what;page();}
   const n=Number(b.dataset.goTo||b.dataset.soul);
