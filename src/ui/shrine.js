@@ -79,8 +79,9 @@ function home() {
 }
 function reveal(play) {
   page(play ? '새로 얻은 부적' : '최근 뽑기', 'sr-cards');
-  const ids = meta.lastDraw.filter(id => BY[id]).slice(0, 10);
-  const animate = play && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ids = (meta.lastDraw || []).filter(id => BY[id]).slice(0, 10);
+  if (!ids.length) return home();
+  const animate = play && !meta.settings.lowSpec && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   const maxRarity = ids.reduce((m, id) => Math.max(m, BY[id]?.rarity || 1), 1);
   if (ids.length <= 5) main.classList.add('sr-one');
   if (animate) {

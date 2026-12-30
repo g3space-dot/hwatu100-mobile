@@ -266,7 +266,7 @@ function itemNode(it, i) {
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>삼합 2/3 · 주사 각성!</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : (it.pityHit && !it.sold) ? '<span class="iheir ipity"><b>천장 확정!</b></span>' : '')
     + `<span class="irare"><b>${inf.rarityName}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
-    + (it.pinned && !it.sold ? '<span class="ipin"><b>고정</b></span>' : '')
+    + (!it.sold ? `<span class="ipin${it.pinned ? ' on' : ''}" role="button" aria-pressed="${it.pinned ? 'true' : 'false'}" aria-label="${inf.name} ${it.pinned ? '고정 해제' : '리롤 고정'}"><b>${it.pinned ? '고정됨' : '고정'}</b></span>` : '')
     + (it.sold ? '<span class="isold">팔림</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
     const cost = !exchange && prize.missing ? ' · '+fmt(prize.missing)+prize.unit+' 부족' : '';
@@ -275,8 +275,16 @@ function itemNode(it, i) {
   if(wt&&wt===study.pick&&game.round>=2&&game.bok!=null&&swap==null)b.setAttribute('aria-describedby','shop-up');
   if(wt&&!wt.out){b.dataset.trialWas=String(wt.was);b.dataset.trialTotal=String(wt.total);}
   if (it.sold) b.tabIndex = -1;
+  b.setAttribute('aria-label', `${inf.name} · ${inf.rarityName} · ${it.sold ? '팔림' : it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}${it.pinned && !it.sold ? ' · 고정됨' : ''}${it.pityHit && !it.sold ? ' · 천장 확정' : ''}`);
   b.addEventListener('click', (ev) => {
     setKeys(false);
+    if (ev.target.closest?.('.ipin')) {
+      if (it.sold || swap != null || growUp() || rolling) return;
+      ev.stopPropagation();
+      clearTouchPick();
+      doTogglePin(i);
+      return;
+    }
     if (isMobile && !it.sold && swap == null && !growUp() && touchPick !== i) {
       ev.stopPropagation();
       clearTouchPick();

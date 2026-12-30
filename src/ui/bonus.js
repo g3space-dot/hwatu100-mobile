@@ -1,6 +1,6 @@
 import { bonusHistoryPanel } from './bonusHistory.js';
 // 보너스패 가게(런 사이), 도감의 보너스패 칸, 새 런에 섞인 패 보여 주기
-import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic } from '../core.js';
+import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic, onGameChanged } from '../core.js';
 import { FACE } from '../granny.js';
 import { RARITY } from '../data/relics.js';
 import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js';
@@ -291,23 +291,23 @@ async function take(id, { autoClose = false } = {}) {
   picked=id;unfilter();taking = true; saveMeta(); haptic(12, 1); const my = live, box = $('#bs-open'), on = () => my === live, big = r.first || c.rarity === 3;
   audio.flip?.(true); await sleep(100); if (!on()) { taking = false; return; }
   box.className = `r${c.rarity}${r.first ? ' first' : ''}`; box.innerHTML = ''; box.hidden = false; dlg.focus({ focusVisible: false }); audio.holdDuck?.(0.35);
-  const gachaFx = attachGachaVfx(box, { rarity: r.first ? 3 : c.rarity, cx: 640, cy: 226 });
+  const gachaFx = meta.settings.lowSpec ? null : attachGachaVfx(box, { rarity: r.first ? 3 : c.rarity, cx: 640, cy: 226 });
   const card = el('div', 'bo-card'), face = bonusCard(id, { size: 216 }), back = bonusBack(); card.append(face, back); face.style.visibility = 'hidden'; card.style.zIndex = '2'; box.appendChild(card);
   try {
     const from = slot ? (slot.offsetLeft + slot.offsetWidth / 2 + $('#bs-shelf').offsetLeft - 640) : 0; run(card, [{ transform: `translate(${from}px, -90px) scale(.65)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }); await sleep(320);
     const steps = r.first ? 4 : big ? 3 : 2;
-    for (let k = 0; k < steps && on(); k++) { const a = 3 + k * 4; audio.tack?.(k * 4); audio.talisman?.(k * 3); gachaFx.pulse((k + 1) / steps); run(card, [{ transform: 'none' }, { transform: `rotate(${-a}deg) scale(${1.03 + k * 0.03})` }, { transform: `rotate(${a}deg) scale(${1.05 + k * 0.04})` }, { transform: 'none' }], { duration: 230 }); await sleep(r.first ? 330 : 240); }
+    for (let k = 0; k < steps && on(); k++) { const a = 3 + k * 4; audio.tack?.(k * 4); audio.talisman?.(k * 3); gachaFx?.pulse((k + 1) / steps); run(card, [{ transform: 'none' }, { transform: `rotate(${-a}deg) scale(${1.03 + k * 0.03})` }, { transform: `rotate(${a}deg) scale(${1.05 + k * 0.04})` }, { transform: 'none' }], { duration: 230 }); await sleep(r.first ? 330 : 240); }
   } finally {
     audio.holdDuck?.(1);
   }
   if (on()) {
     run(card, [{ rotate: 'y 0deg' }, { rotate: 'y 90deg' }], { duration: 90 }); await sleep(90); back.remove(); face.style.visibility = ''; run(card, [{ rotate: 'y 90deg', scale: 1 }, { rotate: 'y -14deg', scale: 1.16, offset: 0.5 }, { rotate: 'y 0deg', scale: 1 }], { duration: 420, easing: 'ease-out' });
-    box.classList.add('open'); gachaFx.burst(); haptic(big ? [26, 22, 48] : 16, 2); (r.first ? audio.jackpot : audio.unlockFx || audio.jackpot).call(audio); audio.coin?.(big ? 18 : 6); if (big) { audio.gong(1); shake(true); } const [n, all] = bonusCount();
+    box.classList.add('open'); gachaFx?.burst(); haptic(big ? [26, 22, 48] : 16, 2); (r.first ? audio.jackpot : audio.unlockFx || audio.jackpot).call(audio); audio.coin?.(big ? 18 : 6); if (big) { audio.gong(1); shake(true); } const [n, all] = bonusCount();
     const txt = el('div', 'bo-text', `<em>${r.first ? '네 첫 보너스패' : autoClose ? '보너스패 자동 획득!' : c.first ? '길잡이패' : `${RARITY[c.rarity].name} 보너스패`}</em><h3>${c.name}</h3><p>${textOf(c)}</p><span>${c.first ? '모은 길잡이패 중 <b>한 장</b>만 매판 첫손에 온다' : '도전마다 <b>너만 쓰는</b> 더미에 섞인다'} · 모은 패 <b>${n} / ${all}</b></span>`);
     txt.style.zIndex = '2'; box.appendChild(txt); link(box, id, on);
     const ok = el('button', 'btn btn-gold', '좋다'); ok.style.zIndex = '3'; box.appendChild(ok); await sleep(r.first ? 700 : 350); if (on()) { ok.focus({ focusVisible: false }); await new Promise((done) => { const end = () => { box.removeEventListener('click', end); dlg.removeEventListener('close', end); done(); }; box.addEventListener('click', end); dlg.addEventListener('close', end); }); }
   }
-  gachaFx.stop();
+  gachaFx?.stop();
   const face0 = $('.bcard', card)?.getBoundingClientRect(); box.hidden = true; box.innerHTML = ''; taking = false; if (!dlg.open) return;
   if (autoClose) { dlg.close(); return; }
   draw(); if (my === live) keep(id, face0, big);
@@ -414,6 +414,7 @@ function paint(side, b, go) {
 
 // ───────────────────────── 새 런에 섞인 패 ─────────────────────────
 let mixEnd = null;
+onGameChanged(() => mixEnd?.());
 /** 이번 런에 섞인 패를 펼친다. 저절로 닫히지 않고, 누르거나 키를 치면 바로 넘어간다 */
 export async function showMix(ids) {
   if (!ids.length || window.__HOLD__) return; const lead = ids.find(isLead); ids = ids.filter((id) => !isLead(id)); const n = ids.length, [size, cols] = n <= 6 ? [lead ? 112 : 132, 6] : n <= 14 ? [lead ? 88 : 104, 7] : n <= 24 ? [84, 8] : n <= 36 ? [70, 12] : [56, 15];

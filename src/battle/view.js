@@ -1150,8 +1150,16 @@ export function markHints() {
     const uid = +e.dataset.uid, tied = game.tied(uid);
     ferryLabel(e,tied,!tied&&pan.ferryNext?.includes(uid));
     e.classList.toggle('ferry-tied', tied);
+    e.setAttribute('role', 'button');
+    e.setAttribute('tabindex', tied ? '-1' : '0');
     if (tied) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
     const q = pvs.get(e); const k = q && q.pv.kind; let tag = null;
+    const cardObj = q?.c || pan.hand.find((h) => h.uid === uid);
+    if (cardObj) {
+      const cname = cardObj.faceless ? '가려진 패' : cardObj.bonus ? `보너스패 ${cardObj.name || ''}` : `${cardObj.month ? `${cardObj.month}월 ` : ''}${cardObj.name || '화투패'}`;
+      const actState = tied ? '묶임 · 낼 수 없음' : k === 'bomb' ? '폭탄 가능' : k === 'sweep' ? '싹쓸이 가능' : k === 'match' ? '짝 맞춤 가능' : k === 'bonus' ? '바로 사용 가능' : '내기';
+      e.setAttribute('aria-label', `${cname.trim()} · ${actState}`);
+    }
     const wrapped=isSplitBonus(q?.c?.id) && !game.bojagiTargets().length;e.classList.toggle('wrap-wait',!!wrapped);
     e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best);
     const name = k === 'bomb' ? '폭탄!' : k === 'sweep' ? '싹쓸이' : ''; const key = name && q.c.month ? name + q.c.month : e.dataset.uid;

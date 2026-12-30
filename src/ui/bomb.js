@@ -1,7 +1,7 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, game, audio, art, scale, isMobile } from '../core.js';
+import { $, $$, el, stage, game, audio, art, scale, isMobile } from '../core.js';
 import { bombFactor, sameBombPi } from '../battle/compare.js';
 import { cardDef, MONTH_NAMES } from '../data/cards.js';
 import { captureOnly, splitOptions, openBomb } from '../bombStudy.js';
@@ -47,7 +47,7 @@ function build() {
   });
   d.addEventListener('keydown',readByKey);
   d.addEventListener('keydown', (ev) => { if (ev.repeat && ['Enter', 'NumpadEnter', 'Space'].includes(ev.code)) ev.preventDefault(); }); // 패를 내며 누르고 있던 엔터로는 고르지 않는다
-  d.addEventListener('close', () => { if (!d.open) done = null; }); // 닫힘 알림은 늦게 온다. 그새 다시 열렸으면 새 물음을 지우지 않는다
+  d.addEventListener('close', () => { stage.classList.remove('bomb-modal-open'); if (!d.open) done = null; }); // 닫힘 알림은 늦게 온다. 그새 다시 열렸으면 새 물음을 지우지 않는다
   $('#dialogs').appendChild(d); return d;
 }
 
@@ -55,7 +55,7 @@ function open(title, html, accept) {
   dlg ||= build(); if (dlg.open) return; done = accept; born = performance.now();
   $('#bomb-title', dlg).textContent = title; $('#bomb-body', dlg).innerHTML = html;
   if (window.event?.type === 'keydown') window.event.preventDefault(); // 창을 연 엔터가 첫 단추까지 누르지 않게 한다
-  audio.ui(); dlg.showModal(); fitBomb(); ($('[data-first]', dlg) || $$('button', dlg).pop()).focus({ focusVisible: true });
+  audio.ui(); stage.classList.add('bomb-modal-open'); dlg.showModal(); fitBomb(); ($('[data-first]', dlg) || $$('button', dlg).pop()).focus({ focusVisible: true });
 }
 
 /** 가려진 같은 달이 있어야만 가능한 폭탄은 별도 단추로 시도한다. */
@@ -126,7 +126,7 @@ function marks(view) {
   return changes.length?changes.join(' · '):Object.entries(view.counts).map(([k,x])=>zoneName[k]+' '+sign(x)+'장').join(' · ');
 }
 function estimate(view){
-  return '<div class="bm-read"><strong>족보 '+view.before+'점 → '+view.after+'점</strong><span>'+marks(view)+'</span><small>이 패들만 계산 · 뒤집기와 강탈 제외</small></div>';
+  return '<div class="bm-read"><strong>바닥패만 족보 '+view.before+'점 → '+view.after+'점</strong><span>'+marks(view)+'</span><small>직접 먹는 패만 계산 · 뒤집기·피 강탈·배수는 발동 시 추가</small></div>';
 }
 function splitFace(c){
   const data=cardDef(c.id), txt=c.type==='pi'&&c.piValue===2?'쌍피':c.type==='tti'?data.name.split(' ').at(-1):zoneName[c.type];

@@ -1,7 +1,7 @@
 // 할머니가 빌려주는 패 — 한 런의 첫 세 판에 센 보너스패를 한 장씩 쥐여 주고, 넷째 판에 물러난다. 세 번 제패하면 더는 돕지 않는다.
 // 부르는 쪽(events.js)은 넷만 안다: await lendCard({ n, id, uid }) · await lendLeave() · await lendDone(need) · lendBadge(n)
 // 움직임은 translate 와 opacity 뿐이다. 누르거나 글쇠를 치면 바로 끝난다. 시계로 끝나므로 어떤 때에도 판을 붙들지 않는다.
-import { $, el, stage, meta, saveMeta, spd, audio, lrect, pick } from '../core.js';
+import { $, el, stage, meta, saveMeta, spd, audio, lrect, pick, onGameChanged } from '../core.js';
 import { FACE, hushGranny, sayText } from '../granny.js';
 import { BONUS_BY_ID } from '../data/bonus.js';
 import { bonusCard } from './bonuscard.js';
@@ -86,6 +86,7 @@ function choose(key, w = tier()) {
 }
 
 let cut = null; // 지금 떠 있는 장면을 끝낸다
+onGameChanged(() => cut?.());
 /**
  * 장면 하나를 세운다. plan: [[ms, 할 일], …], total 이 되거나 누르면 끝난다. 끝나면 done 이 한 번 불린다.
  * 누름은 투명한 덮개(단추)가 받는다. 전투 화면은 단추 위의 누름을 손패로 치지 않으므로, 넘긴 그 손이 아래 패를 내지 않는다. 덮개는 손을 뗀 뒤에 걷는다
@@ -102,7 +103,7 @@ function play(box, plan, total, done) {
       done?.(); box.id = ''; box.classList.add('lend-off'); setTimeout(() => box.remove(), 200 / k); ok();
     };
     cut = end; window.addEventListener('keydown', key, true); cover.addEventListener('mousedown', (ev) => ev.preventDefault());
-    cover.addEventListener('pointerdown', (ev) => { held = true; try { cover.setPointerCapture(ev.pointerId); } catch (e) { /* 이미 뗀 손 */ } end(); }); for (const t of ['pointerup', 'pointercancel']) cover.addEventListener(t, lift);
+    cover.addEventListener('pointerdown', (ev) => { held = true; try { cover.setPointerCapture(ev.pointerId); } catch (e) { /* 이미 뗀 손 */ } end(); setTimeout(lift, 900); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cover.addEventListener(t, lift);
     for (const [ms, f] of plan) T.push(setTimeout(f, ms / k)); T.push(setTimeout(end, total / k));
   });
 }

@@ -1,4 +1,5 @@
 /* ── 폭탄과 보자기 고르기 ── 틀과 바탕은 dialogs.css 의 .dlg 를 쓴다. index.html 에서 dialogs.css 뒤에 싣는다 */
+#stage.bomb-modal-open :is(#hint-tip, #info-tip) { visibility: hidden; }
 .dlg.bomb-dlg { width: 900px; height: fit-content; max-height: 680px; }
 .bomb-dlg .x { font-size: 18px; } .bomb-dlg kbd { font-size: 18px; line-height: 22px; }
 .dlg.bomb-dlg p { margin: 0; font-size: 20px; line-height: 1.5; } .bomb-dlg p b { color: var(--gold-hi); }

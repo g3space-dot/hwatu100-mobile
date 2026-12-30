@@ -1,6 +1,6 @@
 // 부적 뽑기 · 보너스패 뽑기 공용 60fps Canvas VFX (구린 CSS/PNG 회전 광선 전면 교체)
 // - 회전 무속 부적 진법(이중 금빛 룬 링) + 볼류메트릭 가산 광선 + 수렴 입자 + 개봉 충격파 & 금빛 불티
-import { vfx } from '../core.js';
+import { vfx, meta, isMobile } from '../core.js';
 
 const THEMES = {
   1: { rgb: [120, 198, 255], core: '#e6f6ff', spark: ['#93c5fd', '#e0f2fe', '#fcd34d'] },
@@ -9,10 +9,12 @@ const THEMES = {
 };
 
 export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {}) {
+  if (meta?.settings?.lowSpec) return { pulse() {}, burst() {}, stop() {} };
+  const rs = isMobile ? 0.7 : 1;
   const cv = document.createElement('canvas');
   cv.className = 'gacha-vfx-cv';
-  cv.width = 1280;
-  cv.height = 720;
+  cv.width = Math.round(1280 * rs);
+  cv.height = Math.round(720 * rs);
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
   const dark = container.querySelector(':scope > .gr-dark');
   if (dark) dark.after(cv); else container.prepend(cv);
@@ -123,6 +125,7 @@ export function attachGachaVfx(container, { rarity = 3, cx = 640, cy = 226 } = {
       });
     }
 
+    ctx.setTransform(rs, 0, 0, rs, 0, 0);
     ctx.clearRect(0, 0, 1280, 720);
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
