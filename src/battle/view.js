@@ -410,7 +410,23 @@ function drawInfo() {
 let tabAt = 0;
 window.addEventListener('keydown', (ev) => { if (ev.code !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || !tipNow || $('#info-tip').hidden || !tabMine() || !$('#info-tip .tip-key')) return; ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.repeat) return; tipNow.open = !tipNow.open; tabAt = tipNow.open ? performance.now() : 0; audio.ui(); drawInfo(); }, true);
 window.addEventListener('keyup', (ev) => { if (ev.code !== 'Tab' || !tabAt) return; const held = performance.now() - tabAt > 350; tabAt = 0; if (held && tipNow && tipNow.open) { tipNow.open = false; drawInfo(); } }, true);
-const tipOn = (node, fn) => { node.addEventListener('pointerenter', () => info(node, fn())); node.addEventListener('pointerleave', () => info(null)); };
+const tipOn = (node, fn) => {
+  if (!node) return;
+  node.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') info(node, fn()); });
+  node.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') info(null); });
+  node.addEventListener('click', (ev) => {
+    if (!isMobile || ev.target.closest?.('button')) return;
+    ev.stopPropagation();
+    const t = $('#info-tip');
+    if (tipNow?.node === node && t && !t.hidden) info(null);
+    else { const html = fn(); if (html) { audio.ui?.(); info(node, html); } }
+  });
+};
+$('#scr-battle').addEventListener('pointerdown', (ev) => {
+  if (!isMobile || !tipNow || $('#info-tip').hidden) return;
+  if (ev.target.closest?.('#info-tip') || (tipNow.node && tipNow.node.contains?.(ev.target))) return;
+  info(null);
+}, true);
 for (const id of ['grid-top', 'grid-left', 'grid-right']) {
   $('#' + id).addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const c = e.target.closest('.gcell'); if (c) showGhostTip(+c.dataset.i); });
   $('#' + id).addEventListener('pointerleave', hideGhostTip);
@@ -2099,12 +2115,16 @@ const lastWager = new WeakMap();
 function renderWager() {
   const plate = $('#table-wager'), g = game, pan = g.pan;
   const stageName = g.stake ? '저승 ' + g.stake + '단계' : g.mode === 'daily' ? '오늘의 판' : g.mode === 'endless' ? '무한 ' + (g.loop + 1) + '회차' : '기본';
-  const round = Math.min(CFG.finalRound, Math.max(1,g.round));
+  const round = Math.min(CFG.finalRound, Math.max(1, g.round));
+  const panNo = g.handNo || g.stats?.pans || round;
   // 정산에 들어가며 연장 횟수가 먼저 오를 수 있으므로 개시 때 기록한 단가를 쓴다.
   const stamp = displayedWager();
-  if (pan && pan.phase !== 'ended') lastWager.set(pan,{rate:g.rate,round,extra:g.overtime,stageName});
-  const price = stamp?.rate ?? g.rate, r = stamp?.round || round, extra = stamp?.extra ?? g.overtime;
-  const where = extra ? '연장 ' + extra + '차' : r === CFG.finalRound ? g.trial ? '6라운드 결승' : '6라운드 염라' : r + '라운드';
+  if (pan && pan.phase !== 'ended') lastWager.set(pan, { rate: g.rate, round, panNo, extra: g.overtime, stageName });
+  const price = stamp?.rate ?? g.rate, r = stamp?.round || round, pNo = stamp?.panNo || panNo, extra = stamp?.extra ?? g.overtime;
+  const where = extra ? '연장 ' + extra + '차'
+    : r === CFG.finalRound ? (g.trial ? '6라운드 결승' : '6라운드 염라')
+    : (g.hunt && pNo > r) ? (pNo + '판 (' + r + '단계)')
+    : (r + '라운드');
   put(plate, '<span>' + (stamp?.stageName || stageName) + '</span> · ' + where + ' · <b>점당 ' + trialNumber(price) + '냥</b>');
 }
 function priceTip() {
@@ -2127,8 +2147,8 @@ function finalLedgerTip(){
   const held=Number.isInteger(slot)&&g.talismans[slot]?.asleep;
   const seal=held?'<span>봉인된 '+(slot+1)+'번 부적은 이번 차례에 효과가 없다.</span>':'';
   const heat=burning(g)?'<span>강탈 없이 '+(3-x.clock)+'턴 지나면 목표가 '+money(heatStep(g))+' 오른다. 강탈하면 다시 3턴을 센다.</span>':'';
-  return '<strong>제패까지 '+money(x.left)+'</strong><span>결승 누적 수금 '+money(x.cash)+' / 목표 '+money(x.target)+'</span>'+
-    '<span>결승과 연장에서 스톱으로 걷은 돈만 센다. 앞판 보유금은 빠진다. 백귀 전원을 파산시켜도 제패한다.</span>'+seal+heat;
+  return '<strong>제패까지 '+money(x.left)+'</strong><span>10판 누적 수금 '+money(x.cash)+' / 목표 '+money(x.target)+'</span>'+
+    '<span>10판 동안 스톱으로 걷은 돈이 누적된다. 자릿세·굿당 지출은 빼지 않으며, 결승 백귀 전원을 파산시켜도 제패한다.</span>'+seal+heat;
 }
 tipOn($('#hud-left'), finalLedgerTip);
 tipOn($('#hud-nyang').closest('.hud-item'), () => game?.pan
@@ -2357,8 +2377,9 @@ function placePile(t) {
   t.style.left=Math.ceil(x)+'px';
   t.style.top=Math.max(46,Math.min(174,548-t.offsetHeight))+'px';
 }
-$('#bonus-pile').addEventListener('pointerenter', () => showPile());
-$('#bonus-pile').addEventListener('pointerleave', () => info(null));
+$('#bonus-pile').addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') showPile(); });
+$('#bonus-pile').addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') info(null); });
+$('#bonus-pile').addEventListener('click', (ev) => { if (!isMobile) return; ev.stopPropagation(); togglePile(); });
 export function togglePile() {
   if ($('#bonus-pile').hidden) return;
   const t=$('#info-tip'), shown=tipNow?.node===$('#bonus-pile') && !t.hidden;
@@ -2504,8 +2525,8 @@ function shift(uid, to) {
 /** 손을 올리면 설명, 누르면 단추, 끌면 자리 바꾸기 */
 let taliDragPid = null, cancelTaliDrag = null;
 function bindTalisman(c, t) {
-  c.addEventListener('pointerenter', () => { if (pinned == null && !$('#talisman-bar').classList.contains('dragging')) { const tip = showTalismanTip(c, t, { sell: sellOf(t) }); appendTaliSynergy(tip, t); litTaliKin(t, true); } });
-  c.addEventListener('pointerleave', () => { if (pinned == null) { hideTalismanTip(); litTaliKin(null, false); } });
+  c.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch' && pinned == null && !$('#talisman-bar').classList.contains('dragging')) { const tip = showTalismanTip(c, t, { sell: sellOf(t) }); appendTaliSynergy(tip, t); litTaliKin(t, true); } });
+  c.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && pinned == null) { hideTalismanTip(); litTaliKin(null, false); } });
   c.addEventListener('pointerdown', (ev) => {
     if (ev.button || taliDragPid != null) return; ev.preventDefault(); const pid = ev.pointerId; taliDragPid = pid;
     const bar = $('#talisman-bar'), x0 = ev.clientX; const list = held(), k = list.indexOf(t), pitch = 50 + parseFloat(bar.style.getPropertyValue('--gap')); let to = k, moved = false, done = false; const nodes = list.map((x) => taliNode(x.uid)); try { c.setPointerCapture(pid); } catch (e) { /* 이미 뗀 손 */ }

@@ -222,7 +222,11 @@ let act = null;         // 단추 달린 쪽지를 연 부적 uid
 function clearTouchPick() {
   if (touchPick < 0) return;
   touchPick = -1;
-  $$('#shop-grid .item.mob-pick').forEach((n) => { n.classList.remove('mob-pick'); n.removeAttribute('aria-description'); });
+  $$('#shop-grid .item.mob-pick').forEach((n) => {
+    n.classList.remove('mob-pick');
+    if (n.classList.contains('poor')) n.setAttribute('aria-description', '잔액 부족 · 정보만 확인');
+    else n.removeAttribute('aria-description');
+  });
 }
 const landing = new Set(); // 날아오는 중이라 아직 안 보이는 부적
 
@@ -244,7 +248,8 @@ function itemNode(it, i) {
   const trade=exchangeNote(it,i);
   const packed = !it.sold && crammed(), can = packed && aft.left >= 0 && balance(it) >= due(it), free = can && !isT(it) && it.id !== 'jar_tali' && !(it.id === 'jar_yogoe' && game.specials.length >= (game.pouchMax || CFG.pouch || 4));
   const cls = ['item', isT(it) ? 'r' + r : it.kind === 'special' ? 'k-special' : it.kind === 'book' ? 'k-book' : it.kind === 'jar' ? 'k-jar' : 'k-deck'];
-  if (it.ed) cls.push('ed-' + it.ed); if (it.sold) cls.push('sold'); if (trade ? !trade.can : balance(it)<due(it)) cls.push('poor'); else if (!trade && aft && worsensRent(it,aft)) cls.push('short'); if (it.free) cls.push('gift');
+  const isPoor = !it.sold && (trade ? !trade.can : balance(it) < due(it));
+  if (it.ed) cls.push('ed-' + it.ed); if (it.sold) cls.push('sold'); if (isPoor) cls.push('poor'); else if (!trade && aft && worsensRent(it,aft)) cls.push('short'); if (it.free) cls.push('gift');
   if (it.heirloom) cls.push('heir'); if (it.pinned && !it.sold) cls.push('pinned'); if (it.pityHit && !it.sold) cls.push('pity-hit'); if (mates.length) cls.push('kin'); if (swap === i) cls.push('want');
   const wt = it.sold ? null : worth(it), way = isT(it) ? wayOf(inf.group, it.id) : null, si = isT(it) && !it.sold ? setIf(it) : null, setWin = !!(si && mates.length && si.have === si.n);
   const exchange=!it.sold&&isT(it)&&it.id!=='soulbond'&&crammed();
@@ -267,7 +272,7 @@ function itemNode(it, i) {
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>삼합 2/3 · 주사 각성!</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : (it.pityHit && !it.sold) ? '<span class="iheir ipity"><b>천장 확정!</b></span>' : '')
     + `<span class="irare"><b>${inf.rarityName}${it.pityHit && !it.sold ? '<em class="pity-flag"> · 천장</em>' : ''}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
     + (!it.sold ? `<span class="ipin${it.pinned ? ' on' : ''}" aria-hidden="true"><b>${it.pinned ? '고정됨' : (isMobile ? '리롤 고정' : '고정')}</b></span>` : '')
-    + (it.sold ? '<span class="isold">팔림</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
+    + (it.sold ? '<span class="isold">팔림</span>' : isPoor ? '<span class="ipoor-tag" aria-hidden="true">잔액 부족</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
     const cost = !exchange && prize.missing ? ' · '+fmt(prize.missing)+prize.unit+' 부족' : '';
     b.append(el('span', 'iheir won-tag', '<b>새로 소장'+cost+'</b>'));
@@ -275,7 +280,8 @@ function itemNode(it, i) {
   if(wt&&wt===study.pick&&game.round>=2&&game.bok!=null&&swap==null)b.setAttribute('aria-describedby','shop-up');
   if(wt&&!wt.out){b.dataset.trialWas=String(wt.was);b.dataset.trialTotal=String(wt.total);}
   if (it.sold) b.tabIndex = -1;
-  b.setAttribute('aria-label', `${inf.name} · ${inf.rarityName} · ${it.sold ? '팔림' : it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}${it.pinned && !it.sold ? ' · 고정됨' : ''}${it.pityHit && !it.sold ? ' · 천장 확정' : ''}`);
+  b.setAttribute('aria-label', `${inf.name} · ${inf.rarityName} · ${it.sold ? '팔림' : it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}${isPoor ? ' · 잔액 부족' : ''}${it.pinned && !it.sold ? ' · 고정됨' : ''}${it.pityHit && !it.sold ? ' · 천장 확정' : ''}`);
+  if (isPoor) b.setAttribute('aria-description', '잔액 부족 · 정보만 확인');
   b.addEventListener('click', (ev) => {
     setKeys(false);
     const pinEl = $('.ipin', b);
@@ -1462,6 +1468,7 @@ function doTogglePin(i) {
   if (isMobile && prevPick === i && node) {
     touchPick = i;
     node.classList.add('mob-pick');
+    node.setAttribute('aria-description', node.classList.contains('poor') ? '잔액 부족 · 정보만 확인' : node.classList.contains('gift') ? '한 번 더 누르면 받기' : '한 번 더 누르면 구매');
     itemTip(node, i);
   } else if (!isMobile && node && (hadTip || $('#scr-shop').classList.contains('keys'))) {
     itemTip(node, i);
@@ -1592,12 +1599,12 @@ export function pickMonth(op, price) {
           : row('덱의 피 몫', A.piv, B.piv) + row(`${m}월 피 한 장`, 1, 2) + row('일반패', fmt(A.total), fmt(B.total)))
         + `</ul><div class="mwarn">${lost.length ? `<b class="r">${lost.join('·')}</b>을(를) 더는 만들 수 없다.`.replace(/(.)<\/b>을\(를\)/, (x, c) => `${c}</b>${(c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'}`) : press ? '막히는 족보가 없다.' : bless ? `${m}월 패를 먹을 때마다 덱을 줄이지 않고 피가 2장씩 추가로 쌓인다.` : '피가 두 배로 쌓여 피박을 피하고 밑천이 는다.'}${hurt.length ? `<br>붙인 부적 <b class="r">${hurt.join(', ')}</b>의 힘이 준다.` : ''}</div>`;
       const b = el('button', 'btn btn-red', press ? `${m}월을 봉인한다` : bless ? `${m}월에 축복을 내린다` : `${m}월에 각인한다`); b.addEventListener('click', () => { done = true; (audio.seal || audio.stamp).call(audio); haptic(14, 1); d.close(); res(m); }); side.appendChild(b);
-      for (const n of g.children) n.classList.toggle('on', +n.dataset.m === m);
+      for (const n of g.children) { const on = +n.dataset.m === m; n.classList.toggle('on', on); n.setAttribute('aria-pressed', String(on)); }
     };
     g.innerHTML = '';
     for (let m = 1; m <= 12; m++) {
       const b = el('button', 'mbtn', `<div class="pic" style="background-image:url('${art(CARDS[(m - 1) * 4].img)}')"></div><b>${m}월</b> ${MONTH_NAMES[m]}${off(m) ? `<em>${why(m)}</em>` : ''}`); b.dataset.m = m; b.disabled = off(m);
-      b.addEventListener('pointerenter', () => { if (!sel && !b.disabled) draw(m); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { sel = m; draw(m); } }); b.addEventListener('click', () => { audio.ui(); sel = m; draw(m); if (b.matches(':focus-visible')) $('.btn', side).focus(); }); g.appendChild(b);
+      b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch' && !sel && !b.disabled) draw(m); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { sel = m; draw(m); } }); b.addEventListener('click', () => { audio.ui(); sel = m; draw(m); if (b.matches(':focus-visible')) $('.btn', side).focus(); }); g.appendChild(b);
     }
     d.addEventListener('close', () => { if (!done) res(null); }, { once: true });
     draw([...g.children].map((n) => +n.dataset.m).find((m) => !off(m)) || 1); d.showModal(); $('.on', g)?.focus({ focusVisible: false });

@@ -365,7 +365,12 @@ function entryFactors(b) {
   ].filter(Boolean);
 }
 // 한쪽은 백귀 스톱의 한 사례, 다른 쪽은 지금 멈췄을 때다. 양쪽 모두 굿당에서 사지 않고 나간다고 본다.
-function entryName(round) { return round===CFG.finalRound?'결승':round+'라운드'; }
+function entryName(round) {
+  if (round === CFG.finalRound) return '결승';
+  const nextPan = (game?.handNo || game?.stats?.pans || game?.round || 1) + 1;
+  if (game?.hunt && nextPan > round) return `${nextPan}번째 판 (${round}단계)`;
+  return round + '라운드';
+}
 function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
   const money=exactCash;
   const row = (text,size) => '<span class="fit" data-w="266" data-s="'+size+'">'+text+'</span>';
@@ -771,8 +776,10 @@ export function openGoStop(e) {
   vfx.keepOut?.('threat', { x: 1004, y: 514, w: 274, h: 86, keep: 0.12 }); plateFire(sc.total); vfx.heat?.(Math.min(3, pan.go)); stopPour();
   const plate = still('#score-plate'); const to = { x: plate.cx, y: plate.y + 58 }; const alive = game.alive.filter((g) => ghostPt(g.i).x > 900); /* 오른쪽 백귀에게서만. 현판과 단추 위를 가로지르지 않는다 */ const rate = 460 - Math.min(220, (pv.bankrupt || pv.pibakN) * 3.2);
   const drip = () => { const g = pick(alive); if (g) vfx.stream(Math.random() < 0.62 ? 'coin' : 'soul', ghostPt(g.i), to, { dur: 900, size: 22 }); };
-  for (let k = 0; k < 3 + Math.min(8, pv.bankrupt >> 1); k++) setTimeout(() => { if (!ov.hidden) drip(); }, (k * 45) / spd());
-  if (!window.__HOLD__) pourT = setInterval(drip, rate); else for (let k = 0; k < 14; k++) setTimeout(() => { if (!ov.hidden) drip(); }, 200 + k * 60);
+  if (!meta.settings.lowSpec) {
+    for (let k = 0; k < 3 + Math.min(8, pv.bankrupt >> 1); k++) setTimeout(() => { if (!ov.hidden) drip(); }, (k * 45) / spd());
+    if (!window.__HOLD__) pourT = setInterval(drip, rate); else for (let k = 0; k < 14; k++) setTimeout(() => { if (!ov.hidden) drip(); }, 200 + k * 60);
+  }
   audio.heartbeat(Math.min(176, 64 + pan.go * 22 + (left <= 1 ? 34 : left <= 2 ? 16 : 0))); audio.holdDuck(0.68); bgmLayer(pan.go, calm && !(gp.ask > 0) ? 0 : gp.ask ?? Math.max(now, later) ?? 0); // 창에 적은 그 확률
   const face = broke ? 'angry' : pan.go >= 4 ? 'shock' : pan.go >= 2 ? 'laugh' : 'calm'; seatGranny(pan.go, face);
 }
@@ -1000,23 +1007,30 @@ export const GW_NAME = { c01_1: '1월\n송학광', c03_1: '3월\n벚꽃광', c08
 export async function spinReels(wrap, reels, onStop, lv = 0) {
   wrap.innerHTML = ''; wrap.classList.remove('tense'); const url = (id) => `url('${art(cardDef(id).img)}')`;
   const nodes = reels.map((r, k) => { const n = el('div', 'reel spin'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
-  let ticks = 0; const iv = setInterval(() => { const left = nodes.filter((n) => n.classList.contains('spin')).length; if (left) audio.reel([560, 700, 900, 1200][left] || 700); ticks++; }, 84 / Math.min(2, spd()));
+  let ticks = 0, beat = 0; const dlgHost = wrap.closest?.('dialog'); const dead = () => !wrap.isConnected || (dlgHost && !dlgHost.open);
+  const iv = setInterval(() => { if (dead()) { clearInterval(iv); return; } const left = nodes.filter((n) => n.classList.contains('spin')).length; if (left) audio.reel([560, 700, 900, 1200][left] || 700); ticks++; }, 84 / Math.min(2, spd()));
   try {
     for (let k = 0; k < reels.length; k++) {
+      if (dead()) return;
       const n = nodes[k], r = reels[k]; const last = k === reels.length - 1, tense = k > 0 && (last || lv > 1) && reels.slice(0, k).every((x) => x.hit); /* 몽땅 걸었으면 둘째 릴부터 뜸을 들인다 */ const strip = n.firstChild;
       await sleep((k === 0 ? 900 : 560) + lv * 130);
+      if (dead()) return;
       if (tense) { // 뜸: 불이 꺼지고 마지막 릴만 남아 점점 느려진다
         wrap.classList.add('tense'); n.classList.add('last'); if (last) clearInterval(iv); audio.holdDuck(0.22); audio.heartbeat(118); if (k === 2) granny('lottoTense', 'shock', 3000, {}, 3);
-        for (const [rate, ms] of !last ? [[0.6, 300], [0.3, 420]] : lv > 1 ? [[0.6, 460], [0.34, 520], [0.18, 640], [0.1, 760]] : [[0.6, 420], [0.34, 460], [0.18, 560]]) { n._a.updatePlaybackRate(rate); audio.heartbeat(118 + (0.6 - rate) * 130); const beat = setInterval(() => audio.reel(420 + rate * 500), 90 / rate / 2.4); await sleep(ms); clearInterval(beat); }
+        for (const [rate, ms] of !last ? [[0.6, 300], [0.3, 420]] : lv > 1 ? [[0.6, 460], [0.34, 520], [0.18, 640], [0.1, 760]] : [[0.6, 420], [0.34, 460], [0.18, 560]]) {
+          if (dead()) return;
+          n._a.updatePlaybackRate(rate); audio.heartbeat(118 + (0.6 - rate) * 130); beat = setInterval(() => { if (!dead()) audio.reel(420 + rate * 500); }, 90 / rate / 2.4); await sleep(ms); clearInterval(beat); beat = 0;
+        }
       }
+      if (dead()) return;
       // 마지막 한 칸: 다른 광이 걸친 채 올라가고 진짜 패가 내려온다
       n._a.cancel(); strip.className = 'strip two'; const other = GW.filter((id) => id !== r.card.id); strip.innerHTML = ''; const a = el('i'), b = el('i'); a.style.backgroundImage = `url('${cardImg(r.card)}')`; b.style.backgroundImage = url(pick(other)); strip.append(a, b);
-      if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); audio.heartbeat(0); await sleep(430); strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
-      else { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); }
+      if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
+      else { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); if (dead()) return; }
       n.classList.remove('spin', 'last'); n.innerHTML = ''; n.style.backgroundImage = `url('${cardImg(r.card)}')`; n.classList.add(r.hit ? 'hit' : 'miss'); if (r.hit) n.appendChild(el('span', 'rname', (GW_NAME[r.card.id] || r.card.name).replace('\n', ' '))); wrap.classList.remove('tense');
       audio.reelStop(r.hit); shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
     }
-  } finally { clearInterval(iv); audio.heartbeat(0); audio.holdDuck(1); }
+  } finally { clearInterval(iv); clearInterval(beat); for (const n of nodes) n._a?.cancel(); audio.heartbeat(0); audio.holdDuck(1); }
 }
 
 // ── 판 종료 요약 ──

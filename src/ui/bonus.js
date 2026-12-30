@@ -373,13 +373,13 @@ export function drawBonus(body, isNew, redraw) {
   });
   grid.dataset.q = 'bonus' + [filt.r, filt.w, filt.left].join(); const list = BONUS.filter((b) => (!filt.r || (b.first ? 'lead' : b.rarity) === filt.r) && (!filt.w || keyOf(b) === filt.w) && (!filt.left || !has(b))).sort((a, b) => !!b.first - !!a.first || has(b) - has(a) || a.rarity - b.rarity);
   if (!list.length) grid.appendChild(el('p', 'tx-none', filt.left ? '여기 것은 모두 모았다.' : '여기에는 패가 없다.'));
-  const choose = (b) => { picked = b.id; const kin = matesOf(b.id); for (const n of grid.children) { n.classList.toggle('on', n.dataset.id === b.id); n.classList.toggle('kin', kin.includes(n.dataset.id)); } detail(side, b, (id) => { const n = $(`[data-id="${id}"]`, grid); if (n) n.scrollIntoView({ block: 'nearest' }); choose(BONUS_BY_ID[id]); }); };
+  const choose = (b) => { picked = b.id; const kin = matesOf(b.id); for (const n of grid.children) { const on = n.dataset.id === b.id; n.classList.toggle('on', on); if (n.tagName === 'BUTTON') n.setAttribute('aria-pressed', String(on)); n.classList.toggle('kin', kin.includes(n.dataset.id)); } detail(side, b, (id) => { const n = $(`[data-id="${id}"]`, grid); if (n) n.scrollIntoView({ block: 'nearest' }); choose(BONUS_BY_ID[id]); }); };
   const leads = list.filter((b) => b.first).length; // 길잡이패는 제목을 달아 맨 앞에 모은다
   if (leads) grid.appendChild(el('h4', 'bx-head', `길잡이패<small>도전마다 모은 길잡이패 중 한 장만 뽑아 매판 첫손에 준다</small>`));
   for (const [k, b] of list.entries()) {
     if (leads && k === leads) grid.appendChild(el('h4', 'bx-head', '섞이는 보너스패'));
     const got = has(b), sale = !got && onSale(meta).includes(b.id), n = el('button', `tc r${b.rarity}${got ? '' : ' shut'}${sale ? ' sale' : ''}`); n.dataset.id = b.id; n.append(bonusCard(b.id, { size: 78, locked: !got }), el('span', 'tn', b.name)); if (isNew(b.id)) n.appendChild(el('b', 'newmark', '새')); if (sale) n.appendChild(el('b', 'bx-sale', '가게에'));
-    n.addEventListener('click', () => { audio.ui(); choose(b); }); n.addEventListener('pointerenter', () => audio.hover()); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) choose(b); }); grid.appendChild(n);
+    n.addEventListener('click', () => { audio.ui(); choose(b); }); n.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) choose(b); }); grid.appendChild(n);
   }
   // 맨 끝의 빈 패: 거르개를 쓰지 않을 때만 놓이고, 모은 수에는 들지 않는다
   if (!filt.r && !filt.w && !filt.left) { const n = el('button', 'tc bx-blank'); n.dataset.id = BLANK.id; n.append(blankCard({ size: 78 }), el('span', 'tn', BLANK.name)); const go = () => choose(BLANK); n.addEventListener('click', () => { audio.ui(); go(); }); n.addEventListener('pointerenter', () => audio.hover()); n.addEventListener('focus', () => { if (n.matches(':focus-visible')) go(); }); grid.appendChild(n); if (picked === BLANK.id) { go(); return; } }

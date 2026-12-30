@@ -48,7 +48,7 @@ const withJosa = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return 
 const headHtml = (g) => `<div class="gd-head"><b>${g.name}</b><span>"${SAY[g.id] || '네 몸을 잠시 빌리마.'}"</span></div>`;
 
 mount('#stage', `
-<section id="guardian" hidden>
+<section id="guardian" hidden role="region" aria-labelledby="gd-title">
   <div id="gd-bg"></div><div id="gd-light"></div>
   <h2 id="gd-title"></h2>
   <div id="gd-cards"></div>
@@ -84,7 +84,7 @@ function card(g, i) {
 }
 function pickAt(i) { const n = LIST.length; sel = (i + n) % n; draw(); if (isOpen(LIST[sel])) { audio.slotMove?.(); audio.tack(2); haptic(8); } else audio.deny(); }
 function draw() {
-  const g = LIST[sel], open = isOpen(g); $$('.gd-card').forEach((c, i) => c.classList.toggle('sel', i === sel)); light(640 + (sel - (LIST.length - 1) / 2) * 196, open);
+  const g = LIST[sel], open = isOpen(g); $$('.gd-card').forEach((c, i) => { const on = i === sel; c.classList.toggle('sel', on); c.setAttribute('aria-pressed', String(on)); if (on && isOpen(LIST[i])) c.setAttribute('aria-description', '한 번 더 누르면 입장'); else c.removeAttribute('aria-description'); }); light(640 + (sel - (LIST.length - 1) / 2) * 196, open);
   $('#gd-info').innerHTML = open ? `${headHtml(g)}<div class="gd-deals">${dealHtml(g)}</div>`
     : `<div class="gd-head"><b><i class="ic ic-lock"></i>아직 모실 수 없다</b><span>누구인지는 만나 봐야 안다.</span></div><div class="gd-deals"><div class="gd-deal how"><i class="ic ic-scroll"></i><div><em>모시려면</em><b>${g.unlockText}</b></div></div></div>`;
   $('#gd-go').disabled = !open; $('#gd-go').textContent = open ? `${withJosa(g.name)} 입장 ▶` : '잠겨 있다'; drawStake();

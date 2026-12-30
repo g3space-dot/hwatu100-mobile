@@ -710,9 +710,7 @@ html.is-mobile #shop-grid .item:has(.iheir).mob-pick::after {
   bottom: -26px;
 }
 html.is-mobile #shop-grid .item.mob-pick.poor::after {
-  content: '잔액 부족';
-  background-image: url('../../assets/ui/btn_iron.png');
-  color: #ffb8a8;
+  display: none;
 }
 html.is-mobile #shop-grid .item.mob-pick.gift::after {
   content: '한 번 더 탭해 받기';
