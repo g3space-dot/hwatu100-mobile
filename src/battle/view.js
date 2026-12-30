@@ -496,7 +496,7 @@ setTimeout(idleBeat, 1500);
 /** 치는 놈들 사이에서 몇 명이 눈을 깜박이거나 고개를 까딱이거나 몸을 내민다. 흔들림을 끄면 없다 */
 const TWITCH = [[[{ scale: '1 1' }, { scale: '1 .93' }, { scale: '1 1' }], 130], [[{ translate: '0 0' }, { translate: '0 2px', offset: .3 }, { translate: '0 0', offset: .55 }, { translate: '0 1px', offset: .75 }, { translate: '0 0' }], 420], [[{ scale: '1', translate: '0 0' }, { scale: '1.09', translate: '0 -1px', offset: .35 }, { scale: '1.09', translate: '0 -1px', offset: .65 }, { scale: '1', translate: '0 0' }], 700]];
 function twitchBeat() {
-  setTimeout(twitchBeat, 550 + Math.random() * 650); if ((QA && !window.__IDLE__) || !meta.settings.shake || !quiet()) return; const n = Math.min(room(), 2 + (Math.random() < .5 ? 1 : 0)), live = gEls.filter((c) => !c.classList.contains('out'));
+  setTimeout(twitchBeat, 550 + Math.random() * 650); if ((QA && !window.__IDLE__) || !meta.settings.shake || meta.settings.lowSpec || vfx.reduced || !quiet()) return; const n = Math.min(room(), 2 + (Math.random() < .5 ? 1 : 0)), live = gEls.filter((c) => !c.classList.contains('out'));
   for (let k = 0; k < n && k < live.length; k++) { const c = live[Math.floor(Math.random() * live.length)], im = c.querySelector('img'); if (stir.has(c) || !im) continue; const [f, ms] = TWITCH[Math.random() < .55 ? 0 : Math.random() < .6 ? 1 : 2], delay = k * 90 + Math.random() * 120, iterations = ms < 200 && Math.random() < .4 ? 2 : 1; stir.set(c, performance.now() + delay + ms * iterations); im.animate(f, { duration: ms, delay, easing: 'ease-in-out', iterations }); }
 }
 setTimeout(twitchBeat, 1200);
@@ -801,7 +801,7 @@ export function layoutHand(live = false) {
   const pan = game && game.pan; const all = $$('#hand .card'); const cards = live ? all.filter((e) => !e.classList.contains('linkgo')) : pan ? all.filter((e) => pan.hand.some((c) => c.uid === +e.dataset.uid)) : all; const n = cards.length;
   if (live && !vfx.calm) { const now = new Set(cards.map((e) => e.dataset.uid)); for (const [u, s] of seats) if (!now.has(u)) { const h = el('i', 'hand-gap'); h.style.cssText = s; $('#hand').appendChild(h); h.animate([{ opacity: .75 }, { opacity: 0, scale: .82 }], { duration: 420 / spd(), easing: 'ease-in', fill: 'forwards' }); setTimeout(() => h.remove(), 440 / spd()); } }
   // 폭을 다시 나눈다: 보너스패는 이름과 효과가 들어가게 보통 화투보다 반쯤 넓다. 많이 쥘수록 부채를 덜 눕혀 아래쪽의 달 이름이 가리지 않는다
-  const CWH = 74, big = cards.map((e) => e.classList.contains('mybonus')), pack = Math.max(0, Math.min(1, (n - 10) / 5)), room = HAND_WIDTH - CWH - 22 * (1 - pack), nb = big.slice(0, -1).filter(Boolean).length, nm = Math.max(0, n - 1 - nb);
+  const CWH = 74, big = cards.map((e) => e.classList.contains('mybonus')), pack = Math.max(0, Math.min(1, (n - 10) / 5)), room = HAND_WIDTH - CWH - 16 - 22 * (1 - pack), nb = big.slice(0, -1).filter(Boolean).length, nm = Math.max(0, n - 1 - nb);
   let sb = Math.min(72, Math.max(28, (room / Math.max(1, nm + nb * 1.5)) * 1.5)); if (nb && nm * 17 + nb * sb > room) sb = Math.max(20, (room - nm * 17) / nb); const sm = nm ? Math.min(67, (room - nb * sb) / nm) : 0, step = big.map((b) => (b ? sb : sm)), len = step.slice(0, -1).reduce((x, y) => x + y, 0);
   const tilt = Math.min(2.4, (20 - 13 * pack) / Math.max(1, n - 1)), arc = Math.min(1.9, (12 - 7 * pack) / Math.max(1, (n - 1) / 2)); let x = (HAND_WIDTH - CWH - len) / 2; $('#hand').classList.toggle('tight', sm > 0 && sm < 33);
   $('#hand').classList.toggle('ferry-tight',!!pan?.ferry && sm>0 && sm<48);
@@ -911,6 +911,7 @@ window.addEventListener('pointerdown', (ev) => {
 }, true);
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
 function dragCard(e, uid, ev, wasLit = null) {
+  if (e?._spring) { e._spring.cancel(); e._spring = null; }
   const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play'); let moved = false, over = false, cachedPairs = null; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
   const pairHit = (x, y) => {
     if (!PK.opts) return -1;
@@ -928,7 +929,7 @@ function dragCard(e, uid, ev, wasLit = null) {
     e.style.translate = `${dx}px ${dy}px`;
     const [x, y] = stageXY(m); const nextOver = (x > 200 && x < 1085 && y > 190 && y < 565) || dy < -42;
     if (isTouch && nextOver && !over) haptic(6);
-    over = nextOver; $('#table').classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
+    over = nextOver; e.classList.toggle('drag-ready', over); $('#table').classList.toggle('dropon', over); const k = pairHit(x, y); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
   };
   const on = [['pointermove', move], ['pointerup', end], ['pointercancel', end]]; for (const [t, f] of on) window.addEventListener(t, f, true);
   function end(m) {
@@ -946,10 +947,22 @@ function dragCard(e, uid, ev, wasLit = null) {
       if (!ptr.on) light(null);
       return;
     }
-    e.classList.remove('drag'); const back = () => { e.style.translate = ''; }; if (m.type !== 'pointerup' || !over) { back(); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
+    e.classList.remove('drag', 'drag-ready');
+    const back = (spring = false) => {
+      if (e._spring) { e._spring.cancel(); e._spring = null; }
+      const from = e.style.translate;
+      e.style.translate = '';
+      if (spring && from && !vfx.calm && !vfx.reduced && !QA && e.isConnected) {
+        const rest = getComputedStyle(e).translate;
+        const to = rest && rest !== 'none' ? rest : '0px 0px';
+        e._spring = e.animate([{ translate: from }, { translate: to }], { duration: 165 / spd(), easing: 'cubic-bezier(.22,1.32,.36,1)' });
+        e._spring.finished.then(() => { if (e._spring) e._spring = null; }, () => {});
+      }
+    };
+    if (m.type !== 'pointerup' || !over) { back(true); if (PK.ask) return; setLit(null); hoverCard(null); if (ptr.on) light(handAt(x, y)); return; }
     if (isTouch) haptic(14);
-    const slow = () => { if (!busy) back(); else setTimeout(back, 900 / spd()); }; if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
-    if (!busy && k >= 0) { takePair(k); slow(); } else if (!busy && askPair(uid)) back(); else { onPlay(uid); slow(); }
+    const slow = () => { if (!busy) back(false); else setTimeout(() => back(false), 900 / spd()); }; if (!busy && PK.uid !== uid) hoverCard(uid, e, true); const k = pairHit(x, y); setLit(null); // 날아가는 연출이 놓은 자리에서 시작하게 잠깐 그대로 둔다
+    if (!busy && k >= 0) { takePair(k); slow(); } else if (!busy && askPair(uid)) back(true); else { onPlay(uid); slow(); }
   }
 }
 /** 이 패를 내면 점수판이 어떻게 되는지. 셈은 엔진(playPreview)이 하고 화면은 읽기만 한다. 덱에서 뒤집힐 패만 모른다. about = 강탈이 터진다("약") */
@@ -2306,7 +2319,7 @@ let taliKey = '', pinned = null, grown = new Map();
 /** 줄을 걸고 1.2초 뒤부터 7초마다 부적 그림이 왼쪽부터 차례로 들썩인다. 움직이는 0.5초에만 층이 생기게 한다: 끝없는 움직임으로 걸어 두면 가만히 있는 동안에도 부적마다 그림자 판을 따로 그린다 */
 let waveT = 0;
 function taliWave(ms) {
-  clearTimeout(waveT); waveT = setTimeout(() => { if (!document.hidden && !$('#stage').classList.contains('counting')) $$('#talisman-bar .tali-pic').forEach((n) => n.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 3 / 7 }, { translate: '0 0' }], { duration: 490, delay: (+n.parentElement.style.getPropertyValue('--k') || 0) * 160 })); taliWave(7000); }, ms);
+  clearTimeout(waveT); waveT = setTimeout(() => { if (!document.hidden && !meta.settings.lowSpec && !vfx.reduced && !$('#stage').classList.contains('counting')) $$('#talisman-bar .tali-pic').forEach((n) => n.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 3 / 7 }, { translate: '0 0' }], { duration: 490, delay: (+n.parentElement.style.getPropertyValue('--k') || 0) * 160 })); taliWave(7000); }, ms);
 }
 /** 부적 줄을 다시 그린다. 바뀐 것이 없으면 그대로 둔다 */
 export function renderTalismans(force = false) {

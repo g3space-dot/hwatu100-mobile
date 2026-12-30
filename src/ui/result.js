@@ -3,7 +3,7 @@ import { trialNumber } from '../trials.js';
 import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
 import { openJournal } from './journal.js';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage } from '../core.js';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic } from '../core.js';
 import { ghostImg } from '../battle/view.js';
 import { playDawn } from '../dawn.js';
 import { portraitPath, BOSSES } from '../data/ghosts.js';
@@ -55,6 +55,7 @@ mount('#scr-result', `
   <button class="btn btn-iron" id="btn-wish">편성 · 빈도</button>
 </div>
 <nav id="result-menu">
+  <button class="btn btn-gold big" id="btn-quick-again" hidden>바로 한 판 더<small>같은 몸주신 · 즉시 시작</small></button>
   <button class="btn btn-red big" id="btn-again">다시 100인전 도전</button>
   <button class="btn btn-gold big" id="btn-result-bonus" hidden></button>
   <button class="btn btn-red big" id="btn-result-perma">굿당 영구 강화<small>공덕으로 산다</small></button>
@@ -529,11 +530,23 @@ export function openResult() {
   const behind = (x, y) => (crest && crest(x, y)) || over.some(([l, t, r, b]) => x > l && x < r && y > t && y < b);
   for (const b of $$('b', grid)) { const c = b.parentElement, x = grid.offsetLeft + c.offsetLeft, y = grid.offsetTop + c.offsetTop + c.offsetHeight / 2; b.hidden = [2, 13, 24, 35, 46].filter((d) => behind(x + d, y)).length >= 3; }
 
-  // 단추
+  // 단추 — 0마찰 원탭 즉시 재도전(#btn-quick-again) + 몸주신 바꿔 도전(#btn-again)
+  const canQuick = !daily && !m.stake && (meta.stats.runs | 0) >= 1 && !bonusFirst();
+  const qaBtn = $('#btn-quick-again');
+  if (qaBtn) {
+    qaBtn.hidden = !canQuick;
+    if (canQuick) {
+      const gName = guardianOf(g.guardian).name;
+      qaBtn.innerHTML = `바로 한 판 더 ▶<small>${g.stake ? `${g.stake}단계 · ` : ''}${gName}</small>`;
+      qaBtn.title = `같은 설정(${gName})으로 즉시 새 판 시작`;
+    }
+  }
   $('#btn-again').innerHTML = m.stake
     ? `저승 ${m.stake}단계로 도전 ▶<small>저승 ${m.stake}단계 자동 전환</small>`
-    : `${daily ? '<kbd>R</kbd>오늘 판 바로 다시' : endless ? '바로 다시 무한 도전 ▶' : '바로 다시 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
-  scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.add('three'); drawBonusBtn();
+    : canQuick
+      ? `몸주신 바꿔 도전<small>단계 · 몸주신 다시 고르기</small>`
+      : `${daily ? '<kbd>R</kbd>오늘 판 바로 다시' : endless ? '바로 다시 무한 도전 ▶' : '바로 다시 도전 ▶'}<small>${daily ? '바로 다시, 공덕 없음' : '몸주신 고르기<span class="kb-only"> · <kbd>R</kbd> 바로</span>'}</small>`;
+  scr.classList.toggle('night1', !daily && (meta.stats.runs | 0) <= 1); openedAt = performance.now(); $('#btn-same-seed').hidden = true; $('#result-menu').classList.toggle('three', !canQuick); drawBonusBtn();
   const nextStake = m.stake ? m.stake : g.stake;
   const retryMode=nextStake?'저승 '+nextStake+'단계':'기본';
   const retryPair=retryMode+' · '+guardianOf(g.guardian).name;
@@ -713,7 +726,7 @@ async function fireworks(live) {
   const L = $('#result-hot').hidden && $('#result-deeds').hidden ? [[190, 96], [286, 150], [120, 128]] : [[352, 84], [306, 236], [400, 150]]; // 왼쪽 위에 칸이 있으면 그 옆에서 터진다
   for (const [x, y] of [L[0], [1090, 90], L[1], [994, 144], L[2], [1160, 134]]) { if (!live()) return; audio.fireworkPop?.(); vfx.explosion(x, y, 220); vfx.ring?.(x, y, 220, 'gold'); vfx.burst(x, y, 16, 'coin', 24); await new Promise((r) => setTimeout(r, 260 / spd())); }
 }
-function focusMain() { const b = bonusFirst() && !$('#btn-result-bonus').hidden ? $('#btn-result-bonus') : $('#btn-again'); /* 돈을 쓰는 단추에는 먼저 서지 않는다 */ b.focus({ preventScroll: true }); }
+function focusMain() { const q = $('#btn-quick-again'), b = bonusFirst() && !$('#btn-result-bonus').hidden ? $('#btn-result-bonus') : (q && !q.hidden ? q : $('#btn-again')); /* 돈을 쓰는 단추에는 먼저 서지 않는다 */ b.focus({ preventScroll: true }); }
 
 // 리본 그림이 생기면 바탕의 리본 대신 쓴다
 { const im = new Image(); im.onload = () => { $('#result-ribbon').style.backgroundImage = `url('${im.src}')`; $('#scr-result').classList.add('art'); }; im.src = 'assets/ui/ribbon_win.png'; }
@@ -751,8 +764,9 @@ $('#btn-jr-end').addEventListener('click',()=>openJournal());
 $('#btn-copy').addEventListener('click', copyResult);
 const leave = (fn) => () => { audio.ui(); seq++; skipResult(); hideTalismanTip(); fn(); };
 /** 고르지 않고 곧바로. 같은 몸주신, 같은 저승 단계, 새 패 */
-let openedAt = 0; const quick = leave(() => startRun(game?.mode || 'normal',null,game));
-$('#btn-again').addEventListener('click', async () => { if (game && game.mode === 'daily') { quick(); return; } audio.ui(); skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
+let openedAt = 0; const quick = leave(() => { haptic(14); startRun(game?.mode || 'normal',null,game); });
+$('#btn-quick-again').addEventListener('click', () => quick());
+$('#btn-again').addEventListener('click', async () => { haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
 $('#btn-same-seed').addEventListener('click', leave(() => startRun(game.mode, game.seed, game)));
 $('#btn-to-title').addEventListener('click', leave(() => openTitle()));
 /** 첫 런을 마친 정산에서 보너스패 가게가 처음 열린다 */

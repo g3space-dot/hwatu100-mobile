@@ -147,13 +147,20 @@ kbd { display: inline-block; font-family: inherit; font-size: 12px; font-weight:
 }
 @keyframes fever-rim { from { opacity: .65; } to { opacity: 1; } }
 
-/* 추천 패 미세 금빛 테두리 shimmer + 드래그 자석 타겟 강조 (기존 2탭·위로 스와이프 조작 100% 보존) */
+/* 추천 패 미세 금빛 테두리 shimmer + 드래그 발사 준비 광륜 + 자석 타겟 강조 (기존 2탭·위로 스와이프 조작 100% 보존) */
 #hand .card.rec-card {
   box-shadow: 0 0 0 2px #f2c14e, 0 0 14px rgba(242, 193, 78, 0.65);
 }
-#table.dropon #floor .card.target {
+#hand .card.drag.drag-ready {
+  box-shadow: 0 0 0 3px #ffe9a3, 0 0 24px 6px rgba(255, 200, 74, 0.92);
+  filter: brightness(1.16) saturate(1.12);
+}
+#scr-battle #table.dropon #floor .card.target {
   box-shadow: 0 0 0 4px #ffe48a, 0 0 26px 8px rgba(255, 210, 80, 0.95);
   transform: translateY(-7px) scale(1.12) rotate(var(--rot, 0deg));
+}
+#btn-shop-next.ready-go:not(.broke) {
+  animation: pulse 1.35s ease-in-out infinite;
 }
 
 /* 고·스톱 3단 신호등 위험 배지 (칠기 버튼 텍스처 + Crisp 점 표시) */

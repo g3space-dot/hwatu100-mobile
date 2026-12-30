@@ -45,7 +45,7 @@ export class Vfx {
   rite(kind, at, opts={}) { enqueue(this,kind,at,opts); }
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d');
-    this._rs = 1; this.lowSpec = false; this._mobile = false;
+    this._rs = 1; this.lowSpec = false; this._mobile = false; this._dirty = true;
     this._rafFrames = 0; this._lowSec = 0; this._lowNotified = false; this._drawAcc = 0;
     this.onLowFps = null;
     const rawSetTransform = this.ctx.setTransform.bind(this.ctx);
@@ -324,19 +324,24 @@ export class Vfx {
     const maxQ = this.lowSpec ? 0.4 : this._ios ? 0.58 : this._mobile ? 0.72 : 1;
     if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, maxQ); }
     const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._heat > 0.02);
+    const ambActive = !this.lowSpec && !!(this._amb && (this._ambOn > 0.02 || this._ambTo > 0 || this._ash.length));
+    const embersActive = !this.lowSpec && !!(this.emberRate > 0 || this.embers.length);
+    const anyDraw = active || ambActive || embersActive || this.shields.size > 0;
+    if (!anyDraw && !this._dirty) return;
     const minInterval = this.lowSpec ? (active ? 32 : 80) : this._mobile ? (active ? 0 : 42) : 0;
     this._drawAcc += clamp(gap, 0, 120);
     if (minInterval > 0 && this._drawAcc < minInterval) return;
     const stepDt = clamp(this._drawAcc, 0, 120);
     this._drawAcc = 0;
-    this._draw(stepDt); // 초당 8장까지는 제 시각에 닿는다. 그보다 길게 멎었던 뒤에는 건너뛰지 않고 이어 간다
+    this._draw(stepDt, anyDraw); // 초당 8장까지는 제 시각에 닿는다. 그보다 길게 멎었던 뒤에는 건너뛰지 않고 이어 간다
   }
 
-  _draw(dtRaw) {
+  _draw(dtRaw, anyDraw = true) {
     const c = this.ctx, dt = dtRaw * this.speed, T = this.tex; this._clock += dtRaw;
     this._rawSetTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, this.cv.width, this.cv.height);
+    this._dirty = anyDraw;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    if (!T) return;
+    if (!T || !anyDraw) return;
     c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
     if (!this.lowSpec) this._drawAmbient(c, T, dtRaw);
     this._drawHeat(c, dtRaw);

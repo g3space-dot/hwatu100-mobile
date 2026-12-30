@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r267-beta';
+export const RELEASE_TAG = 'r268-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -255,6 +255,7 @@ function installFloatingFeedback() {
     const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
     if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
       btn.style.right = 'auto';
+      btn.style.bottom = 'auto';
       btn.style.left = Math.max(6, Math.min(window.innerWidth - 110, saved.x)) + 'px';
       btn.style.top = Math.max(6, Math.min(window.innerHeight - 40, saved.y)) + 'px';
     }
@@ -391,6 +392,7 @@ function installFloatingFeedback() {
     const x = Math.max(6, Math.min(window.innerWidth - btn.offsetWidth - 6, drag.ox + dx));
     const y = Math.max(6, Math.min(window.innerHeight - btn.offsetHeight - 6, drag.oy + dy));
     btn.style.right = 'auto';
+    btn.style.bottom = 'auto';
     btn.style.left = x + 'px';
     btn.style.top = y + 'px';
   });

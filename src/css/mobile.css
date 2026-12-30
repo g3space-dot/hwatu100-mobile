@@ -60,8 +60,8 @@ html.is-mobile .dlg .x {
   font-size: 20px;
 }
 html.is-mobile #btn-battle-menu {
-  min-width: 42px;
-  min-height: 36px;
+  min-width: 46px;
+  min-height: 40px;
 }
 html.is-mobile #hand .card.lit::after {
   content: '한 번 더 탭 · 위로 내기';
@@ -88,7 +88,7 @@ html.is-mobile #hand .card.lit::after {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.85);
 }
 html.is-mobile #hand .card.lit:has(.tag)::after {
-  top: -56px;
+  top: -54px;
 }
 html.is-mobile #stage:is(.deciding, .collecting, .storming, .linking) #hand .card.lit::after,
 html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
@@ -102,12 +102,12 @@ html.is-mobile #scr-battle.choosing-pair #hand .card.lit::after {
   right: 26px;
   top: 2px;
   z-index: 30;
-  height: 32px;
-  padding: 0 13px 2px;
+  height: 36px;
+  padding: 0 14px 2px;
   border: 0;
   background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
   color: #ffe7a8;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 900;
   text-shadow: 0 1px 0 #000;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
@@ -286,7 +286,7 @@ html.is-mobile #dlg-settings .set-body {
   grid-template-columns: 1fr;
 }
 html.is-mobile #set-rumble {
-  display: none !important;
+  display: flex;
 }
 html.is-mobile #btn-reroll {
   min-height: 54px;
@@ -336,6 +336,7 @@ html.is-mobile #dlg-codex .cx-jokbo {
 }
 html.is-mobile #dlg-codex .tx-filter {
   width: 174px;
+  padding-bottom: 12px;
   overflow-y: auto;
 }
 html.is-mobile #dlg-codex .tx-filter button {
@@ -404,14 +405,19 @@ html.is-mobile #dlg-codex #codex-tabs {
   max-width: calc(100% - 132px);
   overflow-x: auto;
   flex-wrap: nowrap;
+  padding-top: 12px;
+  margin-top: -12px;
+  touch-action: pan-x;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 html.is-mobile #dlg-codex #codex-tabs button {
-  font-size: 18px;
-  padding: 6px 10px 8px;
+  font-size: 16px;
+  padding: 5px 8px 7px;
   flex: none;
 }
 html.is-mobile #dlg-codex #codex-tabs button b {
-  font-size: 18px;
+  font-size: 15px;
 }
 html.is-mobile #shop-tip {
   pointer-events: auto;
@@ -608,4 +614,45 @@ html.is-mobile #hud-oracle {
 html.low-spec #scr-battle.fever-on #fever-rim {
   animation: none !important;
   opacity: 0.72;
+}
+html.low-spec #btn-shop-next.ready-go,
+html.low-spec #btn-quick-again {
+  animation: none !important;
+}
+#scr-result #result-menu:has(#btn-quick-again:not([hidden])) {
+  gap: 10px;
+}
+#scr-result #result-menu:has(#btn-quick-again:not([hidden])) #btn-quick-again {
+  width: 212px;
+  height: 64px;
+  padding-inline: 10px;
+  font-size: 18px;
+}
+#scr-result #result-menu:has(#btn-quick-again:not([hidden])) #btn-again {
+  width: 178px;
+  height: 56px;
+  padding-inline: 10px;
+  font-size: 16px;
+  filter: none;
+}
+#scr-result #result-menu:has(#btn-quick-again:not([hidden])) :is(#btn-result-bonus, #btn-result-perma) {
+  width: 174px;
+  height: 56px;
+  padding-inline: 10px;
+}
+#scr-result #result-menu:has(#btn-quick-again:not([hidden])) #btn-to-title {
+  width: 128px;
+  height: 56px;
+  padding-inline: 8px;
+}
+#scr-result #result-menu .btn small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#scr-result.done #btn-quick-again:not([hidden]) {
+  animation: pulse 1.35s ease-in-out infinite;
+}
+#scr-result.done:has(#btn-quick-again:not([hidden])) #btn-again {
+  animation: none;
 }

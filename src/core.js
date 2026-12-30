@@ -221,11 +221,18 @@ $('#stage-wrap')?.addEventListener('scroll', () => {
   if (wrap && (wrap.scrollTop || wrap.scrollLeft)) { wrap.scrollTop = 0; wrap.scrollLeft = 0; }
   _stageRect = null;
 }, { passive: true });
-/** 안전한 모바일 진동 햅틱 (iOS Safari 등 미지원 기기 무오류 가드) */
-export function haptic(pattern) {
+/** 안전한 모바일 진동 햅틱 (iOS Safari 등 미지원 기기 무오류 가드 · 우선순위 선점 & 48ms 쿨다운) */
+let _hapticEnd = 0, _hapticPrio = -1;
+export function haptic(pattern, prio = 0) {
   try {
-    if (meta.settings?.rumble === false) return;
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+    if (QA || window.__REPLAYING__ || document.hidden || meta.settings?.rumble === false) return;
+    if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
+    const now = performance.now();
+    if (now < _hapticEnd && prio <= _hapticPrio) return;
+    const dur = Array.isArray(pattern) ? pattern.reduce((a, b) => a + (+b || 0), 0) : (+pattern || 0);
+    _hapticEnd = now + Math.max(48, dur);
+    _hapticPrio = prio;
+    navigator.vibrate(pattern);
   } catch {}
 }
 
@@ -281,7 +288,22 @@ $('#btn-rot-skip')?.addEventListener('click', () => {
   document.documentElement.classList.add('portrait-bypass');
   fit();
 });
-window.addEventListener('pointerdown', () => audio.unlock(), { once: false, capture: true });
+let _iosAudioTaps = 0, _iosAudioWarned = false, _iosWarnT = 0;
+const onUserUnlock = () => {
+  audio.unlock();
+  if (!isIOS || _iosAudioWarned || QA || audio.muted || audio.silent || document.hidden || audio.asleep) return;
+  if (audio.ctx?.state === 'running') { _iosAudioWarned = true; clearTimeout(_iosWarnT); return; }
+  if (((meta.settings?.bgm | 0) > 0 || (meta.settings?.sfx | 0) > 0) && ++_iosAudioTaps >= 3) {
+    clearTimeout(_iosWarnT);
+    _iosWarnT = setTimeout(() => {
+      if (!_iosAudioWarned && !document.hidden && !audio.asleep && audio.ctx && audio.ctx.state !== 'running') {
+        _iosAudioWarned = true;
+        toast('소리가 안 들리면 아이폰 무음(매너모드) 스위치를 확인해 주세요', 3600);
+      }
+    }, 280);
+  }
+};
+window.addEventListener('pointerdown', onUserUnlock, { once: false, capture: true });
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('touchend', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('click', () => audio.unlock(), { passive: true, capture: true });

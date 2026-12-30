@@ -467,7 +467,21 @@ function renderRent() {
   const need = (r) => CFG.stopScore + (CFG.askMore?.[Math.min(r, CFG.finalRound)] || 0), n1 = need(game.nextRound); // 멈출 수 있는 점수가 바뀌는 판이면 들어가기 전에 알린다
   next.classList.toggle('ask', !game.isFinal && n1 !== need(game.round)); let btn = game.gate && game.gate.left > 0 ? `${go}<small>${game.gate.title}까지 ${game.gate.left.toLocaleString('ko-KR')}냥</small>` : go; if (next.classList.contains('ask')) btn = `${go}<small>${game.nextRound >= CFG.finalRound && !game.trial ? `<b>${n1}점</b>부터 고, 스톱은 <b>2고</b>부터` : `이번 판은 <b>${n1}점</b>부터 고·스톱`}</small>`;
   if (a.help) { next.classList.add('ask'); btn = `${go}<small>모자란 <b>${fmt(a.help)}냥</b>은 할머니가 대 준다</small>`; }
-  const lack = Math.max(0,shortBy()), dead = lack > 0 && stuck() === 2; next.classList.toggle('broke', lack > 0); if (lack > 0) btn = dead ? `여기서 접는다<small>자릿세 ${fmt(lack)}냥 모자람 · 파산</small>` : `자릿세 ${fmt(lack)}냥 모자람<small>${game.has('thread') ? '지금 입장하면 실타래 소모' : bySale() ? '부적을 팔면 낼 수 있다' : '지금 그대로 나가면 파산'}</small>`;
+  const lack = Math.max(0,shortBy()), dead = lack > 0 && stuck() === 2; next.classList.toggle('broke', lack > 0);
+  const pouchFull = game.specials.length >= (CFG.pouch || 4);
+  const hasFreeReroll = (game.perk?.reroll || 0) > 0;
+  const canActShop = hasFreeReroll || !!game.shop?.jar || game.shop?.items?.some((it, i) => {
+    if (it.sold) return false;
+    if (it.id === 'jar_yogoe' && pouchFull) return false;
+    if (isT(it) && held().length >= slots()) {
+      const ex = exchangeNote(it, i);
+      return !!ex?.can;
+    }
+    if (!it.free && balance(it) < due(it)) return false;
+    return !worsensRent(it, afterBuy(it));
+  });
+  next.classList.toggle('ready-go', lack === 0 && !canActShop);
+  if (lack > 0) btn = dead ? `여기서 접는다<small>자릿세 ${fmt(lack)}냥 모자람 · 파산</small>` : `자릿세 ${fmt(lack)}냥 모자람<small>${game.has('thread') ? '지금 입장하면 실타래 소모' : bySale() ? '부적을 팔면 낼 수 있다' : '지금 그대로 나가면 파산'}</small>`;
   if(lack>0&&!a.revived){
     const plan=rentPlan(game);
     if(plan)btn='입장 방법 보기<small>'+exactCash(lack)+' 부족 · '+(plan.kind==='move'?'부적 자리 변경':'진열 부적 활용')+'</small>';
