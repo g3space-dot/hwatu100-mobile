@@ -35,8 +35,11 @@ export async function loadArt(paths, missing, tick, portraitReady, maxConc = 6) 
   const retry=[];
   const decode = u => new Promise(done => {
     const im = new Image();
-    im.onload = () => { im.onload = im.onerror = null; done(true); };
-    im.onerror = () => { im.onload = im.onerror = null; done(false); };
+    let settled = false;
+    const fin = (ok) => { if (settled) return; settled = true; clearTimeout(t); im.onload = im.onerror = null; if (!ok) try { im.src = ''; } catch {} done(ok); };
+    const t = setTimeout(() => fin(false), 8000);
+    im.onload = () => fin(true);
+    im.onerror = () => fin(false);
     im.src = u;
   });
   async function load(path) {

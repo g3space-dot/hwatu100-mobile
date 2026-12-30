@@ -1,6 +1,6 @@
 // 업적 — 저장할 때마다 판을 훑어 이룬 것을 적고(meta.deeds), 화투 한 장을 뒤집어 알린다. 도감의 업적 칸도 여기서 그린다.
 // 무엇을 이뤘는지는 되도록 "지금 상태"로 가린다. 그래야 연출 도중에 새로고침해도 놓치거나 두 번 세지 않는다.
-import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, game, busy, art } from '../core.js';
+import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js';
 import { H } from '../battle/events.js';
 import { piCount } from '../engine.js';
 import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js';
@@ -23,12 +23,12 @@ let last = null; // 마지막으로 본 판 객체. 바뀌면 새 런이거나 �
 function runOf(g) {
   const c = stat(); if (last === g && c.run) return c.run; last = g;
   const start = !g.loop && g.round <= 1 && !(g.pan && (g.pan.turn > 0 || g.pan.phase === 'ended'));
-  if (start || !c.run || c.run.over || c.run.seed !== g.seed || c.run.mode !== g.mode) c.run = { seed: g.seed, mode: g.mode, round: g.round, loop: g.loop || 0, bare: start, got: [] };
+  if (start || !c.run || c.run.over || c.run.seed !== g.seed || c.run.mode !== g.mode) c.run = { seed: g.seed, mode: g.mode, round: g.round, loop: g.loop || 0, handNo: g.handNo || 0, overtime: g.overtime || 0, bare: start, got: [] };
   return c.run;
 }
 /** 한 라운드를 살아서 넘겼다 */
 function passed(g, r) {
-  const b = g.bossAt && r.round > 0 ? g.bossAt(r.round) : null; if (b) (stat().boss ||= {})[b.id] = 1;
+  const b = g.bossAt && r.round > 0 ? g.bossAt(r.round) : null; if (b && !b.finalist) (stat().boss ||= {})[b.id] = 1;
   if (r.dokbak) top('dokbak', 1); if (r.revive) top('revive', 1); delete r.dokbak; delete r.revive;
 }
 /** 판의 지금 모습을 훑어 숫자를 남긴다 */
@@ -41,13 +41,18 @@ function observe(g) {
   // 라운드가 넘어갔는가. 앞 라운드의 표시를 먼저 갚고 새 판을 본다
   const won = !!(g.over && g.over.win), loop = g.loop || 0, paid = !g.over || won || g.round === r.round; // 자릿세를 못 낸 라운드는 닿은 것으로 치지 않는다
   if (won || loop > r.loop || (!g.over && g.round > r.round)) passed(g, r);
-  r.round = g.round; r.loop = loop;
+  else if (!g.over && r.handNo != null && ((g.handNo || 0) > r.handNo || (g.overtime || 0) > (r.overtime || 0))) {
+    // 같은 라운드 내 10판 누적(hunt) 또는 연장전으로 생존 진출 시에도 독박/부활 생존 업적 반영
+    if (r.dokbak) { top('dokbak', 1); delete r.dokbak; }
+    if (r.revive) { top('revive', 1); delete r.revive; }
+  }
+  r.round = g.round; r.loop = loop; r.handNo = g.handNo || 0; r.overtime = g.overtime || 0;
   if (r.bare && paid && (g.round >= 4 || loop > 0)) top('bare', 1);
   if (pan) {
     top('gwang', pan.cap.gwang.length); top('pi', piCount(pan)); top('bombs', pan.bombs || 0);
     // 스톱을 기다리는 동안 백귀가 한 끗 앞에 와 있었는가. 그대로 스톱하면 '한 끗 차이'
     const th = pan.phase === 'gostop' && g.threat ? g.threat() : null; if (th) r.near = th.need - th.score <= 1; else if (pan.phase !== 'ended') delete r.near;
-    const res = pan.phase === 'ended' && pan.result, at = `${loop}/${g.round}/${g.overtime || 0}/${pan.turn || 0}`;
+    const res = pan.phase === 'ended' && pan.result, at = `${loop}/${g.round}/${g.overtime || 0}/${g.handNo || 0}/${pan.turn || 0}`;
     if (res && res.type === 'stop' && r.stopAt !== at) {
       r.stopAt = at; const c = stat(), keys = new Set((res.score?.lines || []).filter((l) => !l.relic).map((l) => l.key));
       if (!res.auto) { c.stops = (c.stops || 0) + 1; if (r.near) top('beat', 1); } delete r.near;
@@ -69,7 +74,11 @@ function judge() {
   const c = stat(), run = game && c.run && last === game ? c.run : null; meta.deeds ||= {}; meta.deedSets ||= {};
   for (let more = true; more;) {
     more = false;
-    for (const d of DEEDS) if (!meta.deeds[d.id] && d.now(meta, game, c) >= d.goal) { meta.deeds[d.id] = today(); meta.vault = (meta.vault || 0) + d.gift; run?.got.push(d.id); won.push({ card: d.card, name: d.name, gift: d.gift }); more = true; }
+    for (const d of DEEDS) {
+      if (meta.deeds[d.id]) continue;
+      let val = 0; try { val = d.now(meta, game, c) || 0; } catch { continue; }
+      if (val >= d.goal) { meta.deeds[d.id] = today(); meta.vault = (meta.vault || 0) + d.gift; run?.got.push(d.id); won.push({ card: d.card, name: d.name, gift: d.gift }); more = true; }
+    }
   }
   for (const s of DEED_SETS) if (!meta.deedSets[s.id] && s.need.every((id) => meta.deeds[id])) { meta.deedSets[s.id] = today(); meta.vault += s.gift; won.push({ card: DEED_BY_ID[s.need[0]].card, name: `${s.name} 완성`, gift: s.gift, set: true }); }
   if (won.length || JSON.stringify(c) !== before) { judging = true; try { saveMeta(); } finally { judging = false; } }
@@ -99,7 +108,7 @@ const queue = []; let timer = 0, calm = 0, shown = 0, cur = null;
 const grand = () => !!$('#scr-battle:is(.gut-on, .gut-hundred), #chain-num, #lend, .buyfly');
 const HOLD_MS = 2600, up = (id) => { const n = $('#' + id); return !!n && !n.hidden; };
 /** 큰 연출이나 고르는 창이 떠 있으면 기다린다 */
-const blocked = () => busy || grand() || up('toast') || !!$('#boss-intro') || (up('scr-shop') && !!$('#shop-tip, #tali-tip:not([hidden])')) /* 읽고 있는 물건 설명을 덮지 않는다 */ || door.shut || window.__HOLD__ || document.hidden || !!$('dialog[open], #hint-tip:is(.asking,.brief,.hand-detail):not([hidden])') || ['ov-gostop', 'ov-choice', 'ov-panend', 'ov-count', 'banner', 'tut', 'guardian', 'jar', 'fuse'].some(up);
+const blocked = () => busy || grand() || up('toast') || !!$('#boss-intro, #bonus-mix, #lowspec-bar') || (up('scr-shop') && !!$('#shop-tip, #tali-tip:not([hidden])')) /* 읽고 있는 물건 설명을 덮지 않는다 */ || door.shut || window.__HOLD__ || document.hidden || !!$('dialog[open], #hint-tip:is(.asking,.brief,.hand-detail):not([hidden])') || ['ov-gostop', 'ov-choice', 'ov-panend', 'ov-count', 'banner', 'tut', 'guardian', 'jar', 'fuse', 'oracle-pop'].some(up);
 const NUM = ['', '하나를', '둘을', '셋을', '넷을', '다섯을', '여섯을', '일곱을', '여덟을', '아홉을', '열을'];
 function tick() {
   const box = $('#deed-pop');
@@ -114,7 +123,7 @@ function tick() {
   calm = no ? 0 : calm + 1; if (calm < 3) return;
   cur = queue.length > 3 ? queue.splice(0) : queue.splice(0, 1); shown = performance.now(); const a = cur[0], n = cur.filter((x) => !x.set).length, many = cur.length > 1, sum = cur.reduce((s, x) => s + x.gift, 0);
   $('.dp-face', box).style.backgroundImage = `url('${art(cardDef(a.card).img)}')`; $('em', box).textContent = many ? '뒤집힌 화투판' : a.set ? '화투판 족보' : '업적'; $('b', box).textContent = many ? `업적 ${NUM[n] || n + '개를'} 이뤘다` : a.name; $('span', box).innerHTML = `시주함 <strong>+${fmt(sum)}냥</strong>`;
-  box.className = [a.set || many ? 'big' : '', 'at-' + at].join(' '); box.dataset.at = at; box.hidden = false; void box.offsetWidth; box.classList.add('go'); audio.flip?.(); const group=cur; setTimeout(() => { if (cur===group && !blocked()) audio.seal?.(); }, 330);
+  box.className = [a.set || many ? 'big' : '', 'at-' + at].join(' '); box.dataset.at = at; box.hidden = false; void box.offsetWidth; box.classList.add('go'); audio.flip?.(); haptic([12, 18, 16], 1); const group=cur; setTimeout(() => { if (cur===group && !blocked()) audio.seal?.(); }, 330);
 }
 whenReady(() => { due = true; setTimeout(judge, 0); }); // 이미 이뤄 놓은 기록도 켜자마자 챙겨 준다
 

@@ -25,12 +25,12 @@ export function bakeChain(a, atlas, CELL, mk, tint) {
 export class ChainFx {
   constructor(v, CELL) { this.v = v; this.C = CELL; this.strands = []; this.nodes = []; this.wipes = []; this.rate = 1; this.t = 0; }
   drop() { this.strands.length = 0; this.nodes.length = 0; for (const w of this.wipes.splice(0)) this._finish(w); }
-  count() { return this.strands.length + this.nodes.length; }
+  count() { return this.strands.length + this.nodes.length + this.wipes.length; }
 
   // ───────────── 부르는 것 ─────────────
   /** 피의 줄기: 초상마다 한 줄기가 뜯겨 나와 to 로 흘러든다. 천장을 넘으면 많이 뜯기는 쪽부터 고른다 */
   rob(hits, to, { n = 1, ms = 420, once = false } = {}) {
-    const v = this.v; if (document.hidden || !hits.length) return; const T = chainTier(n), cap = Math.round(STRANDS[T] * clamp(v.quality, 0.6, 1)), room = Math.max(4, cap - this.strands.length);
+    const v = this.v; if (document.hidden || !hits.length) return; ms = Math.max(1, ms); const T = chainTier(n), cap = Math.round(STRANDS[T] * clamp(v.quality, 0.6, 1)), room = Math.max(4, cap - this.strands.length);
     let l = hits; if (l.length > room) { const step = l.length / room, by = [...l].sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, room >> 1), set = new Set(by); for (let k = 0; set.size < room && k < l.length; k += step) set.add(l[k | 0]); l = [...set]; }
     while (this.strands.length + l.length > cap && this.strands.length) this._free(this.strands.shift()); // 오래된 줄기는 이미 다 빨려 들었다
     const z = v._zone(to); z.rx = Math.max(z.rx, 60 + T * 7); z.ry = Math.max(z.ry, 40 + T * 5);
@@ -69,7 +69,7 @@ export class ChainFx {
   }
   /** 싹쓸이: 불머리가 초상을 시계 방향으로 훑고, 지나간 자리는 확 타올랐다가 푸른 김을 남기고 꺼진다. 다 끄면 남은 피가 한꺼번에 at 으로 몰려 터진다 */
   wipe(pts, { ms = 1500, at = { x: 640, y: 360 }, onOut } = {}) {
-    return new Promise((done) => { const turn = (p) => (Math.atan2(p.y - 360, p.x - 640) + TAU * 1.25) % TAU, ord = pts.map((_, i) => i).sort((a, b) => turn(pts[a]) - turn(pts[b])), w = { pts, ord, ms: Math.max(1, ms), at, onOut, done, age: 0, k: 0, end: 0 }; if (document.hidden || !pts.length) return this._finish(w); this.wipes.push(w); });
+    return new Promise((done) => { const turn = (p) => (Math.atan2(p.y - 360, p.x - 640) + TAU * 1.25) % TAU, ord = pts.map((_, i) => i).sort((a, b) => turn(pts[a]) - turn(pts[b])), w = { pts, ord, ms: Math.max(1, ms), at, onOut, done, age: 0, k: 0, end: 0 }; if (document.hidden || !pts.length || !this.v.tex) return this._finish(w); this.wipes.push(w); });
   }
   end() { for (const q of this.nodes) if (!q.off) q.off = 1; }
 
@@ -115,7 +115,7 @@ export class ChainFx {
       w.age += dt; const N = w.pts.length, e = Math.min(1, w.age / w.ms), pos = e * (0.6 + 0.4 * e) * N; while (w.k < N && w.k < pos) this._out(w, w.k++);
       if (e < 1) { let x = 0, y = 0; for (let j = 0; j < 4; j++) { const p = w.pts[w.ord[Math.min(N - 1, (pos | 0) + j)]]; x += p.x / 4; y += p.y / 4; } const f = 1 - Math.exp(-dt / 40), C = this.C; w.x = x = (w.x ?? x) + (x - (w.x ?? x)) * f; w.y = y = (w.y ?? y) + (y - (w.y ?? y)) * f; c.setTransform(1, 0, 0, 1, x, y); c.globalAlpha = this.v.reduced ? 0.4 : 0.95; c.drawImage(T, ...C.ball.gold, -58, -58, 116, 116); c.drawImage(T, ...C.glow.white, -36, -36, 72, 72); }
       else if (!w.end) { w.end = 1; const m = Math.min(36, N); this.rob(Array.from({ length: m }, (_, j) => ({ ...w.pts[((j * N) / m) | 0], n: 4 })), w.at, { n: 40, ms: 460, once: true }); }
-      else if ((w.end += dt) > 420) { this.wipes.splice(this.wipes.indexOf(w), 1); this.peak(40, w.at); w.done(); }
+      else if ((w.end += dt) > 420) { const idx = this.wipes.indexOf(w); if (idx >= 0) this.wipes.splice(idx, 1); this.peak(40, w.at); w.done(); }
     }
   }
 }

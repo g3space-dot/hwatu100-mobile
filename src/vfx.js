@@ -73,7 +73,7 @@ export class Vfx {
 
   // ───────────── 그림 준비 ─────────────
   _load() {
-    const get = (key, src) => new Promise((res) => { const im = new Image(); im.onload = () => { this.img[key] = im; res(true); }; im.onerror = () => res(false); im.src = src; });
+    const get = (key, src) => new Promise((res) => { const im = new Image(); im.onload = () => { if (key === 'pi' && this._piSrc !== src) return res(false); this.img[key] = im; res(true); }; im.onerror = () => res(false); im.src = src; });
     const base = Promise.all(Object.entries(SRC).map(([k, s]) => get(k, k === 'pi' ? this._piSrc : s))).then(() => this._bake());
     const extra = fetch(MANIFEST).then((r) => (r.ok ? r.json() : null)).then((m) => {
       this.list = m || {}; const have = new Set((m && m.files) || []); return Promise.all(Object.entries(OPTIONAL).filter(([, f]) => have.has(f)).map(([k, f]) => get(k, 'assets/fx/' + f)));
@@ -148,7 +148,8 @@ export class Vfx {
 
     // 화면 가장자리 열기
     { const [h, x] = mk(320, 180); const g = x.createRadialGradient(160, 84, 70, 160, 90, 200); g.addColorStop(0, 'rgba(255,40,10,0)'); g.addColorStop(0.45, 'rgba(255,40,10,.05)'); g.addColorStop(0.8, 'rgba(255,60,14,.42)'); g.addColorStop(1, 'rgba(255,110,30,.8)'); x.fillStyle = g; x.fillRect(0, 0, 320, 180); this.heatTex = h; }
-    this.tex = atlas; if (window.createImageBitmap) createImageBitmap(atlas).then((b) => { if (this.tex === atlas) this.tex = b; }).catch(() => {});
+    const prev = this.tex; this.tex = atlas; if (prev && prev !== atlas) prev.close?.();
+    if (window.createImageBitmap) createImageBitmap(atlas).then((b) => { if (this.tex === atlas) this.tex = b; else b.close?.(); }).catch(() => {});
   }
 
   // ───────────── 바깥에서 부르는 것 ─────────────
@@ -323,7 +324,7 @@ export class Vfx {
     // 느린 컴퓨터에서는 불티부터 줄인다
     const maxQ = this.lowSpec ? 0.4 : this._ios ? 0.58 : this._mobile ? 0.72 : 1;
     if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, maxQ); }
-    const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._heat > 0.02);
+    const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._fireTo > 0.03 || this._heat > 0.02 || this._heatTo > 0.02);
     const ambActive = !this.lowSpec && !!(this._amb && (this._ambOn > 0.02 || this._ambTo > 0 || this._ash.length));
     const embersActive = !this.lowSpec && !!(this.emberRate > 0 || this.embers.length);
     const anyDraw = active || ambActive || embersActive || this.shields.size > 0;
@@ -353,7 +354,8 @@ export class Vfx {
 
   /** 촛불의 번짐, 떠도는 재, 파산한 자리의 찬 김. 큰 연출이 도는 동안에는 재와 김을 쉬어 자리를 비켜 준다 */
   _drawAmbient(c, T, dt) {
-    const A = this._amb, still = this.reduced; this._ambOn += ((this._ambTo || 0) - this._ambOn) * (1 - Math.exp(-dt / 220)); const on = this._ambOn; if (!A || on < 0.02) return;
+    const A = this._amb, still = this.reduced; this._ambOn += ((this._ambTo || 0) - this._ambOn) * (1 - Math.exp(-dt / 220)); const on = this._ambOn;
+    if (!A || on < 0.02) { if (on < 0.02 && !this._ambTo) { this._ash.length = 0; this._amb = null; } return; }
     const g = CELL.glow.gold, w = CELL.glow.white, t = this._clock / 1000, crowded = this.items.length > 24;
     A.lamps.forEach((l, i) => { const f = still ? 0.9 : 0.86 + 0.08 * Math.sin(t * 5.3 + i * 2.1) + 0.06 * Math.sin(t * 11.7 + i * 4.3), s = l.s * (0.94 + 0.08 * f); c.globalAlpha = 0.34 * f * on; c.drawImage(T, g[0], g[1], 128, 128, l.x - s / 2, l.y - s / 2, s, s);
       if (!still && !crowded && rnd() < 0.004 * (dt / 16.7) * this.quality) this._part(l.x + (rnd() - 0.5) * 6, l.y - 6, (rnd() - 0.5) * 0.5, -0.7 - rnd() * 0.6, 1300, 5, 'gold', -0.004); });
@@ -548,7 +550,9 @@ async function playBoss(V, boss, o) {
   const id = AURA[boss.id] ? boss.id : 'yeomra', A = AURA[id], rgb = (c, a = 1) => `rgba(${c[0]},${c[1]},${c[2]},${a})`, still = o.still ?? (V.reduced || V.calm), sp = o.speed || V.speed || 1, total = o.ms || TIME.end;
   const load = (src) => V._get(src);
   const box = document.createElement('div'); box.id = 'boss-intro'; box.style.cssText = 'position:absolute;inset:0;z-index:72;overflow:hidden;cursor:pointer;'; box.dataset.boss=id;
-  const cv = document.createElement('canvas'); cv.width = 1280; cv.height = 720; cv.style.cssText = 'position:absolute;inset:0;'; box.appendChild(cv); const c = cv.getContext('2d');
+  const cv = document.createElement('canvas'); const rs = V._rs || 1; cv.width = Math.round(1280 * rs); cv.height = Math.round(720 * rs); cv.style.cssText = 'position:absolute;inset:0;width:1280px;height:720px;'; box.appendChild(cv); const c = cv.getContext('2d');
+  const rawSetT = c.setTransform.bind(c);
+  if (rs !== 1) c.setTransform = (a, b, d, e, f, g) => typeof a === 'number' ? rawSetT(a * rs, b * rs, d * rs, e * rs, f * rs, g * rs) : rawSetT(a);
   const big = !!V.cv.closest('.big-text');
   const text = (css) => { const n = document.createElement('div'); n.style.cssText = `position:absolute;left:592px;white-space:nowrap;word-break:keep-all;${css}`; box.appendChild(n); return n; };
   const name = text(`top:232px;font:900 92px/1.1 var(--head);letter-spacing:-.03em;color:#fff2d8;text-shadow:0 5px 0 #14060a,0 0 5px #000,0 0 26px ${rgb(A.c, 0.9)};`);
@@ -564,7 +568,7 @@ async function playBoss(V, boss, o) {
     cue.textContent=A.cue;
   }
 
-  let over, why = 'done', raf = 0; const timers = [], ended = new Promise((r) => { over = r; });
+  let over, why = 'done', raf = 0, S = null; const timers = [], ended = new Promise((r) => { over = r; });
   const fin = (w) => { if (!over) return; why = w; const f = over; over = null; f(); };
   const press = (ev) => { if (ev.type === 'keydown' && (ev.altKey || ev.ctrlKey || ev.metaKey || /^F\d/.test(ev.key))) return; ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) fin('skip'); };
   // 이 창을 닫은 누르기가 밑의 단추까지 이어지지 않게 뒤따르는 click 도 여기서 받는다
@@ -581,7 +585,7 @@ async function playBoss(V, boss, o) {
     fit(name, 640, 200, 48); if (line.offsetWidth > 640) rule.style.whiteSpace = 'normal'; fit(rule, 640, big ? 136 : 116, 20);
     if (A.cue) { fit(header,640,44,18); fit(cue,640,84,20); }
 
-    const S = bossSheets(V, A.c, face, A.bg); if (body) S.body = soften(body);
+    S = bossSheets(V, A.c, face, A.bg); if (body) S.body = soften(body);
     const pic=S.body || S.face;
     if(pic) V.castFace.set(id,pic);
     const landing=!still && o.seat && pic ? 560 : 0;
@@ -611,6 +615,7 @@ async function playBoss(V, boss, o) {
   } finally {
     over = null; cancelAnimationFrame(raf); timers.forEach(clearTimeout); window.removeEventListener('pointerdown', press, true); window.removeEventListener('keydown', press, true);
     if (why === 'skip') { window.addEventListener('click', eat, true); setTimeout(() => window.removeEventListener('click', eat, true), 250); }
+    if (S) { for (const k of ['flame', 'ring', 'glyph', 'brush', 'glow', 'dark', 'smoke', 'ink', 'dust']) if (S[k] instanceof HTMLCanvasElement) S[k].width = S[k].height = 0; if (S.face instanceof HTMLCanvasElement && V.castFace.get(id) !== S.face) S.face.width = S.face.height = 0; if (Array.isArray(S.eyes)) for (const o of S.eyes) if (o instanceof HTMLCanvasElement) o.width = o.height = 0; }
     box.remove(); cv.width = cv.height = 0; if (V._boss === fin) V._boss = null;
   }
   return why;
@@ -731,7 +736,7 @@ function drawBoss(c, id, S, V, t, { A, paper, nameW, total, ruleId, still }) {
     add(); put(S.glow, own ? 312 : PX0 + 2, own ? 236 : PY0 - 22, 150, 190, 0.5 * ramp(h, 200, 600) * breath); over(); for (let i = 0; i < 9; i++) { const k = ramp(h, i * 40, 700 + i * 40); if (k > 0) put(S.smoke, PX0 + (hash(i) - 0.5) * 320 + k * 24, PY0 + 130 + (hash(i + 8) - 0.5) * 70, 150 + 60 * hash(i + 3), 84, 0.5 * ease(k * 3), hash(i) * 0.6); }
   }
   if (id === 'mulgwi') { add(); for (let i = 0; i < 5; i++) { const k = ((h / 900 + i / 5) % 1 + 1) % 1; if (h > -120 + i * 60) put(S.ring, PX0, WY, 120 + 460 * k, (120 + 460 * k) * 0.2, 0.95 * (1 - k)); } for (let i = 0; i < 10; i++) { const k = ramp(h, -60, 420); if (h > -60 && k < 1) { const vx = (hash(i) - 0.5) * 380, vy = 210 + 190 * hash(i + 4); put(S.glow, PX0 + vx * k, WY - vy * k + 330 * k * k, 26, 34, 1 - k); } } over(); for (let i = 0; i < 8; i++) put(S.smoke, PX0 - 190 + i * 54 + Math.sin(t / 260 + i) * 9, WY + 24, 150, 62, 0.5 * up); }
-  if (id === 'taxman') { over(); const n = V.img.coin ? V.img.coin.naturalWidth / 96 : 1; for (let i = 0; i < 26; i++) { const k = (((t - 420 - i * 34) / 620) % 1 + 1) % 1; if (t < 420 + i * 34) continue; const q = k * k, a = hash(i) * TAU, R = 330 * (1 - q), x = PX0 - 62 + Math.cos(a) * R * 1.05, y = PY0 + 62 + Math.sin(a) * R * 0.8, s = 30 * (1 - 0.4 * q), w = s * (0.25 + 0.75 * Math.abs(Math.cos(t / 90 + i))); if ((x > 570 && y > 215 && y < 480) || (Math.abs(x - PX0 - 14) < 66 && y > PY0 - 130 && y < PY0 + 50)) continue; c.globalAlpha = Math.min(1, k * 6) * (1 - ramp(k, 0.86, 1)); c.setTransform(1, 0, 0, 1, x, y); c.drawImage(V.img.coin, 8 * n, 17 * n, 75 * n, 75 * n, -w / 2, -s / 2, w, s); } add(); put(S.glow, PX0 - 62, PY0 + 62, 130 * breath, 130 * breath, 0.6 * ramp(h, 0, 200)); }
+  if (id === 'taxman') { over(); if (V.img.coin) { const n = V.img.coin.naturalWidth / 96; for (let i = 0; i < 26; i++) { const k = (((t - 420 - i * 34) / 620) % 1 + 1) % 1; if (t < 420 + i * 34) continue; const q = k * k, a = hash(i) * TAU, R = 330 * (1 - q), x = PX0 - 62 + Math.cos(a) * R * 1.05, y = PY0 + 62 + Math.sin(a) * R * 0.8, s = 30 * (1 - 0.4 * q), w = s * (0.25 + 0.75 * Math.abs(Math.cos(t / 90 + i))); if ((x > 570 && y > 215 && y < 480) || (Math.abs(x - PX0 - 14) < 66 && y > PY0 - 130 && y < PY0 + 50)) continue; c.globalAlpha = Math.min(1, k * 6) * (1 - ramp(k, 0.86, 1)); c.setTransform(1, 0, 0, 1, x, y); c.drawImage(V.img.coin, 8 * n, 17 * n, 75 * n, 75 * n, -w / 2, -s / 2, w, s); } } add(); put(S.glow, PX0 - 62, PY0 + 62, 130 * breath, 130 * breath, 0.6 * ramp(h, 0, 200)); }
   if (id === 'dueoksini') { over(); if (hit) for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1, k = ease(h / (420 + 30 * i)); put(S.dust, PX0 + side * (50 + 140 * hash(i) * k), PY0 + 152 - 26 * hash(i + 6) * k, 90 + 90 * k, 54 + 50 * k, 0.6 * (1 - 0.5 * ramp(h, 300, 1000)), side * k * 0.6); } // 위아래에서 어둠이 짓누른다
     const k = ease(ramp(h, -200, 60)); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; for (const [y0, y1, a, b] of [[0, (own ? 84 : 150) * k, 1, 0], [720, 720 - (own ? 90 : 170) * k, 1, 0]]) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(0.7, 'rgba(0,0,0,.95)'); g.addColorStop(1, `rgba(0,0,0,${b})`); c.fillStyle = g; c.fillRect(0, Math.min(y0, y1), 1280, Math.abs(y1 - y0)); } }
 

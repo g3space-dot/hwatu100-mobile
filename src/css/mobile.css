@@ -1001,3 +1001,12 @@ html.is-mobile #shop-pouch .pchip {
   min-width: 30px;
   min-height: 40px;
 }
+
+/* ── r279 Cycle 13: 보너스패 연계 기록(.bh-main) 모바일 44px 터치 타겟 보강 (Fresh QA #18B H6) ── */
+html.is-mobile #dlg-codex .bh-toolbar button,
+html.is-mobile #dlg-codex .bh-all,
+html.is-mobile #dlg-codex .bh-main .bh-try {
+  min-height: 44px;
+  height: auto;
+  padding-block: 6px;
+}

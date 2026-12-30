@@ -24,7 +24,7 @@
 #door.calm .leaf, #door.calm #door-glow, #door.calm #door-key { animation: none; } #door.calm.open #door-light { animation: none; } #door.calm.open .leaf { transition: opacity .8s; transform: none; opacity: 0; }
 
 
-dialog.table-deal {width:422px;max-width:92vw;padding:16px 20px;text-align:center;color:#ffe8b6;}
+dialog.table-deal {width:422px;max-width:92vw;height:fit-content;padding:16px 20px;text-align:center;color:#ffe8b6;}
 dialog.table-deal h2 {font:22px/1.25 var(--head);color:#ffdfa3;margin:0 0 16px;}
 dialog.table-deal progress {width:94%;height:14px;accent-color:#e5983b;}
 dialog.table-deal p {font-size:17px;margin:12px 0 16px;}

@@ -23,11 +23,14 @@ function onKey(ev) {
 }
 async function knock() {
   if (state !== 'wait') return; state = 'open';
-  audio.unlock(); audio.knock?.(); root.classList.remove('wait'); root.classList.add('knock');
-  await wait(root.classList.contains('calm') ? 120 : 420); enter(); await wait(140);
-  audio.door?.(); root.classList.add('open'); await wait(1300);
-  for (const t of ['keydown', 'keyup', 'keypress']) window.removeEventListener(t, onKey, true);
-  root.remove();
+  try {
+    audio.unlock(); audio.knock?.(); root.classList.remove('wait'); root.classList.add('knock');
+    await wait(root.classList.contains('calm') ? 120 : 420); enter?.(); await wait(140);
+    audio.door?.(); root.classList.add('open'); await wait(1300);
+  } finally {
+    for (const t of ['keydown', 'keyup', 'keypress']) window.removeEventListener(t, onKey, true);
+    root.remove();
+  }
 }
 if (!skip) { for (const t of ['keydown', 'keyup', 'keypress']) window.addEventListener(t, onKey, true); root.addEventListener('pointerdown', knock); }
 
@@ -52,10 +55,11 @@ let tableDone=false, loading=null, fraction=0;
 export const tableArt={
   get ready(){return tableDone;},
   watch(promise){
-    promise.then(()=>{
+    const fin = () => {
       tableDone=true;
       if(loading)loading.done(loading.node.open);
-    });
+    };
+    Promise.resolve(promise).then(fin, fin);
   },
   tick(value){
     fraction=value;
@@ -65,13 +69,15 @@ export const tableArt={
     if(tableDone)return Promise.resolve(true);
     if(loading)return Promise.resolve(false);
     const node=el('dialog','dlg frame table-deal',
-      '<h2 autofocus>화투패와 부적을 준비하고 있다</h2><progress max="1"></progress><p role="status">준비되면 바로 시작한다</p><button type="button" class="btn btn-dark">돌아가기</button>');
+      '<h2 autofocus tabindex="-1">화투패와 부적을 준비하고 있다</h2><progress max="1"></progress><p role="status">준비되면 바로 시작한다</p><button type="button" class="btn btn-dark">돌아가기</button>');
     node.setAttribute('aria-label','판 준비');
     $('#dialogs').appendChild(node);
     return new Promise(resolve=>{
       const paint=()=>{$('progress',node).value=fraction;};
+      const deadline=setTimeout(()=>{ tableDone=true; done(node.open); }, 15000);
       const done=ok=>{
         if(loading?.node!==node)return;
+        clearTimeout(deadline);
         loading=null;
         if(node.open)node.close();
         node.remove();

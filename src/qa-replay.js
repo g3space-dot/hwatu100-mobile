@@ -133,18 +133,23 @@ export async function flushReplay(reason = 'auto', { beacon = false } = {}) {
   const payload = buildPayload({ forceInit: !rec.initSent });
   if (!payload) return false;
   const targetRec = rec;
+  const sentCount = targetRec.actions.length;
   let bodyStr = JSON.stringify(payload);
+  const byteLen = (s) => (typeof Blob === 'function' ? new Blob([s]).size : s.length * 3);
 
   if (beacon && typeof navigator?.sendBeacon === 'function') {
-    // 브라우저 sendBeacon 64KB 한도 초과 방지: 초기 스냅샷 이미 전송 완료면 생략, 그래도 초과 시 일반 fetch 폴백
-    if (bodyStr.length > 60000 && payload.initState && targetRec.initSent) {
+    // 브라우저 sendBeacon 64KB(UTF-8 바이트) 한도 초과 방지: 초기 스냅샷 이미 전송 완료면 생략, 그래도 초과 시 일반 fetch 폴백
+    if (byteLen(bodyStr) > 60000 && payload.initState && targetRec.initSent) {
       delete payload.initState;
       bodyStr = JSON.stringify(payload);
     }
-    if (bodyStr.length <= 60000) {
+    if (byteLen(bodyStr) <= 60000) {
       try {
         const ok = navigator.sendBeacon(`${ctx.endpoint}/api/replay`, new Blob([bodyStr], { type: 'text/plain;charset=UTF-8' }));
-        if (ok) { targetRec.dirty = false; if (payload.initState) targetRec.initSent = true; }
+        if (ok) {
+          if (targetRec.actions.length === sentCount) targetRec.dirty = false;
+          if (payload.initState) targetRec.initSent = true;
+        }
         return ok;
       } catch {
         return false;
@@ -155,8 +160,8 @@ export async function flushReplay(reason = 'auto', { beacon = false } = {}) {
   if (targetRec.inFlight && reason === 'timer') return false;
   targetRec.inFlight = true;
   try {
-    // fetch keepalive 역시 64KB 초과 시 TypeError를 던지므로 60KB 이하일 때만 설정
-    const useKeepalive = (reason === 'end' || reason === 'unload') && bodyStr.length <= 60000;
+    // fetch keepalive 역시 64KB UTF-8 초과 시 TypeError를 던지므로 60KB 이하일 때만 설정
+    const useKeepalive = (reason === 'end' || reason === 'unload') && byteLen(bodyStr) <= 60000;
     const res = await fetch(`${ctx.endpoint}/api/replay`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -164,7 +169,7 @@ export async function flushReplay(reason = 'auto', { beacon = false } = {}) {
       ...(useKeepalive ? { keepalive: true } : {}),
     });
     if (res.ok) {
-      targetRec.dirty = false;
+      if (targetRec.actions.length === sentCount) targetRec.dirty = false;
       if (payload.initState) targetRec.initSent = true;
       return true;
     }
@@ -212,7 +217,7 @@ export function attachReplayRecorder(Game, options) {
 
     wrap('startRound', function (orig, ...args) {
       const res = orig.apply(this, args);
-      pushAction({ a: 'round_start', r: this.round, label: `${this.round}라운드 시작` });
+      if (!args[0]?.trueYeomraDirect) pushAction({ a: 'round_start', r: this.round, label: `${this.round}라운드 시작` });
       flushReplay('round');
       return res;
     });
@@ -301,6 +306,16 @@ export function attachReplayRecorder(Game, options) {
           item: it?.id || it?.kind || '',
           label: describeBuy(it, arg),
         });
+      }
+      return res;
+    });
+
+    wrap('togglePin', function (orig, idx) {
+      const it = this.shop?.items?.[idx] || null;
+      const res = orig.call(this, idx);
+      if (res?.ok) {
+        const nm = TALISMAN_BY_ID[it?.id]?.name || it?.id || `${idx + 1}번`;
+        pushAction({ a: 'pin', idx, pinned: !!res.pinned, label: `굿당 고정 ${res.pinned ? '설정' : '해제'}: ${nm}` });
       }
       return res;
     });

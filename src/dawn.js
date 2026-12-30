@@ -1,5 +1,6 @@
 // 승리한 판에만 붙는다. 정산과 보상은 기존 결과 화면 한 곳에서 처리한다.
 import { ease, unit, seed, signature, seal, wheel, rays, glow, embers, textShade, gaze } from './rites.js';
+import { vfx, audio, haptic } from './core.js';
 
 const tales = [
   ['명부에서 사라진 이름', '염라가 붓을 놓자, 닭이 울었다.', '“거 봐라. 네 이름 쓸 자리는 없댔지.”'],
@@ -37,7 +38,7 @@ function procession(c,people,t) {
   for(let i=0;i<people.length;i++){
     const age=unit((t-i*290)/3800);
     if(age<=0||age>=1)continue;
-    const depth=(1-age)**2, h=40+289*depth, im=people[i], w=h*im.width/im.height;
+    const depth=(1-age)**2, h=40+289*depth, im=people[i]; if(!im?.height)continue; const w=h*im.width/im.height;
     const x=640+(i%2?1:-1)*(11+141*depth)+sin(age*23+i)*h*.018;
     const y=424+360*depth+sin(age*46)*h*.013;
     const alpha=unit((1-age)*4)*unit(age*8);
@@ -139,8 +140,10 @@ export async function playDawn({parent,stake,boss,leavers=[],line,fast=false,red
   const box=document.createElement('div');
   box.className='dawn'; box.dataset.stake=i;
   box.style.cssText='position:absolute;inset:0;z-index:100;isolation:isolate;background:#0b0710;overflow:hidden;cursor:pointer;text-align:left;color:#fff4d5';
-  box.innerHTML='<canvas width="1280" height="720" style="position:absolute;inset:0"></canvas>';
+  const rs=vfx?._rs||1;
+  box.innerHTML=`<canvas width="${Math.round(1280*rs)}" height="${Math.round(720*rs)}" style="position:absolute;inset:0;width:1280px;height:720px"></canvas>`;
   const cv=box.firstChild, c=cv.getContext('2d');
+  if(rs!==1){ const rawSetT=c.setTransform.bind(c); c.setTransform=(a,b,d,e,f,g)=>typeof a==='number'?rawSetT(a*rs,b*rs,d*rs,e*rs,f*rs,g*rs):rawSetT(a); c.setTransform(1,0,0,1,0,0); }
   const tag=(x,y,size,label,css='')=>{
     const el=document.createElement('div'); el.textContent=label;
     el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;font:900 '+size+'px/1.34 var(--head);text-shadow:0 3px 4px #000,0 0 16px #150714;word-break:keep-all;opacity:0;'+css;
@@ -154,12 +157,12 @@ export async function playDawn({parent,stake,boss,leavers=[],line,fast=false,red
   const head=tag(71,275,45,title,'width:404px;text-wrap:balance');
   const last=tag(75,435,26,quote,'width:370px;line-height:1.56;text-wrap:balance');
   const word=tag(790,505,26,line,'width:440px;text-align:center');
-  const skip=document.createElement('button');skip.type='button';skip.textContent='정산으로  ›';
-  skip.style.cssText='position:absolute;bottom:31px;right:44px;background:#100c12c0;border:1px solid #f1d1917a;color:#ffedbf;padding:7px 18px;font:700 21px var(--head);cursor:pointer';
+  const skip=document.createElement('button');skip.type='button';skip.className='btn btn-dark';skip.textContent='정산으로  ›';
+  skip.style.cssText='position:absolute;bottom:28px;right:38px;min-width:176px;min-height:76px;padding:12px 28px;font:900 24px var(--head);color:#ffedbf;cursor:pointer;z-index:2';
   box.append(skip); parent.append(box);
-  let finish,timeout,raf,started;
+  let finish,timeout,raf,started=0,mounted=true;
   const ended=new Promise(r=>{finish=r;});
-  const press=ev=>{ev.stopPropagation(); if(started&&performance.now()-started>=250)finish();};
+  const press=ev=>{ev.stopPropagation(); if(started&&performance.now()-started>=250){audio?.ui?.();haptic?.(10);finish();} else if(!started&&ev.target===skip){audio?.ui?.();haptic?.(10);finish();} };
   const key=ev=>{
     if(ev.altKey||ev.metaKey||ev.ctrlKey||ev.code.startsWith('F'))return;
     ev.stopImmediatePropagation();ev.preventDefault();
@@ -170,7 +173,8 @@ export async function playDawn({parent,stake,boss,leavers=[],line,fast=false,red
   window.addEventListener('keydown',key,true);document.addEventListener('visibilitychange',hide);
   const paths=['assets/bg/door.jpg','assets/gut/white_cloth.png',boss.portrait,'assets/bonus/blank.png',...leavers.slice(0,12).map(x=>x.p)];
   const images=paths.map(()=>null);
-  const pending=Promise.all(paths.map(async (p,i)=>{images[i]=await load(p);}));
+  let repaintReduced=null;
+  const pending=Promise.all(paths.map(async (p,idx)=>{images[idx]=await load(p);})).then(()=>{if(mounted&&repaintReduced)repaintReduced();});
   try {
     await Promise.race([pending,ended,new Promise(r=>{timeout=setTimeout(r,720);})]);
     clearTimeout(timeout);
@@ -180,27 +184,38 @@ export async function playDawn({parent,stake,boss,leavers=[],line,fast=false,red
     const totalMs=10200;
     const length=reduced?2600:totalMs/rate;
     started=performance.now();box.dataset.started=String(started);
-    let cue=0,drawn=false;
-    const draw=now=>{
-      if(!live()||!box.isConnected||document.hidden){finish();return;}
-      const age=Math.max(0,now-started), t=reduced?6800:age*rate;
-      if(age>=length){finish();return;}
-      if(!drawn||!reduced){
-        paint(c,images,boss,i,t,reduced);drawn=true;
-        const show=(el,start,duration,fade=1)=>{const k=ease((t-start)/duration); el.style.opacity=k*fade; el.style.transform='translateY('+((1-k)*19)+'px)';};
-        const a=1-unit((t-1680)/480);
-        show(top,0,300,a);show(name,140,420,a);show(desc,460,460,a);
-        show(clear,2850,680);show(head,3250,680);show(last,3950,680);show(word,5200,720);
-        box.style.opacity=reduced?1:unit((totalMs-t)/750);
-        if(!reduced)while(cue<4&&t>=[60,1320,2050,4850][cue]) {
+    let cue=0;
+    const renderFrame=(t)=>{
+      c.save(); c.setTransform(1,0,0,1,0,0);
+      paint(c,images,boss,i,t,reduced);
+      c.restore();
+      const show=(el,start,duration,fade=1)=>{const k=ease((t-start)/duration); el.style.opacity=k*fade; el.style.transform='translateY('+((1-k)*19)+'px)';};
+      const a=1-unit((t-1680)/480);
+      show(top,0,300,a);show(name,140,420,a);show(desc,460,460,a);
+      show(clear,2850,680);show(head,3250,680);show(last,3950,680);show(word,5200,720);
+      box.style.opacity=reduced?1:unit((totalMs-t)/750);
+    };
+    if(reduced){
+      renderFrame(6800);
+      repaintReduced=()=>{if(live()&&box.isConnected&&!document.hidden)renderFrame(6800);};
+      timeout=setTimeout(finish,length);
+      await ended;
+    } else {
+      const draw=now=>{
+        if(!live()||!box.isConnected||document.hidden){finish();return;}
+        const age=Math.max(0,now-started), t=age*rate;
+        if(age>=length){finish();return;}
+        renderFrame(t);
+        while(cue<4&&t>=[60,1320,2050,4850][cue]) {
           const id=cue++;onSound?.(['seal','break','door','soul'][id]);
         }
-      }
-      raf=requestAnimationFrame(tick);
-    };
-    const tick=now=>{try{draw(now);}catch(err){console.error('결승 연출',err);finish();}};
-    timeout=setTimeout(finish,length+240);tick(started);await ended;
+        raf=requestAnimationFrame(tick);
+      };
+      const tick=now=>{try{draw(now);}catch(err){console.error('결승 연출',err);finish();}};
+      timeout=setTimeout(finish,length+240);tick(started);await ended;
+    }
   } finally {
+    mounted=false;repaintReduced=null;
     clearTimeout(timeout);cancelAnimationFrame(raf);window.removeEventListener('keydown',key,true);
     document.removeEventListener('visibilitychange',hide);box.remove();cv.width=cv.height=0;
   }

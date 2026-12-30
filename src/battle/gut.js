@@ -1,5 +1,5 @@
 // 굿판 연출 — 신내림 연쇄, 고의 촛불과 그림자, 백 개의 눈. 판을 붙드는 것은 백 개의 눈(결승 첫 판에 한 번)뿐이다
-import { $, $$, el, fmt, stage, art, meta, game, busy, audio, vfx, spd, lrect, shake, flash, toast } from '../core.js';
+import { $, $$, el, fmt, stage, art, meta, game, onGameChanged, busy, audio, vfx, spd, lrect, shake, flash, toast, isMobile } from '../core.js';
 import { floorLanding, gEls, ghostAt, ghostImg, cardImg } from './view.js';
 import { dokWhy } from './overlays.js';
 import { FACE } from '../granny.js';
@@ -7,8 +7,9 @@ import { cardDef } from '../data/cards.js';
 import { bonusCard } from '../ui/bonuscard.js';
 
 // ── 그림 ── 아직 없는 그림은 있는 것으로 대신한다. 한 번만 찾아보고, 온 것만 have 에 담긴다
-const DIR = 'assets/gut/', have = new Map(), EYES = ['eyes01', 'eyes02', 'eyes03', 'eyes04', 'eyes05', 'eyes06', 'eyes07', 'eyes08', 'eyes_yeomra']; let looked = false;
-function look() { if (looked) return; looked = true; for (const n of ['granny_possessed', 'shadow', 'back1', 'back2', 'back3', 'back4', ...(game?.isFinal ? EYES : [])]) { const im = new Image(); im.onload = () => { have.set(n, im); if (n === 'shadow') shadeOn(); }; im.src = `${DIR}${n}.png`; } }
+const DIR = 'assets/gut/', have = new Map(), EYES = ['eyes01', 'eyes02', 'eyes03', 'eyes04', 'eyes05', 'eyes06', 'eyes07', 'eyes08', 'eyes_yeomra']; let looked = false, eyesLooked = false;
+function look() { if (looked) return; looked = true; for (const n of ['granny_possessed', 'shadow', 'back1', 'back2', 'back3', 'back4']) { const im = new Image(); im.onload = () => { have.set(n, im); if (n === 'shadow') shadeOn(); }; im.src = `${DIR}${n}.png`; } }
+function lookEyes() { if (eyesLooked) return; eyesLooked = true; for (const n of EYES) { const im = new Image(); im.onload = () => have.set(n, im); im.src = `${DIR}${n}.png`; } }
 
 function shadeOn() { for (const i of $$('#gut-shade i')) i.classList.add('on'); $('#gut-shade')?.classList.add('on'); }
 
@@ -44,7 +45,7 @@ export function hold(ms, guard = 0) {
   const t0 = performance.now(), k = spd();
   return new Promise((done) => {
     const eat = (ev) => { ev.preventDefault(); ev.stopImmediatePropagation(); }, press = (ev) => { if (ev.type === 'keydown' && (ev.altKey || ev.ctrlKey || ev.metaKey || /^F\d/.test(ev.key))) return; eat(ev); if (!ev.repeat && performance.now() - t0 >= guard / k) end(true); };
-    const t = setTimeout(() => end(false), ms / k); function end(pressed) { clearTimeout(t); window.removeEventListener('pointerdown', press, true); window.removeEventListener('keydown', press, true); setTimeout(() => window.removeEventListener('click', eat, true), 60); done(pressed); }
+    const t = setTimeout(() => end(false), ms / k); function end(pressed) { clearTimeout(t); window.removeEventListener('pointerdown', press, true); window.removeEventListener('keydown', press, true); setTimeout(() => window.removeEventListener('click', eat, true), 260); done(pressed); }
     window.addEventListener('pointerdown', press, true); window.addEventListener('keydown', press, true); window.addEventListener('click', eat, true);
   });
 }
@@ -130,19 +131,22 @@ export function bakLoot(e) {
 export const tierOf = (n) => (n >= 8 ? 4 : n >= 5 ? 3 : n >= 3 ? 2 : n >= 2 ? 1 : 0);
 /** 패가 꽂힌다: 깊은 연쇄일수록 높은 데서 떨어지고 둘레의 바닥패가 밀려났다 돌아온다 */
 export function impact(n, uid, at) {
-  const t = tierOf(n), k = spd(); if (!t || !meta.settings.shake) return; const me = $(`#floor .card[data-uid="${uid}"]`), D = 260 / k;
+  const t = tierOf(n), k = spd(); if (!t || !meta.settings.shake || meta.settings.lowSpec) return; const me = $(`#floor .card[data-uid="${uid}"]`), D = 260 / k;
   me?.animate([{ translate: `0 ${-10 - t * 9}px` }, { translate: '0 5px', offset: 0.35 }, { translate: '0 0' }], { duration: D, easing: 'ease-in' }); if (t < 2) return;
-  for (const c of $$('#floor .card')) { if (c === me) continue; const r = floorLanding(c), dx = r.cx - at.x, dy = r.cy - at.y, d = Math.hypot(dx, dy) || 1, f = Math.max(0.4, 1 - d / (260 + t * 90)) * [0, 0, 14, 22, 34][t]; /* 먼 패도 들썩인다 */ if (f >= 1) c.animate([{ translate: '0 0' }, { translate: `${(dx / d) * f}px ${(dy / d) * f}px`, offset: 0.25 }, { translate: '0 0' }], { duration: D + t * 40 / k, easing: 'ease-out' }); }
+  const others = $$('#floor .card').filter((c) => c !== me).map((c) => { const r = floorLanding(c), dx = r.cx - at.x, dy = r.cy - at.y; return { c, dx, dy, d: Math.hypot(dx, dy) || 1 }; });
+  const list = isMobile ? others.sort((a, b) => a.d - b.d).slice(0, 4) : others;
+  for (const { c, dx, dy, d } of list) { const f = Math.max(0.4, 1 - d / (260 + t * 90)) * [0, 0, 14, 22, 34][t]; /* 먼 패도 들썩인다 */ if (f >= 1) c.animate([{ translate: '0 0' }, { translate: `${(dx / d) * f}px ${(dy / d) * f}px`, offset: 0.25 }, { translate: '0 0' }], { duration: D + t * 40 / k, easing: 'ease-out' }); }
 }
 /** 깊은 연쇄는 판을 건너 번진다: 5부터 백귀 초상이 꽂힌 자리에서 먼 쪽으로 물결치고, 8부터 판 전체가 한 번 튄다. 3부터의 바닥패는 impact 가 민다 */
 export function spread(n, at) {
-  const t = tierOf(n), k = spd(), jolt = meta.settings.shake; if (t < 3) return;
-  for (const [i, c] of gEls.entries()) { if (!c || c.classList.contains('out')) continue; const p = ghostAt(i), d = Math.hypot(p.x - at.x, p.y - at.y) * (t > 3 ? 0.16 : 0.24) / k, up = 1.16 + Math.min(n, 14) * 0.012;
-    if (jolt) c.animate([{ scale: 1 }, { scale: up, offset: 0.3 }, { scale: 1 }], { duration: 230 / k, delay: d, easing: 'ease-out' }); if (meta.settings.flash && i % (t > 3 ? 2 : 3) === 0) $('img', c)?.animate([{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 260 / k, delay: d }); }
+  const t = tierOf(n), k = spd(), jolt = meta.settings.shake; if (t < 3 || meta.settings.lowSpec) return;
+  const stride = isMobile ? 3 : 1;
+  for (let i = 0; i < gEls.length; i += stride) { const c = gEls[i]; if (!c || c.classList.contains('out')) continue; const p = ghostAt(i), d = Math.hypot(p.x - at.x, p.y - at.y) * (t > 3 ? 0.16 : 0.24) / k, up = 1.16 + Math.min(n, 14) * 0.012;
+    if (jolt) c.animate([{ scale: 1 }, { scale: up, offset: 0.3 }, { scale: 1 }], { duration: 230 / k, delay: d, easing: 'ease-out' }); if (!isMobile && meta.settings.flash && i % (t > 3 ? 2 : 3) === 0) $('img', c)?.animate([{ filter: 'brightness(2.2)' }, { filter: 'brightness(1)' }], { duration: 260 / k, delay: d }); }
   if (t > 3 && jolt) $('#scr-battle').animate([{ scale: 1 }, { scale: 1.02, offset: 0.35 }, { scale: 1 }], { duration: 170 / k, easing: 'ease-out' });
 }
 /** 피를 털린 백귀는 잠깐 쪼그라든다 */
-export function drain(i, delay=0, duration=400/spd()) { const n = gEls[i] && $('img', gEls[i]); if (n && meta.settings.shake) n.animate([{ '--dw': 1, '--dh': 1 }, { '--dw': 0.7, '--dh': 0.82, offset: 0.3 }, { '--dw': 0.78, '--dh': 0.88, offset: 0.65 }, { '--dw': 1, '--dh': 1 }] /* scale 을 바로 움직이면 아흔아홉 칸이 저마다 그래픽 층과 filter 판을 만들어 화면이 멎는다 */, { delay, duration, easing: 'ease-out' }); }
+export function drain(i, delay=0, duration=400/spd()) { const n = gEls[i] && $('img', gEls[i]); if (n && meta.settings.shake && !meta.settings.lowSpec) n.animate([{ '--dw': 1, '--dh': 1 }, { '--dw': 0.7, '--dh': 0.82, offset: 0.3 }, { '--dw': 0.78, '--dh': 0.88, offset: 0.65 }, { '--dw': 1, '--dh': 1 }] /* scale 을 바로 움직이면 아흔아홉 칸이 저마다 그래픽 층과 filter 판을 만들어 화면이 멎는다 */, { delay, duration, easing: 'ease-out' }); }
 /** 고를 거듭할수록 길어지는 숨: 촛불이 꺼지고 어두워진 뒤에야 징이 운다 */
 export async function goBeat(n) {
   const k = spd(), ms = Math.min(340, 110 + n * 50); $('#gut-tense', manners()).animate([{ opacity: 0 }, { opacity: Math.min(1, 0.4 + n * 0.14), offset: 0.5 }, { opacity: 0 }], { duration: (ms + 420) / k, easing: 'ease-out' }); await new Promise((r) => setTimeout(r, ms / k));
@@ -185,7 +189,9 @@ async function possess(text, first, wait = 0) {
 async function descend(g, text) {
   const note = $('#toast'), was = note.hidden ? '' : note.textContent, k = spd(), jolt = meta.settings.shake, n = scene('gut-come', '<div class="gc-veil"></div><i></i><h2></h2>'), i = $('i', n), h = $('h2', n); n.classList.toggle('gut-sub', g.classList.contains('gut-sub')); i.style.backgroundImage = $('i', g).style.backgroundImage; h.textContent = text; g.style.visibility = 'hidden';
   i.animate(jolt ? [{ transform: 'translateY(30px) scale(.72)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: 0.6 }, { transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 170 / k, easing: 'ease-out' }); h.animate(jolt ? [{ scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 150 / k, delay: 150 / k, easing: 'ease-in', fill: 'backwards' }); shake(false);
-  await new Promise((r) => setTimeout(r, 900 / k)); /* 소리가 뚝 끊긴 0.3초(audio.gutDescend) 동안 얼굴만 남는다 */ const r = lrect($('i', g)), f = lrect(i); // 이제 자리로 물러난다. 다음 패는 기다리지 않는다
+  await new Promise((r) => setTimeout(r, 900 / k)); /* 소리가 뚝 끊긴 0.3초(audio.gutDescend) 동안 얼굴만 남는다 */
+  if (!g.isConnected || $('#scr-battle')?.hidden) { n.remove(); return; }
+  const r = lrect($('i', g)), f = lrect(i); // 이제 자리로 물러난다. 다음 패는 기다리지 않는다
   { const say = note.hidden ? was : note.textContent; if (say) toast(say, 1500); } /* 얼굴에 가려졌던 알림을 처음부터 다시 보여 준다 */
   n.classList.add('go'); i.animate(jolt ? [{ transform: 'none' }, { transform: `translate(${r.cx - f.cx}px, ${r.cy - f.cy}px) scale(${118 / 400})` }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 200 / k, easing: 'cubic-bezier(.5,0,.4,1)', fill: 'forwards' }); setTimeout(() => { n.remove(); g.style.visibility = ''; }, 200 / k);
 }
@@ -194,6 +200,14 @@ export function gutEnd(quiet = false) {
   if (!chain) return; const n = chain; chain = calls = 0; clearTimeout(callT); if (box) box.dataset.gut = 0; $('#scr-battle').classList.remove('gut-on');
   const g = $('#gut-granny'); if (g) { g.id = ''; g.className += ' gut-off'; setTimeout(() => g.remove(), 420 / spd()); } if (n >= 3 && !quiet) audio.gutEnd?.();
 }
+onGameChanged(() => {
+  cur = chain = calls = 0; came = null; clearTimeout(callT);
+  if (box) { box.dataset.gut = 0; box.style.setProperty('--go', 0); for (const u of $$('u.off', box)) u.classList.remove('off'); }
+  $('#scr-battle')?.classList.remove('gut-on', 'gut-hundred');
+  for (const q of ['#gut-come', '#gut-win', '#gut-bak', '#gut-granny', '#gut-loot', '#gut-eyes', '#gut-dark', '#gut-hush', '.gut-go', '.gut-surge']) {
+    for (const elNode of $$(q)) elNode.remove();
+  }
+});
 
 // ── 백 개의 눈 ──
 const seen = new WeakSet();
@@ -209,10 +223,10 @@ function gaze() {
 /** 판을 여는 첫머리. 앞 판의 촛불과 연쇄를 치우고, 결승 첫 판이면 백귀가 한꺼번에 돌아본다 */
 export async function gutDeal(e) {
   gutEnd(true); manners(); setGo(0, false); const g = game;
-  if (!g.isFinal || e.overtime > 0 || g.overtime > 0 || g.loop > 0 || seen.has(g) || document.hidden) return; seen.add(g); await hundredEyes();
+  if (!g.isFinal || e.overtime > 0 || g.overtime > 0 || g.loop > 0 || seen.has(g) || document.hidden) return; lookEyes(); seen.add(g); await hundredEyes();
 }
 async function hundredEyes() {
-  const cells = gEls.filter((c) => !c.classList.contains('out')), scr = $('#scr-battle'), k = spd(), shy = !meta.settings.shake, glow = meta.settings.flash; if (!cells.length) return;
+  const cells = gEls.filter((c) => !c.classList.contains('out')), scr = $('#scr-battle'), k = spd(), shy = !meta.settings.shake || !!meta.settings.lowSpec, glow = meta.settings.flash && !meta.settings.lowSpec && !isMobile; if (!cells.length) return;
   const dark = el('div'); dark.id = 'gut-dark'; dark.style.setProperty('--spd', k); $('#grid-top').before(dark); scr.classList.add('gut-hundred');
   const backs = cells.map((c, i) => { const own = $('img', c), n = `back${((i * 7 + (i >> 2)) % 4) + 1}`, im = el('img', have.has(n) ? 'gut-back' : 'gut-back gut-sub'); im.alt = ''; im.src = have.has(n) ? `${DIR}${n}.png` : own.src; c.appendChild(im); return im; });
   const eyes = gaze(); dark.after(eyes); // 그림을 미리 풀어 둔다

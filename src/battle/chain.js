@@ -3,7 +3,7 @@ import { HOW, linkWords } from '../link-words.js';
 // 이벤트 하나(link)가 고리 하나다. 불과 피는 그 뒤를 받친다. 움직임은 옮기기·키우기·투명도만 쓴다.
 // { t:'link', n, kind:'draw'|'flip'|'steal'|'charm', by:{ uid, id, src:'bonus'|'card'|'talisman' }, card, from:'hand'|'deck'|'pile', takes:[uid], how, draws:[{ card, from }], pi, score, steal:{ hits:[{ i, n }], total }, out:[i], nyang, peak:'글' }
 // { t:'linkEnd', n, pi, nyang, out, steal }
-import { $, $$, el, fmt, stage, art, vfx, audio, game, meta, saveMeta, spd, lrect, shake, flash } from '../core.js';
+import { $, $$, el, fmt, stage, art, vfx, audio, game, onGameChanged, meta, saveMeta, spd, lrect, shake, flash } from '../core.js';
 import * as V from './view.js';
 import { roll, kick, still, fitText, pyre } from './overlays.js';
 import { gutLink, gutEnd, impact, spread, drain } from './gut.js';
@@ -25,7 +25,7 @@ export function chainFx(K) {
   let L = null, legs = null; // 지금 도는 연쇄. null 이면 없다. legs 는 보너스를 내고 쉬는 동안 이어 두는 셈
   const raw = (ms) => new Promise((r) => setTimeout(r, ms)), rate = () => spd() * (L?.fast ? 5 : 1), glow = () => meta.settings.flash, jolt = () => meta.settings.shake;
   /** 도중에 눌러도 그 자리에서 빨라지는 기다림 */
-  async function rest(ms) { let left = ms, t = performance.now(); while (left > 0.5 && !L?.skip) { await raw(Math.min(left / rate(), 40)); const n = performance.now(); left -= (n - t) * rate(); t = n; } }
+  async function rest(ms) { let left = ms, t = performance.now(); while (left > 0.5 && L && !L.skip) { await raw(Math.min(left / rate(), 40)); const n = performance.now(); left -= (n - t) * rate(); t = n; } }
   const run = (node, frames, ms, o = {}) => node.animate(frames, { duration: Math.max(1, ms / rate()), easing: 'ease-out', ...o });
 
   // ── 누르기 ── 누르고 있으면 빨리 감고, 짧게 한 번 누르면 다음 고비로 건너뛴다
@@ -34,8 +34,18 @@ export function chainFx(K) {
     let down = 0; const stop = (ev) => { ev.preventDefault?.(); ev.stopImmediatePropagation(); }, isKey = (ev) => /^(Space|Enter|NumpadEnter|Arrow\w+|Digit\d|Minus|Equal|BracketLeft|BracketRight|Backslash)$/.test(ev.code) && !ev.ctrlKey && !ev.altKey && !ev.metaKey;
     const on = (ev) => { if (!L || !mine(ev) || (ev.type === 'keydown' && !isKey(ev))) return; stop(ev); if (ev.repeat || down) return; down = performance.now(); L.fast = true; vfx.chainRate = 5; stage.classList.add('linkfast'); };
     const off = (ev) => { if (!down) return; if (ev.type === 'keyup' && !isKey(ev)) return; const tap = ev.type !== 'blur' && ev.type !== 'pointercancel' && performance.now() - down < 220; down = 0; vfx.chainRate = 1; if (!L) return; L.fast = false; stage.classList.remove('linkfast'); if (tap && performance.now() - L.t0 > 350) L.skip = true; }, eat = (ev) => { if (L && mine(ev)) stop(ev); };
-    const l = [['pointerdown', on], ['keydown', on], ['pointerup', off], ['pointercancel', off], ['keyup', off], ['blur', off], ['click', eat]]; for (const [t, f] of l) window.addEventListener(t, f, true); return () => { for (const [t, f] of l) window.removeEventListener(t, f, true); stage.classList.remove('linkfast'); vfx.chainRate = 1; };
+    const onVis = () => { if (document.hidden) off({ type: 'blur' }); };
+    const l = [['pointerdown', on], ['keydown', on], ['pointerup', off], ['pointercancel', off], ['keyup', off], ['blur', off], ['click', eat]]; for (const [t, f] of l) window.addEventListener(t, f, true); document.addEventListener('visibilitychange', onVis); return () => { for (const [t, f] of l) window.removeEventListener(t, f, true); document.removeEventListener('visibilitychange', onVis); stage.classList.remove('linkfast'); vfx.chainRate = 1; };
   }
+  function abort() {
+    if (L?.unlisten) { try { L.unlisten(); } catch {} }
+    L = legs = null; vfx.chainRate = 1;
+    stage.classList.remove('linking', 'linkfast');
+    $('#link-num')?.remove(); $('#link-origin')?.remove(); $('#link-hush')?.remove(); $('#link-end')?.remove();
+    for (const x of $$('.linkcard, .link-word')) x.remove();
+    $('#fx')?.style.removeProperty('--link-at');
+  }
+  onGameChanged(abort);
 
   // ── 손 ── 연쇄가 도는 동안의 손은 화면이 직접 든다. 엔진의 손은 이미 끝 상태다
   const inHand = (u) => $(`#hand .card[data-uid="${u}"]`);
@@ -188,7 +198,7 @@ export function chainFx(K) {
 
   // ── 강탈과 파산 ──
   function rob(e, ms) {
-    const h = e.steal?.hits || []; if (!h.length) return; const t = piPt(), n = e.steal.total ?? h.reduce((a, x) => a + x.n, 0), box = $('#cap-pi'); L.got += n; S.stolen += n / (game.pan.piX || 1);
+    const h = e.steal?.hits || []; if (!h.length || !L) return; const t = piPt(), n = e.steal.total ?? h.reduce((a, x) => a + x.n, 0), box = $('#cap-pi'); L.got += n; S.stolen += n / (game?.pan?.piX || 1);
     // 좌표를 먼저 읽는다. 연쇄 중에는 매번 모든 초상의 변형을 겹치지 않고 강조할 자리만 순환한다.
     const sources=h.map(x=>({...ghostPt(x.i),n:x.n}));
     const each=Math.max(1,Math.ceil(h.length / 26));
@@ -200,20 +210,24 @@ export function chainFx(K) {
     const landMs=vfx.chainRob(sources,t,{n:e.n,ms});
     audio.steal(Math.min(100,n), landMs || ms/rate());
   }
-  function fell(e) { if (!e.out?.length) return; const l = e.out, gap = Math.min(24, 200 / l.length); for (const i of l) { V.pendingOut.add(i); L.out.add(i); } if (l.length >= 40 && !L.skip) { L.wipe = vfx.chainWipe(l.map((i) => ghostPt(i)), { ms: 1500, at: L.at, onOut: (k) => { if (!game?.pan) return; V.stampGhost(l[k], 'pasan'); if (k % 4 === 0) audio.stamp(); } }); return; } l.forEach((i, k) => setTimeout(() => { if (!game?.pan) return; V.stampGhost(i, 'pasan'); const p = ghostPt(i); if (k % 2 === 0) vfx.ring?.(p.x, p.y, 84, 'red'); if (k % 3 === 0) audio.stamp(); }, (k * gap) / rate())); }
+  function fell(e) { if (!e.out?.length || !L) return; const l = e.out, pan = L.pan, gap = Math.min(24, 200 / l.length); for (const i of l) { V.pendingOut.add(i); L.out.add(i); } if (l.length >= 40 && !L.skip) { L.wipe = vfx.chainWipe(l.map((i) => ghostPt(i)), { ms: 1500, at: L.at, onOut: (k) => { if (game?.pan !== pan) return; V.stampGhost(l[k], 'pasan'); if (k % 4 === 0) audio.stamp(); } }); return; } l.forEach((i, k) => setTimeout(() => { if (game?.pan !== pan) return; V.stampGhost(i, 'pasan'); const p = ghostPt(i); if (k % 2 === 0) vfx.ring?.(p.x, p.y, 84, 'red'); if (k % 3 === 0) audio.stamp(); }, (k * gap) / rate())); }
 
   // ── 고비 ──
   async function peak(e, at) {
-    const n = e.n, k = rate(), lead = !L.favor && audio.chainHush?.(n, L.fast);
-    const ms = lead > 0 && !L.fast ? lead * spd() : 320;
+    const l = L; if (!l) return;
+    const n = e.n, k = rate(), lead = !l.favor && audio.chainHush?.(n, l.fast);
+    const ms = lead > 0 && !l.fast ? lead * spd() : 320;
     const dark = el('div'); dark.id = 'link-hush'; stage.appendChild(dark); run(dark, [{ opacity: 0 }, { opacity: 1 }], 90, { fill: 'forwards' });
-    for (const u of [e.card?.uid, ...(e.takes || [])]) { const c = u != null && floorCard(u); if (c) run(c, jolt() ? [{ scale: 1 }, { scale: 1.16 }] : [{}, {}], ms, { easing: 'ease-in' }); } await rest(ms); run(dark, [{ opacity: 1 }, { opacity: 0 }], 160, { fill: 'forwards' }); setTimeout(() => dark.remove(), 180 / k);
-    if (!L.favor) audio.chainPeak?.(n, true);
-    vfx.rite('peak',at,{n}); vfx.chainPeak(n, at); shake(true); if (glow()) flash(n >= 10); if (!audio.chainPeak || L.favor) { audio.gong(2); audio.boom(); } tally(n, true); spread(Math.max(8, n), at); const prize = () => e.peak && word(e.peak, { x: 640, y: 0 }, 30 + n * 0.3, 700, true); if (n < 20) prize(); await gutLink(n, true, e.peak ? (n >= 20 ? 860 : 0) : 0); if (n >= 20) { if ($('#gut-come')) setTimeout(prize, 170 / spd()); else prize(); } /* 신내린 얼굴이 물러난 뒤에 상을 말한다 */ await rest(90);
+    for (const u of [e.card?.uid, ...(e.takes || [])]) { const c = u != null && floorCard(u); if (c) run(c, jolt() ? [{ scale: 1 }, { scale: 1.16 }] : [{}, {}], ms, { easing: 'ease-in' }); } await rest(ms); dark.remove(); if (L !== l) return;
+    if (!l.favor) audio.chainPeak?.(n, true);
+    vfx.rite('peak',at,{n}); vfx.chainPeak(n, at); shake(true); if (glow()) flash(n >= 10); if (!audio.chainPeak || l.favor) { audio.gong(2); audio.boom(); } tally(n, true); spread(Math.max(8, n), at); const prize = () => { if (L === l && e.peak) word(e.peak, { x: 640, y: 0 }, 30 + n * 0.3, 700, true); }; if (n < 20) prize(); await gutLink(n, true, e.peak ? (n >= 20 ? 860 : 0) : 0); if (L !== l) return; if (n >= 20) { if ($('#gut-come')) setTimeout(prize, 170 / spd()); else prize(); } /* 신내린 얼굴이 물러난 뒤에 상을 말한다 */ await rest(90);
   }
 
   // ── 고리 하나 ──
   function begin() {
+    const keepLegs = legs;
+    if (L) abort();
+    legs = keepLegs;
     const p = game.pan, k = (meta.seen.linkTip = meta.seen.linkTip || 0); L = { t0: performance.now(), n: 0, pi: 0, got: 0, nyang: 0, out: new Set(), at: S.at || { x: 640, y: 380 }, pair: null, jobs: [], said: new Set(), hand: new Map(), fast: false, skip: false, late: 0, tip: k < 3, pan: p, from: S.track?.from }; if (k < 3) { meta.seen.linkTip = k + 1; saveMeta(); }
     if (legs && legs.pan === p && legs.turn === p.turn) for (const q of ['out', 'got', 'pi', 'nyang', 'from', 'favor', 'why', 'firstName', 'bigTake','brights']) L[q] = legs[q]; legs = null; L.unlisten = listen(); H._unchain?.(1); $('#jr-cause').textContent='';$('#link-origin')?.remove(); $('#fx').style.removeProperty('--link-at'); stage.classList.add('linking'); fan(); return L;
   }
@@ -225,36 +239,37 @@ export function chainFx(K) {
   /** 건너뛰는 고리: 패만 제자리에 놓고 지나간다. 셈은 빠짐없이 한다 */
   async function dash(e) {
     drop(L.pair); note(e); for (const x of e.cards || [e.card]) inHand(x?.uid)?.remove(); const eat = (e.takes || []).map((u) => V.cardFace(u)).filter(Boolean); if (e.card && !e.card.bonus) { V.unhold(e.card.uid); if (eat.length) { for (const c of eat) floorCard(c.uid)?.remove(); drop({ cards: [...eat, ...(e.cards || [e.card])], pi: capOf(e), score: e.score }); } else { putDown(e.card); bank({ cards: [], pi: capOf(e), score: e.score }); } }
-    else { if (e.card) await V.layBonus(e.card, null, { ms: 1, own: true }); if (e.card) V.laid.set(+e.card.uid, { c: e.card, on: true }); bank({ cards: [], pi: capOf(e), score: e.score }); } L.pair = null; aside(e); if (e.steal) { L.got += e.steal.total || 0; S.stolen += (e.steal.total || 0) / (game.pan.piX || 1); for (const h of e.steal.hits.slice(0, 8)) cellFlash(h.i, glow() ? undefined : 'none'); } fell(e);
+    else { if (e.card) await V.layBonus(e.card, null, { ms: 1, own: true }); if (e.card) V.laid.set(+e.card.uid, { c: e.card, on: true }); bank({ cards: [], pi: capOf(e), score: e.score }); } L.pair = null; aside(e); if (e.steal) { L.got += e.steal.total || 0; S.stolen += (e.steal.total || 0) / (game?.pan?.piX || 1); for (const h of e.steal.hits.slice(0, 8)) cellFlash(h.i, glow() ? undefined : 'none'); } fell(e);
     for (const d of e.draws || []) { const n = V.makeCard(d.card); n.classList.remove('back'); n.dataset.link = 1; $('#hand').appendChild(n); } fan(); tally(e.n); audio.tick?.(e.n % 12); await raw(16);
   }
   function putDown(c) { const n = V.makeCard(c), p = V.slotPos(claimSlot(c.uid)); n.classList.remove('back'); putCard(n, p); $('#floor').appendChild(n); return n; }
 
   async function link(e) {
     if (!L || L.pan !== game.pan) begin();
+    const l = L; if (!l) return;
     explain(e);
     if(e.lit) {
       const url=BONUS_BY_ID[e.card?.id]?.img;
-      if(url){const cards=L.brights||=[]; if(!cards.includes(url)&&cards.length<6)cards.push(url);}
+      if(url){const cards=l.brights||=[]; if(!cards.includes(url)&&cards.length<6)cards.push(url);}
     }
-    if (e.action === 'bonus' && BONUS_BY_ID[e.card?.id]?.lent && !L.skip) await grace(e);
-    const top = isPeak(e.n) && e.last !== true && !e.bare; if (L.skip && !top && !e.last) return dash(e); const hop = L.skip; L.skip = false; if (hop) { drop(L.pair); L.pair = null; }
-    const t0 = performance.now(), G = GAP(e.n) * (e.bare ? (L.bare ? 0.3 : 0.55) : 1), hue = HUE[e.kind] || 'gold', heat = Math.min(1, e.n / 30), c = e.card, back = L.pair; note(e); L.bare = !!e.bare; /* 짝 없이 깔리는 뒤집기가 이어지면 후루룩 넘어간다 */
+    if (e.action === 'bonus' && BONUS_BY_ID[e.card?.id]?.lent && !l.skip) { await grace(e); if (L !== l) return; }
+    const top = isPeak(e.n) && e.last !== true && !e.bare; if (l.skip && !top && !e.last) return dash(e); const hop = l.skip; l.skip = false; if (hop) { drop(l.pair); l.pair = null; }
+    const t0 = performance.now(), G = GAP(e.n) * (e.bare ? (l.bare ? 0.3 : 0.55) : 1), hue = HUE[e.kind] || 'gold', heat = Math.min(1, e.n / 30), c = e.card, back = l.pair; note(e); l.bare = !!e.bare; /* 짝 없이 깔리는 뒤집기가 이어지면 후루룩 넘어간다 */
     // 1. 부른 패가 번쩍이고 불씨 한 줄기가 불린 패로 건너간다
-    if (c && !c.bonus && e.from === 'hand' && e.by?.src === 'bonus' && game.lead && e.by.id === game.lead && !L.dry) { L.dry = true; word('더미가 비어 화투가 나간다', L.at, 0, 620); } /* 길잡이패가 부를 보너스가 하나도 없었다 */ const call = Math.min(130, G * 0.24), wait = c && L.hand.get(c.uid); if (wait) await wait; const node = c && !['deck', 'pile', 'cap'].includes(e.from) ? inHand(c.uid) : null, src = node ? V.handLanding(node) : c ? deckAt(e.from) : null, by = e.by;
-    const from = by?.src === 'talisman' ? V.fireTalisman(by.uid) : by?.src === 'mark' && $('#link-num') ? { x: 116, y: 560 } : by?.uid != null && floorCard(by.uid) ? (({ cx: x, cy: y }) => ({ x, y }))(V.floorLanding(floorCard(by.uid))) : L.at; if (by && src) { for (let k = 0; k < 3; k++) vfx.stream('soul', from, { x: src.cx, y: src.cy }, { delay: k * 14, dur: call, size: 22, tint: hue === 'gold' || hue === 'red' ? hue : 'gold', clear: false }); vfx.ring?.(from.x, from.y, 120 + heat * 60, hue); }
+    if (c && !c.bonus && e.from === 'hand' && e.by?.src === 'bonus' && game.lead && e.by.id === game.lead && !l.dry) { l.dry = true; word('더미가 비어 화투가 나간다', l.at, 0, 620); } /* 길잡이패가 부를 보너스가 하나도 없었다 */ const call = Math.min(130, G * 0.24), wait = c && l.hand.get(c.uid); if (wait) { await wait; if (L !== l) return; } const node = c && !['deck', 'pile', 'cap'].includes(e.from) ? inHand(c.uid) : null, src = node ? V.handLanding(node) : c ? deckAt(e.from) : null, by = e.by;
+    const from = by?.src === 'talisman' ? V.fireTalisman(by.uid) : by?.src === 'mark' && $('#link-num') ? { x: 116, y: 560 } : by?.uid != null && floorCard(by.uid) ? (({ cx: x, cy: y }) => ({ x, y }))(V.floorLanding(floorCard(by.uid))) : l.at; if (by && src) { for (let k = 0; k < 3; k++) vfx.stream('soul', from, { x: src.cx, y: src.cy }, { delay: k * 14, dur: call, size: 22, tint: hue === 'gold' || hue === 'red' ? hue : 'gold', clear: false }); vfx.ring?.(from.x, from.y, 120 + heat * 60, hue); }
     if (by && by.src !== 'talisman' && by.src !== 'mark') for (const u of new Set([by.uid, ...((back?.cards || []).some((x) => x.uid === by.uid) ? back.cards.map((x) => x.uid) : [])])) { const n = floorCard(u); if (n) run(n, glow() ? [{ filter: 'brightness(1)', scale: 1 }, { filter: 'brightness(1.55)', scale: 1.18, offset: 0.4 }, { filter: 'brightness(1)', scale: 1 }] : [{ scale: 1 }, { scale: 1.16, offset: 0.4 }, { scale: 1 }], call * 1.3); }
-    if (node) run(node, [{ translate: '0 0', scale: 1 }, { translate: '0 -44px', scale: 1.2 }], call, { fill: 'forwards', easing: 'cubic-bezier(.2,.8,.3,1)' }); if (node) node.style.zIndex = 60; if (by || node) await rest(call);
-    const send=planRelease(back, Math.max(150, Math.min(260, G * 0.7))); L.pair=null;
+    if (node) run(node, [{ translate: '0 0', scale: 1 }, { translate: '0 -44px', scale: 1.2 }], call, { fill: 'forwards', easing: 'cubic-bezier(.2,.8,.3,1)' }); if (node) node.style.zIndex = 60; if (by || node) { await rest(call); if (L !== l) return; }
+    const send=planRelease(back, Math.max(150, Math.min(260, G * 0.7))); l.pair=null;
     if (!c) { // 패가 움직이지 않는 고리
-      L.jobs.push(send());
-      audio.chainLink?.(e.n, e.kind); const again = e.again && [...V.laid.values()].reverse().find((x) => x.c.id === e.again), n = again && floorCard(again.c.uid); if (n) { const r = lrect(n); L.at = { x: r.cx, y: r.cy }; n.style.zIndex = 14; run(n, [{ scale: 1, translate: '0 0' }, { scale: 1.5, translate: '0 -26px', offset: 0.45 }, { scale: 0.95, translate: '0 0', offset: 0.85 }, { scale: 1 }], Math.min(320, G * 0.8)); vfx.ring?.(r.cx, r.cy, 210, 'gold'); word('한 번 더!', L.at, e.n); audio.slap(0.7); } else if (e.tali != null) { const p = V.fireTalisman(e.tali); L.at = { x: p.x, y: p.y + 60 }; vfx.ring?.(p.x, p.y, 130, hue); } else if (HOW[e.how]) word(HOW[e.how], L.at, e.n);
-      rob(e, G * 0.7); fell(e); tally(e.n); aside(e); L.pair = { cards: [], pi: capOf(e), score: e.score }; await tail(e, t0, e.tick ? Math.min(G, 160) : G, L.at, top); return;
+      l.jobs.push(send());
+      audio.chainLink?.(e.n, e.kind); const again = e.again && [...V.laid.values()].reverse().find((x) => x.c.id === e.again), n = again && floorCard(again.c.uid); if (n) { const r = lrect(n); l.at = { x: r.cx, y: r.cy }; n.style.zIndex = 14; run(n, [{ scale: 1, translate: '0 0' }, { scale: 1.5, translate: '0 -26px', offset: 0.45 }, { scale: 0.95, translate: '0 0', offset: 0.85 }, { scale: 1 }], Math.min(320, G * 0.8)); vfx.ring?.(r.cx, r.cy, 210, 'gold'); word('한 번 더!', l.at, e.n); audio.slap(0.7); } else if (e.tali != null) { const p = V.fireTalisman(e.tali); l.at = { x: p.x, y: p.y + 60 }; vfx.ring?.(p.x, p.y, 130, hue); } else if (HOW[e.how]) word(HOW[e.how], l.at, e.n);
+      rob(e, G * 0.7); fell(e); tally(e.n); aside(e); l.pair = { cards: [], pi: capOf(e), score: e.score }; await tail(e, t0, e.tick ? Math.min(G, 160) : G, l.at, top); return;
     }
     // 2. 손이나 더미에서 저절로 튀어나가 같은 그림에 붙는다
     const fly = Math.min(e.kind === 'flip' ? 230 : 180, G * (e.kind === 'flip' ? 0.42 : 0.33)); let at, card;
     if (c.bonus) {
-      const r = node ? lrect(node) : src; L.jobs.push(send()); node?.remove(); fan(); audio.whoosh(); V.laid.set(+c.uid, { c, on: true }); at = await V.layBonus(c, { x: r.cx, y: r.cy }, { ms: fly / (rate() / spd()), own: true, scale: 1.1 }); card = floorCard(c.uid); S.src.set(c.id, { uid: +c.uid, name: c.name }); L.pair = { cards: [], pi: capOf(e), score: e.score }; /* 보너스가 그 자리에서 뜯은 피도 함께 센다 */ /* 보너스 고리의 점수도 다음 고리를 부를 때 오른다 */
+      const r = node ? lrect(node) : src; l.jobs.push(send()); node?.remove(); fan(); audio.whoosh(); V.laid.set(+c.uid, { c, on: true }); at = await V.layBonus(c, { x: r.cx, y: r.cy }, { ms: fly / (rate() / spd()), own: true, scale: 1.1 }); if (L !== l) return; card = floorCard(c.uid); S.src.set(c.id, { uid: +c.uid, name: c.name }); l.pair = { cards: [], pi: capOf(e), score: e.score }; /* 보너스가 그 자리에서 뜯은 피도 함께 센다 */ /* 보너스 고리의 점수도 다음 고리를 부를 때 오른다 */
     } else {
       const eat = (e.takes || []).map((u) => V.cardFace(u)).filter(Boolean), tgt = eat.length ? floorCard(eat[0].uid) : null, p = tgt ? overlapPos(tgt, 0) : V.slotPos(claimSlot(c.uid)); at = centerOf(p); const r = node ? lrect(node) : src;
       // 어떤 패도 손에서 빼기 전에 함께 나가는 패의 시작점과 착지점을 전부 잡는다.
@@ -263,22 +278,22 @@ export function chainFx(K) {
         const q = tgt ? overlapPos(tgt, j + 1) : V.slotPos(claimSlot(x.uid)), h = inHand(x.uid);
         return { x, q, h, a: h ? lrect(h) : r, z: centerOf(q) };
       });
-      L.jobs.push(send());
+      l.jobs.push(send());
       const f = flier(c, r, node), dx = at.x - r.cx, dy = at.y - r.cy, s = p.s || 1;
       if (node) { node.classList.add('linkgo'); node.remove(); } audio.whoosh(); if (tgt) tgt.classList.add('linkaim');
       if (node) run(f, [{ transform: 'scale(1.08)' }, { transform: `translate(${dx * 0.55}px, ${dy * 0.55}px) scale(${1.26 + heat * 0.2}) rotate(${dx > 0 ? 7 : -7}deg)`, offset: 0.6 }, { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(3deg)` }], fly, { fill: 'forwards', easing: 'cubic-bezier(.45,0,.9,.55)' });
       else { const face = f.style.backgroundImage; f.style.backgroundImage = `url('${art('assets/cards/back.png')}')`; setTimeout(() => (f.style.backgroundImage = face), (fly * 0.45) / rate()); run(f, [{ transform: 'scale(.75) rotate(-6deg)' }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 56}px) scale(.07, 1.35)`, offset: 0.45 }, { transform: `translate(${dx * 0.9}px, ${dy * 0.9 - 42}px) scale(${1.38 + heat * 0.2})`, offset: 0.75 }, { transform: `translate(${dx}px, ${dy}px) scale(${s}) rotate(3deg)` }], fly, { fill: 'forwards', easing: 'linear' }); }
       stack.forEach(([n, q], j) => { if (n) putCard(n, q, 5 + j); }); // 따닥: 나머지도 한데 모인다
       const more = paths.map(({x, q, h, a, z}, j) => { const g = flier(x, a, h); h?.remove(); run(g, [{ transform: 'scale(1.08)' }, { transform: `translate(${z.x - a.cx}px, ${z.y - a.cy}px) scale(${s}) rotate(${6 + j * 5}deg)` }], fly * (1 + 0.16 * (j + 1)), { fill: 'forwards', easing: 'cubic-bezier(.45,0,.9,.55)' }); return [x, q, g]; }); if (node || more.length) fan(); /* 폭탄은 석 장이 함께 나간다 */
-      await rest(fly * (1 + 0.16 * more.length)); f.remove(); for (const [x, q, g] of more) { g.remove(); V.unhold(x.uid); const n = V.makeCard(x); n.classList.remove('back'); putCard(n, { ...q, rot: 8 }, 10); $('#floor').appendChild(n); audio.slap(0.6); } tgt?.classList.remove('linkaim'); V.unhold(c.uid); card = V.makeCard(c); card.classList.remove('back'); putCard(card, p, tgt ? 9 : 0); $('#floor').appendChild(card); L.pair = { cards: eat.length ? [...eat, c, ...more.map((x) => x[0])] : [], pi: capOf(e), score: e.score };
+      await rest(fly * (1 + 0.16 * more.length)); f.remove(); for (const [,, g] of more) g.remove(); if (L !== l) return; for (const [x, q] of more) { V.unhold(x.uid); const n = V.makeCard(x); n.classList.remove('back'); putCard(n, { ...q, rot: 8 }, 10); $('#floor').appendChild(n); audio.slap(0.6); } tgt?.classList.remove('linkaim'); V.unhold(c.uid); card = V.makeCard(c); card.classList.remove('back'); putCard(card, p, tgt ? 9 : 0); $('#floor').appendChild(card); l.pair = { cards: eat.length ? [...eat, c, ...more.map((x) => x[0])] : [], pi: capOf(e), score: e.score };
       // 붙는 순간: 두 그림이 함께 눌렸다 튄다
       if (jolt()) for (const n of [card, tgt]) if (n) run(n, [{ scale: 1.24 }, { scale: 0.92, offset: 0.45 }, { scale: 1.05, offset: 0.75 }, { scale: 1 }], Math.min(190, G * 0.4));
     }
-    S.at = L.at = at; const hit = c.bonus || (e.takes || []).length > 0; audio.slap(hit ? Math.min(1, 0.6 + heat * 0.4) : 0.35); if (!e.bare) { audio.chainLink?.(e.n, e.kind); if (!audio.chainLink) audio.tack(Math.min(18, e.n)); }
+    S.at = l.at = at; const hit = c.bonus || (e.takes || []).length > 0; audio.slap(hit ? Math.min(1, 0.6 + heat * 0.4) : 0.35); if (!e.bare) { audio.chainLink?.(e.n, e.kind); if (!audio.chainLink) audio.tack(Math.min(18, e.n)); }
     if (hit) {
       // 불꽃이 닿는 패의 중심만 비운다. 바깥 불길과 고리는 유지한다.
       $('#fx').style.setProperty('--link-at',Math.round(at.x)+'px '+Math.round(at.y)+'px');
-      if(!L.skip){
+      if(!l.skip){
         if(e.how==='bomb') vfx.rite('bomb',at,{n:e.cards?.length||3});
         else if(e.lit) vfx.rite('bonus',at,{n:e.n,card:c.id,bonus:BONUS_BY_ID[c.id],from});
         else if(e.n>1&&by)vfx.rite('link',at,{n:e.n,from});
@@ -288,7 +303,8 @@ export function chainFx(K) {
   }
   /** 3. 붙은 패가 더미를 불러 새 패가 손에 꽂힌다. 고리의 남은 시간만큼 겹친 두 그림을 보여 준다 */
   async function tail(e, t0, G, at, top) {
-    if (top) await peak(e, at);
+    const l0 = L; if (!l0) return;
+    if (top) { await peak(e, at); if (L !== l0) return; }
     else {
       // 마지막 고비는 최종 정산과 겹치지 않게 패가 닿을 때 외침과 첫 북만 먼저 터뜨린다.
       // 이어지는 현판은 chainEnd가 남은 연타를 걷고 점수가 멎는 순간 한 번만 친다.
@@ -306,28 +322,31 @@ export function chainFx(K) {
       let slots;
       l.forEach((x, j) => { const j0 = (async () => {
         await rest(j * step + Math.min(60, G * 0.06));
+        if (L !== l0) return;
         if (bundle) slots ??= prepareDraws(l, d);
         await deal(x, fly, slots?.[j]);
-      })(); L.hand.set(x.card.uid, j0); L.jobs.push(j0); }); const dk = $('#hud-deck'), m = l.filter((x) => x.from !== 'pile').length; if (dk && m) dk.textContent = Math.max(0, +dk.textContent - m); }
-    if (L.wipe) { const w = L.wipe; L.wipe = null; await w; shake(true); }
+      })(); l0.hand.set(x.card.uid, j0); l0.jobs.push(j0); }); const dk = $('#hud-deck'), m = l.filter((x) => x.from !== 'pile').length; if (dk && m) dk.textContent = Math.max(0, +dk.textContent - m); }
+    if (l0.wipe) { const w = l0.wipe; l0.wipe = null; await w; if (L !== l0) return; shake(true); }
     if (top) {
       // 고비의 외침과 타격은 끝났다. 뒷패가 손에 닿을 여유만 남기고 다음 고리로 잇는다.
       const landing = l.length ? Math.min(60, G * .06) + (l.length - 1) * step + fly + 16 : 0;
       const hold = Math.min(G, Math.max(80, Math.min(180, G * .5), landing));
       await rest(Math.max(16, hold - (performance.now() - t1) * rate()));
-      L.late = 0;
+      if (L !== l0) return;
+      l0.late = 0;
       return;
     }
-    const left = G - (performance.now() - t0) * rate() - L.late;
+    const left = G - (performance.now() - t0) * rate() - l0.late;
     await rest(Math.max(16, left));
-    L.late = Math.min(G * .6, Math.max(0, (performance.now() - t0) * rate() - (G - L.late)));
+    if (L !== l0) return;
+    l0.late = Math.min(G * .6, Math.max(0, (performance.now() - t0) * rate() - (G - l0.late)));
   }
 
   /** 마지막 한 장: 합친 피, 뜯은 냥, 쓰러진 백귀 */
   async function linkEnd(e) {
     const l = L || { n: e.n, pi: 0, got: 0, nyang: 0, out: new Set(), pair: null, jobs: [], unlisten() {}, ...(legs && legs.pan === game.pan ? legs : {}) }, n = e.n || l.n; legs = null; L = l; l.skip = false; const left = [...V.laid.keys()].filter((u) => floorCard(u)); l.jobs.push(release(l.pair, 220)); if (left.length && e.take !== false) l.jobs.push(H.bonusTake({ who: 'me', uids: left, quiet: true })); await Promise.all(l.jobs); await raw(left.length ? 90 / spd() : 0); if (L !== l) return; l.fast = false; l.unlisten(); S.leave = null;
     for (const x of $$('#hand .card[data-link]')) x.remove(); L = null; stage.classList.remove('linking'); const b = $('#link-num');
-    if (b) { b.id = ''; b.className = 'link-off' + (n < 2 ? ' one' : ''); b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 / spd(), fill: 'forwards' }); setTimeout(() => b.remove(), 180 / spd()); } V.syncHand(); for (const u of S.soon || []) { const x = inHand(u); if (x) x.style.visibility = 'hidden'; } V.syncFloor(); V.renderCaps(); gutEnd(true); vfx.chainEnd(); const h = { t: S.sc.total, m: S.sc.mult, b: S.sc.base }, fin = S.track?.list.at(-1); S.track = null; S.chain = 0; S.rush = 1; if (game.pan.phase !== 'ended' && e.live !== false) S.sc = game.score(); else if (fin) S.sc = { ...S.sc, ...fin }; const done = () => { if (game.pan.phase !== 'ended' && e.live !== false) V.renderScore(S.sc); else V.setLiveScore(S.sc.base, S.sc.mult, { hot: true, total: S.sc.total }); K.whyMult(S.sc); }; if (n >= 3) await sheet(n, e.pi ?? l.pi, e.nyang ?? l.nyang, e.out?.length ?? l.out.size, e.steal ?? l.got, { a: l.from, b: S.sc, h, done, favor: l.favor, why: l.why, brights:l.brights, firstName:l.firstName, bigTake:l.bigTake }); else done();
+    if (b) { b.id = ''; b.className = 'link-off' + (n < 2 ? ' one' : ''); b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 / spd(), fill: 'forwards' }); setTimeout(() => b.remove(), 180 / spd()); } V.syncHand(); for (const u of S.soon || []) { const x = inHand(u); if (x) x.style.visibility = 'hidden'; } V.syncFloor(); V.renderCaps(); gutEnd(true); vfx.chainEnd(); const h = { t: S.sc.total, m: S.sc.mult, b: S.sc.base }, fin = S.track?.list.at(-1); S.track = null; S.chain = 0; S.rush = 1; if (game?.pan?.phase && game.pan.phase !== 'ended' && e.live !== false) S.sc = game.score(); else if (fin) S.sc = { ...S.sc, ...fin }; const done = () => { if (game?.pan?.phase && game.pan.phase !== 'ended' && e.live !== false) V.renderScore(S.sc); else V.setLiveScore(S.sc.base, S.sc.mult, { hot: true, total: S.sc.total }); K.whyMult(S.sc); }; if (n >= 3) await sheet(n, e.pi ?? l.pi, e.nyang ?? l.nyang, e.out?.length ?? l.out.size, e.steal ?? l.got, { a: l.from, b: S.sc, h, done, favor: l.favor, why: l.why, brights:l.brights, firstName:l.firstName, bigTake:l.bigTake }); else done();
   }
   async function sheet(n, pi, nyang, out, got, e = {}) {
     $('#toast').hidden = true; // 앞서 뜬 알림이 현판의 수를 덮지 않는다

@@ -3,7 +3,7 @@ import { $, $$, meta, audio, game, stage, setRumble } from '../core.js';
 import { door } from './boot.js';
 
 const KEY = { Enter: 'Enter', Escape: 'Escape', Space: ' ', Tab: 'Tab', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' };
-const at = (id) => !$('#' + id).hidden && !$('dialog[open]');
+const at = (id) => !$('#' + id)?.hidden && !$('dialog[open]');
 const SCROLL = /(auto|scroll)/;
 
 /** 자판을 누른 것과 같은 신호를 보낸다. 아무도 받지 않으면 브라우저가 해 주던 일(단추 누르기, 창 닫기)을 대신한다 */

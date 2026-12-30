@@ -175,22 +175,28 @@ const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dan
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
   if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
-  dgW.onmessage = ({ data: d }) => { if (d.pick) { gotIf(d); return; } if (d.run) { gotRisk(d.key, d.run); return; } if (d.key !== dg.ask) return; if (d.bad) { dgW.terminate(); dgW = null; iff.sent = iff.next = null; askDanger(d.key); } else gotDanger(d.key, d.l); };
-  dgW.onerror = () => { dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); }; return dgW;
+  dgW.onmessage = ({ data: d }) => {
+    if (d.pick) { gotIf(d); return; }
+    if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
+    if (d.run) { gotRisk(d.key, d.run); return; }
+    if (d.key !== dg.ask) return;
+    if (d.bad) { try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; askDanger(d.key); } else gotDanger(d.key, d.l);
+  };
+  dgW.onerror = () => { try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; riskAsk = ''; if (dg.ask) askDanger(dg.ask); }; return dgW;
 }
 // ── 고른 패를 내면 앞선 백귀의 확률이 어떻게 되나 ── 엔진의 dangersIf() 를 일꾼이 셈한다. 추천 패를 냈을 때와의 견줌이고, 믿을 만한 차이(sure)만 앞선 셋의 칸에 적는다. 없으면 아무것도 바뀌지 않는다
 const iff = { base: '', memo: new Map(), want: '', sent: null, next: null, t: 0 };
 function askIf(uid, take) {
-  clearTimeout(iff.t); iff.next = null; if (uid == null || !meta.settings.hint || busy || !game?.dangersIf || game.pan?.phase !== 'play') { iff.want = ''; paintIf(); return; }
+  clearTimeout(iff.t); iff.next = null; if (uid == null || !meta.settings.hint || busy || !game?.dangersIf || game.yeomraP2 || game.trueYeomraP2 || game.pan?.phase !== 'play') { iff.want = ''; paintIf(); return; }
   const base = dangerKey() + '|' + game.talismans.map((t) => t.id + (t.asleep ? '-' : '')).join(); if (base !== iff.base) { iff.base = base; iff.memo.clear(); }
   const key = base + '|' + uid + '|' + (take ?? ''); iff.want = key; paintIf(); if (iff.memo.has(key) || iff.sent === key) return;
-  iff.t = setTimeout(() => { if (iff.want !== key || busy) return; if (!game?.pan || game.pan.phase !== 'play' || !game.pan.hand.some(c => c.uid === uid)) return; iff.next = { key, pick: { uid, take: take ?? undefined } }; sendIf(); }, 90); // 훑고 지나가는 패는 묻지 않는다
+  iff.t = setTimeout(() => { if (iff.want !== key || busy) return; if (!game?.pan || game.yeomraP2 || game.trueYeomraP2 || game.pan.phase !== 'play' || !game.pan.hand.some(c => c.uid === uid)) return; iff.next = { key, pick: { uid, take: take ?? undefined } }; sendIf(); }, 90); // 훑고 지나가는 패는 묻지 않는다
 }
 /** 일꾼에게는 한 번에 하나만 맡기고, 기다리는 것은 마지막 하나만 남긴다 */
 const riskCfg = () => ({ riskN: CFG.riskN, riskDeep: CFG.riskDeep, riskWatch: CFG.riskWatch });
 function sendIf() {
-  if (!game || game.pan?.phase !== 'play' || $('#scr-battle').hidden) { iff.next = null; return; }
-  const q = iff.next, w = q && !iff.sent && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; iff.next = null; iff.sent = q.key; w.postMessage({ ...q, json: game.serialize(), cfg: riskCfg() }); }
+  if (!game || game.yeomraP2 || game.trueYeomraP2 || game.pan?.phase !== 'play' || $('#scr-battle').hidden) { iff.next = null; return; }
+  const q = iff.next, w = q && !iff.sent && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; iff.next = null; iff.sent = q.key; w.postMessage({ ...q, json: riskText(game), cfg: riskCfg() }); }
 function gotIf(d) { if (iff.sent === d.key) iff.sent = null; if (d.key.startsWith(iff.base + '|') && !d.bad) iff.memo.set(d.key, d.l); if (d.key === iff.want) paintIf(); sendIf(); }
 function paintIf() {
   const box = $('#threat'), l = (iff.want && !busy && iff.memo.get(iff.want)) || [], cells = $$('.rv', box).filter((c) => !c.classList.contains('off')), of = (k) => cells.map((c) => [c, l.find((d) => d.i === +c.dataset.i && d['sure' + k])]).filter((x) => x[1]); let k = 1, hit = of(1); if (!hit.length) { k = 2; hit = of(2); }
@@ -199,12 +205,17 @@ function paintIf() {
   box.appendChild(el('div', 'if-head', `이 패를 내면 ${k === 2 ? '두 차례 안에 ' : ''}먼저 날 확률`));
 }
 function gotDanger(key, l) { if (key !== dg.ask || key !== dangerKey()) return; dg.ask = ''; dg.key = key; dg.fn = game.dangers; dg.l = sift(l); dg.go = null; paintDanger(); const t = $('#ghost-tip'); if (!t.hidden && tipG != null) showGhostTip(tipG, tipN); }
-function askDanger(key) { dg.ask = key; const w = Object.hasOwn(game, 'dangers') ? null : dangerWorker(); if (w) w.postMessage({ key, json: game.serialize(), cfg: riskCfg() }); else setTimeout(() => { if (key === dg.ask && key === dangerKey()) gotDanger(key, game.dangers()); }, 60); }
+function askDanger(key) {
+  if (!game || game.yeomraP2 || game.trueYeomraP2) { dg.ask = ''; dg.key = key; dg.fn = game?.dangers; dg.l = []; dg.go = null; return; }
+  dg.ask = key; const w = Object.hasOwn(game, 'dangers') ? null : dangerWorker();
+  if (w) w.postMessage({ key, json: riskText(game), cfg: riskCfg() });
+  else setTimeout(() => { if (key === dg.ask && key === dangerKey()) gotDanger(key, game.dangers()); }, 60);
+}
 /** 고 물음 창의 셈은 0.3초가 넘는다. 패를 낸 연출이 도는 동안 일꾼이 미리 해 두고, 창이 뜰 때 엔진이 그것을 읽는다. 판이 조금이라도 다르면 쓰지 않는다 */
 let riskAsk = '', riskGame = null;
-/** 판을 글로. 연출이 도중에 적는 명장면 기록(stats.hot)은 확률과 상관없으니 뺀다. 넣어 두면 셈을 다시 하느라 창이 뜰 때 멈춘다 */
-function riskText(g) { const t = g.stats, hot = t && t.hot; if (!hot) return g.serialize(); t.hot = undefined; try { return g.serialize(); } finally { t.hot = hot; } }
-function warmRisk() { const w = game && game._riskNow && game.pan && game.pan.phase === 'gostop' && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; const json = riskText(game); if (json === riskAsk && riskGame === game) return; riskAsk = json; riskGame = game; /* 저장한 판을 다시 열면 글은 같아도 새 판이다 */ w.postMessage({ key: json, json, run: true, cfg: riskCfg() }); }
+/** 판을 글로. 연출이 도중에 적는 명장면 기록(stats.hot)과 recentHands는 확률과 상관없으니 뺀다. 넣어 두면 셈을 다시 하느라 창이 뜰 때 멈춘다 */
+function riskText(g) { const t = g.stats, hot = t && t.hot, rh = g.recentHands; if (!hot && rh === undefined) return g.serialize(); if (t) t.hot = undefined; g.recentHands = undefined; try { return g.serialize(); } finally { if (t) t.hot = hot; g.recentHands = rh; } }
+function warmRisk() { const w = game && !game.yeomraP2 && !game.trueYeomraP2 && game._riskNow && game.pan && game.pan.phase === 'gostop' && !Object.hasOwn(game, 'dangers') && dangerWorker(); if (!w) return; const json = riskText(game); if (json === riskAsk && riskGame === game) return; riskAsk = json; riskGame = game; /* 저장한 판을 다시 열면 글은 같아도 새 판이다 */ w.postMessage({ key: json, json, run: true, cfg: riskCfg() }); }
 function gotRisk(key, run) {
   if (key !== riskAsk || game !== riskGame || !game || !game.pan || game.pan.phase !== 'gostop') return; const g = game, now = Object.getPrototypeOf(g)._riskNow;
   Object.defineProperty(g, '_riskNow', { configurable: true, writable: true, enumerable: false, value() { return this === g && g.pan && g.pan.phase === 'gostop' && riskText(g) === key ? run : now.call(this); } });

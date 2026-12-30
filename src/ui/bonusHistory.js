@@ -100,15 +100,25 @@ export function bonusHistoryPanel(body,initial,back,tryCard) {
     }
   }
   for(const n of all)n.addEventListener('click',()=>{audio.ui();paint(n.dataset.scope);});
-  $('.bh-all',panel).addEventListener('click',()=>{audio.ui();back(active);});
+  $('.bh-all',panel).addEventListener('click',()=>{audio.ui();dlg?.removeEventListener('cancel', onDlgCancel);back(active);});
   list.addEventListener('keydown',e=>{
     if(!e.target.matches('.bh-row')||!['ArrowUp','ArrowDown'].includes(e.key))return;
     e.preventDefault();e.stopPropagation();
     (e.key==='ArrowUp'?e.target.previousElementSibling:e.target.nextElementSibling)?.focus();
   });
+  const dlg = body.closest('dialog');
+  const onDlgCancel = (e) => {
+    if (!panel.isConnected) { dlg?.removeEventListener('cancel', onDlgCancel); return; }
+    const pracClose = $('.bh-practice .bt-close', panel);
+    if (pracClose) { e.preventDefault(); pracClose.click(); return; }
+    e.preventDefault();
+    dlg?.removeEventListener('cancel', onDlgCancel);
+    back(active);
+  };
+  dlg?.addEventListener('cancel', onDlgCancel);
   panel.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
-    e.preventDefault();e.stopPropagation();back(active);
+    e.preventDefault();e.stopPropagation();dlg?.removeEventListener('cancel', onDlgCancel);back(active);
   });
   paint('all',true);
 }

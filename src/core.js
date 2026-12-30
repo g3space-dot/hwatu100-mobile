@@ -386,6 +386,12 @@ if (isMobile && typeof history?.pushState === 'function') {
   window.addEventListener('popstate', () => {
     const openDlg = $$('dialog[open]').pop();
     if (openDlg) {
+      if (openDlg.id === 'dlg-codex') {
+        const bhClose = $('.bh-practice .bt-close', openDlg);
+        if (bhClose) { bhClose.click(); try { history.pushState({ hwatuGuard: 1 }, ''); } catch {} return; }
+        const bhBack = $('.bh-all', openDlg);
+        if (bhBack) { bhBack.click(); try { history.pushState({ hwatuGuard: 1 }, ''); } catch {} return; }
+      }
       openDlg.close();
       try { history.pushState({ hwatuGuard: 1 }, ''); } catch {}
       return;

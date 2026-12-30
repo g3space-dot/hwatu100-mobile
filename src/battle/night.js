@@ -1,7 +1,7 @@
 // 밤이 깊어지는 판 — 여섯 라운드가 저녁에서 새벽 직전으로 간다. 겉모습뿐이고 판을 기다리게 하지 않는다.
 // 스스로 game.round 를 보고 바뀌므로 부르는 곳이 없다. app.js 가 싣기만 하면 된다.
 // 라운드 그림(assets/night/r1~6.jpg, veil1~6.png)은 assets/fx/manifest.json 의 night 에 있는 것만 쓴다. 없으면 battle.jpg 위에 빛과 색만으로 돈다.
-import { $, $$, el, meta, game, vfx, spd } from '../core.js';
+import { $, $$, el, meta, game, vfx, spd, isMobile, isIOS, onLowSpecChanged } from '../core.js';
 
 const CX = 45, CY = 22, KX = 1190 / 1920, KY = 713 / 1080; // 배경 그림의 점 → 무대 좌표
 const GRADE = 'brightness(1.22) contrast(1.04)'; // battle.css 가 배경에 거는 것과 같은 밝기
@@ -45,7 +45,7 @@ function bake(cv, n) {
     const [bx, by, k, bc, ba] = N.beam, [t, y] = mk(640, 360); y.scale(0.5, 0.5); y.filter = 'blur(3px)'; y.setTransform(0.5, 0, k * 0.5, 0.5, bx * 0.5, by * 0.5); y.fillStyle = css(bc, 1);
     for (let i = -2; i < 2; i++) for (let j = -2; j < 2; j++) y.fillRect(i * 108 + 11, j * 92 + 10, 86, 72);
     y.setTransform(0.5, 0, 0, 0.5, 0, 0); y.filter = 'none'; y.globalCompositeOperation = 'destination-in'; const f = y.createRadialGradient(bx, by, 30, bx, by, 270); f.addColorStop(0, '#000'); f.addColorStop(0.55, 'rgba(0,0,0,.72)'); f.addColorStop(1, 'rgba(0,0,0,0)'); y.fillStyle = f; y.fillRect(0, 0, 1280, 720);
-    x.globalAlpha = ba * (own ? 0.8 : 1); x.drawImage(t, 0, 0, 1280, 720); pool(bx, by, 330, bc, 0.22); x.globalAlpha = 1; }
+    x.globalAlpha = ba * (own ? 0.8 : 1); x.drawImage(t, 0, 0, 1280, 720); t.width = t.height = 0; pool(bx, by, 330, bc, 0.22); x.globalAlpha = 1; }
   // 촛불 둘레는 어둠이 걷히고 따뜻하다
   for (const [px, py, r] of lamps()) { pool(px, py, r, [0, 0, 0], 0.62, 'destination-out'); pool(px, py, r * 0.95, [255, 150, 52], N.warm * (own ? 0.7 : 1)); }
 }
@@ -58,7 +58,7 @@ const shade = (x, over, x0, y0, w, h) => { if (!over) return; x.filter = 'none';
 /** 배경 그림에서 테두리 안쪽만 떼어 낸다. 배경과 똑같이 밝혀 둔다 */
 function cut(img, polys, pad = 3, over = null) {
   const xs = polys.flat().map((p) => p[0]), ys = polys.flat().map((p) => p[1]), x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) + pad - x0, h = Math.max(...ys) + pad - y0, [c, x] = mk(w, h);
-  x.filter = GRADE; x.drawImage(img, x0, y0, w, h, 0, 0, w, h); shade(x, over, x0, y0, w, h); x.globalCompositeOperation = 'destination-in'; x.filter = 'blur(.7px)'; const [m, y] = mk(w, h); for (const p of polys) { path(y, p, x0, y0); y.fill(); } x.drawImage(m, 0, 0);
+  x.filter = GRADE; x.drawImage(img, x0, y0, w, h, 0, 0, w, h); shade(x, over, x0, y0, w, h); x.globalCompositeOperation = 'destination-in'; x.filter = 'blur(.7px)'; const [m, y] = mk(w, h); for (const p of polys) { path(y, p, x0, y0); y.fill(); } x.drawImage(m, 0, 0); m.width = m.height = 0;
   return { c, x0, y0, w, h };
 }
 const place = (n, x0, y0, w, h) => { n.style.cssText += `left:${(CX + x0 * KX).toFixed(2)}px;top:${(CY + y0 * KY).toFixed(2)}px;width:${(w * KX).toFixed(2)}px;height:${(h * KY).toFixed(2)}px;`; return n; };
@@ -68,7 +68,7 @@ function papers(img, to, over) {
 /** 큰 초: 원래 자리를 바로 위의 나무틀로 메우고, 몸통과 불꽃을 떼어 아래로 내린다. 흔들리는 불꽃은 가리는 틀(n-wax) 밖에 둔다 */
 function wax(img, to, over) {
   const all = [WAX.flame, WAX.body], x0 = 200, y0 = 684, W = 122, H = WAX.floor - y0, w = place(el('div', 'n-wax'), x0, y0, W, H), up = place(el('div', 'n-up n-low'), x0, y0, W, H);
-  const [p, x] = mk(W, H); x.filter = GRADE + ' brightness(1.75) sepia(.35)'; x.drawImage(img, x0 + 26, y0 - 150, W, H, 0, 0, W, H); shade(x, over, x0, y0, W, H); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; const [m, y] = mk(W, H); y.filter = 'blur(2.5px)'; y.lineWidth = 9; y.lineJoin = 'round'; for (const q of all) { path(y, q, x0, y0); y.fill(); y.stroke(); } x.drawImage(m, 0, 0); p.className = 'n-patch';
+  const [p, x] = mk(W, H); x.filter = GRADE + ' brightness(1.75) sepia(.35)'; x.drawImage(img, x0 + 26, y0 - 150, W, H, 0, 0, W, H); shade(x, over, x0, y0, W, H); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; const [m, y] = mk(W, H); y.filter = 'blur(2.5px)'; y.lineWidth = 9; y.lineJoin = 'round'; for (const q of all) { path(y, q, x0, y0); y.fill(); y.stroke(); } x.drawImage(m, 0, 0); m.width = m.height = 0; p.className = 'n-patch';
   const low = el('div', 'n-low'), put = (s, cls, n) => { s.c.className = cls; s.c.style.cssText = `left:${(s.x0 - x0) * KX}px;top:${(s.y0 - y0) * KY}px;width:${s.w * KX}px;height:${s.h * KY}px;`; n.appendChild(s.c); };
   put(cut(img, [WAX.body], 2, over), 'n-body', low); put(cut(img, [WAX.flame], 2), 'n-flame', up); w.append(p, low); to.append(w, up);
 }
@@ -85,27 +85,32 @@ function split() { for (const u of $$('#gut u:not(.wick)').filter((x) => !x.quer
 function warm() { if (warm.at === game.round) return; warm.at = game.round; for (const r of [game.round, game.nextRound]) { const b = game.bossAt?.(r); if (b) vfx.warmBoss?.(b.id); } }
 
 /** 그 밤의 그림을 싣는다. 목록(assets/fx/manifest.json 의 night)에 없으면 빛과 색만으로 간다 */
-async function fetchNight(n) { if (!n || n > 6 || pics[n] !== undefined) return; pics[n] = null; const L = vfx.list?.night || [], g = (f) => (L.includes(f) ? vfx._get('assets/night/' + f) : null), [a, v] = await Promise.all([g(`r${n}.jpg`), n > 1 ? g(`veil${n}.png`) : null]); if (a) pics[n] = a; if (v) mist[n] = v; }
+async function fetchNight(n) { if (!n || n > 6 || pics[n] !== undefined) return; pics[n] = 'loading'; const L = vfx.list?.night || [], g = (f) => (L.includes(f) ? vfx._get('assets/night/' + f) : null); try { const [a, v] = await Promise.all([g(`r${n}.jpg`), n > 1 ? g(`veil${n}.png`) : null]); pics[n] = a || null; if (v) mist[n] = v; } catch { pics[n] = null; } }
 /** 배경 · 안개 · 빛을 한 장으로 굽는다. 화면을 다 덮는 층이 여럿이면 느린 화면 카드가 장마다 모두 섞어야 한다 */
 function* plate(F, n) {
-  const im = pics[n] || bg, [over, o] = mk(1280, 720), v = mist[n];
-  if (v) { o.globalAlpha = 0.68; o.drawImage(v, 0, 0, 1280, 720); o.globalAlpha = 1; if (n === 6) { o.globalCompositeOperation = 'destination-in'; const g = o.createLinearGradient(0, 170, 0, 250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); o.fillStyle = g; o.fillRect(0, 0, 1280, 720); o.globalCompositeOperation = 'source-over'; } }
-  yield; const [l] = mk(640, 360); bake(l, n); o.drawImage(l, 0, 0, 1280, 720);
-  yield; const x = F.cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, 1920, 1080); x.setTransform(1.5, 0, 0, 1.5, 0, 0);
-  if (im) { x.filter = GRADE; x.drawImage(im, CX, CY, 1190, 713); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; x.save(); x.translate(CX + 595, CY + 356.5); x.scale(595, 363.6); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-3, -3, 6, 6); x.restore(); x.globalCompositeOperation = 'source-over'; }
-  x.drawImage(over, 0, 0, 1280, 720); yield; F.things.textContent = ''; if (!im) return; papers(im, F.things, over); yield; wax(im, F.things, over);
+  const im = (pics[n] && pics[n] !== 'loading' ? pics[n] : null) || bg, [over, o] = mk(1280, 720), v = mist[n];
+  try {
+    if (v) { o.globalAlpha = 0.68; o.drawImage(v, 0, 0, 1280, 720); o.globalAlpha = 1; if (n === 6) { o.globalCompositeOperation = 'destination-in'; const g = o.createLinearGradient(0, 170, 0, 250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, '#000'); o.fillStyle = g; o.fillRect(0, 0, 1280, 720); o.globalCompositeOperation = 'source-over'; } }
+    yield; const [l] = mk(640, 360); bake(l, n); o.drawImage(l, 0, 0, 1280, 720); l.width = l.height = 0;
+    yield; const x = F.cv.getContext('2d'), sx = F.cv.width / 1280, sy = F.cv.height / 720; x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, F.cv.width, F.cv.height); x.setTransform(sx, 0, 0, sy, 0, 0);
+    if (im) { x.filter = GRADE; x.drawImage(im, CX, CY, 1190, 713); x.filter = 'none'; x.globalCompositeOperation = 'destination-in'; x.save(); x.translate(CX + 595, CY + 356.5); x.scale(595, 363.6); const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-3, -3, 6, 6); x.restore(); x.globalCompositeOperation = 'source-over'; }
+    x.drawImage(over, 0, 0, 1280, 720); yield;
+    for (const old of $$('canvas', F.things)) old.width = old.height = 0;
+    F.things.textContent = ''; if (!im || meta.settings.lowSpec) return; papers(im, F.things, over); yield; wax(im, F.things, over);
+  } finally { over.width = over.height = 0; }
 }
 /** 다음 밤을 숨은 면에 미리 굽는다. 한 번에 한 걸음씩이라 치는 손이 멈칫하지 않고, 라운드가 바뀌면 바꿔 끼우기만 한다 */
 let prep = null, shownAt = 0;
 function ahead(n) {
-  if (n === cur || performance.now() - shownAt < 4000) return; if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad) return;
+  if (n === cur || performance.now() - shownAt < 4000) return; if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad || pics[n] === 'loading') return;
   if (!prep || prep.n !== n) prep = { n, F: faces[face ^ 1], g: null, done: false }; if (prep.done) return; prep.g ||= plate(prep.F, n); prep.done = prep.g.next().done;
 }
 
 async function make() {
-  box = el('div', '', '<div class="n-face"><canvas width="1920" height="1080"></canvas><div class="n-things"></div></div>'.repeat(2)); box.id = 'night'; box.setAttribute('aria-hidden', 'true');
+  const cw = meta.settings.lowSpec ? 960 : (isIOS || isMobile) ? 1280 : 1920, ch = Math.round(cw * 9 / 16);
+  box = el('div', '', `<div class="n-face"><canvas width="${cw}" height="${ch}"></canvas><div class="n-things"></div></div>`.repeat(2)); box.id = 'night'; box.setAttribute('aria-hidden', 'true');
   faces = $$('.n-face', box).map((n) => ({ n, cv: $('canvas', n), things: $('.n-things', n) })); bg = await load('assets/bg/battle.jpg'); await vfx.loaded;
-  if (vfx.img.flame) fog(); $('#scr-battle').prepend(box);
+  if (vfx.img.flame && !meta.settings.lowSpec) fog(); $('#scr-battle').prepend(box);
 }
 
 // ── 바꾸기 ──
@@ -115,16 +120,27 @@ function paint(n, live) {
   if (live) for (const l of $$('.n-low', F.n)) l.animate([{ transform: `translateY(${was * WAX.drop * KY}px)` }, { transform: `translateY(${N.melt * WAX.drop * KY}px)` }], { duration: 2600 / spd(), easing: 'cubic-bezier(.4,0,.5,1)' });
 }
 const still = () => !game.pan || $('#scr-battle').classList.contains('modal') || $('#stage').classList.contains('deciding') || !!$('dialog[open]');
+let lookT = 0;
 /** 0.3초마다 살핀다: 라운드가 바뀌었으면 밤을 옮기고, 촛불의 자리와 켜짐을 이펙트에 알린다 */
 function look() {
-  setTimeout(look, 300); const scr = $('#scr-battle'); if (!game || scr.hidden || document.hidden) { vfx.ambient?.(null); return; }
+  lookT = 0; if (document.hidden) { vfx.ambient?.(null); return; }
+  lookT = setTimeout(look, meta.settings.lowSpec ? 700 : 300); const scr = $('#scr-battle'); if (!game || scr.hidden) { vfx.ambient?.(null); return; }
   if (!box) { making ||= make().catch((e) => console.error('밤 배경을 만들지 못했다', e)); return; } if (!box.isConnected || !$('#gut')) return;
-  split(); warm(); const n = nightOf(game.round || 1), live = of === game && cur > 0; box.style.setProperty('--spd', spd()); if (n !== cur) { if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad) return; paint(n, live); fetchNight(n + 1); } of = game; ahead(nightOf((game.round || 1) + 1));
-  const quiet = vfx.calm, stir = meta.settings.shake !== false; scr.classList.toggle('n-calm', quiet); scr.classList.toggle('n-still', !stir);
-  if (still()) { vfx.ambient?.(null); return; }
+  split(); warm(); const n = nightOf(game.round || 1), live = of === game && cur > 0; box.style.setProperty('--spd', spd()); if (n !== cur) { if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad || pics[n] === 'loading') return; paint(n, live); fetchNight(n + 1); } of = game; ahead(nightOf((game.round || 1) + 1));
+  const quiet = vfx.calm || !!meta.settings.lowSpec, stir = meta.settings.shake !== false && !meta.settings.lowSpec; scr.classList.toggle('n-calm', quiet); scr.classList.toggle('n-still', !stir);
+  if (still() || meta.settings.lowSpec) { vfx.ambient?.(null); return; }
   const N = NIGHT[n], l = $$('#gut u').filter((u) => !u.classList.contains('off')).map((u) => (u.classList.contains('wick') ? { x: CX + 257 * KX, y: CY + 742 * KY + N.melt * WAX.drop * KY, s: 190 } : { x: parseFloat(u.style.left), y: parseFloat(u.style.top) - 21 + N.melt * SMALL, s: 104 }));
   const chill = N.cold ? $$('.gcell.out-pasan').filter((c) => !c.classList.contains('just')) : []; vfx.ambient?.({ lamps: l, ash: 5 + n * 1.5, warm: 1 - (n - 1) * 0.1, chill: chill.length ? seat(chill[(Math.random() * chill.length) | 0], N.cold) : null });
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !lookT) lookT = setTimeout(look, 120); else if (document.hidden && lookT) { clearTimeout(lookT); lookT = 0; vfx.ambient?.(null); } });
+onLowSpecChanged((low) => {
+  if (!box) return;
+  const cw = low ? 960 : (isIOS || isMobile) ? 1280 : 1920, ch = Math.round(cw * 9 / 16);
+  for (const F of faces) { if (F.cv.width !== cw || F.cv.height !== ch) { F.cv.width = cw; F.cv.height = ch; } }
+  if (!low && !$('.n-fog', box) && vfx.img.flame) fog();
+  prep = null;
+  if (box.isConnected && cur > 0) paint(cur, false);
+});
 /** 파산한 칸의 가운데 (무대 좌표). 칸은 움직이지 않으니 한 번만 잰다 */
 function seat(c, cold) { if (!c._n) { const g = c.parentElement; c._n = [g.offsetLeft + c.offsetLeft + 22, g.offsetTop + c.offsetTop + 24]; } return { x: c._n[0], y: c._n[1], k: cold }; }
-setTimeout(look, 0);
+lookT = setTimeout(look, 0);

@@ -20,11 +20,12 @@ export function trialDeal(id, collection = [], example = 0, afterGo = false) {
   p.bonus = g._bonusPile().filter(k => k !== id);
   const give = key => {
     const k=p.hand.findLastIndex(c=>c.month&&!c.bonus);
+    if (k < 0) return null;
     p.deck.unshift(p.hand[k].id);
     return p.hand[k]=g._inst(key);
   };
   if (!b.first && g.lead) give(g.lead);
-  const card=give(id);
+  const card=give(id) || (p.hand[0] = g._inst(id));
   return {g,card};
 }
 
@@ -43,7 +44,7 @@ export function trialPlay(id, collection, example, afterGo) {
   };
   const events=g.playCard(card.uid);
   const links=events.filter(e=>e.t==='link'), next=events.find(e=>e.t==='bonus'&&e.called);
-  const who=events.find(e=>e.t==='bonus'&&e.card.uid===card.uid);
+  const who=events.find(e=>e.t==='bonus'&&e.card.uid===card.uid) || { did: [], pi: 0, hit: false };
   // 폭탄은 자동 내기 한 번에 손에서 세 장이 빠진다. 연쇄 수와 장수는 별개다.
   const auto=links.filter(e=>e.kind==='auto').reduce((n,e)=>n+e.cards.length,0);
   const acts=who.did||[], ear=[...BONUS_BY_ID[id].base,...BONUS_BY_ID[id].do].find(d=>d.act==='ear');

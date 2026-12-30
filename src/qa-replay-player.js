@@ -70,10 +70,12 @@ function updateHud({ idx, total, t, label, paused, speed }) {
   }
 }
 
-async function dismissPanEndIfOpen(speed) {
+let restartTimer = 0;
+async function dismissPanEndIfOpen(speed, ctrl, g) {
   const ov = $('#ov-panend');
   if (!ov || ov.hidden) return;
   await rawWait(speed >= 4 ? 140 : speed >= 2 ? 320 : 650);
+  if (ctrl?.abort || game !== g) return;
   hurryUp();
   const ok = $('#btn-panend-ok');
   if (ok && !ov.hidden) {
@@ -82,20 +84,22 @@ async function dismissPanEndIfOpen(speed) {
   }
 }
 
-async function highlightCard(uid, speed) {
+async function highlightCard(uid, speed, ctrl, g) {
   const node = $(`#hand .card[data-uid="${uid}"]`);
   if (!node) return;
   node.classList.add('replay-pick');
   await rawWait(speed >= 4 ? 80 : speed >= 2 ? 170 : 320);
   node.classList.remove('replay-pick');
+  if (ctrl?.abort || game !== g) return;
 }
 
 const inShopPhase = () => !!(game && game.shop && (!game.pan || game.pan.phase === 'ended'));
 
-async function executeAction(a, speed) {
-  if (!game) return;
+async function executeAction(a, speed, ctrl, g) {
+  if (!game || ctrl?.abort || game !== g) return;
 
-  await dismissPanEndIfOpen(speed);
+  await dismissPanEndIfOpen(speed, ctrl, g);
+  if (ctrl?.abort || game !== g) return;
   for (const d of $$('dialog[open]')) {
     if (d.id !== 'beta-fb-dlg') d.close();
   }
@@ -129,9 +133,11 @@ async function executeAction(a, speed) {
         $('#ov-choice').hidden = true;
         const fe = game.chooseFight() || [];
         if (fe.length) await run(fe);
+        if (ctrl?.abort || game !== g) return;
       }
       if ($('#scr-battle').hidden) { show('scr-battle'); resetFloor(); buildGhostGrid(); renderBattle(); }
-      await highlightCard(a.uid, speed);
+      await highlightCard(a.uid, speed, ctrl, g);
+      if (ctrl?.abort || game !== g) return;
       const opt = {
         ...(a.take != null ? { take: a.take } : {}),
         ...(a.bomb === false ? { bomb: false } : {}),
@@ -142,6 +148,7 @@ async function executeAction(a, speed) {
       const evs = game.playCard(a.uid, opt);
       if (evs.length) {
         await run(evs);
+        if (ctrl?.abort || game !== g) return;
         afterTurn(evs);
       }
       return;
@@ -152,12 +159,14 @@ async function executeAction(a, speed) {
         b.classList.add('replay-pick');
         await rawWait(speed >= 4 ? 80 : 200);
         b.classList.remove('replay-pick');
+        if (ctrl?.abort || game !== g) return;
       }
       hideOverlays();
       snap();
       const evs = game.go();
       if (evs.length) {
         await run(evs);
+        if (ctrl?.abort || game !== g) return;
         afterTurn(evs);
       }
       return;
@@ -168,6 +177,7 @@ async function executeAction(a, speed) {
         b.classList.add('replay-pick');
         await rawWait(speed >= 4 ? 80 : 200);
         b.classList.remove('replay-pick');
+        if (ctrl?.abort || game !== g) return;
       }
       hideOverlays();
       snap();
@@ -218,6 +228,13 @@ async function executeAction(a, speed) {
       if (!$('#scr-shop').hidden) renderShop();
       return;
     }
+    case 'pin': {
+      if (inShopPhase() && $('#scr-shop').hidden) openShop();
+      game.togglePin?.(a.idx);
+      if (!$('#scr-shop').hidden) renderShop();
+      toast(`리플레이 · ${a.label || '굿당 고정'}`, 900);
+      return;
+    }
     case 'fuse': {
       if (inShopPhase() && $('#scr-shop').hidden) openShop();
       game.fuse?.(a.id);
@@ -242,7 +259,7 @@ export async function startReplayData(replay) {
     return false;
   }
 
-  if (activeCtrl) activeCtrl.abort = true;
+  if (activeCtrl) { activeCtrl.abort = true; activeCtrl.wake?.(); }
   hideOverlays();
   closeGrow();
 
@@ -257,10 +274,35 @@ export async function startReplayData(replay) {
     stepOne: false,
     speed: 2,
     waiter: null,
+    sleepTimer: 0,
+    wake: null,
   };
   activeCtrl = ctrl;
 
-  const wake = () => { if (ctrl.waiter) { const w = ctrl.waiter; ctrl.waiter = null; w(); } };
+  const wake = () => {
+    if (ctrl.sleepTimer) { clearTimeout(ctrl.sleepTimer); ctrl.sleepTimer = 0; }
+    if (ctrl.waiter) { const w = ctrl.waiter; ctrl.waiter = null; w(); }
+  };
+  ctrl.wake = wake;
+  const waitInterruptible = (ms) => new Promise((r) => {
+    if (ctrl.abort) { r(); return; }
+    ctrl.waiter = r;
+    ctrl.sleepTimer = setTimeout(() => { ctrl.sleepTimer = 0; if (ctrl.waiter === r) ctrl.waiter = null; r(); }, ms);
+  });
+  const cleanupAndExit = (goTitle = true) => {
+    ctrl.abort = true;
+    wake();
+    hideOverlays();
+    closeGrow();
+    $('#replay-hud')?.remove();
+    setGame(null); // C1: 반드시 플래그 해제 전에 테스터 Game을 제거해 로컬 프로필/저장 오염 차단
+    window.__REPLAYING__ = false;
+    window.__DEMO_NO_SAVE__ = false;
+    setSpeedBoost(1);
+    applySettings();
+    $('#beta-fb-btn')?.removeAttribute('hidden');
+    if (goTitle) openTitle();
+  };
   const waitIfPaused = async () => {
     let stepped = false;
     while (ctrl.paused && !ctrl.stepOne && !ctrl.abort) {
@@ -274,7 +316,7 @@ export async function startReplayData(replay) {
     if (cmd === 'toggle') {
       ctrl.paused = !ctrl.paused;
       updateHud({ paused: ctrl.paused });
-      if (!ctrl.paused) wake();
+      wake();
     } else if (cmd === 'step') {
       ctrl.paused = true;
       ctrl.stepOne = true;
@@ -285,34 +327,25 @@ export async function startReplayData(replay) {
       setSpeedBoost(val === 0 ? 1 : val);
       applySettings();
       updateHud({ speed: val });
+      wake();
     } else if (cmd === 'restart') {
+      clearTimeout(restartTimer);
       ctrl.abort = true;
       wake();
       hideOverlays();
       closeGrow();
-      setTimeout(() => startReplayData(replay), 60);
+      setGame(null);
+      restartTimer = setTimeout(() => { restartTimer = 0; startReplayData(replay); }, 60);
     } else if (cmd === 'exit') {
-      ctrl.abort = true;
-      wake();
-      hideOverlays();
-      closeGrow();
-      $('#replay-hud')?.remove();
-      window.__REPLAYING__ = false;
-      window.__DEMO_NO_SAVE__ = false;
-      setSpeedBoost(1);
-      applySettings();
-      $('#beta-fb-btn')?.removeAttribute('hidden');
-      openTitle();
+      clearTimeout(restartTimer); restartTimer = 0;
+      cleanupAndExit(true);
     }
   });
 
   const g = Game.load(replay.initState);
   if (!g) {
     toast('리플레이 상태 복원에 실패했습니다.', 3000);
-    $('#replay-hud')?.remove();
-    window.__REPLAYING__ = false;
-    window.__DEMO_NO_SAVE__ = false;
-    openTitle();
+    cleanupAndExit(true);
     return false;
   }
 
@@ -321,41 +354,49 @@ export async function startReplayData(replay) {
   setSpeedBoost(ctrl.speed);
   applySettings();
 
-  if (g.pan && g.pan.phase !== 'ended') {
-    show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(g.pan.go);
-    if (g.pan.phase === 'choice') openChoice();
-    else if (g.pan.phase === 'gostop') openGoStop({ score: g.score(), preview: g.stopPreview(), canStop: g.canStop() });
-  } else if (g.shop) {
-    openShop();
+  try {
+    if (g.pan && g.pan.phase !== 'ended') {
+      show('scr-battle'); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(g.pan.go);
+      if (g.pan.phase === 'choice') openChoice();
+      else if (g.pan.phase === 'gostop') openGoStop({ score: g.score(), preview: g.stopPreview(), canStop: g.canStop() });
+    } else if (g.shop) {
+      openShop();
+    }
+
+    let prevT = 0;
+    for (let i = 0; i < actions.length; i++) {
+      if (ctrl.abort) return false;
+      const a = actions[i];
+      const stepped = await waitIfPaused();
+      if (ctrl.abort) return false;
+
+      const rawGap = Math.max(0, (a.t || 0) - prevT);
+      prevT = a.t || prevT;
+      const delayMs = stepped
+        ? 0
+        : ctrl.speed === 0
+          ? Math.min(rawGap, 8000)
+          : Math.min(rawGap / ctrl.speed, ctrl.speed >= 4 ? 140 : ctrl.speed >= 2 ? 360 : 900);
+
+      updateHud({ idx: i + 1, total: actions.length, t: a.t || 0, label: a.label || a.a, paused: ctrl.paused, speed: ctrl.speed });
+      if (delayMs > 30 && i > 0) await waitInterruptible(delayMs);
+      if (ctrl.abort) return false;
+
+      await executeAction(a, ctrl.speed, ctrl, g);
+    }
+
+    if (!ctrl.abort) {
+      updateHud({ idx: actions.length, total: actions.length, t: replay.durationMs || prevT, label: `리플레이 완료 (${actions.length}수)`, paused: true });
+      toast(`리플레이 재생 완료 (${actions.length}수 · ${fmtDur(replay.durationMs || prevT)})`, 3500);
+    }
+    return true;
+  } catch (err) {
+    if (ctrl.abort || activeCtrl !== ctrl) return false;
+    console.error('리플레이 재생 오류', err);
+    toast('리플레이 재생 중 오류가 발생해 타이틀로 돌아갑니다.', 2600);
+    cleanupAndExit(true);
+    return false;
   }
-
-  let prevT = 0;
-  for (let i = 0; i < actions.length; i++) {
-    if (ctrl.abort) return false;
-    const a = actions[i];
-    const stepped = await waitIfPaused();
-    if (ctrl.abort) return false;
-
-    const rawGap = Math.max(0, (a.t || 0) - prevT);
-    prevT = a.t || prevT;
-    const delayMs = stepped
-      ? 0
-      : ctrl.speed === 0
-        ? Math.min(rawGap, 8000)
-        : Math.min(rawGap / ctrl.speed, ctrl.speed >= 4 ? 140 : ctrl.speed >= 2 ? 360 : 900);
-
-    updateHud({ idx: i + 1, total: actions.length, t: a.t || 0, label: a.label || a.a, paused: ctrl.paused, speed: ctrl.speed });
-    if (delayMs > 30 && i > 0) await rawWait(delayMs);
-    if (ctrl.abort) return false;
-
-    await executeAction(a, ctrl.speed);
-  }
-
-  if (!ctrl.abort) {
-    updateHud({ idx: actions.length, total: actions.length, t: replay.durationMs || prevT, label: `리플레이 완료 (${actions.length}수)`, paused: true });
-    toast(`리플레이 재생 완료 (${actions.length}수 · ${fmtDur(replay.durationMs || prevT)})`, 3500);
-  }
-  return true;
 }
 
 export async function startReplayFromUrl({ runId, rkey, endpoint }) {

@@ -23,7 +23,7 @@ div#gut-shade.on b { opacity: min(.62, var(--go) * .3); }
 #gut u { position: absolute; width: 68px; height: 68px; margin: -34px 0 0 -34px; background: url('../../assets/icons/i06.png') center / contain no-repeat; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255,170,60,.8)); }
 #gut.live u { transition: filter calc(.45s / var(--spd)) ease-out; }
 #gut u.off { filter: grayscale(1) brightness(.36) drop-shadow(0 0 0 transparent); }
-#gut u.wick { left: 204px; top: 520px; width: 210px; height: 230px; margin: -115px 0 0 -105px; background: none; filter: none; opacity: 0; backdrop-filter: brightness(.34) saturate(.35); mask: radial-gradient(closest-side, #000 45%, transparent); }
+#gut u.wick { left: 204px; top: 520px; width: 210px; height: 230px; margin: -115px 0 0 -105px; background: radial-gradient(closest-side, rgba(6,3,10,.72) 45%, transparent); filter: none; opacity: 0; }
 #gut.live u.wick { transition: opacity calc(.6s / var(--spd)) ease-out; }
 #gut u.wick.off { filter: none; opacity: 1; }
 

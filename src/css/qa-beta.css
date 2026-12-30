@@ -353,9 +353,21 @@ html.is-mobile #beta-fb-dlg .bfb-send {
   cursor: pointer;
   white-space: nowrap;
 }
+html.is-mobile #replay-hud {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 8px;
+}
+html.is-mobile #replay-hud .rp-left {
+  flex: 0 0 auto;
+}
+html.is-mobile #replay-hud .rp-ctrls {
+  flex-wrap: nowrap;
+}
 html.is-mobile #replay-hud .rp-ctrls button {
-  min-height: 36px;
-  padding: 5px 10px;
+  min-height: 44px;
+  padding: 6px 12px;
 }
 #replay-hud .rp-ctrls button:hover {
   background: #471c24;

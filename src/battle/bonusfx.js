@@ -56,21 +56,30 @@ export function bonusFx(K) {
     async steal(d, c) {
       const l = d.steals || [], box = $('#cap-pi'), t = piPt(); if (!l.length) { c.say('강탈!', 'jokbo big'); await nap(120 * c.q); return; }
       $('#storm-score').textContent='보너스패로 피 강탈 중';
-      stage.classList.add('storming'); box.classList.add('hot'); let got = 0, arrives = 0; const pan=game.pan;
-      for (let j = 0; j < l.length; j++) {
-        const e = l[j], from = view.pi, n = Math.max(0, e.total || 0); c.say(l.length > 1 ? `강탈 ${j + 1}번!` : '강탈!', 'jokbo big'); if (!n) { pop('뜯을 피가 없다', t.x, t.y - 74, 'red'); await nap(120 * c.q); continue; }
-        const h=stealReview([e]);
-        $('#storm-score').textContent=h?'피 '+fmt(h.pi)+'장 → '+(h.base?fmt(h.base)+'점':'1점까지 '+(10-h.pi)+'장'):'보너스패로 피 강탈 중';
-        got += n; sum('steal', n); const landMs=durationMs(landAt(n)); arrives=performance.now()+landMs; audio.steal(Math.min(100, n),landMs); vfx.ring?.(c.at.x, c.at.y, 260 + j * 60, 'red'); const step = Math.max(1, Math.ceil(e.hits.length / 60)), w = 170 * c.q, T = tierOf(S.chain || 1); let land = 0;
-        const sources=e.hits.map(h=>ghostPt(h.i));
-        const stride=Math.max(1,Math.ceil(e.hits.length/28));
-        e.hits.forEach((h, k) => { const p=sources[k], accent=(k+j)%stride===0;
-          if(accent&&meta.settings.flash)cellFlash(h.i);
-          if(accent)drain(h.i); /* 깊은 연쇄일수록 줄기가 굵고 겹겹이며, 백귀가 피 칸 쪽으로 끌려온다 */ if (accent && T >= 2 && meta.settings.shake) { const D = Math.hypot(t.x - p.x, t.y - p.y) || 1, f = 3 + T * 3; gEls[h.i]?.animate([{ translate: '0 0' }, { translate: `${((t.x - p.x) / D) * f}px ${((t.y - p.y) / D) * f}px`, offset: 0.35 }, { translate: '0 0' }], { duration: 320 / spd(), easing: 'ease-out' }); } if (T >= 3 && j === 0 && k % (T > 3 ? 3 : 5) === 0) vfx.stream('pi', p, t, { delay: 90 + Math.random() * w, dur: 190 + 190 * c.q, size: 30, bend: 0.34 }); if (k % step === 0) vfx.stream('pi', p, t, { delay: Math.random() * w, dur: 170 + 190 * c.q, size: 18 + T + Math.min(14, h.n * 2), onDone: () => { if (++land % 4 === 0) audio.soulHit(land + j * 12); } }); });
-        shake(n >= 60); const pi = e.pi == null ? from + n : e.pi - heldPi(); await nap(130 + 130 * c.q); roll($('.cap-head b', box), from, pi, 150 + 130 * c.q); view.pi = pi; S.stolen += Math.max(0, pi - from) / (game.pan.piX || 1); H._sum(got, 10 + l.length, 9 + j); H._chainPi(); await nap(90 * c.q); if (e.score) { S.sc = e.score; renderScore(e.score); }
-        if (from < 100 && pi >= 100) { audio.jokbo(); pop('피 백 장!', 640, 430, 'jokbo big'); }
+      stage.classList.add('storming'); box.classList.add('hot'); let got = 0, arrives = 0; const pan = game?.pan;
+      try {
+        for (let j = 0; j < l.length; j++) {
+          if (game?.pan !== pan) return;
+          const e = l[j], from = view.pi, n = Math.max(0, e.total || 0); c.say(l.length > 1 ? `강탈 ${j + 1}번!` : '강탈!', 'jokbo big'); if (!n) { pop('뜯을 피가 없다', t.x, t.y - 74, 'red'); await nap(120 * c.q); continue; }
+          const h=stealReview([e]);
+          $('#storm-score').textContent=h?'피 '+fmt(h.pi)+'장 → '+(h.base?fmt(h.base)+'점':'1점까지 '+(10-h.pi)+'장'):'보너스패로 피 강탈 중';
+          got += n; sum('steal', n); const landMs=durationMs(landAt(n)); arrives=performance.now()+landMs; audio.steal(Math.min(100, n),landMs); vfx.ring?.(c.at.x, c.at.y, 260 + j * 60, 'red'); const step = Math.max(1, Math.ceil(e.hits.length / 60)), w = 170 * c.q, T = tierOf(S.chain || 1); let land = 0;
+          const sources=e.hits.map(h=>ghostPt(h.i));
+          const stride=Math.max(1,Math.ceil(e.hits.length/28)), low = !!meta.settings.lowSpec;
+          e.hits.forEach((h, k) => { const p=sources[k], accent=(k+j)%stride===0;
+            if(!low && accent&&meta.settings.flash)cellFlash(h.i);
+            if(!low && accent)drain(h.i); /* 깊은 연쇄일수록 줄기가 굵고 겹겹이며, 백귀가 피 칸 쪽으로 끌려온다 */ if (!low && accent && T >= 2 && meta.settings.shake) { const D = Math.hypot(t.x - p.x, t.y - p.y) || 1, f = 3 + T * 3; gEls[h.i]?.animate([{ translate: '0 0' }, { translate: `${((t.x - p.x) / D) * f}px ${((t.y - p.y) / D) * f}px`, offset: 0.35 }, { translate: '0 0' }], { duration: 320 / spd(), easing: 'ease-out' }); } if (T >= 3 && j === 0 && k % (T > 3 ? 3 : 5) === 0) vfx.stream('pi', p, t, { delay: 90 + Math.random() * w, dur: 190 + 190 * c.q, size: 30, bend: 0.34 }); if (k % step === 0) vfx.stream('pi', p, t, { delay: Math.random() * w, dur: 170 + 190 * c.q, size: 18 + T + Math.min(14, h.n * 2), onDone: () => { if (++land % 4 === 0) audio.soulHit(land + j * 12); } }); });
+          shake(n >= 60); const pi = e.pi == null ? from + n : e.pi - heldPi(); await nap(130 + 130 * c.q); if (game?.pan !== pan) return;
+          roll($('.cap-head b', box), from, pi, 150 + 130 * c.q); view.pi = pi; S.stolen += Math.max(0, pi - from) / (game.pan?.piX || 1); H._sum(got, 10 + l.length, 9 + j); H._chainPi(); await nap(90 * c.q); if (game?.pan !== pan) return;
+          if (e.score) { S.sc = e.score; renderScore(e.score); }
+          if (from < 100 && pi >= 100) { audio.jokbo(); pop('피 백 장!', 640, 430, 'jokbo big'); }
+        }
+        if (got) later(Math.max(0, arrives-performance.now())*spd(), () => { if (game?.pan!==pan) return; audio.slap(0.9); vfx.explosion(t.x, t.y, 150 + Math.min(200, got)); vfx.ring?.(t.x, t.y, 230 + Math.min(200, got), 'gold'); vfx.burst(t.x, t.y, 12, 'soul', 18); }); /* 연쇄는 기다리지 않는다 */ await nap(110 * c.q);
+      } finally {
+        box.classList.remove('hot'); stage.classList.remove('storming');
+        if (game?.pan === pan) { renderCaps(); updateGhosts(); }
+        later(520, () => $('#bonus-sum')?.remove());
       }
-      if (got) later(Math.max(0, arrives-performance.now())*spd(), () => { if (game?.pan!==pan) return; audio.slap(0.9); vfx.explosion(t.x, t.y, 150 + Math.min(200, got)); vfx.ring?.(t.x, t.y, 230 + Math.min(200, got), 'gold'); vfx.burst(t.x, t.y, 12, 'soul', 18); }); /* 연쇄는 기다리지 않는다 */ await nap(110 * c.q); box.classList.remove('hot'); stage.classList.remove('storming'); renderCaps(); updateGhosts(); later(520, () => $('#bonus-sum')?.remove());
     },
     /** 연쇄 숫자 밑에 불씨가 붙어 다음 패를 기다린다 */
     async nextPi(d, c) { S.next = { pan: game.pan, x: d.x || 2 }; c.say(`다음 피 ×${fmt(S.next.x)}`, 'red'); audio.talisman?.(c.L + 2); const b = $('#chain-num'); if (b) { const r = lrect(b); b.dataset.next = `다음 피 ×${fmt(S.next.x)}`; for (let k = 0; k < 4; k++) vfx.stream('pi', c.at, { x: r.cx, y: r.cy + 30 }, { delay: k * 25, dur: 170, size: 24, clear: false }); } await nap(150 * c.q); },

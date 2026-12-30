@@ -43,7 +43,7 @@ export const DEEDS = [
   d('kin5', 'c06_1', '한집안', '같은 갈래 부적만 다섯 장을 붙인다', 5, (m, g, c) => Math.max(c.kin || 0, held(g, (t) => { const n = {}; for (const x of t) { const k = info(x.id).group; n[k] = (n[k] || 0) + 1; } return Math.max(0, ...Object.values(n)); })), 8000),
   d('score10k', 'c06_2', '만 점짜리 밤', '한 판에 10,000점을 낸다', 10000, (m, g) => best(m, g, 'bestScore'), 5000),
   d('rich', 'c06_3', '만석꾼', '10만 냥을 손에 쥔다', 100000, flag('rich'), 8000),
-  d('boss10', 'c06_4', '열 보스의 목', '보스 열 명을 모두 한 번씩 넘긴다', 10, (m, g, c) => Object.keys(c.boss || {}).length, 20000),
+  d('boss10', 'c06_4', '열 보스의 목', '보스 열 명을 모두 한 번씩 넘긴다', 10, (m, g, c) => ['eoduksini', 'dokkaebi', 'gumiho', 'reaper', 'yeomra', 'jangsan', 'taxman', 'mulgwi', 'dalgyal', 'dueoksini'].filter((id) => c.boss?.[id]).length, 20000),
   // 7월 홍싸리
   d('bomb3', 'c07_1', '멧돼지 돌진', '한 판에 폭탄 세 방을 터뜨린다', 3, flag('bombs'), 8000),
   d('bust60', 'c07_2', '떼초상', '스톱 한 번에 60명을 파산시킨다', 60, flag('bust'), 20000),
