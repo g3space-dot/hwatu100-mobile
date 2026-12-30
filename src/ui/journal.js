@@ -216,7 +216,7 @@ function finalLedger(r){
   if(!x||!Number.isSafeInteger(x.target)||x.target<=0||!Number.isSafeInteger(x.cash)||x.cash<0)return '';
   const exact=v=>choiceMoney(v)+'냥';
   const left=Math.max(0,x.target-x.cash);
-  const verdict=x.sweep?(left?'전원 파산으로 제패':'전원 파산 · 목표 달성'):x.cleared?'수금 목표로 제패':left<=0?'목표 달성 · 진 염라 결전':exact(left)+' 남음';
+  const verdict=x.sweep?(left?'전원 파산으로 제패':'전원 파산 · 목표 달성'):x.cleared?'수금 목표로 제패':x.toTrue?'진 염라 결전 진출':left<=0?'목표 달성 · 진 염라 결전':exact(left)+' 남음';
   const cell=(label,value,cls='')=>'<div><small>'+clean(label)+'</small><b class="'+cls+'">'+clean(value)+'</b></div>';
   const gate=Number.isInteger(x.doors)?' · 문 '+x.doors+'/3':'';
   return '<div class="jr-final">'+cell('10판 누적 수금',exact(x.cash))+

@@ -134,12 +134,12 @@ html.is-mobile #btn-battle-speed {
 html.is-mobile #btn-battle-menu::before {
   content: '';
   position: absolute;
-  inset: -24px -3px -24px -14px;
+  inset: -24px -3px -24px -2px;
 }
 html.is-mobile #btn-battle-speed::before {
   content: '';
   position: absolute;
-  inset: -24px -10px;
+  inset: -24px -2px -24px -10px;
 }
 html.is-mobile #btn-memory {
   position: relative;
@@ -257,23 +257,46 @@ html.is-mobile.big-text #dlg-lotto .dl strong {
 html.is-mobile.big-text #dlg-lotto #dlotto-side p {
   font-size: 16px;
 }
-html.is-mobile.big-text #dlg-shrine :is(.sr-offer p, .sr-offer small, .sr-info p, .sr-info em, .sr-hint, .sr-card small, .sr-card b, .sr-item span, .sr-item small, .sr-current, .sr-level, .sr-level small, #sr-count, #sr-money) {
-  font-size: 17px;
+/* Dots P1-B: big-text 모드에서 기존 18~20px 제목/버튼/.x 가 절대 역축소되지 않도록 단조 증가(>= OFF) 보장 */
+html.is-mobile.big-text #dlg-shrine :is(.sr-offer p, .sr-info p, .sr-current, .sr-item span) {
+  font-size: 18.5px;
   line-height: 1.42;
 }
-html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-body p, #codex-body small, #codex-body span, #codex-body b, #codex-body em, #codex-tabs button) {
+html.is-mobile.big-text #dlg-shrine :is(.sr-offer small, .sr-info em, .sr-hint, .sr-card small, .sr-item small, .sr-level small, #sr-count) {
   font-size: 16.5px;
+  line-height: 1.38;
+}
+html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-body p) {
+  font-size: 19px;
   line-height: 1.42;
 }
-html.is-mobile.big-text #dlg-perma :is(p, small, span, b, strong, em, li, button) {
+html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 16.5px;
+}
+html.is-mobile.big-text #dlg-perma :is(h3, b, strong) {
+  font-size: 20px;
+}
+html.is-mobile.big-text #dlg-perma :is(p, li) {
+  font-size: 18.5px;
   line-height: 1.4;
 }
-html.is-mobile.big-text #scr-result :is(#result-cause, #result-mvp, #rs-text, #rs-why, #result-stats span, #result-stats b, #result-stats small, .rs-row span, .rs-row b) {
+html.is-mobile.big-text #dlg-perma :is(small, em) {
+  font-size: 16.5px;
+}
+html.is-mobile.big-text #dlg-perma button:not(.x) {
+  font-size: 19px;
+}
+html.is-mobile.big-text #scr-result :is(#result-cause, #result-mvp, #rs-text, #rs-why) {
+  font-size: 18.5px;
+}
+html.is-mobile.big-text #scr-result :is(#result-stats small, .rs-row small) {
+  font-size: 16.5px;
+}
+html.is-mobile.big-text #dlg-journal :is(p, li, td, th) {
   font-size: 17.5px;
 }
-html.is-mobile.big-text #dlg-journal :is(p, li, td, th, small, span, b, em) {
-  font-size: 17px;
+html.is-mobile.big-text #dlg-journal small {
+  font-size: 15.5px;
 }
 html.is-mobile .set-keys .set-touch {
   display: contents;

@@ -386,7 +386,7 @@ function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
     }
     const bad=['broke','short'].includes(receipt?.state);
     const notes=entryFactors(receipt);
-    if(receipt?.state!=='clear' && receipt?.rent!=null && lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent)) {
+    if(receipt?.state!=='clear' && stop.state!=='clear' && receipt?.rent!=null && lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent)) {
       notes.unshift(entryName(receipt.round)+' 자릿세 '+money(receipt.rent));
     }
     const lines=[];
@@ -663,7 +663,7 @@ function fillGoStop(e) {
   if(previous)numbers.unshift(pan.go+'고 때 예상 '+exactCash(previous.sum)+' → 지금 스톱 '+exactCash(pv.sum)+' · 판 점수 '+num(previous.total)+' → '+num(sc.total)+'점 · 백귀 '+previous.count+' → '+game.aliveCount+'명');
   if(rivals.length) numbers.unshift('백귀 스톱(다음 → 둘째까지)　'+rivals.map(t=>'<span class="rival-chance">'+t+'</span>').join(' · '));
   numbers.unshift('현재 기본 <b>'+fmt(sc.base)+'점</b>　배수 <b>×'+sc.mult.toLocaleString('ko-KR')+'</b>　판 점수 <b>'+fmt(sc.total)+'점</b>');
-  if (!game.isFinal && e.canStop && !intro) {
+  if (!game.isFinal && e.canStop && !intro && budget.state !== 'clear') {
     const credits=entryFactors(budget);
     if(credits.length)numbers.push('굿당 미구매 시 '+credits.join(' · '));
     if (budget.revived) numbers.push('자릿세가 '+num(-rest0)+'냥 모자라 실타래로 부활 · 입장 후 <b>'+num(budget.after)+'냥</b>');
@@ -1020,7 +1020,7 @@ export const GW_NAME = { c01_1: '1월\n송학광', c03_1: '3월\n벚꽃광', c08
 export async function spinReels(wrap, reels, onStop, lv = 0) {
   wrap.innerHTML = ''; wrap.classList.remove('tense'); const url = (id) => `url('${art(cardDef(id).img)}')`;
   const nodes = reels.map((r, k) => { const n = el('div', 'reel spin'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
-  let ticks = 0, beat = 0; const dlgHost = wrap.closest?.('dialog'); const dead = () => !wrap.isConnected || (dlgHost && !dlgHost.open);
+  let ticks = 0, beat = 0; const dlgHost = wrap.closest?.('dialog'); const dead = () => !wrap.isConnected || !nodes[0]?.isConnected || (dlgHost && !dlgHost.open);
   const iv = setInterval(() => { if (dead()) { clearInterval(iv); return; } const left = nodes.filter((n) => n.classList.contains('spin')).length; if (left) audio.reel([560, 700, 900, 1200][left] || 700); ticks++; }, 84 / Math.min(2, spd()));
   try {
     for (let k = 0; k < reels.length; k++) {

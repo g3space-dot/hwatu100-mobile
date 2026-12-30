@@ -143,7 +143,7 @@ export function noteTable(g,events,meta) {
     const sweep=evt?.pays && evt?.bankrupt ? evt.pays.length===evt.bankrupt.length : !g.aliveCount;
     const raised=book.openTarget>0 ? whole(goal.target-book.openTarget) : 0;
     book.finale={boss:cuts(g.trialBoss?.name),target:goal.target,cash:goal.cash,raised,
-      sweep:!!(cleared&&sweep),cleared,doors:g.stake===5?whole(goal.gates):null};
+      sweep:!!(cleared&&sweep),cleared,toTrue:!!(g.trueYeomraMode&&!cleared),doors:g.stake===5?whole(goal.gates):null};
   }
   delete book.openTarget;
   // 스톱 정산 이벤트에 확정된 장부만 묶는다. 다음 판의 단가나 명부를 거꾸로 적용하지 않는다.

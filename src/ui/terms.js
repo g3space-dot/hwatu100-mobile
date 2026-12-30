@@ -167,14 +167,17 @@ function showTerm(n) {
   tip.style.left = Math.max(4, Math.min(host.clientWidth - w - 4, x - w / 2)) + 'px'; tip.style.top = (y - t - 6 > host.scrollTop ? y - t - 6 : y + r.height / k + 6) + 'px';
 }
 const at = (ev) => ev.target.closest?.('.term');
-document.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = at(ev); if (n) showTerm(n); else if (on && document.activeElement !== on) hide(); });
-document.addEventListener('focusin', (ev) => { const n = at(ev); if (n) showTerm(n); else hide(); });
+let held = null, shownByHover = false;
+document.addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = at(ev); if (n) { if (on !== n) { showTerm(n); shownByHover = true; } } else if (on && document.activeElement !== on) hide(); });
+document.addEventListener('focusin', (ev) => { const n = at(ev); if (n) { if (on !== n) { showTerm(n); shownByHover = false; } } else hide(); });
 document.addEventListener('focusout', (ev) => { if (at(ev)) hide(); });
 document.addEventListener('close', hide, true);
+document.addEventListener('pointerdown', () => { held = on; }, true);
 // 누르거나 엔터를 쳐도 뜻이 뜬다. 뒤의 단추는 눌리지 않는다. 터치에서 다시 누르거나 바깥을 누르면 닫힌다.
 document.addEventListener('click', (ev) => {
   const n = at(ev);
-  if (n && n.tagName === 'BUTTON') { ev.stopPropagation(); if (on === n) hide(); else showTerm(n); return; }
+  if (n && n.tagName === 'BUTTON') { ev.stopPropagation(); if (on === n && held === n && !shownByHover) hide(); else { showTerm(n); shownByHover = false; } held = null; return; }
+  held = null;
   if (on && !ev.target.closest?.('#term-tip')) hide();
 }, true);
 // 화면이 다시 그려져 말이 사라지면 쪽지도 걷는다
