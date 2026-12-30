@@ -222,3 +222,7 @@ html.low-spec #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::af
   color: #b7a68a;
   line-height: 1.35;
 }
+#dlg-settings .set-ver,
+#set-release-tag {
+  white-space: nowrap;
+}

@@ -205,6 +205,42 @@ export function shopSay(key, face = 'calm', m = null) {
   const all = LINES[key] || SAY[key] || [key], ok = m == null ? all.filter((t) => !t.includes('{m}')) : all;
   $('#shop-say-text').textContent = `"${pick(ok.length ? ok : all).replace('{m}', fmt(m || 0))}"`; $('#shop-say .say-face').src = FACE[face] || FACE.calm;
 }
+/** Muse r293 §3 TOP 1: 한국어 말맛 + 실규칙 수치 이중 코딩 할머니 한마디 (장·단문 이원화, 0ms 비차단) */
+export function grannyDualTip(g = game, narrow = typeof window !== 'undefined' && window.innerWidth < 760) {
+  if (!g || !g.shop) return '';
+  const items = g.shop.items || [];
+  // 1) 삼합 2/3 주사 각성 후보가 진열대에 있을 때
+  const samhapHit = items.find((it) => isT(it) && !it.sold && hasPlainSamhap(it));
+  if (samhapHit) {
+    const gt = groupTitle(TALISMAN_BY_ID[samhapHit.id]?.group) || '같은 갈래';
+    return narrow
+      ? `삼합 각성 기회여 — <b>${gt}</b> 무료 주사 ×1.5`
+      : `둘이 모였으면 셋째로 각성시켜라 — <b>${gt}</b> 삼합 무료 주사 ×1.5`;
+  }
+  // 2) 다음 리롤 1회로 희귀+ 천장 확정일 때
+  if ((g.shopPity || 0) >= 3 && g.hasAvailableRare?.()) {
+    return narrow
+      ? `다음 리롤 금빛이여 — <b>1회</b> 뒤 희귀+ 확정`
+      : `세 번을 참았으니 다음엔 금빛이여 — 리롤 <b>1회</b> 뒤 희귀+ 확정`;
+  }
+  // 3) 10판 도전 누적 목표 진행 중일 때
+  if (g.trial && g.finalGoal && !g.finalGoal.won) {
+    const leftTxt = trialNumber(g.finalGoal.left);
+    const pans = g.finalGoal.pansLeft;
+    const pTxt = pans > 0 ? `${pans}판` : '마지막 판';
+    return narrow
+      ? `새벽 <b>${pTxt}</b> — 목표까지 <b>${leftTxt}냥</b>`
+      : `새벽이 코앞이여, 한 판이 아깝다 — 남은 <b>${pTxt}</b> · 목표까지 <b>${leftTxt}냥</b>`;
+  }
+  // 4) 일반 헌트 모드 목표 거리
+  if (g.hunt && g.gate && g.gate.left > 0) {
+    const leftTxt = trialNumber(g.gate.left);
+    return narrow
+      ? `패는 모을수록 세진다 — <b>${g.gate.title}</b>까지 <b>${leftTxt}냥</b>`
+      : `부적은 아끼면 종이여, 맞춰 써라 — <b>${g.gate.title}</b>까지 <b>${leftTxt}냥</b>`;
+  }
+  return '';
+}
 /** 굿당의 알림은 위쪽 알림판 대신 할머니 말상자 둘째 줄에 적는다 (진열대와 부적 줄을 가리지 않게) */
 function tell(msg, bad = false, key = '') {
   $('#shop-say-text small')?.remove();
@@ -912,7 +948,7 @@ export function openShop() {
   // 다음 판 보스 BGM 압축 바이트 선페치(PCM 0MB · 첫 보스 진입 무음 대폭 단축)
   if (game.round >= 5 || game.isTrueYeomra) audio.prefetchBgm?.('boss_yeomra');
   else if (game.round >= 1) audio.prefetchBgm?.('boss');
-  renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); setOmen(); greet();
+  renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); const dualTip = grannyDualTip(game); if (dualTip && !game.specials.includes('sp_curse')) tell(dualTip); setOmen(); greet();
   const J = game.shop.jar, gift = J && J.free && !J.seen; if (gift) J.seen = true; // 염라가 준 단지는 처음 한 번만 위에서 내려와 깨진다. 이어하기로 돌아오면 깨진 채로 보인다
   saveRun(); if (J) openJar(gift ? { cx: 640, cy: -120 } : null); else if (stuck()) { const g = game, r = g.round; setTimeout(() => { if (game === g && g.round === r && !$('#scr-shop').hidden && !$('dialog[open]') && $('#tut').hidden && !growUp() && stuck()) $('#btn-shop-next').click(); }, 900 / spd()); } // 들러 봐야 할 것이 없으면 곧바로 되묻는다
   else maybeTut(4);

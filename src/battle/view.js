@@ -2137,7 +2137,15 @@ function renderWager() {
     : (g.hunt && !g.stake && pNo !== r) ? (pNo + '판 (' + r + '단계)')
     : (g.trial && pNo > 1 && pNo !== r) ? (pNo + '판')
     : (r + '라운드');
-  put(plate, '<span>' + (stamp?.stageName || stageName) + '</span> · ' + where + ' · <b>점당 ' + trialNumber(price) + '냥</b>');
+  const wagerPrice = (n) => {
+    if (isMobile && n >= 1e6) {
+      if (n >= 1e12) return (Math.floor(n / 1e11) / 10).toLocaleString('ko-KR') + '조';
+      if (n >= 1e8) return (Math.floor(n / 1e7) / 10).toLocaleString('ko-KR') + '억';
+      return Math.floor(n / 1e4).toLocaleString('ko-KR') + '만';
+    }
+    return trialNumber(n);
+  };
+  put(plate, '<span>' + (stamp?.stageName || stageName) + '</span> · ' + where + ' · <b>점당 ' + wagerPrice(price) + '냥</b>');
 }
 function priceTip() {
   if (!game?.pan) return '';

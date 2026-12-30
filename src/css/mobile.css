@@ -171,7 +171,7 @@ html.is-mobile {
 html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #result-menu .btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
@@ -182,14 +182,17 @@ html.is-mobile :is(#title-dock .btn, #title-sub .btn)::before {
   position: absolute;
   inset: -4px -3px;
 }
-html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #dlg-codex .tx-filter button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
 }
 html.is-mobile #dlg-perma .pm .btn::before {
   inset-block: -6px;
 }
+/* SUSU r293 H1: 도감 필터 단추는 세로 적층이므로 --tap 확장 제외, 줄 간격 이내(-2px)만 확장해 740/667 중심·100% 자기 적중률 보장 */
 html.is-mobile #dlg-codex .tx-filter button::before {
-  inset-block: -4px;
+  content: '';
+  position: absolute;
+  inset: -2px -2px;
 }
 html.is-mobile #dlg-journal .jr-steps {
   gap: 8px;
@@ -224,6 +227,8 @@ html.is-mobile #shop-tip {
 }
 #stage:has(#scr-battle:not([hidden]) #granny-bubble.on) #lowspec-bar {
   top: 46px;
+  left: 16px;
+  transform: none;
   padding: 3px 12px;
   font-size: 13px;
 }
@@ -237,9 +242,9 @@ html.is-mobile .big-text #dlg-settings .set-body,
 html.is-mobile.big-text #dlg-settings .set-body {
   font-size: 19px;
 }
-html.is-mobile .big-text #dlg-settings :is(.seg button, .set-tog button),
-html.is-mobile.big-text #dlg-settings :is(.seg button, .set-tog button) {
-  font-size: 17px;
+html.is-mobile .big-text #dlg-settings :is(.seg button, .set-tog button, .set-line span, .set-line b),
+html.is-mobile.big-text #dlg-settings :is(.seg button, .set-tog button, .set-line span, .set-line b) {
+  font-size: 18px;
 }
 html.is-mobile .big-text #dlg-settings .set-keys,
 html.is-mobile.big-text #dlg-settings .set-keys {
@@ -303,8 +308,9 @@ html.is-mobile.big-text #dlg-codex :is(.ds b, #codex-tabs button) {
 html.is-mobile.big-text #dlg-help #help-body .lead {
   font-size: 20px;
 }
-html.is-mobile.big-text #dlg-help :is(#help-body p, #help-body li, #help-nav button) {
-  font-size: 18.5px;
+html.is-mobile.big-text #dlg-help :is(#help-body p, #help-body li, #help-body .hs p, #help-body .hs h4, #help-body .hw p, #help-body .hg p, #help-body .hsm p, #help-nav button) {
+  font-size: 19px;
+  line-height: 1.42;
 }
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 18px;
@@ -679,8 +685,9 @@ html.is-mobile #dlg-codex .tx-filter {
   overflow-y: auto;
 }
 html.is-mobile #dlg-codex .tx-filter button {
-  padding: 0 8px 2px;
+  padding: 4px 8px;
   min-width: 0;
+  min-height: 36px;
 }
 html.is-mobile #dlg-codex .tx-groups {
   grid-template-columns: repeat(2, 1fr);

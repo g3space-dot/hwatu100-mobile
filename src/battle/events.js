@@ -7,6 +7,7 @@ import { recordTalk } from '../people.js';
 // 엔진 이벤트를 받아 차례로 연출하고, 패 내기와 라운드 진행을 맡는다
 import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile } from '../core.js';
 import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js';
+import { pickGrannyDual } from '../grannyDual.js';
 import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js';
 import * as V from './view.js';
 import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js';
@@ -33,7 +34,16 @@ import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomr
 const S = { src: new Map(), at: { x: 640, y: 380 }, sc: null, stolen: 0, rank: 0, label: null, warnPan: null, bossPan: null, lastPan: null, rent: null, firstMatchRun: null, bossPulsePan: null, bossPulseN: 0 };
 /** Muse r292 TOP 5: 보스전 역전·위기 순간 가장자리 칠기 맥동 (판당 최대 2회, 빛 줄이기/저사양 시 비활성) */
 function bossTurningPoint(kind) {
-  if (!meta.settings.flash || meta.settings.lowSpec || !game?.pan) return;
+  if (!game?.pan) return;
+  if (!game.pan._bossTurnAt) {
+    try { game.pan._bossTurnAt = { turn: Math.max(1, game.pan.turn || 1), score: game.score().total }; } catch {}
+  }
+  if (!game.pan._dualSpokenBossTurn) {
+    game.pan._dualSpokenBossTurn = true;
+    const dual = pickGrannyDual(game.pan, game, { bossTurningPoint: true, narrow: typeof window !== 'undefined' && window.innerWidth < 760 });
+    if (dual) sayText(dual.text, kind === 'player' ? 'laugh' : 'shock', 2800, 2);
+  }
+  if (!meta.settings.flash || meta.settings.lowSpec) return;
   if (S.bossPulsePan !== game.pan) { S.bossPulsePan = game.pan; S.bossPulseN = 0; }
   if (S.bossPulseN >= 2) return;
   S.bossPulseN++;

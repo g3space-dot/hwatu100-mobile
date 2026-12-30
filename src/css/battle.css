@@ -753,33 +753,76 @@ html.low-spec #scr-battle.late-tension::after { animation: none; }
 #go-ledger .ledger-stop b { color: #9effc4; }
 #go-ledger .ledger-go b { color: #ffd97a; }
 #go-ledger .ledger-sep { color: #a89270; margin: 0 4px; }
+/* Muse r294 결정론적 1줄 복기 (판 종료 · 패배 정산) */
+.pe-recap,
+.rc-recap {
+  margin: 4px 0 1px;
+  padding: 2px 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #f3dfb8;
+  border-top: 1px solid rgba(212, 168, 86, .35);
+  border-bottom: 1px solid rgba(212, 168, 86, .22);
+  word-break: keep-all;
+  text-shadow: 0 1px 0 #000;
+}
+#result-cause:has(.rc-recap) {
+  top: 310px;
+  padding: 0 8px 0;
+}
+#result-cause:has(.rc-recap) .rc-main {
+  font-size: 19px;
+  line-height: 23px;
+}
+#result-cause:has(.rc-recap) .rc-more {
+  font-size: 14px;
+  line-height: 18px;
+}
+#result-cause:has(.rc-recap) .rc-tip {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 17px;
+}
+#result-cause:has(.rc-recap) .rc-tip img {
+  width: 34px;
+  height: 34px;
+}
+#result-cause .rc-recap {
+  margin: 2px 0 0;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 16px;
+  border-bottom: 0;
+}
 html.low-spec #ov-gostop.gs-hush #go-ledger { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #ov-gostop.gs-hush #go-ledger { animation: none; }
 }
 
-#scr-battle.boss-turn-player::before,
-#scr-battle.boss-turn-boss::before {
-  content: '';
+#boss-edge {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
+  z-index: 8;
+  opacity: 0;
+}
+#scr-battle:is(.boss-turn-player, .boss-turn-boss) #boss-edge {
   animation: bossEdgePulse 420ms ease-in-out 2;
 }
-#scr-battle.boss-turn-player::before {
+#scr-battle.boss-turn-player #boss-edge {
   box-shadow: inset 0 0 46px rgba(255, 206, 92, .38), inset 0 0 12px rgba(255, 232, 160, .42);
 }
-#scr-battle.boss-turn-boss::before {
+#scr-battle.boss-turn-boss #boss-edge {
   box-shadow: inset 0 0 48px rgba(208, 36, 26, .42), inset 0 0 14px rgba(255, 118, 64, .34);
 }
 @keyframes bossEdgePulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 
 html.low-spec #score-num.score-tick,
 html.low-spec #ov-gostop.gs-hush .gostop-row .btn,
-html.low-spec #scr-battle:is(.boss-turn-player, .boss-turn-boss)::before { animation: none; }
+html.low-spec #boss-edge { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   #score-num.score-tick,
   #ov-gostop.gs-hush .gostop-row .btn,
-  #scr-battle:is(.boss-turn-player, .boss-turn-boss)::before { animation: none; }
+  #boss-edge { animation: none; }
 }

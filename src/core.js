@@ -181,6 +181,14 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
     audio.ui?.();
     bar.remove();
   });
+  // Muse r293 LOW: 일반 플레이에서 수동 닫기 없이 화면을 옮겨 다녀도 12초 뒤 자동 퇴장(1회 제안)
+  if (!force) {
+    setTimeout(() => {
+      if (!bar.isConnected) return;
+      try { sessionStorage.setItem(LOWSPEC_DISMISS_KEY, '1'); } catch {}
+      bar.remove();
+    }, 12000);
+  }
   return true;
 }
 vfx.onLowFps = (fps) => suggestLowSpec(fps);

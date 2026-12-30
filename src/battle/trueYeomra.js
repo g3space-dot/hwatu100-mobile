@@ -168,6 +168,9 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
   btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
   $('#ty-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
+  // Duet r293 M6: 확인·결전 재개 창이 떠 있는 동안 뒤쪽 손패 클릭·터치·숫자키 완전 차단
+  const hand = $('#hand');
+  if (hand) hand.inert = true;
   btn.focus({ preventScroll: true });
 
   return new Promise((resolve) => {
@@ -177,6 +180,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
       if (done) return;
       done = true;
       btn.blur?.();
+      if (hand) hand.inert = false;
       box.hidden = true;
       $('#ty-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);
@@ -187,6 +191,10 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
     };
     const onClick = (ev) => { if (ev.isTrusted && performance.now() - born < 220) return; ev.stopPropagation(); finish(); };
     const onKey = (ev) => {
+      if (/^(Digit|Numpad)\d$/.test(ev.code) || ev.code === 'ArrowLeft' || ev.code === 'ArrowRight' || ev.code === 'KeyK') {
+        ev.preventDefault(); ev.stopImmediatePropagation();
+        return;
+      }
       if (ev.code === 'Enter' || ev.code === 'NumpadEnter' || ev.code === 'Space') {
         ev.preventDefault(); ev.stopImmediatePropagation();
         if (ev.repeat || performance.now() - born < 240) return;

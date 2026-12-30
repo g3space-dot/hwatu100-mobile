@@ -27,6 +27,7 @@ import { cardDef } from '../data/cards.js';
 import { newDeeds } from './deeds.js';
 import { isFixed, fixedWhy } from './fixed.js';
 import { setLines } from './links.js';
+import { buildPanRecap } from '../grannyDual.js';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
@@ -234,10 +235,13 @@ function lossStory(s) {
   }
   if (c.type==='dawn' && game.finalGoal) {
     const goal=game.finalGoal;
+    const tip = (game.talismans?.length || 0) < 3
+      ? '초반 3판에 같은 갈래 부적 3장(삼합 무료 주사 ×1.5)을 모아 배수를 키우면 10판 안에 넉넉히 넘긴다.'
+      : '부적 조합과 3고 신내림 피버로 후반 한 판 수금을 크게 터뜨려 보거라.';
     return {
       main:'10판 누적 목표까지 <b>'+trialNumber(goal.left)+'냥</b> 남았다',
       more:'10판 누적 수금 '+trialNumber(goal.cash)+'냥 · 목표 '+trialNumber(goal.target)+'냥',
-      tip:'10판 기한 안에 누적 수금 목표를 채우거나, 한 판에 백귀 99명을 모두 파산시키면 즉시 제패한다.',
+      tip,
       face:'calm'
     };
   }
@@ -473,6 +477,7 @@ export function openResult() {
 
   // 진 이유
   const cause = $('#result-cause'); cause.hidden = win;
+  $('.rc-recap', cause)?.remove();
   if (!win) {
     const L = lossStory(s);
     cause.classList.toggle('compare',!!L.comparison);
@@ -486,6 +491,11 @@ export function openResult() {
       $('.rc-tip img').src=FACE[L.face];
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
+    }
+    const recap = buildPanRecap(g.pan, g.pan?.result, g, typeof window !== 'undefined' && window.innerWidth < 760);
+    if (recap) {
+      const rEl = el('p', 'rc-recap', `복기 · ${recap}`);
+      cause.appendChild(rEl);
     }
   }
 

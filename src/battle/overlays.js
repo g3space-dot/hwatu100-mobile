@@ -23,6 +23,7 @@ import * as REL from '../data/relics.js';
 import { cardDef } from '../data/cards.js';
 import { TALISMAN_BY_ID } from '../data/relics.js';
 import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js';
+import { buildPanRecap } from '../grannyDual.js';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -30,6 +31,7 @@ const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 
 export const warmScroll = () => Promise.race([Promise.all(KEEP.slice(0, 2).map((im) => im.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 250))]);
 
 mount('#scr-battle', `
+<div id="boss-edge" aria-hidden="true"></div>
 <div id="banner" hidden><div class="banner-main"></div><div class="banner-sub"></div></div>
 <div id="oracle-pop" class="frame" hidden role="status" aria-live="polite">
   <div class="op-kicker">삼신 점괘 3패</div>
@@ -588,9 +590,9 @@ function fillGoStop(e) {
   const first = guard === 'pangwan'
     ? '<span class="calm">최판관 · 고 뒤 백귀 스톱 차단</span>'
     : calm && !(gp.ask > 0) ? '<small>'+again+'</small> · <span class="calm">다음 차례 안전</span>'
-    : gp.ask != null ? `<small>${intro?'다시 고르기 전':again+' · 그전'}</small> 예상 패배율 <b${hue(gp.ask)}>${pctOf(gp.ask)}</b>${gp.atFloor?' <small>최소 추정치</small>':''}`
-    : late ? `<small>백귀가 먼저 날 확률 추정</small> 다음 <b class="ok">${pctOf(now)}</b> · 그 뒤 <b${hue(later)}>${tail2 ? '약 ' : ''}${pctOf(later)}</b>`
-    : `<small>다음 차례에</small> 백귀가 먼저 날 확률 <b${hue(now)}>${nowPct(now)}</b>`;
+    : gp.ask != null ? `<small>${intro?'다시 고르기 전':again+' · 그전'}</small> 모의 ${CFG.riskN}판 패배 <b${hue(gp.ask)}>${pctOf(gp.ask)}</b>${gp.atFloor?' <small>최소치</small>':''}`
+    : late ? `<small>모의 ${CFG.riskN}판 백귀 스톱</small> 다음 <b class="ok">${pctOf(now)}</b> · 그 뒤 <b${hue(later)}>${tail2 ? '약 ' : ''}${pctOf(later)}</b>`
+    : `<small>다음 차례 모의 ${CFG.riskN}판</small> 백귀 스톱 <b${hue(now)}>${nowPct(now)}</b>`;
   const st = gp.stray, stray = !st || st.p < 0.005 || (calm && !(gp.ask > 0)) ? '' : `<span class="fit stray" data-s="16">${st.red ? `그 가운데 테두리 없는 백귀 모두 합쳐 <b>약 ${pctOf(st.p)}</b>` : '붉은 테두리가 없어도 누구든 먼저 날 수 있다'}</span>`;
   // 지면 벌어질 일 가운데 가장 나쁜 것 하나
   const judged = guard === 'pangwan', guardName = judged ? '최판관' : guard === 'oracle' ? '삼신 호신패' : guard ? (TALISMAN_BY_ID[guard]?.name || '호신 부적') : '', gobRisk = gp.more > 0 && (hand <= 2 || gp.gobP >= 0.2 || gp.more > hand); /* 코앞에 닥쳤을 때만. 그 밖에는 자세히에 있다 */
@@ -635,7 +637,7 @@ function fillGoStop(e) {
     how ? `지금 배수 — ${how}` : '',
     spillNow||spillGo ? '초과 보상　'+(nowGift&&nowGift===laterGift?'지금과 고 뒤 모두 '+nowGift:[nowGift&&'지금 '+nowGift,laterGift&&'고 뒤 '+laterGift].filter(Boolean).join(' / ')) : '',
   ].filter(Boolean);
-  const chance=gp.each||later>0?`<div class="gs-odds"><i>연속 고 시 백귀의<br>예상 스톱 확률</i><span>다음 차례 <b${hue(now)}>${nowPct(now)}</b></span><span>두 차례 안 <b${hue(gp.risk)}>${pctOf(gp.risk)}</b></span>${tail2?`<span>끝까지 <b${hue(all)}>약 ${pctOf(all)}</b></span>`:''}</div>`:'';
+  const chance=gp.each||later>0?`<div class="gs-odds"><i>모의 ${CFG.riskN}판 기준<br>백귀 스톱 비율</i><span>다음 차례 <b${hue(now)}>${nowPct(now)}</b></span><span>두 차례 안 <b${hue(gp.risk)}>${pctOf(gp.risk)}</b></span>${tail2?`<span>끝까지 <b${hue(all)}>약 ${pctOf(all)}</b></span>`:''}</div>`:'';
   // 첫 연습판은 한 가지 위험과 다음 판 입장 여부부터 보여 준다.
   const gate=teaching&&!short&&game.gate?.left>pv.sum&&!pv.supplement?game.gate:null;
   if(gate)numbers.unshift('스톱하면 '+gate.title+'까지 <b>'+(gate.left-pv.sum).toLocaleString('ko-KR')+'냥</b> 남는다');
@@ -1345,7 +1347,9 @@ export async function openPanEnd(e) {
   const heading=$('#panend-title'); heading.textContent=title;
   showPrize(g);
   const firstUid=showFirstCharm(S);
-  const body = $('#panend-body'); body.classList.toggle('dense', rows.length > 8); body.classList.remove('tight', 'folded', 'compact-bill'); body.innerHTML = (r.type === 'stop' && r.sum > 0 && !r.gobak && !lack0 ? '<i class="pe-stamp">완납</i>' : '') + (note ? `<p>${note}</p>` : '') + rows.map((x) => `<div class="pe-row ${x.cls}"><span>${x.label}${x.how || x.short ? `<small class="pe-short">${x.how ? howShort(r.score) : x.short}</small>` : ''}</span><b data-v="${x.v}">0</b></div>${x.how ? `<div class="pe-how${x.how[1] ? '' : ' xt'}">${x.how.map((h, k) => (h ? `<span class="fit xt" data-k="${k}">${h}</span>${k ? `<span class="fit pe-one" data-k="1">${h}</span>` : ''}` : '')).join('')}</div>` : ''}${x.why ? `<div class="pe-why xt">${x.why.map((h) => `<span class="fit">${h.parts ? whyLine(h) : h}</span>`).join('')}</div>` : ''}`).join('') + `<span class="pe-tip"><kbd>탭</kbd></span><div class="pe-mini xt">${mini.map((t) => `<span>${t}</span>`).join('')}</div>` + overLine(r.over, r.spill);
+  const recapLine = buildPanRecap(S, r, g, typeof window !== 'undefined' && window.innerWidth < 760);
+  const recapHtml = recapLine ? `<div id="panend-recap" class="pe-recap">복기 · ${recapLine}</div>` : '';
+  const body = $('#panend-body'); body.classList.toggle('dense', rows.length > 8); body.classList.remove('tight', 'folded', 'compact-bill'); body.innerHTML = (r.type === 'stop' && r.sum > 0 && !r.gobak && !lack0 ? '<i class="pe-stamp">완납</i>' : '') + (note ? `<p>${note}</p>` : '') + rows.map((x) => `<div class="pe-row ${x.cls}"><span>${x.label}${x.how || x.short ? `<small class="pe-short">${x.how ? howShort(r.score) : x.short}</small>` : ''}</span><b data-v="${x.v}">0</b></div>${x.how ? `<div class="pe-how${x.how[1] ? '' : ' xt'}">${x.how.map((h, k) => (h ? `<span class="fit xt" data-k="${k}">${h}</span>${k ? `<span class="fit pe-one" data-k="1">${h}</span>` : ''}` : '')).join('')}</div>` : ''}${x.why ? `<div class="pe-why xt">${x.why.map((h) => `<span class="fit">${h.parts ? whyLine(h) : h}</span>`).join('')}</div>` : ''}`).join('') + recapHtml + `<span class="pe-tip"><kbd>탭</kbd></span><div class="pe-mini xt">${mini.map((t) => `<span>${t}</span>`).join('')}</div>` + overLine(r.over, r.spill);
   $('.pe-bak-guide',$('#ov-panend'))?.remove();
   $('#ov-panend').classList.remove('has-bak', 'show-bak');
   if(flow.pan===S && flow.first)showFirstBill(body,flow.first,r,S);

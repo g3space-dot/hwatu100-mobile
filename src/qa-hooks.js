@@ -1,10 +1,10 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, QA, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js';
+import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js';
 import { hideOverlays, openGoStop } from './battle/overlays.js';
 import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js';
 import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js';
 import { syncYeomraP2 } from './battle/yeomraDuel.js';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale } from './battle/trueYeomra.js';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js';
 import { openResult } from './ui/result.js';
 import { openTitle, startRun } from './ui/title.js';
 import { Game, botPickCard } from './engine.js';
@@ -80,6 +80,21 @@ if (QA) window.__HWATU__ = {
   yeomraDemo(mode = 'p1') {
     window.__DEMO_NO_SAVE__ = true;
     meta.tutorialDone = true;
+    if (mode === 'defeat') {
+      const g = new Game({ seed: 'defeat-teaser-demo', wins: 0 });
+      g.round = 2;
+      if (g.hunt) g.hunt.cash = 120000;
+      g.nyang = 0;
+      g.startRound();
+      g.pan.cap.gwang = [g._inst('c01_1'), g._inst('c03_1'), g._inst('c08_1')];
+      g.pan.go = 1;
+      g.pan.result = { type: 'ghostStop', ghost: 0, name: g.ghosts[0]?.name || '구미호', score: 9, pay: 18000, dokbak: true, pibak: false, lines: [{ kind: 'gwang', name: '삼광', pts: 3 }] };
+      g.pan.phase = 'ended';
+      g.over = { win: false, round: 2, rank: 42, reason: '파산', cause: { type: 'ghostStop', name: g.pan.result.name, score: 9, pay: 18000, had: 6000, dokbak: true, go: 1 } };
+      setGame(g);
+      openResult();
+      return { mode, over: g.over, hunt: g.hunt };
+    }
     if (mode === 'boss') {
       const g = new Game({ seed: 'normal-boss-bgm-demo', wins: 1 });
       g.round = 3;
@@ -113,6 +128,9 @@ if (QA) window.__HWATU__ = {
       if (mode === 'truefin') {
         bgmBattle();
         playTrueYeomraFinale({ score: g.score(), sum: 1e8, clashes: 16 });
+      } else if (params.get('resume_gate') === '1' && mode === 'true2') {
+        bgmBattle();
+        promptTrueYeomraResume();
       } else if (mode === 'true2' || mode === 'hidden') {
         playTrueYeomraEnter(ev.find((x) => x.t === 'trueYeomraEnter') || { hidden: isHidden });
       } else {
