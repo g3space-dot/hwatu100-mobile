@@ -43,9 +43,10 @@ export function granny(key, face = 'calm', hold = 2600, vars = {}, rank = 1) {
   sayText(sayLine(key, vars), face, hold, rank);
 }
 /** 이미 고른 글을 말풍선에 띄운다 */
-export function sayText(line, face = 'calm', hold = 2600, rank = 1) {
+export function sayText(line, face = 'calm', hold = 2600, rank = 1, dual = false) {
   const b = $('#granny-bubble'); if (!b) return; lastAt = performance.now(); lastRank = rank; const t = $('#granny-text'); $('.say-face', b).src = FACE[face] || FACE.calm; b.classList.add('on');
-  b.classList.remove('talk'); void getComputedStyle(b).animationName; b.classList.add('talk');
+  b.classList.remove('talk', 'dual-in'); void getComputedStyle(b).animationName; b.classList.add('talk');
+  if (dual && meta.settings?.flash !== false && !meta.settings?.lowSpec) b.classList.add('dual-in');
   // 글자가 또박또박 나온다. 자리는 처음부터 잡아 두어 말풍선이 출렁이지 않는다
   clearInterval(typeT); t.textContent = ''; const on = el('span'), off = el('span', 'unsaid', line); t.append(on, off); let k = 0;
   const step = () => { k = Math.min(line.length, k + 2); on.textContent = line.slice(0, k); off.textContent = line.slice(k); if (k >= line.length) clearInterval(typeT); };

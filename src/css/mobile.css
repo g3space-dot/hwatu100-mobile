@@ -131,6 +131,11 @@ html.is-mobile #btn-battle-speed {
   height: 40px;
   min-height: 40px;
 }
+/* SUSU r293 M2: 메뉴 단추 가로 폭 76px(+양측 5px=81px 무대 → 844/740/667 전 해상도 실화면 ≥40px, HUD 1248/1248 유지) */
+html.is-mobile #btn-battle-menu {
+  min-width: 76px;
+  padding-inline: 14px;
+}
 html.is-mobile #btn-battle-menu::before {
   content: '';
   position: absolute;
@@ -176,11 +181,11 @@ html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
 }
-/* SUSU P1: 타이틀 1·2열 버튼 간 세로 겹침 제거 (100% 자기 적중률 보장) */
+/* SUSU r293 M1: 타이틀 1·2열 버튼 실화면 ≥38~43px + 행간 이내 확장으로 100% 자기 적중률 유지 */
 html.is-mobile :is(#title-dock .btn, #title-sub .btn)::before {
   content: '';
   position: absolute;
-  inset: -4px -3px;
+  inset: -5px -3px;
 }
 html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #dlg-journal [data-jr], #dlg-perma .pm .btn, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
@@ -203,19 +208,56 @@ html.is-mobile #dlg-journal .jr-steps button {
   padding: 6px 12px;
   font-size: 16px;
 }
-/* SUSU M3 + Dots r283: 설정 버튼 행간(8px) 절반 이내 확장(-3px) + 44px 실높이로 16버튼 100% 자기 적중률 & 0-오버플로우 동시 보장 */
+/* SUSU r293 M1 + Dots r283: 설정 .set-col 내부 스크롤 + 70px 실높이·10px 행간·-5px 확장(80무대px ≈ 실화면 40~43px, 100% 자기 적중, 외곽 모달 0-오버플로우) */
+html.is-mobile #dlg-settings .set-col {
+  max-height: 438px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 4px 6px 6px 2px;
+  gap: 10px;
+}
 html.is-mobile #dlg-settings .set-tog {
-  gap: 8px;
+  gap: 10px;
 }
 html.is-mobile #dlg-settings :is(.seg button, .set-tog button) {
   position: relative;
-  min-height: 44px;
-  height: 44px;
+  min-height: 74px;
+  height: 74px;
+  font-size: 17.5px;
 }
 html.is-mobile #dlg-settings :is(.seg button, .set-tog button)::before {
   content: '';
   position: absolute;
-  inset: -3px -2px;
+  inset: -5px -2px;
+}
+html.is-mobile #dlg-settings .set-body input[type="range"] {
+  height: 52px;
+}
+html.is-mobile #dlg-settings .dlg-row .btn {
+  position: relative;
+  min-height: 56px;
+  height: 56px;
+}
+html.is-mobile #dlg-settings .dlg-row .btn::before {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+/* SUSU r293 L3: 놀이법 하단·부적 뽑기 주요 단추 실화면 ≥38~42px 확대 */
+html.is-mobile #dlg-help .help-go .btn {
+  position: relative;
+  min-height: 62px;
+  height: 62px;
+  font-size: 18px;
+}
+html.is-mobile #dlg-help .help-go .btn::before {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .dlg-row .btn) {
+  min-height: 58px;
 }
 html.is-mobile #shop-tip {
   font-size: 17px;
@@ -296,7 +338,7 @@ html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-b
   font-size: 20px;
   line-height: 1.4;
 }
-html.is-mobile.big-text #dlg-codex :is(.tc .tn, .tc .tl, .tx-filter button, .jk > em, .jk b, .gk b, .gk p, .gk span, .bk p, .bk em, .sg-t p, .sg-t span, .sg-t em, .bx-head, .bx-set, .bx-desc, .ts-tag, .ts-foot, .tx-vault) {
+html.is-mobile.big-text #dlg-codex :is(.tc .tn, .tc .tl, .tx-filter button, .jk > em, .jk b, .gk b, .gk p, .gk span, .bk p, .bk em, .sg-t p, .sg-t span, .sg-t em, .bx-head, .bx-set, .bx-desc, .ts-tag, .ts-foot, .tx-vault, .tx-vault b) {
   font-size: 20px;
 }
 html.is-mobile.big-text #dlg-codex :is(.ds p, .ds span) {
@@ -973,23 +1015,30 @@ html.is-mobile #lowspec-bar .btn {
   padding: 6px 14px 7px;
 }
 
-/* ── r266/r267 모바일 UX 다이어트 · 터치 타겟 확대 · 저사양 가드 ── */
+/* ── r266/r267/r295 모바일 UX 다이어트 · 터치 타겟 확대(화면 CSS px ≥38~43) · 저사양 가드 ── */
+html.is-mobile #title-dock {
+  gap: 10px;
+}
+html.is-mobile #title-menu .btn {
+  min-height: 70px;
+  height: 70px;
+}
 html.is-mobile #title-sub {
-  gap: 6px;
+  gap: 8px;
 }
 html.is-mobile #title-sub .btn {
-  height: 48px;
-  min-height: 48px;
+  height: 70px;
+  min-height: 70px;
   min-width: 96px;
-  font-size: 15px;
-  line-height: 18px;
+  font-size: 16px;
+  line-height: 19px;
   background-image: url('../../assets/ui/btn_dark.png');
 }
 html.is-mobile .first #title-sub :is(#btn-settings, #btn-help) {
   width: 124px;
-  height: 48px;
-  min-height: 48px;
-  font-size: 16px;
+  height: 70px;
+  min-height: 70px;
+  font-size: 17px;
 }
 html.is-mobile #ov-gostop #gostop-risk:not(.open) .stray,
 html.is-mobile #ov-gostop #gostop-risk:not(.open) .trial-next {

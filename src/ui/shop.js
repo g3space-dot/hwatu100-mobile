@@ -11,6 +11,7 @@ import { missedStop, entryLines, actualPaid } from '../stopReview.js';
 import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js';
 import { LINES } from '../data/lines.js';
 import { FACE, onceLine, josa } from '../granny.js';
+import { shouldShowGrannyDual } from '../grannyDual.js';
 import { nextRound } from '../battle/events.js';
 import { maybeTut, finishShopLesson } from './tutorial.js';
 import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js';
@@ -948,7 +949,7 @@ export function openShop() {
   // 다음 판 보스 BGM 압축 바이트 선페치(PCM 0MB · 첫 보스 진입 무음 대폭 단축)
   if (game.round >= 5 || game.isTrueYeomra) audio.prefetchBgm?.('boss_yeomra');
   else if (game.round >= 1) audio.prefetchBgm?.('boss');
-  renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); const dualTip = grannyDualTip(game); if (dualTip && !game.specials.includes('sp_curse')) tell(dualTip); setOmen(); greet();
+  renderShop(); shopSay(game.specials.includes('sp_curse') ? 'cursed' : 'shop', 'calm', game.nyang); const dualTip = grannyDualTip(game); if (dualTip && !game.specials.includes('sp_curse')) { const dualKey = 'shop:' + dualTip.replace(/<[^>]+>/g, '').slice(0, 10); if (shouldShowGrannyDual(dualKey)) { tell(dualTip); const ss = $('#shop-say'); if (ss && meta.settings?.flash !== false && !meta.settings?.lowSpec) { ss.classList.remove('dual-in'); void ss.offsetWidth; ss.classList.add('dual-in'); } } } setOmen(); greet();
   const J = game.shop.jar, gift = J && J.free && !J.seen; if (gift) J.seen = true; // 염라가 준 단지는 처음 한 번만 위에서 내려와 깨진다. 이어하기로 돌아오면 깨진 채로 보인다
   saveRun(); if (J) openJar(gift ? { cx: 640, cy: -120 } : null); else if (stuck()) { const g = game, r = g.round; setTimeout(() => { if (game === g && g.round === r && !$('#scr-shop').hidden && !$('dialog[open]') && $('#tut').hidden && !growUp() && stuck()) $('#btn-shop-next').click(); }, 900 / spd()); } // 들러 봐야 할 것이 없으면 곧바로 되묻는다
   else maybeTut(4);

@@ -2262,8 +2262,10 @@ export class Game {
     dues.sort((a, b) => a[0] - b[0]); let half = dues.reduce((a, x) => a + x[1], 0) / 2, payMid = 0; for (const [v, x] of dues) { payMid = v; if ((half -= x) <= 0) break; }
     // 아흔아홉이 다시 모인 결승의 강제 고는 다음 물음까지의 실전 분기를 따로 센다.
     const forced = this.hunt && this.isFinal && pan.go<this.needGo() && pan.phase==='gostop';
-    const askFloor=.5/(forced?Math.max(1,Math.min(CFG.riskN,CFG.riskDeep)):N);
-    return { now, next, all, askFloor, ask:forced?this._forcedAskRisk(pile):ask, turns, each, payMid, paySample: dues.length ? payMid : null, rare };
+    const askN = forced ? Math.max(1, Math.min(CFG.riskN, CFG.riskDeep)) : N;
+    const deepN = Math.max(1, Math.min(N, CFG.riskDeep));
+    const askFloor = .5 / askN;
+    return { now, next, all, askFloor, ask: forced ? this._forcedAskRisk(pile) : ask, sampleN: N, askN, deepN, forced, turns, each, payMid, paySample: dues.length ? payMid : null, rare };
   }
   /** 예고 전용. 중간에 고를 외친 백귀, 강제 고와 마지막 패를 그대로 두고 판을 돌린다.
    * 실제 덱 순서·난수와 독립된 표본이다. 선택을 다시 물었거나 자동 스톱했으면 성공이다.
@@ -2367,7 +2369,7 @@ export class Game {
       lose, pay: pay.pay, paySample: run.paySample, payMid: Math.max(pay.pay, run.payMid) /* 예전 도구 호환. 화면은 paySample만 쓴다 */, dokbak: pay.dokbak, pibak: pay.pibak, askMore, turns, gobakP: CFG.gobakP[Math.min(turns, CFG.gobakP.length - 1)], goSum: sp.goSum, goBankrupt: sp.goBankrupt };
     { const x = (s) => (s.mults.find((m) => m.key === 'gox') || { x: 1 }).x; out.reward = { xNow, x: x(sealedForecast || this.score()), sum: sp.goSum, bankrupt: sp.goBankrupt, spill: sp.goSpill, sumNow: sp.sum, bankruptNow: sp.bankrupt, spillNow: sp.spill }; } // 고를 부르면 받는 것: 그 고의 배수로 지금 패 그대로 났을 때. Now 는 지금 멈출 때다
     out.spill = { now: this.canStop() ? sp.spill : null, go: sp.goSpill }; // 넘친 점수의 쓸모: 지금 멈추면 · 고를 하나 더 부른 배수로 멈추면
-    out.atAskFloor=run.ask<=run.askFloor;out.rivals = each; out.others = others; out.risk = { now: run.now, next: run.next, all: run.all, ask: run.ask, turns: run.turns }; Object.assign(out, this._fatal(pay.pay)); out.guard = this.guardBy(pan.go); // 백귀마다의 확률과 셋을 합친 확률 · 지더라도 막아 줄 부적
+    out.atAskFloor=run.ask<=run.askFloor;out.rivals = each; out.others = others; out.risk = { now: run.now, next: run.next, all: run.all, ask: run.ask, turns: run.turns, sampleN: run.sampleN ?? CFG.riskN, askN: run.askN ?? CFG.riskN, deepN: run.deepN ?? CFG.riskDeep, forced: !!run.forced }; Object.assign(out, this._fatal(pay.pay)); out.guard = this.guardBy(pan.go); // 백귀마다의 확률과 셋을 합친 확률 · 지더라도 막아 줄 부적
     if (!pan.owed) { out.soon = out.next; } // 백귀 차례를 이미 치렀으면 다음 차례는 내가 한 장 낸 뒤다
     [pan.go, pan.enrage, pan.lastGoScore] = keep;
     return out;

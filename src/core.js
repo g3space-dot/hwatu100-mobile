@@ -149,10 +149,12 @@ export const onSkinChanged = (fn) => { skinListeners.push(fn); };
 const lowSpecListeners = [];
 export const onLowSpecChanged = (fn) => { lowSpecListeners.push(fn); };
 const LOWSPEC_DISMISS_KEY = 'hwatu100_lowspec_dismiss';
+let _lowspecAutoUntil = 0;
 /** 프레임 저하 지속 감지 시 비차단 저사양 모드 자동 제안 바 (r259) */
 export function suggestLowSpec(fps = 0, { force = false } = {}) {
   if (!force) {
     if (meta.settings.lowSpec || QA || window.__HOLD__ || window.__REPLAYING__) return false;
+    if (Date.now() < _lowspecAutoUntil) return false;
     try { if (sessionStorage.getItem(LOWSPEC_DISMISS_KEY) === '1') return false; } catch {}
     const door = $('#door');
     if (door && !door.hidden && door.classList.contains('load')) return false;
@@ -181,11 +183,11 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
     audio.ui?.();
     bar.remove();
   });
-  // Muse r293 LOW: 일반 플레이에서 수동 닫기 없이 화면을 옮겨 다녀도 12초 뒤 자동 퇴장(1회 제안)
+  // Muse r293/r294 LOW: 일반 플레이에서 수동 닫기 없이 화면을 옮겨 다녀도 12초 뒤 자동 퇴장 (세션 영구 억제는 수동 '괜찮음' 클릭 시만 기록, 자동 퇴장은 90초 뒤 프레임 저하 시 재제안 허용)
   if (!force) {
     setTimeout(() => {
       if (!bar.isConnected) return;
-      try { sessionStorage.setItem(LOWSPEC_DISMISS_KEY, '1'); } catch {}
+      _lowspecAutoUntil = Date.now() + 90000;
       bar.remove();
     }, 12000);
   }
@@ -208,7 +210,7 @@ export function applySettings() {
   document.documentElement.classList.toggle('low-spec', low);
   vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
-  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('big-text', !!s.bigText); document.documentElement.classList.toggle('big-text', !!s.bigText);
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('no-flash', !s.flash); stage.classList.toggle('big-text', !!s.bigText); document.documentElement.classList.toggle('big-text', !!s.bigText);
   const spBtn = $('#btn-battle-speed');
   if (spBtn) {
     const v = +s.speed || 1;

@@ -27,7 +27,7 @@ import { cardDef } from '../data/cards.js';
 import { newDeeds } from './deeds.js';
 import { isFixed, fixedWhy } from './fixed.js';
 import { setLines } from './links.js';
-import { buildPanRecap } from '../grannyDual.js';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
@@ -478,6 +478,7 @@ export function openResult() {
   // 진 이유
   const cause = $('#result-cause'); cause.hidden = win;
   $('.rc-recap', cause)?.remove();
+  $('#rc-next-action', cause)?.remove();
   if (!win) {
     const L = lossStory(s);
     cause.classList.toggle('compare',!!L.comparison);
@@ -492,10 +493,17 @@ export function openResult() {
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
     }
-    const recap = buildPanRecap(g.pan, g.pan?.result, g, typeof window !== 'undefined' && window.innerWidth < 760);
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 760;
+    const recap = buildPanRecap(g.pan, g.pan?.result, g, narrow);
     if (recap) {
       const rEl = el('p', 'rc-recap', `복기 · ${recap}`);
       cause.appendChild(rEl);
+    }
+    const nextAct = buildNextAction(g.pan, g.pan?.result, g, narrow);
+    if (nextAct) {
+      const aEl = el('p', 'rc-next-action', nextAct);
+      aEl.id = 'rc-next-action';
+      cause.appendChild(aEl);
     }
   }
 
@@ -507,25 +515,35 @@ export function openResult() {
   else { recHtml = closeCall(g, s, m, daily); near = !!recHtml; }
   if (m.stake) { near = false; recHtml = `<b>저승 ${m.stake}단계가 열렸다!</b>` + (m.rec ? ` ${fmt(won)}점 새 기록` : ''); }
   if (m.fresh.length) { near = false; const k = m.fresh.length, n = k > 2 ? `${k}명이` : josa(m.fresh.map((x) => x.name).join(', '), '이', '가'); recHtml = m.stake ? `<b>저승 ${m.stake}단계</b>와 새 몸주신 <b>${n}</b> 열렸다!` : `새 몸주신 <b>${n}</b> 찾아왔다!`; /* 이름은 뒤이어 뜨는 창이 하나씩 알린다 */ }
-  if (!recHtml && !win && !daily && !m.fixed) {
-    const canDrawMore = unopened(meta).length > 0;
-    const vaultNow = Math.floor(meta.vault || 0);
-    const needDraw = Math.max(0, DRAW_COST - vaultNow);
-    if (canDrawMore && vaultNow >= DRAW_COST) {
-      recHtml = `시주함 <b>${fmt(vaultNow)}냥</b> · 지금 바로 부적 뽑기 가능!`;
-      near = true;
-    } else if (canDrawMore && needDraw > 0 && needDraw <= DRAW_COST * 0.6) {
-      recHtml = `다음 부적 뽑기까지 시주함 <b>${fmt(needDraw)}냥</b> 남음!`;
-      near = true;
-    } else if (g.stake > 0) {
-      recHtml = `다음 목표 · <b>저승 ${g.stake}단계</b> 제패 도전`;
-      near = true;
-    } else if (g.hunt && g.hunt.last > 0) {
-      const leftGoal = Math.max(0, g.hunt.last - (g.hunt.cash || 0));
-      recHtml = leftGoal > 0
-        ? `다음 목표 · 염라 소환까지 <b>${fmt(leftGoal)}냥</b>`
-        : '다음 목표 · <b>염라대왕</b> 격파 도전';
-      near = true;
+  if (!win && !daily && !m.fixed) {
+    const teaserHtml = g.stake > 0
+      ? `다음 목표 · <b>저승 ${g.stake}단계</b> 제패 도전`
+      : (g.hunt && g.hunt.last > 0
+          ? (() => {
+              const leftGoal = Math.max(0, g.hunt.last - (g.hunt.cash || 0));
+              return leftGoal > 0
+                ? `다음 목표 · 염라 소환까지 <b>${fmt(leftGoal)}냥</b>`
+                : '다음 목표 · <b>염라대왕</b> 격파 도전';
+            })()
+          : '');
+    if (!recHtml) {
+      const canDrawMore = unopened(meta).length > 0;
+      const vaultNow = Math.floor(meta.vault || 0);
+      const needDraw = Math.max(0, DRAW_COST - vaultNow);
+      if (canDrawMore && vaultNow >= DRAW_COST) {
+        recHtml = teaserHtml
+          ? `${teaserHtml} · 시주함 <b>${fmt(vaultNow)}냥</b> 부적 뽑기 가능`
+          : `시주함 <b>${fmt(vaultNow)}냥</b> · 지금 바로 부적 뽑기 가능!`;
+        near = true;
+      } else if (canDrawMore && needDraw > 0 && needDraw <= DRAW_COST * 0.6) {
+        recHtml = teaserHtml
+          ? `${teaserHtml} · 부적 뽑기까지 <b>${fmt(needDraw)}냥</b>`
+          : `다음 부적 뽑기까지 시주함 <b>${fmt(needDraw)}냥</b> 남음!`;
+        near = true;
+      } else if (teaserHtml) {
+        recHtml = teaserHtml;
+        near = true;
+      }
     }
   }
   rec.innerHTML = recHtml; rec.hidden = !recHtml; rec.classList.toggle('near', near); scr.classList.toggle('has-rec', !!recHtml);

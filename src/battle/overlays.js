@@ -321,7 +321,7 @@ function seatGranny(go, face, box = $('#gs-granny')) {
 export function dokWhy(r) { const q = CFG.dokbakShare || 0; return q > 0 && r.had > 0 && r.pay === Math.round(r.had * q) ? `독박, 가진 냥의 ${Math.round(1 / q)}분의 1` : '독박 두 배'; }
 
 function goCost(th, left, pv, canStop) {
-  const p = game.goPreview?.(); if (p) return { stray: strayRisk(p), spill: p.spill || null, name: p.ghost?.name ?? th?.name, left: p.left ?? left, after: p.leftAfter ?? null, lose: canStop ? p.lose ?? pv.sum : 0, pay: p.pay || 0, mid: p.paySample, seat: p.ghost?.i!=null ? p.ghost.i+1 : null, dok: p.dokbak !== false, risk: Math.max(p.next?.p || 0, p.soon?.p || 0), now: p.next?.p || 0, soon: p.soon?.p || 0, each: Array.isArray(p.rivals) && p.rivals.length ? p.rivals : null, sum: p.risk && Number.isFinite(p.risk.next) ? p.risk : null, end: [p.risk?.end, p.end?.p, p.end, p.risk?.all].find(Number.isFinite) ?? null, fatal: !!p.fatal, why: p.fatalWhy || null, gobak: p.gobakFatal || null, gobP:p.gobakP, atFloor:p.atAskFloor, ask: p.risk && Number.isFinite(p.risk.ask) ? p.risk.ask : null, more: p.askMore > 0 ? p.askMore : 0 };
+  const p = game.goPreview?.(); if (p) return { stray: strayRisk(p), spill: p.spill || null, name: p.ghost?.name ?? th?.name, left: p.left ?? left, after: p.leftAfter ?? null, lose: canStop ? p.lose ?? pv.sum : 0, pay: p.pay || 0, mid: p.paySample, seat: p.ghost?.i!=null ? p.ghost.i+1 : null, dok: p.dokbak !== false, risk: Math.max(p.next?.p || 0, p.soon?.p || 0), now: p.next?.p || 0, soon: p.soon?.p || 0, each: Array.isArray(p.rivals) && p.rivals.length ? p.rivals : null, sum: p.risk && Number.isFinite(p.risk.next) ? p.risk : null, end: [p.risk?.end, p.end?.p, p.end, p.risk?.all].find(Number.isFinite) ?? null, fatal: !!p.fatal, why: p.fatalWhy || null, gobak: p.gobakFatal || null, gobP:p.gobakP, atFloor:p.atAskFloor, ask: p.risk && Number.isFinite(p.risk.ask) ? p.risk.ask : null, askN: p.risk?.askN ?? CFG.riskN, sampleN: p.risk?.sampleN ?? CFG.riskN, deepN: p.risk?.deepN ?? CFG.riskDeep, more: p.askMore > 0 ? p.askMore : 0 };
   if (!th) return { lose: 0, pay: 0, dok: false, risk: 0 }; const g = game.ghosts[th.i], q = game.ghostPay({ ...g, score: Math.max(g.score, th.need) });
   return { dok: game.pan.go + 1 > (game.needGo ? game.needGo() : 2), risk: 0, name: th.name, left, after: null, lose: canStop ? pv.sum : 0, pay: game.pan.go + 1 > (game.needGo ? game.needGo() : 2) && !q.dokbak ? q.pay * 2 : q.pay };
 }
@@ -587,12 +587,13 @@ function fillGoStop(e) {
   // 첫 줄: 가장 중요한 수 하나. 다음이 거의 0인데 그 뒤가 높으면 함께 말해 안심시키고 지는 일이 없게 한다
   // 엔진이 "다시 물을 때까지"의 값을 주면 그 수 하나만 쓴다. 끝까지 못 멈출 때의 값은 펼친 쪽에만 둔다
   const again=gp.more>0?'고 뒤 족보 +'+fmt(gp.more)+'점이면 다시 선택':'다음 고·스톱까지';
+  const askN = gp.askN ?? CFG.riskN, sampleN = gp.sampleN ?? CFG.riskN, deepN = gp.deepN ?? CFG.riskDeep;
   const first = guard === 'pangwan'
     ? '<span class="calm">최판관 · 고 뒤 백귀 스톱 차단</span>'
     : calm && !(gp.ask > 0) ? '<small>'+again+'</small> · <span class="calm">다음 차례 안전</span>'
-    : gp.ask != null ? `<small>${intro?'다시 고르기 전':again+' · 그전'}</small> 모의 ${CFG.riskN}판 패배 <b${hue(gp.ask)}>${pctOf(gp.ask)}</b>${gp.atFloor?' <small>최소치</small>':''}`
-    : late ? `<small>모의 ${CFG.riskN}판 백귀 스톱</small> 다음 <b class="ok">${pctOf(now)}</b> · 그 뒤 <b${hue(later)}>${tail2 ? '약 ' : ''}${pctOf(later)}</b>`
-    : `<small>다음 차례 모의 ${CFG.riskN}판</small> 백귀 스톱 <b${hue(now)}>${nowPct(now)}</b>`;
+    : gp.ask != null ? `<small>${intro?'다시 고르기 전':again+' · 그전'}</small> 모의 ${askN}판 패배 <b${hue(gp.ask)}>${pctOf(gp.ask)}</b>${gp.atFloor?' <small>가중 최소치</small>':''}`
+    : late ? `<small>모의 ${sampleN}판 백귀 스톱</small> 다음 <b class="ok">${pctOf(now)}</b> · 그 뒤 <b${hue(later)}>${tail2 ? '약 ' : ''}${pctOf(later)}</b>`
+    : `<small>다음 차례 모의 ${sampleN}판</small> 백귀 스톱 <b${hue(now)}>${nowPct(now)}</b>`;
   const st = gp.stray, stray = !st || st.p < 0.005 || (calm && !(gp.ask > 0)) ? '' : `<span class="fit stray" data-s="16">${st.red ? `그 가운데 테두리 없는 백귀 모두 합쳐 <b>약 ${pctOf(st.p)}</b>` : '붉은 테두리가 없어도 누구든 먼저 날 수 있다'}</span>`;
   // 지면 벌어질 일 가운데 가장 나쁜 것 하나
   const judged = guard === 'pangwan', guardName = judged ? '최판관' : guard === 'oracle' ? '삼신 호신패' : guard ? (TALISMAN_BY_ID[guard]?.name || '호신 부적') : '', gobRisk = gp.more > 0 && (hand <= 2 || gp.gobP >= 0.2 || gp.more > hand); /* 코앞에 닥쳤을 때만. 그 밖에는 자세히에 있다 */
@@ -637,7 +638,8 @@ function fillGoStop(e) {
     how ? `지금 배수 — ${how}` : '',
     spillNow||spillGo ? '초과 보상　'+(nowGift&&nowGift===laterGift?'지금과 고 뒤 모두 '+nowGift:[nowGift&&'지금 '+nowGift,laterGift&&'고 뒤 '+laterGift].filter(Boolean).join(' / ')) : '',
   ].filter(Boolean);
-  const chance=gp.each||later>0?`<div class="gs-odds"><i>모의 ${CFG.riskN}판 기준<br>백귀 스톱 비율</i><span>다음 차례 <b${hue(now)}>${nowPct(now)}</b></span><span>두 차례 안 <b${hue(gp.risk)}>${pctOf(gp.risk)}</b></span>${tail2?`<span>끝까지 <b${hue(all)}>약 ${pctOf(all)}</b></span>`:''}</div>`:'';
+  const sampleNote = tail2 ? `<small class="gs-sample-note">${gp.forced ? `심화 ${askN}판 기준` : `모의 ${sampleN}판 · 끝까지 심화 ${deepN}판`}</small>` : '';
+  const chance=gp.each||later>0?`<div class="gs-odds"><i>모의 ${sampleN}판 기준<br>백귀 스톱 비율</i><span>다음 차례 <b${hue(now)}>${nowPct(now)}</b></span><span>두 차례 안 <b${hue(gp.risk)}>${pctOf(gp.risk)}</b></span>${tail2?`<span>끝까지(${deepN}판) <b${hue(all)}>약 ${pctOf(all)}</b></span>`:''}</div>${sampleNote}`:'';
   // 첫 연습판은 한 가지 위험과 다음 판 입장 여부부터 보여 준다.
   const gate=teaching&&!short&&game.gate?.left>pv.sum&&!pv.supplement?game.gate:null;
   if(gate)numbers.unshift('스톱하면 '+gate.title+'까지 <b>'+(gate.left-pv.sum).toLocaleString('ko-KR')+'냥</b> 남는다');
@@ -674,10 +676,11 @@ function fillGoStop(e) {
   }
   if (game.isFinal && e.canStop && game.aliveCount > pv.bankrupt) numbers.push(`<b>${fmt(finishScore())}점</b>이면 남은 백귀 모두 파산`);
   const riskVal = guard === 'pangwan' ? 0 : (gp.ask ?? gp.risk ?? 0);
+  const severeLoss = !guard && !practice && gp.pay > 0 && gp.pay >= Math.max((pv.sum || 0) * 4, (game.nyang || 0) * 0.15);
   const pillCls = trueP1Any ? (judged ? (gobRisk || (gp.gobP ?? 0) >= 0.2 ? 'danger' : 'tense') : 'danger')
-    : (gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : riskVal >= 0.08 ? 'tense' : 'safe');
+    : (gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : (riskVal >= 0.08 || severeLoss) ? 'tense' : 'safe');
   const pillText = trueP1Any ? (judged ? (pillCls === 'danger' ? '고박 즉사' : '고박 주의') : '지면 끝')
-    : (pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? '쫄깃' : '안전');
+    : (pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? (severeLoss && riskVal < 0.08 ? '고손실 주의' : '쫄깃') : '안전');
   const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}"><i class="rp-dot" aria-hidden="true"></i>${pillText}</span>`;
   risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
   // 같은 판에서 두 선택을 비교할 때만 각 버튼 바로 아래에 입장 잔액을 둔다.

@@ -68,6 +68,20 @@ const DAN_PLANS = [
 ];
 const GODORI_IDS = PLANS?.godori?.ids || ['c02_1', 'c04_1', 'c08_2'];
 
+/** Muse r295 TOP 3: 같은 이중 코딩 ID 연속 등장 90초 쿨다운 */
+export const DUAL_COOLDOWN_MS = 90000;
+const _dualLastAt = new Map();
+export function shouldShowGrannyDual(id, now = Date.now()) {
+  if (!id) return false;
+  const prev = _dualLastAt.get(id);
+  if (prev != null && now - prev < DUAL_COOLDOWN_MS) return false;
+  _dualLastAt.set(id, now);
+  return true;
+}
+export function resetGrannyDualCooldown() {
+  _dualLastAt.clear();
+}
+
 /** 큰 냥 수치를 667폭에서 넘치지 않게 축약한다 (예: 984,376 -> 98만, 128,000,000 -> 1.2억) */
 export function compactNyang(n, narrow = false) {
   const v = Math.max(0, Math.round(Number(n) || 0));
@@ -197,17 +211,36 @@ export function buildPanRecap(pan, result, g, narrow = false) {
 
   const bombN = Array.isArray(pan.bombs) ? pan.bombs.length : Number(pan.bombs || 0);
   const shookN = Array.isArray(pan.shook) ? pan.shook.length : Number(pan.shook || 0);
+  const won = result.type === 'stop';
 
-  // 1) 배수 변동 (폭탄/흔들기 · 쓰리고 · 나가리 이월 · 보스 역전)
+  // 1) 배수 변동 (폭탄/흔들기 · 쓰리고 · 나가리 이월 · 보스 역전) — Dots r294 P1-1: 개별 배수·승패·나가리 배수 이월 정확 분리
   if ((bombN > 0 || shookN > 0) && mult >= 2) {
     const label = bombN > 0 ? '폭탄' : '흔들기';
-    return fillTemplate(GRANNY_DUAL_PAIRS.shake_or_bomb.recap, { shake_or_bomb: label, mult });
+    const key = bombN > 0 ? 'bomb' : 'shake';
+    const ownEntry = (sc.mults || []).find((m) => m && m.key === key);
+    const ownX = Math.max(2, Math.round(Number(ownEntry?.x || (2 ** Math.min(3, bombN || shookN)))));
+    if (won) {
+      return ownX === mult
+        ? `${label} 선언으로 배수 ×${mult} 확정.`
+        : `${label} ×${ownX} 포함 전체 ×${mult} 확정.`;
+    }
+    return ownX === mult
+      ? `${label} ×${ownX}, 패배로 수금 없음.`
+      : `${label} ×${ownX}(전체 ×${mult}), 패배로 수금 없음.`;
   }
   if (go >= 3) {
-    return fillTemplate(GRANNY_DUAL_PAIRS.go3.recap, { go, stake });
+    if (won && Number(result.sum) > 0) {
+      return `고 ${go}회 누적, 스톱 ${compactNyang(result.sum, narrow)}냥 확정.`;
+    }
+    if (Number(result.pay) > 0) {
+      return `고 ${go}회 뒤 패배, 지출 ${compactNyang(result.pay, narrow)}냥.`;
+    }
+    return `고 ${go}회 누적, 패배로 수금 없음.`;
   }
   if (result.type === 'nagari' && result.why !== 'gobak' && result.why !== 'mustGo') {
-    return fillTemplate(GRANNY_DUAL_PAIRS.nagari.recap, { stake });
+    const cause = Array.isArray(pan.deck) && pan.deck.length === 0 ? '덱 소진' : '손패 소진';
+    const nextX = Math.max(2, Math.round(Number(result.next || (pan.dbl ? pan.dbl * 2 : 2))));
+    return `${cause}으로 나가리, 다음 판 ×${nextX}배 이월.`;
   }
   if (pan._bossTurnAt && Number.isFinite(pan._bossTurnAt.turn)) {
     const swing = Math.abs(totalScore - Number(pan._bossTurnAt.score || 0));
@@ -217,10 +250,13 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     });
   }
 
-  // 2) 박 (피박)
+  // 2) 박 (피박) — ghostStop 시 실제 승리 백귀의 피를 대조
   if (result.pibakN > 0 || result.pibak) {
+    const winnerPi = result.type === 'ghostStop' && result.ghost != null && g?.ghosts?.[result.ghost]
+      ? Number(g.ghosts[result.ghost].pi ?? piOpp)
+      : piOpp;
     const pibakTxt = result.pibak ? '두 배' : `${result.pibakN}명으`;
-    return fillTemplate(GRANNY_DUAL_PAIRS.pibak.recap, { pi_mine: piMine, pi_opp: piOpp, pibak: pibakTxt, mult });
+    return fillTemplate(GRANNY_DUAL_PAIRS.pibak.recap, { pi_mine: piMine, pi_opp: winnerPi, pibak: pibakTxt, mult });
   }
 
   // 3) 족보 완성 (광 3+ · 홍/청/초단 · 열끗 5+ / 고도리)
@@ -245,15 +281,67 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     });
   }
 
-  // 4) 결정론적 기본 복기 (8쌍 트리거 외 일반 판)
+  // 4) 결정론적 기본 복기 (8쌍 트리거 외 일반 판 · 패배 시 빈 줄 0% 보장)
   if (result.type === 'stop') {
     return `${totalScore.toLocaleString('ko-KR')}점 · 배수 ×${mult}로 ${stake}냥 정산.`;
   }
   if (result.type === 'ghostStop') {
-    return `${result.name || '백귀'} ${Math.round(result.score || 0)}점 선스톱으로 판 종료.`;
+    const oppS = Math.round(Number(result.score || 0));
+    return narrow
+      ? `${result.name || '백귀'} ${oppS}점 선스톱(나 ${totalScore}점).`
+      : `${result.name || '백귀'} ${oppS}점 선스톱 · 내 ${totalScore.toLocaleString('ko-KR')}점으로 패배.`;
   }
   if (result.why === 'gobak') {
     return `고 ${go}회 뒤 추가 족보 미달로 고박.`;
   }
-  return '';
+  if (result.why === 'mustGo') {
+    return `심판 고 조건 미달 · 내 ${totalScore.toLocaleString('ko-KR')}점으로 판 종료.`;
+  }
+  return `내 ${totalScore.toLocaleString('ko-KR')}점 · 고 ${go}회로 판 종료.`;
+}
+
+/** Muse r295 TOP 1: 패배 직후 결정론적 반사실 다음 행동 1줄 (확률 추정치 0%) */
+export function buildNextAction(pan, result, g, narrow = false) {
+  if (!pan || !result || result.type === 'stop') return '';
+  const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
+  const go = Number(pan.go || 0);
+  const piMine = piCountOf(cap);
+  const pay = Math.max(0, Number(result.pay || 0));
+
+  if (go >= 1 && pay > 0) {
+    const saved = compactNyang(pay, narrow);
+    return narrow
+      ? `다음엔 ${go}고 전 스톱 시 ${saved}냥 방어.`
+      : `다음 판엔 ${go}고 전 스톱하면 ${saved}냥을 지켰다.`;
+  }
+  if (result.why === 'gobak') {
+    return narrow
+      ? '다음엔 손패 2장 이하 고 자제.'
+      : '다음 판엔 손패가 적을 때 고를 아끼면 고박을 피한다.';
+  }
+  if (result.pibak || result.pibakN > 0) {
+    const needPi = Math.max(1, 10 - piMine);
+    return narrow
+      ? `다음엔 피 ${needPi}장 더 챙겨 피박 차단.`
+      : `다음 판엔 피 ${needPi}장만 더 모으면 피박(×2)을 막는다.`;
+  }
+  if (result.gwangbak) {
+    return narrow
+      ? '다음엔 광 1장 확보로 광박 차단.'
+      : '다음 판엔 광 1장만 확보하면 광박(×2)을 막는다.';
+  }
+  if (result.type === 'nagari') {
+    return narrow
+      ? '다음엔 짝 맞는 패 우선 출패.'
+      : '다음 판엔 바닥 짝이 맞는 패를 먼저 내면 나가리를 줄인다.';
+  }
+  if (result.type === 'ghostStop') {
+    const oppS = Math.max(3, Math.round(Number(result.score || 3)));
+    return narrow
+      ? '다음엔 선스톱 전 3점 확보 우선.'
+      : `다음 판엔 백귀(${oppS}점)보다 먼저 3점을 채워 스톱하라.`;
+  }
+  return narrow
+    ? '다음엔 초반 3점 확보 뒤 안전 스톱.'
+    : '다음 판엔 초반 3점을 먼저 모아 안전하게 스톱하라.';
 }

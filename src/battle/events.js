@@ -7,7 +7,7 @@ import { recordTalk } from '../people.js';
 // 엔진 이벤트를 받아 차례로 연출하고, 패 내기와 라운드 진행을 맡는다
 import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile } from '../core.js';
 import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js';
-import { pickGrannyDual } from '../grannyDual.js';
+import { pickGrannyDual, shouldShowGrannyDual } from '../grannyDual.js';
 import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js';
 import * as V from './view.js';
 import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js';
@@ -41,7 +41,7 @@ function bossTurningPoint(kind) {
   if (!game.pan._dualSpokenBossTurn) {
     game.pan._dualSpokenBossTurn = true;
     const dual = pickGrannyDual(game.pan, game, { bossTurningPoint: true, narrow: typeof window !== 'undefined' && window.innerWidth < 760 });
-    if (dual) sayText(dual.text, kind === 'player' ? 'laugh' : 'shock', 2800, 2);
+    if (dual && shouldShowGrannyDual(dual.id)) sayText(dual.text, kind === 'player' ? 'laugh' : 'shock', 2800, 2, true);
   }
   if (!meta.settings.flash || meta.settings.lowSpec) return;
   if (S.bossPulsePan !== game.pan) { S.bossPulsePan = game.pan; S.bossPulseN = 0; }
