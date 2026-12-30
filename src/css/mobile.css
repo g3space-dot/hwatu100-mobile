@@ -87,24 +87,47 @@ html.is-mobile .dlg .x {
   font-size: 20px;
 }
 html.is-mobile #hud {
-  gap: 6px;
+  gap: 4px;
+  padding: 0 4px;
 }
-html.is-mobile #hud-right {
-  gap: 6px;
+html.is-mobile #hud-left {
+  flex: 1 1 0;
+  min-width: 68px;
+  font-size: 14.5px;
+}
+html.is-mobile #table-wager {
   flex: 0 1 auto;
   min-width: 0;
-}
-html.is-mobile #hud-right > .hud-item {
-  flex: 0 1 auto;
-  min-width: 0;
+  max-width: 152px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.is-mobile #entry-seats {
+  flex: 0 2 auto;
+  min-width: 0;
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html.is-mobile #hud #hud-right,
+html.is-mobile #hud:has(#btn-memory:not([hidden])) #hud-right {
+  gap: 5px;
+  flex: 0 0 auto;
+  font-size: 13.5px;
+}
+html.is-mobile #hud-right .hud-item b {
+  font-size: 14.5px;
+}
+html.is-mobile #hud-right .hi-rank #hud-rank-label {
+  display: none;
 }
 html.is-mobile #btn-battle-menu,
 html.is-mobile #btn-battle-speed {
   position: relative;
   flex: none;
-  min-width: 50px;
+  min-width: 48px;
   height: 34px;
   min-height: 34px;
 }
@@ -112,14 +135,15 @@ html.is-mobile #btn-battle-menu::before,
 html.is-mobile #btn-battle-speed::before {
   content: '';
   position: absolute;
-  inset: -14px -8px;
+  inset: -14px -3px;
 }
 html.is-mobile #btn-memory {
   position: relative;
   min-height: 34px;
-  max-width: 112px;
-  flex: 0 1 auto;
-  min-width: 0;
+  flex: 0 3 108px;
+  min-width: 44px;
+  max-width: 108px;
+  margin: 0 2px;
 }
 html.is-mobile #btn-memory::before {
   content: '';
@@ -139,10 +163,10 @@ html.is-mobile #codex-tabs button::before {
 html.is-mobile {
   --tap: calc(44px / var(--dlg-scale, 1));
 }
-html.is-mobile :is(#btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
+html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
@@ -205,10 +229,11 @@ html.is-mobile #btn-battle-speed {
 }
 html.is-mobile #hud-oracle {
   min-width: 0;
-  flex: 0 1 auto;
-  max-width: 118px;
+  flex: 0 2 auto;
+  max-width: 98px;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 html.is-mobile #ov-gostop .btn.huge {
   padding-top: 12px;
@@ -683,6 +708,14 @@ html.is-mobile #shop-grid .item.mob-pick::after {
 html.is-mobile #shop-grid .item:has(.iheir).mob-pick::after {
   top: auto;
   bottom: -26px;
+}
+html.is-mobile #shop-grid .item.mob-pick.poor::after {
+  content: '잔액 부족';
+  background-image: url('../../assets/ui/btn_iron.png');
+  color: #ffb8a8;
+}
+html.is-mobile #shop-grid .item.mob-pick.gift::after {
+  content: '한 번 더 탭해 받기';
 }
 
 /* ── r259/r261 모바일 기본 GPU 최적화 (저·중급 Android Mali-G57 프레임 드랍 해소 · 게임 시각 큐 100% 보존) ── */

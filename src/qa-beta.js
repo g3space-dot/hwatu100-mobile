@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r284-beta';
+export const RELEASE_TAG = 'r285-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -269,9 +269,10 @@ function installFloatingFeedback() {
 
   const dlg = document.createElement('dialog');
   dlg.id = 'beta-fb-dlg';
+  dlg.setAttribute('aria-labelledby', 'beta-fb-title');
   dlg.innerHTML = `
     <div class="bfb-head">
-      <h3>베타 피드백 보내기 <small id="bfb-sub">현재 화면 스크린샷 자동 첨부</small></h3>
+      <h3 id="beta-fb-title">베타 피드백 보내기 <small id="bfb-sub">현재 화면 스크린샷 자동 첨부</small></h3>
       <button type="button" class="bfb-x" id="bfb-close" aria-label="닫기">✕</button>
     </div>
     <div class="bfb-body">

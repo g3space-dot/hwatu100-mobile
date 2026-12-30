@@ -1,7 +1,7 @@
 /* 백귀 명부 — 대기실과 판의 같은 초상을 사용한다. */
 #lobby-plate { color:var(--gold-hi); font-weight:900; background-color:transparent; }
 #lobby-plate:hover, .lobby-cell[data-soul]:hover { filter:brightness(1.25); cursor:pointer; }
-#btn-memory { display:flex; flex:1 1 315px; min-width:96px; max-width:360px; align-items:center; margin:0 12px; padding:0 5px 0 1px; gap:6px; height:30px; background:#100810b8; border:1px solid #885734; font-size:14px; font-weight:700; color:var(--paper); }
+#btn-memory { display:flex; flex:0 2 220px; min-width:68px; max-width:240px; align-items:center; margin:0 4px; padding:0 5px 0 1px; gap:6px; height:30px; background:#100810b8; border:1px solid #885734; font-size:14px; font-weight:700; color:var(--paper); }
 #btn-memory img { width:28px; height:28px; object-fit:cover; }
 #btn-memory b { color:var(--gold-hi); white-space:nowrap; }
 #btn-memory span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }

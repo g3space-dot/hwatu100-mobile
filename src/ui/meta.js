@@ -157,6 +157,7 @@ const DAILY_MERIT = [1, 5, 15, 50];
 const dailyP = () => CFG.lottoBaseP + 0.02 * (meta.perma.p_lotto || 0);
 const dailyWin = (hits) => Math.round((CFG.lottoPayout[hits] || 0) * CFG.lottoStake * dailyTier(meta).mult);
 const pct = (x) => (x * 100 >= 10 ? Math.round(x * 100) : Math.round(x * 1000) / 10) + '%';
+const pct1 = (x) => (Math.round(x * 1000) / 10).toFixed(1) + '%';
 function renderStreak(tier, att) {
   const box = $('#dlotto-streak'); if (!box) return;
   box.innerHTML = ATTEND_DAYS.map((d, i) => {
@@ -174,7 +175,7 @@ export function openDailyLotto() {
   const dayMult = att.reward.mult || 1;
   renderStreak(tier, att);
   $('#dlotto-title').textContent = `출석 ${att.day}일차 · 오늘의 점괘 (${tier.label} ×${tier.mult * dayMult})`;
-  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>복주머니 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct(chance[h])}</em></div>`).join('') + `<div class="dl r0"><b>참가</b><span>광 0장 (미적중)</span><span>출석 기본 보상</span><strong>+${fmt(Math.round(att.reward.nyang * tier.mult))}냥</strong><em>${pct(chance[0])}</em></div>`;
+  $('#dlotto-table').innerHTML = [3, 2, 1].map((h) => `<div class="dl r${h}"><b>${4 - h}등</b><span>광 ${h}장 적중</span><span>복주머니 ×${fmt(CFG.lottoPayout[h] * tier.mult * dayMult)}</span><strong>+${fmt(dailyWin(h) * dayMult)}냥</strong><em>${pct1(chance[h])}</em></div>`).join('') + `<div class="dl r0"><b>참가</b><span>광 0장 (미적중)</span><span>출석 기본 보상</span><strong>+${fmt(Math.round(att.reward.nyang * tier.mult))}냥</strong><em>${pct1(chance[0])}</em></div>`;
   $('#dlotto-desc').innerHTML = `오늘 출석 보너스 <b>+${fmt(att.reward.nyang * tier.mult)}냥 · 공덕 +${att.reward.merit}</b>${tier.next ? `<br>다음 진척 시 <b>×${tier.next.mult}</b>로 상승!` : '<br>최고 진척 보상 <b>×30</b> 적용 중!'}<br>시주함 <b class="g">${fmt(meta.vault)}냥</b>`;
   $('#dlotto-reels').classList.remove('won'); $('#dlotto-reels').innerHTML = DAILY.map((id) => `<div class="reel" style="background-image:url('${art(cardDef(id).img)}')"></div>`).join('');
   $('#dlotto-result').innerHTML = used ? '오늘 출석과 점괘를 마쳤다. 내일 다시 오너라.' : `출석 도장 즉시 지급 + 광 적중 확률 <b>${pct(p)}</b>`; const b = $('#btn-dlotto-spin'); b.disabled = used; b.textContent = used ? '내일 다시' : `${att.day}일차 출석 + 점괘 보기`; if (!d.open) show(d);
@@ -312,7 +313,7 @@ function drawCards(body) {
   const wall = el('div', 'cw'), note = el('div', 'cw-note tex'), row = el('div', 'cw-low'); body.append(wall, row);
   const tell = (img, name, tag, text) => { note.innerHTML = `<i style="background-image:url('${art(img)}')"></i><div><b>${name}</b><em>${tag}</em><p>${text}</p></div>`; };
   const cell = (img, seen, show, aria) => { const b = el('button', 'cc' + (seen ? '' : ' shut')); b.type = 'button'; b.setAttribute('aria-label', aria); b.style.backgroundImage = `url('${art(img, 'assets/cards/back.png')}')`; b.addEventListener('pointerenter', show); b.addEventListener('focus', show); b.addEventListener('click', show); return b; };
-  for (let m = 1; m <= 12; m++) { const col = el('div', 'cm', `<h4>${m}월<small>${MONTH_NAMES[m]}</small></h4>`); for (const c of CARDS.filter((x) => x.month === m)) { const s = meta.seen.cards[c.id]; col.appendChild(cell(c.img, s, () => tell(c.img, s ? c.name : '아직 먹어 보지 못한 패', `${m}월 · ${c.piValue === 2 ? '쌍피' : TYPE[c.type]}`, s ? cardNote(c) : `판에서 ${m}월 ${TYPE[c.type]}을(를) 먹으면 채워진다.`.replace(/(.)을\(를\)/, (x, k) => eul(k))), s ? `${m}월 ${c.name}` : `${m}월 아직 못 본 패`)); } wall.appendChild(col); }
+  for (let m = 1; m <= 12; m++) { const col = el('div', 'cm', `<h4>${m}월<small>${MONTH_NAMES[m]}</small></h4>`); CARDS.filter((x) => x.month === m).forEach((c, idx) => { const s = meta.seen.cards[c.id]; col.appendChild(cell(c.img, s, () => tell(c.img, s ? c.name : '아직 먹어 보지 못한 패', `${m}월 · ${c.piValue === 2 ? '쌍피' : TYPE[c.type]}`, s ? cardNote(c) : `판에서 ${m}월 ${TYPE[c.type]}을(를) 먹으면 채워진다.`.replace(/(.)을\(를\)/, (x, k) => eul(k))), s ? `${m}월 ${c.name}` : `${m}월 ${idx + 1}번 ${c.piValue === 2 ? '쌍피' : TYPE[c.type]} · 아직 못 본 패`)); }); wall.appendChild(col); }
   const sp = el('div', 'cs', '<h4>요괴패</h4>'); for (const s of SPECIAL_CARDS) { const got = meta.seen.specials[s.id]; const one = sp.appendChild(cell(s.img, got, () => tell(s.img, s.name, `요괴패 · ${s.short}`, s.desc), `요괴패 ${s.name}`)); if (isNew('cards')(s.id)) one.appendChild(el('b', 'newmark', '새')); } row.append(sp, note); tell(CARDS[0].img, '화투 48장', '열두 달 × 넉 장', isMobile ? '같은 달끼리 짝이 맞는다. 패를 누르면 무엇에 쓰는지 알려 준다.' : '같은 달끼리 짝이 맞는다. 패에 손을 올리면 무엇에 쓰는지 알려 준다.');
 }
 /** 이번 런에서 배운 비법 단. 판을 쉬는 중이면 말하지 않는다 */

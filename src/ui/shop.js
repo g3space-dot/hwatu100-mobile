@@ -297,7 +297,7 @@ function itemNode(it, i) {
       clearTouchPick();
       touchPick = i;
       b.classList.add('mob-pick');
-      b.setAttribute('aria-description', '한 번 더 누르면 구매');
+      b.setAttribute('aria-description', b.classList.contains('poor') ? '잔액 부족 · 정보만 확인' : '한 번 더 누르면 구매');
       audio.hover(); haptic(8);
       itemTip(b, i);
       return;
@@ -1111,8 +1111,8 @@ $('#scr-shop').addEventListener('focusin', (ev) => { const n = ev.target.closest
   setKeys(true); select(n); });
 function select(node) { if (!node || !node.dataset.k) return; if (cur !== node.dataset.k) sure = -1; cur = node.dataset.k; mark(); describe(node); }
 let over = null; // 지금 커서가 올라가 있는 칸. 나갔다 와야 다시 고른다
-$('#scr-shop').addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch') return; const n = ev.target.closest('[data-k]'); if (!n || drag || n === over || n.contains(ev.relatedTarget)) return; over = n; setKeys(false); if (!n.matches('.btn')) audio.hover(); /* .btn 의 소리는 app.js 가 낸다 */ select(n); });
-$('#scr-shop').addEventListener('pointerout', (ev) => { const n = ev.target.closest('[data-k]'); if (!n || n.contains(ev.relatedTarget)) return; over = null; hideTip(); if (game && game.shop) renderRent(); });
+$('#scr-shop').addEventListener('pointerover', (ev) => { if (ev.pointerType === 'touch' || (isMobile && touchPick >= 0)) return; const n = ev.target.closest('[data-k]'); if (!n || drag || n === over || n.contains(ev.relatedTarget)) return; over = n; setKeys(false); if (!n.matches('.btn')) audio.hover(); /* .btn 의 소리는 app.js 가 낸다 */ select(n); });
+$('#scr-shop').addEventListener('pointerout', (ev) => { const n = ev.target.closest('[data-k]'); if (!n || n.contains(ev.relatedTarget)) return; over = null; if (isMobile && touchPick >= 0) return; if (ev.relatedTarget?.closest?.('#shop-tip')) return; hideTip(); if (game && game.shop) renderRent(); });
 $('#scr-shop').addEventListener('pointerdown', (ev) => { if (act != null && !ev.target.closest('.tali')) closeAct(); });
 
 const DIR = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -1529,6 +1529,17 @@ async function doReroll(fromKey = false) {
   for (const k of order) {
     const n = nodes[k], rr = rarityOf(items[k]); top = Math.max(top, rr); if (!n?.isConnected || !live(k)) continue; const back = $('.iback', n), p = lrect(n);
     if (rare(k)) { audio.talisman?.(rr + 2); for (let j = 1; j <= 3 && n.isConnected; j++) { audio.tack?.(j * 3); back.animate([{ transform: 'none' }, { transform: `rotate(${-j * 2.5}deg) scale(${1 + j * 0.03})` }, { transform: `rotate(${j * 2.5}deg) scale(${1 + j * 0.05})` }, { transform: 'none' }], { duration: 110 * q }); await rWait(115); } if (!live(k)) continue; }
+    const low = !!meta.settings.lowSpec;
+    if (low) {
+      back.remove(); n.classList.remove('shut');
+      if (n.isConnected && !$('#scr-shop').hidden) {
+        n.animate([{ opacity: 0.25, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 110 * q, easing: 'ease-out' });
+        audio.flip(items[k].ed != null);
+        if (items[k].pityHit) { audio.reveal?.(); haptic([10, 14, 14], 1); }
+      }
+      await rWait(28);
+      continue;
+    }
     back.animate([{ transform: 'none' }, { transform: 'perspective(600px) rotateY(88deg)' }], { duration: 70 * q, easing: 'ease-in', fill: 'forwards' });
     setTimeout(() => { back.remove(); n.classList.remove('shut'); if (!n.isConnected || $('#scr-shop').hidden) return; n.animate([{ transform: 'perspective(600px) rotateY(-88deg)' }, { transform: `perspective(600px) rotateY(10deg) scale(${rr >= 3 ? 1.14 : 1.06})`, offset: 0.65 }, { transform: 'none' }], { duration: (rr >= 3 ? 260 : 180) * q, easing: 'ease-out' }); audio.flip(items[k].ed != null);
       if (rr >= 3 || items[k].ed) { vfx.ring?.(p.cx, p.cy - 30, rr >= 3 ? 260 : 160, rr === 4 ? 'purple' : 'gold'); if (rr >= 3) { audio.slap?.(0.7); shake(); vfx.burst(p.cx, p.cy - 30, 14, 'soul', 15); } }

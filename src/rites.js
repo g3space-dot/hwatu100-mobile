@@ -14,12 +14,32 @@ const styles = {
   anvil: ['#87bfff','blades',7], furnace: ['#ff5827','flame',12], abyss: ['#c683ff','gates',3]
 };
 export function signature(rule) { return styles[rule] || [gold,'judge',8]; }
+const glowCache = new Map();
+function glowSprite(hue) {
+  if (typeof document === 'undefined') return null;
+  let cv = glowCache.get(hue);
+  if (cv) return cv;
+  if (glowCache.size > 48) glowCache.clear();
+  cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  const f = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  f.addColorStop(0, white); f.addColorStop(.12, hue); f.addColorStop(.4, hue + '68'); f.addColorStop(1, hue + '00');
+  g.fillStyle = f; g.fillRect(0, 0, 128, 128);
+  glowCache.set(hue, cv);
+  return cv;
+}
 export function glow(c,x,y,r,hue,a,fy=1) {
   if (!(a > .001) || !(r > 0)) return;
   c.save(); c.translate(x,y); c.scale(1,fy); c.globalAlpha *= unit(a);
-  const f = c.createRadialGradient(0,0,0,0,0,r);
-  f.addColorStop(0,white); f.addColorStop(.12,hue); f.addColorStop(.4,hue+'68'); f.addColorStop(1,hue+'00');
-  c.fillStyle = f; c.fillRect(-r,-r,2*r,2*r); c.restore();
+  const sp = glowSprite(hue);
+  if (sp) c.drawImage(sp, -r, -r, 2*r, 2*r);
+  else {
+    const f = c.createRadialGradient(0,0,0,0,0,r);
+    f.addColorStop(0,white); f.addColorStop(.12,hue); f.addColorStop(.4,hue+'68'); f.addColorStop(1,hue+'00');
+    c.fillStyle = f; c.fillRect(-r,-r,2*r,2*r);
+  }
+  c.restore();
 }
 function ring(c,r,w,color,start=0,end=tau) {
   if (!(r > 0)) return;

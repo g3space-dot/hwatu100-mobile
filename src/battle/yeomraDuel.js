@@ -137,6 +137,7 @@ function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인',
   const subEl = $('#ycc-sub');
   if (subEl) { subEl.textContent = sub; subEl.hidden = !sub; }
   btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
+  $('#yeomra-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
   btn.focus({ preventScroll: true });
 
@@ -146,7 +147,9 @@ function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인',
     const finish = () => {
       if (done) return;
       done = true;
+      btn.blur?.();
       box.hidden = true;
+      $('#yeomra-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey, true);
       audio.ui?.();

@@ -166,6 +166,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
   const subEl = $('#tyc-sub');
   if (subEl) { subEl.textContent = sub; subEl.hidden = !sub; }
   btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
+  $('#ty-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
   btn.focus({ preventScroll: true });
 
@@ -175,7 +176,9 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
     const finish = () => {
       if (done) return;
       done = true;
+      btn.blur?.();
       box.hidden = true;
+      $('#ty-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey, true);
       audio.ui?.();

@@ -113,7 +113,16 @@ function face(c, k) {
   });
   return n;
 }
-const mark = (k) => { sel = k; $$('.jc', jar).forEach((n) => n.classList.toggle('sel', +n.dataset.j === k)); };
+const mark = (k) => {
+  sel = k;
+  $$('.jc', jar).forEach((n) => {
+    const on = +n.dataset.j === k;
+    n.classList.toggle('sel', on);
+    n.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && isMobile) n.setAttribute('aria-description', '한 번 더 누르면 선택');
+    else n.removeAttribute('aria-description');
+  });
+};
 function foot() {
   const f = $('#jar-foot'); f.innerHTML = ''; skipSure = false;
   f.append(el('span', '', '하나만 가질 수 있다. 나머지는 재가 된다.'), btn('안 고르고 덮는다', 'btn-iron', skip));

@@ -30,7 +30,7 @@ export function progress(g, add = 0) {
   const base = GOALS[g.stake], target = base + heatStep(g) * g.trial.heat;
   const cash = g.trial.cash + add, left = Math.max(0, target - cash);
   const gates = g.stake === 5 ? Math.min(left ? 2 : 3, Math.floor(cash / (base / 3))) : 0;
-  const pan = Math.min(MAX_PANS, Math.max(g.stats?.pans || 0, g.round ? g.round + (g.overtime || 0) : 0));
+  const pan = Math.min(MAX_PANS, Math.max((g.stats?.pans || 0) - (g.trial.pan0 || 0), g.round ? g.round + (g.overtime || 0) : 0));
   const pansLeft = Math.max(0, MAX_PANS - pan);
   return { target, cash, left, gates, clock: g.trial.clock, won: left === 0, pan, maxPans: MAX_PANS, pansLeft };
 }

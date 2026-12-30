@@ -3,7 +3,7 @@ import { trialNumber } from '../trials.js';
 import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
 import { openJournal } from './journal.js';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA } from '../core.js';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js';
 import { ghostImg } from '../battle/view.js';
 import { playDawn } from '../dawn.js';
 import { portraitPath, BOSSES } from '../data/ghosts.js';
@@ -289,9 +289,16 @@ let px = -1, py = -1, real = false;
 window.addEventListener('pointermove', (ev) => { real = ev.clientX !== px || ev.clientY !== py; px = ev.clientX; py = ev.clientY; }, true);
 function hoverTip(c, t) {
   const open = () => showTalismanTip(c, t, { below: false });
-  c.addEventListener('pointerenter', (ev) => { if (ev.clientX !== px || ev.clientY !== py) open(); }); // 들어온 일이 움직임보다 먼저 온다. 자리가 그대로면 손이 아니라 부적이 움직인 것이다
-  c.addEventListener('pointermove', () => { const tip = $('#tali-tip'); if (real && (!tip || tip.hidden)) open(); });
-  c.addEventListener('pointerleave', hideTalismanTip);
+  c.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch' && (ev.clientX !== px || ev.clientY !== py)) open(); }); // 들어온 일이 움직임보다 먼저 온다. 자리가 그대로면 손이 아니라 부적이 움직인 것이다
+  c.addEventListener('pointermove', (ev) => { if (ev.pointerType === 'touch') return; const tip = $('#tali-tip'); if (real && (!tip || tip.hidden)) open(); });
+  c.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') hideTalismanTip(); });
+  c.addEventListener('click', (ev) => {
+    if (!isMobile || c.classList.contains('has-credit')) return;
+    ev.stopPropagation();
+    const tip = $('#tali-tip');
+    if (tip && !tip.hidden && tip.dataset.resUid === String(t.uid ?? t.id)) { hideTalismanTip(); delete tip.dataset.resUid; }
+    else { const elTip = open(); if (elTip) elTip.dataset.resUid = String(t.uid ?? t.id); }
+  });
 }
 /** 진 이유 상자가 아래 부적 줄을 덮지 않게, 길면 글자를 조금 줄인다 (13px 까지) */
 function fitCause() {

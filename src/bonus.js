@@ -329,7 +329,8 @@ export function installBonus(Game, { CFG, Rng, hashSeed, piCount, cardValue, byM
     /** 손에서 보너스를 낸다. 차례는 넘어가지 않는다. 여기서부터는 저절로 이어진다 */
     _playBonus(ev, card, { dry = false } = {}) {
       const pan = this.pan; this._chainOpen(); const start = pan.q; pan.q = []; pan.hand.splice(pan.hand.indexOf(card), 1); pan.ownAte = pan.turn + 1;
-      const e = this._burst(ev, card, 'hand', { dry }); if (!dry && pan.phase === 'play' && !this.over) { e.draw = card.first ? null : this._bonusRefill(); if (pan.cur && e.draw) pan.cur.e.draws = [{ card: e.draw, from: 'deck' }]; } pan.q.push(...start); // 길잡이패는 더미에서 부르는 것이 곧 채우기다 this._chainRun(ev, dry); return ev;
+      const e = this._burst(ev, card, 'hand', { dry }); if (!dry && pan.phase === 'play' && !this.over) { e.draw = card.first ? null : this._bonusRefill(); if (pan.cur && e.draw) pan.cur.e.draws = [{ card: e.draw, from: 'deck' }]; } pan.q.push(...start); // 길잡이패는 더미에서 부르는 것이 곧 채우기다
+      this._chainRun(ev, dry); return ev;
     },
     /** 보너스 한 장이 터진다: 피가 되고, 고리를 잇고, 하는 일을 줄에 세운다. 조건은 터진 그 순간에 본다 */
     _burst(ev, card, from, o = {}) {
@@ -344,7 +345,14 @@ export function installBonus(Game, { CFG, Rng, hashSeed, piCount, cardValue, byM
     /** 뒤집어 먹은 내 보너스(from deck)와 묶였다가 내가 먹은 내 보너스(from tied)가 터진다. 짝을 다 먹고 강탈까지 끝난 뒤다. 줄에 남은 일도 여기서 돈다 */
     _bonusWake(ev, dry = false) {
       const pan = this.pan; do {
-        while (pan.wake && pan.wake.length) { const [{ card, from }, ...rest] = pan.wake; pan.wake = rest; if (this.over || pan.phase !== 'play' || pan.chain >= this._chainMax()) continue; this._burst(ev, card, from === 'flip' ? 'deck' : from, { dry }); }
+        while (pan.wake && pan.wake.length) {
+          const [{ card, from }, ...rest] = pan.wake; pan.wake = rest;
+          if (this.over || pan.phase !== 'play' || pan.chain >= this._chainMax()) {
+            if (!this.over && pan.phase === 'play' && card?.own && !card.lent && !card.first && BONUS_BY_ID[card.id]) pan.bonusUsed = [...pan.bonusUsed, card.id];
+            continue;
+          }
+          this._burst(ev, card, from === 'flip' ? 'deck' : from, { dry });
+        }
         this._chainRun(ev, dry);
       } while (pan.wake && pan.wake.length);
     },

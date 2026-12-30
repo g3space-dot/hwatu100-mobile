@@ -33,16 +33,17 @@ window.visualViewport?.addEventListener('resize', fitBomb);
 function build() {
   const d = el('dialog', 'dlg frame bomb-dlg'); d.id = 'dlg-bomb'; d.tabIndex = -1; d.setAttribute('aria-labelledby', 'bomb-title');
   d.innerHTML = '<header><h2 id="bomb-title"></h2><button type="button" class="x" data-no aria-label="닫기">✕</button></header><div id="bomb-body"></div>';
-  const outside = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); }; let from = false, downReadingUid = null;
+  const outside = (ev) => { const r = d.getBoundingClientRect(); return ev.target === d && (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom); }; let from = false, downReadingUid = null, ptrDownTs = 0;
   d.addEventListener('pointerdown', (ev) => {
     from = outside(ev);
+    ptrDownTs = performance.now();
     const pickBtn = ev.target.closest?.('.bm-options .bm-pick');
     downReadingUid = pickBtn && pickBtn.classList.contains('reading') ? pickBtn.dataset.uid : null;
   }, true);
   d.addEventListener('click', (ev) => {
     const out = from && outside(ev), b = ev.target.closest('button'); from = false; if (ev.isTrusted && performance.now() - born < GUARD) return;
     if (out) { d.close(); return; } if (!b || !d.open) return;
-    // KEI M1: 모바일에서는 보자기/폭탄 짝 1탭 = 상세 비교 미리보기, 같은 패 2탭 또는 하단 확정 버튼 = 실행
+    // KEI M1 + Dots H-A: 모바일에서는 1탭(마우스/터치 모두) = 상세 비교 미리보기, 같은 패 2탭 또는 하단 확정 버튼 = 실행
     if (isMobile && b.matches('.bm-options .bm-pick') && downReadingUid !== b.dataset.uid) {
       downReadingUid = null;
       audio.hover?.(); haptic(8);
@@ -60,11 +61,15 @@ function build() {
     }
     const f = done, v = b.dataset.pick, uid = b.dataset.uid; done = null; d.close(); if (v) f?.(v); else if (uid != null) f?.(+uid);
   });
-  d.addEventListener('pointerover', (ev) => { const b = ev.target.closest('.btn, .bm-pick'); if (b && !b.contains(ev.relatedTarget)) audio.hover(); });
-  d.addEventListener('focusin',e=>paintChoice(e.target));
-  d.addEventListener('pointerover',e=>{
-    const node=e.target.closest('.bm-options .bm-pick');
-    if(node&&!node.contains(e.relatedTarget))node.focus({preventScroll:true});
+  d.addEventListener('pointerover', (ev) => { if (isMobile) return; const b = ev.target.closest('.btn, .bm-pick'); if (b && !b.contains(ev.relatedTarget)) audio.hover(); });
+  d.addEventListener('focusin', e => {
+    if (isMobile && e.target?.matches?.('.bm-options .bm-pick') && performance.now() - ptrDownTs < 120) return;
+    paintChoice(e.target);
+  });
+  d.addEventListener('pointerover', e => {
+    if (isMobile) return;
+    const node = e.target.closest('.bm-options .bm-pick');
+    if (node && !node.contains(e.relatedTarget)) node.focus({ preventScroll: true });
   });
   d.addEventListener('keydown',readByKey);
   d.addEventListener('keydown', (ev) => { if (ev.repeat && ['Enter', 'NumpadEnter', 'Space'].includes(ev.code)) ev.preventDefault(); }); // 패를 내며 누르고 있던 엔터로는 고르지 않는다

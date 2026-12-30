@@ -903,16 +903,21 @@ function lean(x, y) {
   const e = litU != null ? cardEl(litU) : null; if (!e) return; if (!meta.settings.shake) { e.style.removeProperty('--tx'); e.style.removeProperty('--ty'); return; } const c = (v) => Math.max(-1, Math.min(1, v)), kx = c((x - HX - parseFloat(e.style.left) - 37) / 42), ky = c((y - HY - parseFloat(e.style.top) - 20) / 62);
   e.style.setProperty('--ty', (kx * 13).toFixed(1) + 'deg'); e.style.setProperty('--tx', (-ky * 5).toFixed(1) + 'deg');
 }
+function syncHandAria() {
+  for (const e of $$('#hand .card')) {
+    const uid = +e.dataset.uid;
+    const isLit = litU != null && uid === litU;
+    const isFoc = focusU != null && uid === focusU;
+    e.setAttribute('aria-pressed', isLit || isFoc ? 'true' : 'false');
+    if (isLit && isMobile) e.setAttribute('aria-description', '한 번 더 누르면 낸다');
+    else e.removeAttribute('aria-description');
+  }
+}
 /** 밝힐 패를 바꾼다. seenU 는 실제로 화면에 그려진 뒤에야 따라온다 */
 function setLit(u) {
   litU = u; gleam(u);
-  for (const e of $$('#hand .card')) {
-    const on = u != null && +e.dataset.uid === u;
-    e.classList.toggle('lit', on);
-    e.setAttribute('aria-pressed', on ? 'true' : 'false');
-    if (on && isMobile) e.setAttribute('aria-description', '한 번 더 누르면 낸다');
-    else e.removeAttribute('aria-description');
-  }
+  for (const e of $$('#hand .card')) e.classList.toggle('lit', u != null && +e.dataset.uid === u);
+  syncHandAria();
   spread(); requestAnimationFrame(() => { drawn.v = litU; drawn.c.port2.postMessage(0); });
 }
 function light(u) { if (PK.ask || press != null || u === litU) return; if (u == null) { setLit(null); const L = lockedCard(); if (L != null) setFocus(L); linger(); return; } if (u === focusU) holdU = u; setFocus(null); setLit(u); hoverCard(u, cardEl(u)); }
@@ -1215,6 +1220,7 @@ export function markHints() {
   const handLocked = pan.phase !== 'play' || busy;
   $('#hand').classList.toggle('locked', handLocked);
   if (handLocked) for (const e of cards) e.setAttribute('aria-disabled', 'true');
+  syncHandAria();
   paintMore();
 }
 /** 보너스를 낸 뒤에도 내 차례다: 화투를 낼 때까지 한 장 더 내라고 붙잡아 말한다 */
@@ -1669,7 +1675,7 @@ window.addEventListener('keydown', (ev) => {
   if (u != null && !(PK.ask && PK.uid === u) && askPair(u)) eat(); else if (PK.ask && h) { eat(); if (PK.uid === u) takePair(PK.at); else { dropPair(); onPlay(u); } }
 }, true);
 /** 화살표로 손패를 고른다 */
-function setFocus(uid) { if (uid !== focusU && uid != null) { gleam(uid); const e = cardEl(uid); e?.style.removeProperty('--tx'); e?.style.removeProperty('--ty'); } focusU = uid; if (uid != null && litU != null) setLit(null); for (const e of $$('#hand .card')) e.classList.toggle('focus', uid != null && +e.dataset.uid === uid); spread(); }
+function setFocus(uid) { if (uid !== focusU && uid != null) { gleam(uid); const e = cardEl(uid); e?.style.removeProperty('--tx'); e?.style.removeProperty('--ty'); } focusU = uid; if (uid != null && litU != null) setLit(null); for (const e of $$('#hand .card')) e.classList.toggle('focus', uid != null && +e.dataset.uid === uid); syncHandAria(); spread(); }
 /** 길잡이가 권하는 손패를 들어 올리고, 부르는 동안(1.5초마다 한 번은 불러야 한다) 그 패만 낼 수 있게 한다 */
 export function focusCard(uid) { lockU = uid; lockT = performance.now(); if (focusU !== uid && litU !== uid) setFocus(uid); }
 export function moveFocus(dir) { const h = game && game.pan && game.pan.phase === 'play' ? game.pan.hand : []; if (!h.length) return; const from = focusU ?? hoverU; let k = h.findIndex((c) => c.uid === from); k = k < 0 ? (dir > 0 ? 0 : h.length - 1) : (k + dir + h.length) % h.length; setFocus(h[k].uid); hoverCard(focusU, $(`#hand .card[data-uid="${focusU}"]`)); }

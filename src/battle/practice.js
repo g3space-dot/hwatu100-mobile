@@ -19,7 +19,7 @@ function whyLost(e) {
 export async function practiceBack(e, from) {
   const g0 = game;
   $('#practice-back')?.remove();
-  const box = el('div', '', `<div class="tut-dark"></div><div class="pb-box frame"><img class="say-face" src="${FACE.angry}" alt=""><div class="pb-text"><p>${whyLost(e)}</p><p class="pb-back">이번은 <b>연습</b>이니 물러 주마. <b class="bad">다음부터는 진짜다</b></p><div class="pb-row"><span class="pb-ny" hidden>돌려받은 냥 <b>0</b></span><button type="button" class="btn btn-gold">진짜 판 시작${isMobile ? '' : '<kbd>엔터</kbd>'}</button></div></div></div>`); box.id = 'practice-back';
+  const box = el('div', '', `<div class="tut-dark"></div><div class="pb-box frame"><img class="say-face" src="${FACE.angry}" alt=""><div class="pb-text"><p>${whyLost(e)}</p><p class="pb-back">이번은 <b>연습</b>이니 물러 주마. <b class="bad">다음부터는 진짜다</b></p><div class="pb-row"><span class="pb-ny" hidden>돌려받은 냥 <b>0</b></span><button type="button" class="btn btn-gold">진짜 판 시작${isMobile ? '' : '<kbd>엔터</kbd>'}</button></div></div></div>`); box.id = 'practice-back'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '연습판 물러 주기');
   const holes = [e.by != null && gEls[e.by], $('#hud-nyang')].filter((n) => n && n.offsetWidth).map((n) => lrect(n));
   $('.tut-dark', box).style.clipPath = `path(evenodd, "M0 0H1280V720H0Z ${holes.map((r) => `M${r.x - 6} ${r.y - 6}h${r.w + 12}v${r.h + 12}h${-r.w - 12}Z`).join(' ')}")`;
   stage.appendChild(box); audio.reveal?.(); const b = $('.btn', box), back = $('.pb-back', box); await nap(1500);
@@ -35,6 +35,7 @@ export async function practiceBack(e, from) {
     num.classList.add('done');
   }
   b.classList.add('on');
+  b.focus?.();
   await new Promise((ok) => {
     let done = false;
     const key = (ev) => { if (!['Enter', 'NumpadEnter', 'Space', 'Escape'].includes(ev.code)) return; ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) end(true); };

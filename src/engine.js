@@ -935,7 +935,7 @@ export class Game {
       pan.oracle = oc;
       if (oc.bomb) { hand.push({ ...this._inst('sp_bomb'), temp: true, oracleGift: true }); hand.sort(byMonth); }
       if (oc.bonus) { hand.push(this._inst(PUBLIC_BONUS.id)); hand.sort(byMonth); }
-      if (oc.walletX > 1) { for (const g of this.alive) g.nyang = Math.min(SAFE, Math.round(g.nyang * oc.walletX / 10) * 10); }
+      if (oc.walletX > 1) { for (const g of this.alive) { g.nyang = Math.min(SAFE, Math.round(g.nyang * oc.walletX / 10) * 10); if (g.inHandCash != null) g.inHandCash = g.nyang; } }
       if (oc.shield) pan.oracleShield = true;
       ev.push({ t: 'oracle', oracle: oc });
     }
@@ -2681,6 +2681,7 @@ export class Game {
       yeomraCap: { gwang: [], yeol: [], tti: [], pi: [] },
       yeomraScore: 0,
     };
+    if (this.pan?.trace) this._closedPan = this.pan;
     const pan = this.pan = {
       deck, total, hand, floor, cap: { gwang: [], yeol: [], tti: [], pi: [] }, stolenPi: 0,
       go: 0, shakes: 0, shook: 0, bombs: 0, tricks: 0, jjok: 0, owed: false, turn: 0, lastGoScore: 0, steals: 0, maxSteal: 0,
@@ -2803,6 +2804,7 @@ export class Game {
       yeomra.fell = yeomra.fellRound = yeomra.fellNyang = 0;
       yeomra.nyang = Math.min(SAFE, Math.max(yeomra.nyang || 0, Math.round(this._bossWallet(CFG.finalRound) * 50)));
     }
+    if (this.pan?.trace) this._closedPan = this.pan;
     const dealEv = this.startRound({ trueYeomraDirect: true });
     ev.push({ t: 'trueYeomraIntro', boss: BOSS_BY_ID.yeomra || this.boss, fromStake5: true });
     ev.push(...dealEv);
@@ -2830,6 +2832,7 @@ export class Game {
     const initChains = floor.slice(0, 2).map((c) => c.uid);
     this.trueYeomraP2.chainedFloor = initChains;
     this.trueYeomraP2.hellfireHand = (realm >= 3 && hand.length > 2) ? { uid: hand[Math.floor(hand.length / 2)].uid, fuse: 2 } : null;
+    if (this.pan?.trace) this._closedPan = this.pan;
     this.pan = {
       deck, total, hand, floor, cap: { gwang: [], yeol: [], tti: [], pi: [] }, stolenPi: 0,
       go: 0, shakes: 0, shook: 0, bombs: 0, tricks: 0, jjok: 0, owed: false, turn: 0, lastGoScore: 0, steals: 0, maxSteal: 0,
@@ -3209,7 +3212,7 @@ export class Game {
       // 무한 백귀야행: 새 백귀 99명이 더 큰 판돈을 들고 몰려온다 (직전 회차 염라 2페이즈 잔존 상태 완전 초기화)
       this.loop++; this.round = 0; this.overtime = 0; this.last = null; this.dbl = 1;
       this.yeomraP2 = null; this.trueYeomraP2 = null; this.trueYeomraMode = false; this.trueYeomraFromStake5 = false;
-      if (this.trial) this.trial = newTrial();
+      if (this.trial) { this.trial = newTrial(); this.trial.pan0 = this.stats.pans; }
       this.ghosts = this._makeGhosts();
       for (const g of this.ghosts) g.nyang = Math.min(SAFE, Math.round(g.nyang * this.scale * (1 + this.loop)));
       ev.push({ t: 'loop', loop: this.loop });
