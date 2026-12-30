@@ -2133,14 +2133,14 @@ function renderWager() {
   if (pan && pan.phase !== 'ended') lastWager.set(pan, { rate: g.rate, round, panNo, extra: g.overtime, stageName });
   const price = stamp?.rate ?? g.rate, r = stamp?.round || round, pNo = stamp?.panNo || panNo, extra = stamp?.extra ?? g.overtime;
   const where = extra ? '연장 ' + extra + '차'
-    : r === CFG.finalRound ? (g.trial ? '6라운드 결승' : '6라운드 염라')
+    : r === CFG.finalRound ? (g.trial ? (isMobile ? '결승' : '6라운드 결승') : (isMobile ? '염라전' : '6라운드 염라'))
     : (g.hunt && !g.stake && pNo !== r) ? (pNo + '판 (' + r + '단계)')
     : (g.trial && pNo > 1 && pNo !== r) ? (pNo + '판')
     : (r + '라운드');
   const wagerPrice = (n) => {
     if (isMobile && n >= 1e6) {
-      if (n >= 1e12) return (Math.floor(n / 1e11) / 10).toLocaleString('ko-KR') + '조';
-      if (n >= 1e8) return (Math.floor(n / 1e7) / 10).toLocaleString('ko-KR') + '억';
+      if (n >= 1e12) { const j = Math.floor(n / 1e11) / 10; return (j >= 10 ? Math.floor(j) : j).toLocaleString('ko-KR') + '조'; }
+      if (n >= 1e8) { const e = Math.floor(n / 1e7) / 10; return (e >= 10 ? Math.floor(e) : e).toLocaleString('ko-KR') + '억'; }
       return Math.floor(n / 1e4).toLocaleString('ko-KR') + '만';
     }
     return trialNumber(n);

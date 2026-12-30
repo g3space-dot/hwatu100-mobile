@@ -88,7 +88,7 @@ if (QA) window.__HWATU__ = {
       g.startRound();
       g.pan.cap.gwang = [g._inst('c01_1'), g._inst('c03_1'), g._inst('c08_1')];
       g.pan.go = 1;
-      g.pan.result = { type: 'ghostStop', ghost: 0, name: g.ghosts[0]?.name || '구미호', score: 9, pay: 18000, dokbak: true, pibak: false, lines: [{ kind: 'gwang', name: '삼광', pts: 3 }] };
+      g.pan.result = { type: 'ghostStop', ghost: 0, name: g.ghosts[0]?.name || '구미호', score: 9, pay: 18000, had: 6000, dokbak: true, pibak: false, lines: [{ kind: 'gwang', name: '삼광', pts: 3 }] };
       g.pan.phase = 'ended';
       g.over = { win: false, round: 2, rank: 42, reason: '파산', cause: { type: 'ghostStop', name: g.pan.result.name, score: 9, pay: 18000, had: 6000, dokbak: true, go: 1 } };
       setGame(g);

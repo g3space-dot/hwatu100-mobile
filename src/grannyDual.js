@@ -1,6 +1,6 @@
 // 할머니 이중 코딩 한마디 + 결정론적 1줄 복기 생성기 (Muse r293 확정 8쌍 · 확률 추정치 0%)
 // 표면은 할머니의 생활어, 이면은 실제 엔진 변수 바인딩. 장문(1280) / 667 단문 이원화.
-import { PLANS } from './engine.js';
+import { PLANS, CFG } from './engine.js';
 
 export const GRANNY_DUAL_PAIRS = {
   gwang: {
@@ -82,15 +82,20 @@ export function resetGrannyDualCooldown() {
   _dualLastAt.clear();
 }
 
-/** 큰 냥 수치를 667폭에서 넘치지 않게 축약한다 (예: 984,376 -> 98만, 128,000,000 -> 1.2억) */
+/** 큰 냥 수치를 667폭에서 넘치지 않게 축약한다 (예: 984,376 -> 98만, 128,000,000 -> 1.2억 · 10만 미만은 정확 표기) */
 export function compactNyang(n, narrow = false) {
   const v = Math.max(0, Math.round(Number(n) || 0));
-  if (!narrow || v < 10000) return v.toLocaleString('ko-KR');
+  if (!narrow || v < 100000) return v.toLocaleString('ko-KR');
   if (v >= 1e8) {
     const eok = Math.floor(v / 1e7) / 10;
     return (Number.isInteger(eok) ? eok.toFixed(0) : eok.toFixed(1)) + '억';
   }
   return Math.floor(v / 10000).toLocaleString('ko-KR') + '만';
+}
+
+function fmtMult(x) {
+  const v = Math.max(1, Number(x) || 1);
+  return Number.isInteger(v) ? v.toLocaleString('ko-KR') : String(+v.toFixed(2));
 }
 
 function fillTemplate(tpl, vars) {
@@ -188,7 +193,7 @@ export function pickGrannyDual(pan, g, opts = {}) {
   };
 }
 
-/** 판 로그의 결정론적 사실만으로 1줄 복기를 생성한다 (우선순위: 배수 변동 > 박 > 족보 완성 · 확률 0%) */
+/** 판 로그의 결정론적 사실만으로 1줄 복기를 생성한다 (결과 유형 우선 · 배수 소수 보존 · 확률 0%) */
 export function buildPanRecap(pan, result, g, narrow = false) {
   if (!pan || !result) return '';
   const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
@@ -196,7 +201,8 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     ? result.score
     : (typeof g?.score === 'function' ? g.score() : null) || { total: 0, mult: 1, lines: [] };
   const totalScore = Math.max(0, Math.round(Number(sc.total || 0)));
-  const mult = Math.max(1, Math.round(Number(sc.mult || 1)));
+  const multRaw = Math.max(1, Number(sc.mult || 1));
+  const multS = fmtMult(multRaw);
   const go = Number(pan.go || 0);
   const stakeRaw = Number(result.sum || result.pay || g?.nyang || 0);
   const stake = compactNyang(stakeRaw, narrow);
@@ -213,34 +219,37 @@ export function buildPanRecap(pan, result, g, narrow = false) {
   const shookN = Array.isArray(pan.shook) ? pan.shook.length : Number(pan.shook || 0);
   const won = result.type === 'stop';
 
-  // 1) 배수 변동 (폭탄/흔들기 · 쓰리고 · 나가리 이월 · 보스 역전) — Dots r294 P1-1: 개별 배수·승패·나가리 배수 이월 정확 분리
-  if ((bombN > 0 || shookN > 0) && mult >= 2) {
+  // 1) 결과 유형 우선: 순수 나가리는 흔들기/폭탄/고와 겹쳐도 이월 배수를 누락하지 않는다 (Dots r295 P1)
+  if (result.type === 'nagari' && result.why !== 'gobak' && result.why !== 'mustGo') {
+    const cause = Array.isArray(pan.deck) && pan.deck.length === 0 ? '덱 소진' : '손패 소진';
+    const nextS = fmtMult(result.next || (pan.dbl ? pan.dbl * 2 : 2));
+    const extra = bombN > 0 ? '(폭탄 포함)' : shookN > 0 ? '(흔들기 포함)' : '';
+    return `${cause}으로 나가리${extra}, 다음 판 ×${nextS}배 이월.`;
+  }
+
+  // 2) 배수 변동 (폭탄/흔들기 · 쓰리고 · 보스 역전) — 소수 배수 보존 · 개별×전체·승패 분리
+  if ((bombN > 0 || shookN > 0) && multRaw >= 2) {
     const label = bombN > 0 ? '폭탄' : '흔들기';
     const key = bombN > 0 ? 'bomb' : 'shake';
     const ownEntry = (sc.mults || []).find((m) => m && m.key === key);
-    const ownX = Math.max(2, Math.round(Number(ownEntry?.x || (2 ** Math.min(3, bombN || shookN)))));
+    const ownS = fmtMult(ownEntry?.x ?? (2 ** Math.min(3, bombN || shookN)));
     if (won) {
-      return ownX === mult
-        ? `${label} 선언으로 배수 ×${mult} 확정.`
-        : `${label} ×${ownX} 포함 전체 ×${mult} 확정.`;
+      return ownS === multS
+        ? `${label} 선언으로 배수 ×${multS} 확정.`
+        : `${label} ×${ownS} 포함 전체 ×${multS} 확정.`;
     }
-    return ownX === mult
-      ? `${label} ×${ownX}, 패배로 수금 없음.`
-      : `${label} ×${ownX}(전체 ×${mult}), 패배로 수금 없음.`;
+    return ownS === multS
+      ? `${label} ×${ownS}, 패배로 수금 없음.`
+      : `${label} ×${ownS}(전체 ×${multS}), 패배로 수금 없음.`;
   }
   if (go >= 3) {
     if (won && Number(result.sum) > 0) {
       return `고 ${go}회 누적, 스톱 ${compactNyang(result.sum, narrow)}냥 확정.`;
     }
     if (Number(result.pay) > 0) {
-      return `고 ${go}회 뒤 패배, 지출 ${compactNyang(result.pay, narrow)}냥.`;
+      return `고 ${go}회 뒤 패배, 청구 ${compactNyang(result.pay, narrow)}냥.`;
     }
     return `고 ${go}회 누적, 패배로 수금 없음.`;
-  }
-  if (result.type === 'nagari' && result.why !== 'gobak' && result.why !== 'mustGo') {
-    const cause = Array.isArray(pan.deck) && pan.deck.length === 0 ? '덱 소진' : '손패 소진';
-    const nextX = Math.max(2, Math.round(Number(result.next || (pan.dbl ? pan.dbl * 2 : 2))));
-    return `${cause}으로 나가리, 다음 판 ×${nextX}배 이월.`;
   }
   if (pan._bossTurnAt && Number.isFinite(pan._bossTurnAt.turn)) {
     const swing = Math.abs(totalScore - Number(pan._bossTurnAt.score || 0));
@@ -250,16 +259,24 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     });
   }
 
-  // 2) 박 (피박) — ghostStop 시 실제 승리 백귀의 피를 대조
+  // 3) 박 (피박) — ghostStop 시 실제 승리 백귀의 족보 피(ghostPi/cardPi) vs 더미 피(g.pi) 구분 + 패배 시 내 배수(×1) 충돌 제거(KEI L-8)
   if (result.pibakN > 0 || result.pibak) {
-    const winnerPi = result.type === 'ghostStop' && result.ghost != null && g?.ghosts?.[result.ghost]
-      ? Number(g.ghosts[result.ghost].pi ?? piOpp)
-      : piOpp;
-    const pibakTxt = result.pibak ? '두 배' : `${result.pibakN}명으`;
-    return fillTemplate(GRANNY_DUAL_PAIRS.pibak.recap, { pi_mine: piMine, pi_opp: winnerPi, pibak: pibakTxt, mult });
+    if (result.type === 'ghostStop') {
+      const winG = result.ghost != null ? g?.ghosts?.[result.ghost] : null;
+      const scorePi = Number.isFinite(result.cardPi)
+        ? Number(result.cardPi)
+        : (winG && typeof g?.ghostPi === 'function' ? Number(g.ghostPi(winG)) : null);
+      if (scorePi != null) {
+        return `내 피 ${piMine}장(상대 족보 피 ${scorePi}장), 피박으로 두 배를 물었다.`;
+      }
+      const rawPi = winG?.pi != null ? Number(winG.pi) : piOpp;
+      return `내 피 ${piMine}장(상대 더미 피 ${rawPi}장), 피박으로 두 배를 물었다.`;
+    }
+    const pibakTxt = `${result.pibakN}명으`;
+    return fillTemplate(GRANNY_DUAL_PAIRS.pibak.recap, { pi_mine: piMine, pi_opp: piOpp, pibak: pibakTxt, mult: multS });
   }
 
-  // 3) 족보 완성 (광 3+ · 홍/청/초단 · 열끗 5+ / 고도리)
+  // 4) 족보 완성 (광 3+ · 홍/청/초단 · 열끗 5+ / 고도리)
   if (gwang >= 3) {
     const resTxt = result.type === 'stop' ? '스톱 확정' : result.why === 'gobak' ? '고박' : '패배';
     return fillTemplate(GRANNY_DUAL_PAIRS.gwang.recap, { gwang, score: totalScore.toLocaleString('ko-KR'), go, result: resTxt });
@@ -281,9 +298,9 @@ export function buildPanRecap(pan, result, g, narrow = false) {
     });
   }
 
-  // 4) 결정론적 기본 복기 (8쌍 트리거 외 일반 판 · 패배 시 빈 줄 0% 보장)
+  // 5) 결정론적 기본 복기 (8쌍 트리거 외 일반 판 · 패배 시 빈 줄 0% 보장)
   if (result.type === 'stop') {
-    return `${totalScore.toLocaleString('ko-KR')}점 · 배수 ×${mult}로 ${stake}냥 정산.`;
+    return `${totalScore.toLocaleString('ko-KR')}점 · 배수 ×${multS}로 ${stake}냥 정산.`;
   }
   if (result.type === 'ghostStop') {
     const oppS = Math.round(Number(result.score || 0));
@@ -300,30 +317,58 @@ export function buildPanRecap(pan, result, g, narrow = false) {
   return `내 ${totalScore.toLocaleString('ko-KR')}점 · 고 ${go}회로 판 종료.`;
 }
 
-/** Muse r295 TOP 1: 패배 직후 결정론적 반사실 다음 행동 1줄 (확률 추정치 0%) */
+/** Muse r295 TOP 1 + Dots r295 엔진 규칙 정합: 패배 직후 결정론적 다음 행동 1줄 (확률 0% · 미확인 금액 단정 금지 · 실엔진 기준점 바인딩) */
 export function buildNextAction(pan, result, g, narrow = false) {
   if (!pan || !result || result.type === 'stop') return '';
   const cap = pan.cap || { gwang: [], yeol: [], tti: [], pi: [] };
   const go = Number(pan.go || 0);
   const piMine = piCountOf(cap);
   const pay = Math.max(0, Number(result.pay || 0));
+  const hadRaw = Number.isFinite(result.had) ? result.had : g?.over?.cause?.had;
+  const had = Number.isFinite(hadRaw) ? Math.max(0, Number(hadRaw)) : null;
+  const paid = had != null ? Math.min(had, pay) : pay;
+  const prevStopSum = Number.isFinite(pan.stopSum) && Number(pan.stopSum) > 0 ? Number(pan.stopSum) : null;
+  const liveNeed = typeof g?.askNeed === 'function' && go === 0 ? g.askNeed() : null;
+  const winPts = Number((g?.trueYeomraP1 || (g?.isTrueYeomra && !g?.trueYeomraP2)) ? 30 : (liveNeed ?? g?.stopScore ?? CFG?.stopScore ?? CFG?.win ?? 7));
+  const needGo = typeof g?.needGo === 'function' ? Number(g.needGo() || 0) : 0;
+  const piLine = typeof g?.piBakLine === 'function' ? Number(g.piBakLine(true)) : Number(CFG?.pibakPi ?? 7);
 
-  if (go >= 1 && pay > 0) {
-    const saved = compactNyang(pay, narrow);
+  // 1) 강제 고 구간에서는 '고 전 스톱'이 규칙상 불가능하므로 별도 안내
+  if (go >= 1 && needGo > 0 && go <= needGo) {
     return narrow
-      ? `다음엔 ${go}고 전 스톱 시 ${saved}냥 방어.`
-      : `다음 판엔 ${go}고 전 스톱하면 ${saved}냥을 지켰다.`;
+      ? `강제 ${needGo}고 구간 · 피박 방어 우선.`
+      : `강제 고(${needGo}고) 구간이었다 · 고박·피박 방어가 핵심이다.`;
+  }
+  // 2) 선택적 고 뒤 청구/파산: 실제 스톱 기록(stopSum) 유무와 보유(had) vs 청구(pay)를 엄격 분리
+  if (go >= 1 && pay > 0) {
+    const payS = compactNyang(pay, narrow);
+    if (prevStopSum != null) {
+      const stopS = compactNyang(prevStopSum, narrow);
+      return narrow
+        ? `${go}고 전 스톱 시 +${stopS}냥·청구 회피.`
+        : `${go}고 전 스톱했다면 +${stopS}냥 수금과 ${payS}냥 청구를 피했다.`;
+    }
+    if (had != null && had < pay) {
+      const hadS = compactNyang(had, narrow);
+      return narrow
+        ? `스톱 가능 시 ${payS}냥 청구·파산 회피 여지.`
+        : `${go}고 전 스톱 가능했다면 청구 ${payS}냥(보유 ${hadS}냥 파산)을 피할 여지가 있었다.`;
+    }
+    const paidS = compactNyang(paid, narrow);
+    return narrow
+      ? `${go}고 전 스톱 가능 시 ${paidS}냥 회피 여지.`
+      : `${go}고 전 스톱 가능했다면 청구 ${payS}냥 지출을 피할 여지가 있었다.`;
   }
   if (result.why === 'gobak') {
     return narrow
       ? '다음엔 손패 2장 이하 고 자제.'
       : '다음 판엔 손패가 적을 때 고를 아끼면 고박을 피한다.';
   }
-  if (result.pibak || result.pibakN > 0) {
-    const needPi = Math.max(1, 10 - piMine);
+  if (result.pibak && piLine > 0 && piMine < piLine) {
+    const needPi = Math.max(1, piLine - piMine);
     return narrow
-      ? `다음엔 피 ${needPi}장 더 챙겨 피박 차단.`
-      : `다음 판엔 피 ${needPi}장만 더 모으면 피박(×2)을 막는다.`;
+      ? `다음엔 피 ${needPi}장 더(${piLine}장) 챙겨 피박 차단.`
+      : `다음 판엔 피 ${needPi}장만 더 채워 ${piLine}장 이상 만들면 피박(×2)을 막는다.`;
   }
   if (result.gwangbak) {
     return narrow
@@ -336,12 +381,22 @@ export function buildNextAction(pan, result, g, narrow = false) {
       : '다음 판엔 바닥 짝이 맞는 패를 먼저 내면 나가리를 줄인다.';
   }
   if (result.type === 'ghostStop') {
-    const oppS = Math.max(3, Math.round(Number(result.score || 3)));
+    if (needGo > 0) {
+      return narrow
+        ? `다음엔 ${winPts}점·${needGo}고 조건 확보 우선.`
+        : `다음 판엔 ${winPts}점·${needGo}고 조건까지 피박을 막으며 버텨라.`;
+    }
+    const oppS = Math.max(winPts, Math.round(Number(result.score || winPts)));
     return narrow
-      ? '다음엔 선스톱 전 3점 확보 우선.'
-      : `다음 판엔 백귀(${oppS}점)보다 먼저 3점을 채워 스톱하라.`;
+      ? `다음엔 선스톱 전 ${winPts}점 확보 우선.`
+      : `다음 판엔 백귀(${oppS}점)보다 먼저 ${winPts}점을 채워 스톱하라.`;
+  }
+  if (needGo > 0) {
+    return narrow
+      ? `다음엔 ${winPts}점·${needGo}고 조건 목표.`
+      : `다음 판엔 ${winPts}점·${needGo}고 조건을 목표로 패를 모아라.`;
   }
   return narrow
-    ? '다음엔 초반 3점 확보 뒤 안전 스톱.'
-    : '다음 판엔 초반 3점을 먼저 모아 안전하게 스톱하라.';
+    ? `다음엔 ${winPts}점 확보 뒤 안전 스톱.`
+    : `다음 판엔 ${winPts}점을 먼저 채워 안전하게 스톱하라.`;
 }

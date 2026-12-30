@@ -493,7 +493,7 @@ export function openResult() {
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
     }
-    const narrow = typeof window !== 'undefined' && window.innerWidth < 760;
+    const narrow = typeof window !== 'undefined' && window.innerWidth < 900;
     const recap = buildPanRecap(g.pan, g.pan?.result, g, narrow);
     if (recap) {
       const rEl = el('p', 'rc-recap', `복기 · ${recap}`);
