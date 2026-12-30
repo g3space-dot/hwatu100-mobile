@@ -2175,7 +2175,10 @@ export function renderHud() {
   if(busy||pan?.phase!=='play')$('#btn-tactics').hidden=true;
   renderTalk();
   renderWager();
-  $('#scr-battle')?.classList.toggle('late-tension', !!(game && !game.over && !game.isTrueYeomra && !game.yeomraP2 && ((game.trial && game.finalGoal && game.finalGoal.pansLeft <= 3) || (game.hunt && game.handNo >= 8))));
+  // KEI M-1: 기본 모드(무제한 판)는 누적 85%+ 도달 시에만, 저승 10판 모드는 8·9·10판(pansLeft <= 2)에 켜진다
+  const trialLate = !!(game?.trial && game.finalGoal && !game.finalGoal.won && game.finalGoal.pansLeft <= 2);
+  const huntLate = !!(game?.hunt && !game.trial && !game.isFinal && game.hunt.last > 0 && game.hunt.cash >= game.hunt.last * 0.85);
+  $('#scr-battle')?.classList.toggle('late-tension', !!(game && !game.over && !game.isTrueYeomra && !game.yeomraP2 && (trialLate || huntLate)));
   const head = $('#hud-left'), gate = game.gate;
   if (game.isTrueYeomra || game.trueYeomraP2) {
     head.removeAttribute('aria-label');

@@ -669,91 +669,96 @@ export async function playTrueYeomraEnter(e = {}) {
   ensureFxAssets();
   initSpritePools();
 
-  const c = cineCtx();
-  const [oldBg, tableImg, bossImg, crackImg, glyphImg, ringImg] = await Promise.all([
-    loadImg(OLD_BG_IMG), loadImg(TRUE_TABLE_IMG), loadImg(TRUE_BOSS_IMG),
-    loadImg(TABLE_CRACK_IMG), loadImg(GLYPH_SPRITE), loadImg(RING_SPRITE),
-  ]);
-
   const scr = $('#scr-battle');
-  if (scr) scr.classList.add('true-yeomra-fall', 'ty-entering');
-  for (const i of e.blownIds || []) { if (gEls[i]) gEls[i].style.opacity = '0'; }
-  resetFloor(); syncFloor(); syncHand(); renderHud(); renderScore();
-  startFallLoop();
-  fallSpeedBoost = 1.4;
-  setLetterbox(true);
+  try {
+    const c = cineCtx();
+    const [oldBg, tableImg, bossImg, crackImg, glyphImg, ringImg] = await Promise.all([
+      loadImg(OLD_BG_IMG), loadImg(TRUE_TABLE_IMG), loadImg(TRUE_BOSS_IMG),
+      loadImg(TABLE_CRACK_IMG), loadImg(GLYPH_SPRITE), loadImg(RING_SPRITE),
+    ]);
 
-  // BEAT 1: 화투방 바닥이 좌우로 쪼개지며 GPU 3D 지옥 터널이 바로 드러남!
-  audio.trueAbyssPlunge?.();
-  shake?.(true);
-  if (c) {
-    const dur = 1450, t0 = performance.now();
-    while (true) {
-      const u = unit((performance.now() - t0) / dur);
-      const sx = (Math.random() - 0.5) * 22 * (1 - u * 0.25), sy = (Math.random() - 0.5) * 18 * (1 - u * 0.25);
-      c.clearRect(0, 0, 1280, 720);
-      c.save();
-      c.translate(sx, sy);
-      if (oldBg && u < 0.88) {
-        const split = ease(u) * 680;
-        c.globalAlpha = unit(1 - u * 1.12);
-        c.save(); c.translate(-split, split * 0.16); c.rotate(-u * 0.18); c.drawImage(oldBg, 0, 0, 640, 720, 0, 0, 640, 720); c.restore();
-        c.save(); c.translate(split, split * 0.18); c.rotate(u * 0.18); c.drawImage(oldBg, 640, 0, 640, 720, 640, 0, 640, 720); c.restore();
+    if (scr) scr.classList.add('true-yeomra-fall', 'ty-entering');
+    for (const i of e.blownIds || []) { if (gEls[i]) gEls[i].style.opacity = '0'; }
+    resetFloor(); syncFloor(); syncHand(); renderHud(); renderScore();
+    startFallLoop();
+    fallSpeedBoost = 1.4;
+    setLetterbox(true);
+
+    // BEAT 1: 화투방 바닥이 좌우로 쪼개지며 GPU 3D 지옥 터널이 바로 드러남!
+    audio.trueAbyssPlunge?.();
+    shake?.(true);
+    if (c) {
+      const dur = 1450, t0 = performance.now();
+      while (true) {
+        const u = unit((performance.now() - t0) / dur);
+        const sx = (Math.random() - 0.5) * 22 * (1 - u * 0.25), sy = (Math.random() - 0.5) * 18 * (1 - u * 0.25);
+        c.clearRect(0, 0, 1280, 720);
+        c.save();
+        c.translate(sx, sy);
+        if (oldBg && u < 0.88) {
+          const split = ease(u) * 680;
+          c.globalAlpha = unit(1 - u * 1.12);
+          c.save(); c.translate(-split, split * 0.16); c.rotate(-u * 0.18); c.drawImage(oldBg, 0, 0, 640, 720, 0, 0, 640, 720); c.restore();
+          c.save(); c.translate(split, split * 0.18); c.rotate(u * 0.18); c.drawImage(oldBg, 640, 0, 640, 720, 640, 0, 640, 720); c.restore();
+        }
+        if (crackImg && u < 0.7) {
+          c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - u / 0.7) * 0.95;
+          const cs = 0.85 + u * 0.55; c.translate(640, 360); c.scale(cs, cs); c.drawImage(crackImg, -640, -360, 1280, 720); c.restore();
+        }
+        c.restore();
+        if (u < 0.5) drawGlyphBurst(c, glyphImg, ringImg, 640, 340, 560, u / 0.5, 0.95);
+        if (u >= 1) break;
+        await waitFrame();
       }
-      if (crackImg && u < 0.7) {
-        c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - u / 0.7) * 0.95;
-        const cs = 0.85 + u * 0.55; c.translate(640, 360); c.scale(cs, cs); c.drawImage(crackImg, -640, -360, 1280, 720); c.restore();
-      }
-      c.restore();
-      if (u < 0.5) drawGlyphBurst(c, glyphImg, ringImg, 640, 340, 560, u / 0.5, 0.95);
-      if (u >= 1) break;
-      await waitFrame();
     }
-  }
 
-  // BEAT 2: 진 염라대왕 안착 + 타이틀
-  audio.yeomraSlam?.();
-  shake?.(true);
-  if (c) {
-    const dur = 1550, t0 = performance.now();
-    const isHidden = !!(e.hidden || game?.isHiddenBoss);
-    while (true) {
-      const u = unit((performance.now() - t0) / dur);
-      c.clearRect(0, 0, 1280, 720);
-      if (bossImg && u > 0.06) {
-        const bu = ease(unit((u - 0.06) / 0.4)), bw = 526, bh = 296;
-        c.save(); c.globalAlpha = min(1, bu * 1.35);
-        c.drawImage(bossImg, 640 - bw / 2, 54 + (1 - bu) * 210, bw, bh); c.restore();
+    // BEAT 2: 진 염라대왕 안착 + 타이틀
+    audio.yeomraSlam?.();
+    shake?.(true);
+    if (c) {
+      const dur = 1550, t0 = performance.now();
+      const isHidden = !!(e.hidden || game?.isHiddenBoss);
+      while (true) {
+        const u = unit((performance.now() - t0) / dur);
+        c.clearRect(0, 0, 1280, 720);
+        if (bossImg && u > 0.06) {
+          const bu = ease(unit((u - 0.06) / 0.4)), bw = 526, bh = 296;
+          c.save(); c.globalAlpha = min(1, bu * 1.35);
+          c.drawImage(bossImg, 640 - bw / 2, 54 + (1 - bu) * 210, bw, bh); c.restore();
+        }
+        if (tableImg) c.drawImage(tableImg, 0, (1 - ease(unit(u / 0.3))) * -120, 1280, 720);
+        if (u > 0.24) {
+          drawTitleCard(
+            c,
+            isHidden ? '히든 · 진(眞) 염라대왕' : '진(眞) 염라대왕',
+            '한 수 3초 · 빛나는 바닥패 치명타와 족보로 체력을 0%로 깎아라',
+            unit((u - 0.24) / 0.76)
+          );
+        }
+        if (u >= 1) break;
+        await waitFrame();
       }
-      if (tableImg) c.drawImage(tableImg, 0, (1 - ease(unit(u / 0.3))) * -120, 1280, 720);
-      if (u > 0.24) {
-        drawTitleCard(
-          c,
-          isHidden ? '히든 · 진(眞) 염라대왕' : '진(眞) 염라대왕',
-          '한 수 3초 · 빛나는 바닥패 치명타와 족보로 체력을 0%로 깎아라',
-          unit((u - 0.24) / 0.76)
-        );
-      }
-      if (u >= 1) break;
-      await waitFrame();
     }
+
+    clearCine();
+    if (scr) scr.classList.remove('ty-entering');
+    fallDepthM = 1200; fallSpeedBoost = 0.85;
+    syncTrueYeomra(); renderBattle();
+    audio.bgm?.((e.hidden || game?.isHiddenBoss) ? 'boss_hidden' : 'boss_yeomra');
+
+    await waitTrueConfirm({
+      text: '산 채로 무간지옥 끝까지 데려가 주마.',
+      sub: '빛나는 바닥패 약점 ×1.5 · 그 턴 연쇄 점수로 진 염라 체력을 0까지 깎아라!',
+      stamp: '閻',
+      btnLabel: '지옥으로 돌입',
+    });
+  } finally {
+    if (scr) scr.classList.remove('ty-entering');
+    clearCine();
+    setLetterbox(false);
+    pauseTrueTimer(false);
+    resetTrueTimer(3.0);
   }
-
-  clearCine();
-  if (scr) scr.classList.remove('ty-entering');
-  fallDepthM = 1200; fallSpeedBoost = 0.85;
-  syncTrueYeomra(); renderBattle();
-  audio.bgm?.((e.hidden || game?.isHiddenBoss) ? 'boss_hidden' : 'boss_yeomra');
-
-  await waitTrueConfirm({
-    text: '산 채로 무간지옥 끝까지 데려가 주마.',
-    sub: '빛나는 바닥패 약점 ×1.5 · 그 턴 연쇄 점수로 진 염라 체력을 0까지 깎아라!',
-    stamp: '閻',
-    btnLabel: '지옥으로 돌입',
-  });
-  setLetterbox(false);
-  pauseTrueTimer(false);
-  resetTrueTimer(3.0);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -796,29 +801,32 @@ export async function playTrueYeomraHit(e) {
 // ═══════════════════════════════════════════════════════════════
 export async function playTrueYeomraRealm(e) {
   pauseTrueTimer(true);
-  audio.yeomraSlam?.();
-  shake?.(true);
-  syncTrueYeomra();
-  fallSpeedBoost = 1.6;
-  spawnClashSlash(640, 250, true);
+  try {
+    audio.yeomraSlam?.();
+    shake?.(true);
+    syncTrueYeomra();
+    fallSpeedBoost = 1.6;
+    spawnClashSlash(640, 250, true);
 
-  const box = $('#ty-realm-flash'), ttl = $('#tyrf-title'), sub = $('#tyrf-sub');
-  if (box && ttl && sub) {
-    ttl.textContent = e.name || '심연 가속';
-    sub.textContent = e.sub || '한 수 2.5초 · 화투판이 갈라진다';
-    box.className = 'intense';
-    box.animate([
-      { opacity: 0, transform: 'translate(-50%, -50%) scale(.88)' },
-      { opacity: 1, transform: 'translate(-50%, -50%) scale(1.03)', offset: 0.16 },
-      { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.78 },
-      { opacity: 0, transform: 'translate(-50%, -56%) scale(.96)' },
-    ], { duration: 1050, easing: 'ease-out', fill: 'forwards' });
+    const box = $('#ty-realm-flash'), ttl = $('#tyrf-title'), sub = $('#tyrf-sub');
+    if (box && ttl && sub) {
+      ttl.textContent = e.name || '심연 가속';
+      sub.textContent = e.sub || '한 수 2.5초 · 화투판이 갈라진다';
+      box.className = 'intense';
+      box.animate([
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(.88)' },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1.03)', offset: 0.16 },
+        { opacity: 1, transform: 'translate(-50%, -50%) scale(1)', offset: 0.78 },
+        { opacity: 0, transform: 'translate(-50%, -56%) scale(.96)' },
+      ], { duration: 1050, easing: 'ease-out', fill: 'forwards' });
+    }
+    await nap(560);
+    renderBattle();
+    syncTrueYeomra();
+  } finally {
+    pauseTrueTimer(false);
+    resetTrueTimer(game?.trueYeomraP2?.limitSec || 2.5);
   }
-  await nap(560);
-  renderBattle();
-  syncTrueYeomra();
-  pauseTrueTimer(false);
-  resetTrueTimer(game?.trueYeomraP2?.limitSec || 2.5);
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -863,75 +871,78 @@ export async function playTrueYeomraFinale(e = {}) {
   hideOverlays();
   hushGranny();
 
-  const c = cineCtx();
-  const [bossImg, tableImg, glyphImg, ringImg] = await Promise.all([
-    loadImg(TRUE_BOSS_IMG), loadImg(TRUE_TABLE_IMG),
-    loadImg(GLYPH_SPRITE), loadImg(RING_SPRITE),
-  ]);
-  const bossEl = $('#ty-boss');
-  if (bossEl) bossEl.classList.add('defeated');
+  try {
+    const c = cineCtx();
+    const [bossImg, tableImg, glyphImg, ringImg] = await Promise.all([
+      loadImg(TRUE_BOSS_IMG), loadImg(TRUE_TABLE_IMG),
+      loadImg(GLYPH_SPRITE), loadImg(RING_SPRITE),
+    ]);
+    const bossEl = $('#ty-boss');
+    if (bossEl) bossEl.classList.add('defeated');
 
-  setLetterbox(true);
-  fallSpeedBoost = 2.0;
-  audio.trueAbyssPlunge?.();
-  audio.yeomraShatter?.();
-  shake?.(true);
+    setLetterbox(true);
+    fallSpeedBoost = 2.0;
+    audio.trueAbyssPlunge?.();
+    audio.yeomraShatter?.();
+    shake?.(true);
 
-  // ACT 1 (2.5초): 무간 심연 속으로 붕괴·추락 소멸 (정본 염라 그대로!)
-  if (c) {
-    const dur = 2500, t0 = performance.now();
-    while (true) {
-      const u = unit((performance.now() - t0) / dur);
-      c.clearRect(0, 0, 1280, 720);
-      if (u < 0.1) { c.fillStyle = '#fff3cf'; c.fillRect(0, 0, 1280, 720); }
-      const pu = ease(unit((u - 0.12) / 0.88));
-      const sc = max(0.04, 1 - pu * 0.94);
-      const jx = (Math.random() - 0.5) * 16 * (1 - pu), jy = (Math.random() - 0.5) * 14 * (1 - pu);
-      if (bossImg) {
-        c.save();
-        c.translate(640 + jx, 210 + pu * 85 + jy);
-        c.rotate(pu * 0.42);
-        c.globalAlpha = 1 - pu * 0.88;
-        c.drawImage(bossImg, (-526 * sc) / 2, (-296 * sc) / 2, 526 * sc, 296 * sc);
-        c.restore();
+    // ACT 1 (2.5초): 무간 심연 속으로 붕괴·추락 소멸 (정본 염라 그대로!)
+    if (c) {
+      const dur = 2500, t0 = performance.now();
+      while (true) {
+        const u = unit((performance.now() - t0) / dur);
+        c.clearRect(0, 0, 1280, 720);
+        if (u < 0.1) { c.fillStyle = '#fff3cf'; c.fillRect(0, 0, 1280, 720); }
+        const pu = ease(unit((u - 0.12) / 0.88));
+        const sc = max(0.04, 1 - pu * 0.94);
+        const jx = (Math.random() - 0.5) * 16 * (1 - pu), jy = (Math.random() - 0.5) * 14 * (1 - pu);
+        if (bossImg) {
+          c.save();
+          c.translate(640 + jx, 210 + pu * 85 + jy);
+          c.rotate(pu * 0.42);
+          c.globalAlpha = 1 - pu * 0.88;
+          c.drawImage(bossImg, (-526 * sc) / 2, (-296 * sc) / 2, 526 * sc, 296 * sc);
+          c.restore();
+        }
+        if (tableImg && u < 0.55) {
+          c.save(); c.globalAlpha = 1 - u / 0.55; c.drawImage(tableImg, 0, 0, 1280, 720); c.restore();
+        }
+        for (const [bx, by, st] of [[640, 220, 0.08], [520, 250, 0.28], [760, 250, 0.44], [640, 260, 0.62]]) {
+          if (u > st && u < st + 0.34) drawGlyphBurst(c, glyphImg, ringImg, bx, by, 540, (u - st) / 0.34, 0.96);
+        }
+        if (u >= 1) break;
+        await waitFrame();
       }
-      if (tableImg && u < 0.55) {
-        c.save(); c.globalAlpha = 1 - u / 0.55; c.drawImage(tableImg, 0, 0, 1280, 720); c.restore();
-      }
-      for (const [bx, by, st] of [[640, 220, 0.08], [520, 250, 0.28], [760, 250, 0.44], [640, 260, 0.62]]) {
-        if (u > st && u < st + 0.34) drawGlyphBurst(c, glyphImg, ringImg, bx, by, 540, (u - st) / 0.34, 0.96);
-      }
-      if (u >= 1) break;
-      await waitFrame();
     }
-  }
 
-  stopFallLoop();
+    stopFallLoop();
 
-  // ACT 2 (2.0초): 여명 귀환 & 제패 타이틀 카드
-  audio.bgm?.('victory');
-  if (c) {
-    const dur = 2000, t0 = performance.now();
-    const isHidden = !!(e.hidden || game?.isHiddenBoss);
-    while (true) {
-      const u = unit((performance.now() - t0) / dur);
-      c.clearRect(0, 0, 1280, 720);
-      const dawn = c.createLinearGradient(0, 0, 0, 720);
-      dawn.addColorStop(0, '#140c18'); dawn.addColorStop(0.55, '#3b1c24'); dawn.addColorStop(1, '#c46a34');
-      c.fillStyle = dawn; c.fillRect(0, 0, 1280, 720);
-      drawTitleCard(
-        c,
-        isHidden ? '히든 · 진(眞) 염라대왕 제패' : '진(眞) 염라대왕 제패',
-        `무간 지옥 돌파 · 최종 심도 -${Math.floor(fallDepthM).toLocaleString()}m`,
-        u,
-        '#ffba42'
-      );
-      if (u >= 1) break;
-      await waitFrame();
+    // ACT 2 (2.0초): 여명 귀환 & 제패 타이틀 카드
+    audio.bgm?.('victory');
+    if (c) {
+      const dur = 2000, t0 = performance.now();
+      const isHidden = !!(e.hidden || game?.isHiddenBoss);
+      while (true) {
+        const u = unit((performance.now() - t0) / dur);
+        c.clearRect(0, 0, 1280, 720);
+        const dawn = c.createLinearGradient(0, 0, 0, 720);
+        dawn.addColorStop(0, '#140c18'); dawn.addColorStop(0.55, '#3b1c24'); dawn.addColorStop(1, '#c46a34');
+        c.fillStyle = dawn; c.fillRect(0, 0, 1280, 720);
+        drawTitleCard(
+          c,
+          isHidden ? '히든 · 진(眞) 염라대왕 제패' : '진(眞) 염라대왕 제패',
+          `무간 지옥 돌파 · 최종 심도 -${Math.floor(fallDepthM).toLocaleString()}m`,
+          u,
+          '#ffba42'
+        );
+        if (u >= 1) break;
+        await waitFrame();
+      }
     }
+  } finally {
+    stopFallLoop();
+    setLetterbox(false);
+    clearCine();
+    syncTrueYeomra();
   }
-
-  setLetterbox(false);
-  clearCine();
-  syncTrueYeomra();
 }

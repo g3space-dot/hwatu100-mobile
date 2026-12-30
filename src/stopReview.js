@@ -32,7 +32,7 @@ export function actualPaid(r) {
 }
 const money = n => n.toLocaleString('ko-KR') + '냥';
 export function entryLines(b) {
-  const place = b.boss ? '중간 보스' : b.round === 6 ? '결승' : (b.panNo && b.panNo > b.round) ? `${b.panNo}번째 판 (${b.round}단계)` : b.round + '라운드';
+  const place = b.boss ? '중간 보스' : b.round === 6 ? '결승' : (b.panNo && b.panNo !== b.round) ? `${b.panNo}번째 판 (${b.round}단계)` : b.round + '라운드';
   const effect = b.after === null ? money(b.short) + ' 부족' :
     (b.revived ? '실타래 부활 후 ' : b.help ? '할머니 지원 후 ' : '입장 후 ') + money(b.after);
   return [place + ' 자릿세 ' + money(b.rent),effect];

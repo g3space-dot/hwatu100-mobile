@@ -298,12 +298,8 @@ function drawImpactFrame(c, cx, cy, style = 'crimson') {
   const hi = style === 'gold' ? '#fff4cf' : '#f8e4c8';
   const mid = style === 'gold' ? '#e6a838' : '#c02618';
   c.globalCompositeOperation = 'lighter';
-  const g = c.createRadialGradient(cx, cy, 4, cx, cy, 460);
-  g.addColorStop(0, hi);
-  g.addColorStop(0.24, mid);
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  c.fillStyle = g;
-  c.fillRect(0, 0, 1280, 720);
+  glow(c, cx, cy, 460, mid, 0.92);
+  glow(c, cx, cy, 180, hi, 0.95);
   c.strokeStyle = hi;
   c.lineWidth = 8;
   c.beginPath();
@@ -405,18 +401,13 @@ const CHASM_FLAMES = [
 
 function drawPixelChasmFire(c, flameImg, tSec, intensity = 1, { halmae = false, erupt = 0 } = {}) {
   c.save();
-  // 1) 풀스크린 1280×720 소프트 방사형 열기광 (y=80 사각 클리핑 제거 → 경계선·화면 깨짐 0%!)
+  // 1) 캐시 스프라이트 방사형 열기광 (프레임당 1280×720 createRadialGradient 2회 → 0회 · 모바일 GPU 과그리기 절감)
   const flicker = 0.9 + 0.1 * sin(tSec * 7.1) * cos(tSec * 3.9);
   for (const side of [-1, 1]) {
     const cx = side < 0 ? 74 : 1206;
     const rad = (260 + erupt * 170) * intensity;
-    const g = c.createRadialGradient(cx, 560 - erupt * 60, 14, cx, 520 - erupt * 50, rad);
     const a0 = (halmae ? 0.22 : 0.30 + erupt * 0.24) * intensity * flicker;
-    g.addColorStop(0, halmae ? `rgba(232, 168, 72, ${a0})` : `rgba(228, 78, 24, ${a0})`);
-    g.addColorStop(0.55, `rgba(140, 26, 12, ${a0 * 0.38})`);
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    c.fillStyle = g;
-    c.fillRect(0, 0, 1280, 720);
+    glow(c, cx, 530 - erupt * 52, rad, halmae ? '#e8a848' : '#e44e18', a0);
   }
 
   // 2) 하단 페이드 베이크된 화염 스프라이트 (크기 제한 + 스무딩 → 깨진 계단현상·밑면 직선 잘림 0%!)
@@ -1228,13 +1219,9 @@ export async function playYeomraSal(e) {
     const y = sy + (ty - sy) * p;
     const scaleBoost = 0.75 + p * 1.35;
     drawCometSprite(c, cometRed, x, y, ang, 310 * scaleBoost, 104 * scaleBoost, 0.98);
-    // 카메라 정면으로도 번지는 위협 화광
-    const rushG = c.createRadialGradient(x, y, 8, x, y, 220 * scaleBoost);
-    rushG.addColorStop(0, `rgba(255, 198, 120, ${(0.32 * p).toFixed(3)})`);
-    rushG.addColorStop(0.5, `rgba(205, 32, 16, ${(0.22 * p).toFixed(3)})`);
-    rushG.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = rushG;
-    c.fillRect(0, 0, 1280, 720);
+    // 카메라 정면으로도 번지는 위협 화광 (캐시 스프라이트 glow() — 풀스크린 fillRect 제거)
+    glow(c, x, y, 220 * scaleBoost, '#cd2010', 0.34 * p);
+    glow(c, x, y, 95 * scaleBoost, '#ffc678', 0.32 * p);
     if (taunt) {
       drawInkCaption(c, taunt, {
         y: 446, size: 34, color: '#ffddb8', glowHue: '#c82014', stamp: '煞',

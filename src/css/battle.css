@@ -713,18 +713,53 @@ html.low-spec #hand .card.drag { transition: none !important; box-shadow: 0 10px
 #hand:is(.locked,.m-lit,.m-foc) .set-move,
 #scr-battle:has(#hint-tip:not([hidden])) #hand .set-move { visibility:hidden; }
 
-/* Grok TOP 2: 8~10판 막판 클라이맥스 칠기 금빛 테두리 긴장감 (저사양/동작축소 시 정지) */
+/* Grok TOP 2 + KEI L-2: 저승 8~10판 / 기본 85%+ 막판 긴장감 — 담요 금테(#scr-battle::after)에 금빛·주홍 림을 더하고 투명도 깜빡임 제거 */
 #scr-battle.late-tension::after {
+  box-shadow: inset 0 0 42px rgba(255, 174, 52, .32), inset 0 0 16px rgba(214, 54, 34, .38);
+  animation: lateTensionPulse 2.4s ease-in-out infinite;
+}
+@keyframes lateTensionPulse {
+  0%, 100% { box-shadow: inset 0 0 30px rgba(255, 174, 52, .20), inset 0 0 10px rgba(214, 54, 34, .24); }
+  50% { box-shadow: inset 0 0 54px rgba(255, 194, 72, .46), inset 0 0 22px rgba(235, 68, 38, .48); }
+}
+html.low-spec #scr-battle.late-tension::after { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #scr-battle.late-tension::after { animation: none; }
+}
+
+/* Muse r292 TOP 2/3/5: 점수 착지 황동 틱 · 고/스톱 120ms 정적 스태거 · 보스 역전 가장자리 맥동 (transform/opacity 전용, blur 0%, 저사양/광과민 안전) */
+#score-num.score-tick {
+  display: inline-block;
+  animation: scoreTickLand 90ms cubic-bezier(.2, .9, .3, 1) 1;
+}
+@keyframes scoreTickLand { 0% { transform: translateY(-2px); color: #fff6cf; } 100% { transform: translateY(0); } }
+
+#ov-gostop.gs-hush .gostop-row #btn-stop { animation: gsBtnIn 180ms cubic-bezier(.2, .9, .3, 1) both; }
+#ov-gostop.gs-hush .gostop-row #btn-go { animation: gsBtnIn 180ms 40ms cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes gsBtnIn { 0% { opacity: 0; transform: translateY(6px); } 100% { opacity: 1; transform: translateY(0); } }
+
+#scr-battle.boss-turn-player::before,
+#scr-battle.boss-turn-boss::before {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 2;
-  box-shadow: inset 0 0 42px rgba(255, 174, 52, .22), inset 0 0 14px rgba(214, 54, 34, .28);
-  animation: lateTensionPulse 2.4s ease-in-out infinite;
+  z-index: 3;
+  animation: bossEdgePulse 420ms ease-in-out 2;
 }
-@keyframes lateTensionPulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
-html.low-spec #scr-battle.late-tension::after { animation: none; opacity: .72; }
+#scr-battle.boss-turn-player::before {
+  box-shadow: inset 0 0 46px rgba(255, 206, 92, .38), inset 0 0 12px rgba(255, 232, 160, .42);
+}
+#scr-battle.boss-turn-boss::before {
+  box-shadow: inset 0 0 48px rgba(208, 36, 26, .42), inset 0 0 14px rgba(255, 118, 64, .34);
+}
+@keyframes bossEdgePulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+
+html.low-spec #score-num.score-tick,
+html.low-spec #ov-gostop.gs-hush .gostop-row .btn,
+html.low-spec #scr-battle:is(.boss-turn-player, .boss-turn-boss)::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  #scr-battle.late-tension::after { animation: none; opacity: .72; }
+  #score-num.score-tick,
+  #ov-gostop.gs-hush .gostop-row .btn,
+  #scr-battle:is(.boss-turn-player, .boss-turn-boss)::before { animation: none; }
 }

@@ -271,9 +271,9 @@ html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-b
   line-height: 1.42;
 }
 html.is-mobile.big-text #dlg-codex #codex-body small {
-  font-size: 16.5px;
+  font-size: 18px;
 }
-html.is-mobile.big-text #dlg-codex #codex-body .cm h4 small {
+html.is-mobile.big-text #dlg-codex #codex-body :is(.cm h4 small, .bx-head small, .bx-set small) {
   font-size: 19px;
 }
 html.is-mobile.big-text #dlg-perma :is(h3, b, strong) {

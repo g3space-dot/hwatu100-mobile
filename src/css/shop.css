@@ -188,6 +188,27 @@ html.low-spec .item .iheir.isamhap, html.low-spec .item .iheir.ipity { animation
 #shop-say .say-face { width: 60px; height: 60px; }
 #shop-say-text small { display: block; margin-top: 3px; font-size: 15px; font-weight: 800; color: var(--gold-hi); letter-spacing: -.03em; animation: tellin .22s ease-out 1; } #shop-say-text small.bad { color: #ff8a7a; }
 @keyframes tellin { 0% { transform: translateX(-10px); opacity: 0; } }
+
+/* Muse r292 TOP 4: 굿당 부적 착지 황동 광택 쓸기 (380ms, opacity <= 0.34, lowSpec/동작축소 안전) */
+#shop-mine .tali.brass-sweep { overflow: hidden; }
+#shop-mine .tali.brass-sweep::after {
+  content: '';
+  position: absolute;
+  inset: -15% 0;
+  width: 48%;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 224, 138, 0), rgba(255, 224, 138, .34), rgba(255, 246, 210, .18), rgba(255, 224, 138, 0));
+  transform: translateX(-130%) skewX(-18deg);
+  animation: brassSweep 380ms cubic-bezier(.2, .8, .3, 1) 1 forwards;
+}
+@keyframes brassSweep {
+  0% { transform: translateX(-130%) skewX(-18deg); opacity: 1; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+html.low-spec #shop-mine .tali.brass-sweep::after { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #shop-mine .tali.brass-sweep::after { display: none; }
+}
 #shop-keys { position: absolute; left: 66px; width: 566px; bottom: 7px; text-align: center; font-size: 12px; font-weight: 700; color: #d6c7a8; white-space: nowrap; letter-spacing: -.05em; word-spacing: 2px; text-shadow: 0 1px 0 #000, 0 0 4px #000; } #shop-keys kbd { padding: 0 4px; margin: 0 1px 0 6px; text-shadow: none; } #shop-keys kbd + kbd { margin-left: 0; }
 #btn-shop-next *, #shop-next-info *, #btn-reroll * { pointer-events: none; } /* 속 글자를 다시 써도 커서는 늘 단추 하나만 본다 */
 #shop-next-info { position: absolute; left: 662px; bottom: 12px; width: 246px; height: 82px; text-align: left; font-weight: 800; color: #e6d7b8; background: none; padding: 0; cursor: help; --frame-w: 11px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; white-space: nowrap; letter-spacing: -.03em; }

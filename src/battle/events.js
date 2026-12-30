@@ -30,7 +30,21 @@ import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomr
 
 // ───────────────────────── 도우미 ─────────────────────────
 /** 한 차례를 재생하는 동안의 기억. at: 마지막으로 패가 떨어진 자리, sc: 화면에 보이는 점수, stolen: 화면에 보이는 뜯은 피 */
-const S = { src: new Map(), at: { x: 640, y: 380 }, sc: null, stolen: 0, rank: 0, label: null, warnPan: null, bossPan: null, lastPan: null, rent: null, firstMatchRun: null };
+const S = { src: new Map(), at: { x: 640, y: 380 }, sc: null, stolen: 0, rank: 0, label: null, warnPan: null, bossPan: null, lastPan: null, rent: null, firstMatchRun: null, bossPulsePan: null, bossPulseN: 0 };
+/** Muse r292 TOP 5: 보스전 역전·위기 순간 가장자리 칠기 맥동 (판당 최대 2회, 빛 줄이기/저사양 시 비활성) */
+function bossTurningPoint(kind) {
+  if (!meta.settings.flash || meta.settings.lowSpec || !game?.pan) return;
+  if (S.bossPulsePan !== game.pan) { S.bossPulsePan = game.pan; S.bossPulseN = 0; }
+  if (S.bossPulseN >= 2) return;
+  S.bossPulseN++;
+  const scr = $('#scr-battle');
+  if (!scr || scr.hidden) return;
+  const cls = kind === 'player' ? 'boss-turn-player' : 'boss-turn-boss';
+  scr.classList.remove('boss-turn-player', 'boss-turn-boss');
+  void scr.offsetWidth;
+  scr.classList.add(cls);
+  setTimeout(() => scr.classList.remove(cls), 900);
+}
 export let queued = null;
 /** 다음 패를 미리 눌러 두면 남은 연출이 두 배로 빨라진다 */
 const durationMs = ms => ms / spd() / (queued != null ? 2 : 1);
@@ -513,8 +527,9 @@ export const H = {
         const ne = floorCard(c.uid) || face; putCard(ne, p, tgt ? 6 : 0); if (!ne.parentNode) floor.appendChild(ne); // 처음 붙이는 패는 이전 위치가 없다.
         ne.animate([{ scale: 1.3 }, { scale: 0.96, offset: 0.7 }, { scale: 1 }], { duration: 120 / spd(), easing: 'ease-out' });
         audio.slap(e.kind === 'bomb' ? (k===e.cards.length-1 ? 1 : k===0 ? .55 : .75) : e.kind === 'none' ? 0.35 : 0.72);
-        // 일반 짝 먹기는 담백한 백금 소형 스파크로 절제, 폭탄·쓸기에만 대형 적색 충격파 집중
+        // 일반 짝 먹기는 담백한 황동 링, 광 매치는 이중 황동 링(Muse TOP 1 강도 계단), 폭탄·쓸기에만 대형 적색 충격파 집중
         if (e.kind === 'bomb' || e.kind === 'sweep') { vfx.burst(dest.x, dest.y + 16, 12, 'soul', 13); vfx.ring?.(dest.x, dest.y, 175, 'red'); }
+        else if (e.kind !== 'none' && c.type === 'gwang') { vfx.burst(dest.x, dest.y + 14, 8, 'coin', 11); vfx.ring?.(dest.x, dest.y, 134, 'gold'); vfx.ring?.(dest.x, dest.y, 82, 'gold'); }
         else if (e.kind !== 'none') { vfx.burst(dest.x, dest.y + 14, 5, 'coin', 9); vfx.ring?.(dest.x, dest.y, 92, 'gold'); }
         else { vfx.burst(dest.x, dest.y + 20, 3, 'soul', 9); }
       });
@@ -781,7 +796,7 @@ export const H = {
   async ghostOut(e) {
     const kind = e.kind; const gap = Math.min(26, 420 / Math.max(1, e.ids.length));
     e.ids.forEach((i, k) => later(k * gap, () => { stampGhost(i, kind); const p = ghostPt(i); if (k % 2 === 0) vfx.ring?.(p.x, p.y, 78, kind === 'dead' ? 'purple' : 'red'); if (k % 3 === 0) audio.stamp(); }));
-    const bossId = game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); haptic([24, 20, 44], 2); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); if (!meta.settings.lowSpec) await hitstop(65 / spd()); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
+    const bossId = game.boss?.id, boss = bossId ? e.ids.map((i) => game.ghosts[i]).find((g) => g && g.bossId === bossId) : null; if (boss) { const p = ghostPt(boss.i); haptic([24, 20, 44], 2); bossTurningPoint('player'); later(80, () => { vfx.rite('break',p,{rule:game.boss?.rule});vfx.explosion(p.x, p.y, 190); shake(true); audio.boom(); }); if (!meta.settings.lowSpec) await hitstop(65 / spd()); granny('bossDown', 'laugh', 3400, { name: boss.name }, 3); toast(`${josa(boss.name, '이')} 쓰러졌다!`, 1600); }
     else if (e.label === '저승 명부') toast((game.fullSeats?'100명으로 시작 · ':'')+'저승 명부로 '+e.ids.length+'명 탈락', 2450);
     else if (e.label && e.ids.length >= 3) { const first = kind === 'talrak' && firstTime('talrak'); toast(first ? `자리가 모자라 가난한 백귀 ${e.ids.length}명이 정원 밖으로 밀려났다` : `${e.label}: ${e.ids.length}명 ${STAMP[kind]}`, first ? 2400 : 1500); }
     await nap(e.ids.length * gap + 90); hudHeld();
@@ -1162,14 +1177,14 @@ export const H = {
   async sweep(e) { calmDown(); await sweepGift(e.gift); },
   async yeomraP2Enter(e) { calmDown(); keepRun(); await playYeomraP2Enter(e); syncYeomraEnemyTray(); },
   async yeomraPlay(e) { await playYeomraPlay(e, renderBattle); },
-  async yeomraSal(e) { await playYeomraSal(e); },
-  async yeomraSalBlocked(e) { await playYeomraSalBlocked(e); },
-  async halmaeRescue(e) { keepRun(); await playHalmaeRescue(e); },
+  async yeomraSal(e) { bossTurningPoint('boss'); await playYeomraSal(e); },
+  async yeomraSalBlocked(e) { bossTurningPoint('player'); await playYeomraSalBlocked(e); },
+  async halmaeRescue(e) { keepRun(); bossTurningPoint('player'); await playHalmaeRescue(e); },
   async yeomraShatter(e) { calmDown(); await playYeomraShatter(e); },
   async trueYeomraIntro(e) { calmDown(); keepRun(); await playTrueYeomraIntro(e); },
   async trueYeomraEnter(e) { calmDown(); keepRun(); await playTrueYeomraEnter(e); },
-  async trueYeomraCombo(e) { await playTrueYeomraCombo(e); },
-  async trueYeomraHit(e) { await playTrueYeomraHit(e); },
+  async trueYeomraCombo(e) { bossTurningPoint('boss'); await playTrueYeomraCombo(e); },
+  async trueYeomraHit(e) { if (e.crit || e.jokboBlast) bossTurningPoint('player'); await playTrueYeomraHit(e); },
   async trueYeomraRealm(e) { await playTrueYeomraRealm(e); },
   async trueYeomraFinale(e) { calmDown(); await playTrueYeomraFinale(e); },
   async panEnd(e) { keepRun(); await openPanEnd(e); },

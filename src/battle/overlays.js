@@ -125,7 +125,7 @@ export function roll(node, from, to, ms, unit = '') {
     const digits = Math.round(to).toLocaleString('ko-KR').length + 1;
     node.style.fontSize = Math.max(20, Math.min(34, Math.floor(470 / digits))) + 'px';
   }
-  const step = () => { if (node._roll !== my) return; const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur)); node.textContent = k === 1 ? finalText : number(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))) + unit; if (k < 1) requestAnimationFrame(step); };
+  const step = () => { if (node._roll !== my) return; const k = Math.max(0, Math.min(1, (performance.now() - t0) / dur)); node.textContent = k === 1 ? finalText : number(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))) + unit; if (k < 1) requestAnimationFrame(step); else if (node.id === 'score-num' && to > from && !meta.settings.lowSpec) kick(node, 'score-tick'); };
   step(); setTimeout(() => { if (node._roll === my) { node._roll++; node.textContent = finalText; } }, dur + 60);
 }
 /** 눌러서 재촉할 수 있는 기다림. 누르는 순간 지금 기다림이 끝나고 그 뒤로 5배속 */
@@ -776,6 +776,7 @@ export function openGoStop(e) {
   $('#banner').hidden = $('#toast').hidden = $('#hint-tip').hidden = true;
   stage.classList.remove('keys');
   ov.hidden = false; stage.classList.add('deciding');
+  if (!meta.settings.lowSpec) kick(ov, 'gs-hush');
   goStopOpenedAt = performance.now();
   const gsRow = $('.gostop-row', ov);
   if (gsRow && !QA && !window.__REPLAYING__) {

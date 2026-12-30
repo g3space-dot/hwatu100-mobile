@@ -117,7 +117,7 @@ export function termify(html, { focus = false, skip = [] } = {}) {
   const seen = new Set(skip), tag = focus ? 'button' : 'span';
   // 이미 감싼 글을 다시 받아도 겹치지 않는다
   for (const m of String(html).matchAll(/data-term=.([^"]+)./g)) seen.add(m[1]);
-  return parts(html).map((p, i, all) => (p[0] === '<' || (i && all[i - 1].includes('class="term"')) ? p : p.replace(RX, (w) => { const k = of(w); if (seen.has(k)) return w; seen.add(k); return `<${tag}${focus ? ' type="button"' : ''} class="term" data-term="${k}">${w}</${tag}>`; }))).join('');
+  return parts(html).map((p, i, all) => (p[0] === '<' || (i && all[i - 1].includes('class="term"')) ? p : p.replace(RX, (w) => { const k = of(w); if (seen.has(k)) return w; seen.add(k); return `<${tag}${focus ? ' type="button" aria-expanded="false"' : ''} class="term" data-term="${k}">${w}</${tag}>`; }))).join('');
 }
 /** 요소를 받으면 그 안의 글자만 제자리에서 감싼다. 단추 같은 다른 요소와 그 처리기는 그대로 남고, 여러 번 불러도 겹치지 않는다 */
 function termifyNode(box, { focus, skip }) {
@@ -146,11 +146,11 @@ export function termsDone(k) { const s = (meta.termsSeen ||= {}); if (s[k]) retu
 
 // ── 뜻 쪽지 ── 떠 있는 창(dialog)은 맨 위층이라, 쪽지도 그 창 안에 띄운다
 let tip = null, on = null;
-function hide() { if (on) on.setAttribute('aria-expanded', 'false'); on = null; if (tip) tip.hidden = true; }
+function hide() { if (on) { on.setAttribute('aria-expanded', 'false'); on.removeAttribute('aria-describedby'); } on = null; if (tip) tip.hidden = true; }
 function showTerm(n) {
   const T = TERMS[n.dataset.term]; if (!T) return; const host = n.closest('dialog') || stage; tip ||= el('div'); tip.id = 'term-tip'; tip.setAttribute('role', 'tooltip'); if (tip.parentNode !== host) host.appendChild(tip);
-  if (on && on !== n) on.setAttribute('aria-expanded', 'false');
-  on = n; n.setAttribute('aria-expanded', 'true'); tip.innerHTML = `<b>${n.dataset.term}</b>${T.text}`; tip.hidden = false;
+  if (on && on !== n) { on.setAttribute('aria-expanded', 'false'); on.removeAttribute('aria-describedby'); }
+  on = n; n.setAttribute('aria-expanded', 'true'); n.setAttribute('aria-describedby', 'term-tip'); tip.innerHTML = `<b>${n.dataset.term}</b>${T.text}`; tip.hidden = false;
   const receipt = n.closest('.panend-panel');
   tip.classList.toggle('receipt-tip', !!receipt);
   const h = host.getBoundingClientRect(), r = n.getClientRects()[0] || n.getBoundingClientRect(), k = h.width / host.offsetWidth || 1, ox = host.clientLeft, oy = host.clientTop;
