@@ -1,10 +1,10 @@
 // 결정론 초단위 액션 리플레이 레코더 (r260)
 // - 런 시작 시 초기 Game.serialize() 스냅샷 1회 + 모든 유저 입력을 ms 타임스탬프로 기록
 // - 턴마다 네트워크 전송하지 않고 라운드 전환·종료·20초 주기·이탈(sendBeacon)·피드백 시에만 묶어서 전송 (모바일 렉 0%)
-import { game, onGameChanged } from './core.js?v=r301';
-import { MONTH_NAMES } from './data/cards.js?v=r301';
-import { TALISMAN_BY_ID } from './data/relics.js?v=r301';
-import { BONUS_BY_ID } from './data/bonus.js?v=r301';
+import { game, onGameChanged } from './core.js?v=r302';
+import { MONTH_NAMES } from './data/cards.js?v=r302';
+import { TALISMAN_BY_ID } from './data/relics.js?v=r302';
+import { BONUS_BY_ID } from './data/bonus.js?v=r302';
 
 const TYPE_KO = { gwang: '광', yeol: '열끗', tti: '띠', pi: '피' };
 const DECK_OP_KO = { compress: '귀신 덱 압축', inscribe: '쌍피 각인', bless: '달 축복' };

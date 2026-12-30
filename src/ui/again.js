@@ -1,5 +1,5 @@
 // 되묻는 단추. 앞 화면에서 연타하던 엔터나 모바일 실수 더블탭이 확인까지 넘어가지 않게, 되물은 뒤 손을 한 번 쉬었다 누른 것만 받는다
-import { isMobile } from '../core.js?v=r301';
+import { isMobile } from '../core.js?v=r302';
 const at = new WeakMap(), REST = 600, TOUCH_REST = 420;
 /** 방금 되물었다 */
 export const asked = (b) => { at.set(b, performance.now()); };

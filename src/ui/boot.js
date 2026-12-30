@@ -1,6 +1,6 @@
 // 첫 화면: 닫힌 창호지 문. 그림을 싣는 동안 촛불이 하나씩 켜지고, 두드리면 문이 열리며 타이틀이 나온다.
 // 브라우저는 손이 닿기 전에는 소리를 내주지 않는다. 그래서 이 문이 소리를 깨우는 일도 맡는다.
-import { $, el, meta, audio, vfx, params, isMobile } from '../core.js?v=r301';
+import { $, el, meta, audio, vfx, params, isMobile } from '../core.js?v=r302';
 
 const root = $('#door');
 /** 검사 도구로 열면 문을 건너뛴다. 주소에 door=1 을 붙이면 검사할 때도 문부터 본다 */
@@ -17,15 +17,19 @@ else { for (let i = 0; i < CANDLES; i++) $('#door-candles').appendChild(el('i'))
 
 /** 문이 닫혀 있는 동안 뒤 화면이 자판을 받지 못하게 막고, 아무 키나 두드림으로 친다 */
 function onKey(ev) {
+  if (window.__hwatuBootFatalState || window.__hwatuBootRecoverShown || ev.target?.closest?.('#boot-fallback, #btn-door-reload')) return;
   if (/^F\d+$/.test(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   ev.stopImmediatePropagation(); if (ev.key !== 'Tab') ev.preventDefault();
   if (ev.type === 'keydown' && !ev.repeat && !['Shift', 'Escape', 'Tab', 'CapsLock', 'HangulMode', 'HanjaMode'].includes(ev.key)) knock();
 }
 async function knock() {
-  if (state !== 'wait') return; state = 'open';
+  if (state !== 'wait' || window.__hwatuBootFatalState || window.__hwatuBootRecoverShown) return; state = 'open';
   try {
     audio.unlock(); audio.knock?.(); root.classList.remove('wait'); root.classList.add('knock');
-    await wait(root.classList.contains('calm') ? 120 : 420); enter?.(); await wait(140);
+    await wait(root.classList.contains('calm') ? 120 : 420); enter?.();
+    if (window.__hwatuBootFatalState) return;
+    await wait(140);
+    if (window.__hwatuBootFatalState) return;
     audio.door?.(); root.classList.add('open'); await wait(1300);
   } finally {
     for (const t of ['keydown', 'keyup', 'keypress']) window.removeEventListener(t, onKey, true);

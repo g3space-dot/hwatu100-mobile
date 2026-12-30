@@ -11,33 +11,33 @@
 <link rel="icon" type="image/png" href="assets/icons/i05.png">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <title>할머니의 비밀 화투방: 100인 백귀야행 고스톱</title>
-<link rel="stylesheet" href="src/css/base.css?v=r301">
+<link rel="stylesheet" href="src/css/base.css?v=r302">
 <link rel="preload" href="assets/ghosts99.json" as="fetch" crossorigin="anonymous">
-<link rel="modulepreload" href="src/app.js?v=r301">
-<link rel="modulepreload" href="src/core.js?v=r301">
-<link rel="modulepreload" href="src/engine.js?v=r301">
-<link rel="modulepreload" href="src/battle/view.js?v=r301">
-<link rel="modulepreload" href="src/ui/title.js?v=r301">
-<link rel="stylesheet" href="src/css/boot.css?v=r301">
-<link rel="stylesheet" href="src/css/talisman.css?v=r301">
-<link rel="stylesheet" href="src/css/battle.css?v=r301">
-<link rel="stylesheet" href="src/css/overlays.css?v=r301">
-<link rel="stylesheet" href="src/css/title.css?v=r301">
-<link rel="stylesheet" href="src/css/shop.css?v=r301">
-<link rel="stylesheet" href="src/css/result.css?v=r301">
-<link rel="stylesheet" href="src/css/dialogs.css?v=r301">
-<link rel="stylesheet" href="src/css/bonus.css?v=r301">
-<link rel="stylesheet" href="src/css/gut.css?v=r301">
-<link rel="stylesheet" href="src/css/lend.css?v=r301">
-<link rel="stylesheet" href="src/css/night.css?v=r301">
-<link rel="stylesheet" href="src/css/people.css?v=r301">
-<link rel="stylesheet" href="src/css/bomb.css?v=r301">
-<link rel="stylesheet" href="src/css/journal.css?v=r301">
-<link rel="stylesheet" href="src/css/shrine.css?v=r301">
-<link rel="stylesheet" href="src/css/yeomra-duel.css?v=r301">
-<link rel="stylesheet" href="src/css/true-yeomra.css?v=r301">
-<link rel="stylesheet" href="src/css/mobile.css?v=r301">
-<link rel="stylesheet" href="src/css/qa-beta.css?v=r301">
+<link rel="modulepreload" href="src/app.js?v=r302">
+<link rel="modulepreload" href="src/core.js?v=r302">
+<link rel="modulepreload" href="src/engine.js?v=r302">
+<link rel="modulepreload" href="src/battle/view.js?v=r302">
+<link rel="modulepreload" href="src/ui/title.js?v=r302">
+<link rel="stylesheet" href="src/css/boot.css?v=r302">
+<link rel="stylesheet" href="src/css/talisman.css?v=r302">
+<link rel="stylesheet" href="src/css/battle.css?v=r302">
+<link rel="stylesheet" href="src/css/overlays.css?v=r302">
+<link rel="stylesheet" href="src/css/title.css?v=r302">
+<link rel="stylesheet" href="src/css/shop.css?v=r302">
+<link rel="stylesheet" href="src/css/result.css?v=r302">
+<link rel="stylesheet" href="src/css/dialogs.css?v=r302">
+<link rel="stylesheet" href="src/css/bonus.css?v=r302">
+<link rel="stylesheet" href="src/css/gut.css?v=r302">
+<link rel="stylesheet" href="src/css/lend.css?v=r302">
+<link rel="stylesheet" href="src/css/night.css?v=r302">
+<link rel="stylesheet" href="src/css/people.css?v=r302">
+<link rel="stylesheet" href="src/css/bomb.css?v=r302">
+<link rel="stylesheet" href="src/css/journal.css?v=r302">
+<link rel="stylesheet" href="src/css/shrine.css?v=r302">
+<link rel="stylesheet" href="src/css/yeomra-duel.css?v=r302">
+<link rel="stylesheet" href="src/css/true-yeomra.css?v=r302">
+<link rel="stylesheet" href="src/css/mobile.css?v=r302">
+<link rel="stylesheet" href="src/css/qa-beta.css?v=r302">
 </head>
 <body>
 <!-- 빈 껍데기만 둔다. 각 화면의 내용은 그 화면 모듈이 넣는다 (src/ui, src/battle) -->
@@ -56,8 +56,12 @@
   <!-- 첫 화면. 프로그램이 실리기 전에도 보여야 해서 이것만 여기에 적는다 (src/ui/boot.js) -->
   <div id="door" class="load">
     <div class="leaf l"></div><div class="leaf r"></div><div id="door-glow"></div><div id="door-light"></div>
-    <div id="door-text"><b id="door-say">할머니가 화투패를 고르고 있다</b><span id="door-key"></span><span id="door-candles"></span><button type="button" id="btn-door-reload" class="btn btn-red" hidden>다시 열기</button></div>
+    <div id="door-text"><b id="door-say">할머니가 화투패를 고르고 있다</b><span id="door-key"></span><span id="door-candles"></span></div>
     <p id="door-note">진짜 돈은 오가지 않는 놀이다. 번쩍이는 빛이 불편하면 설정에서 줄일 수 있다.</p>
+  </div>
+  <div id="boot-fallback" role="alert" aria-live="assertive" hidden>
+    <b id="boot-fallback-say">문이 걸렸다. 아래 단추로 다시 열어 보거라.</b>
+    <button type="button" id="btn-door-reload" class="btn btn-red" aria-label="다시 열기 (페이지 새로고침)" hidden>다시 열기</button>
   </div>
 </div>
 </div>
@@ -72,9 +76,9 @@
 </div>
 <script>
 (function () {
-  var BUILD = 'r301-beta';
+  var BUILD = 'r302-beta';
   window.__HWATU_BUILD__ = BUILD;
-  var retried = false, shown = false, fatal = false;
+  var retried = false, shown = false, fatal = false, reloading = false;
   function fitEarly() {
     if (window.__hwatuBootOk && !fatal) return;
     var st = document.getElementById('stage');
@@ -84,65 +88,95 @@
   }
   fitEarly();
   window.addEventListener('resize', fitEarly);
+  function triggerManualReload(ev) {
+    if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+    if (reloading) return;
+    reloading = true;
+    try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch (_) {}
+    location.reload();
+  }
   function bindReloadBtn(btn) {
     if (!btn) return;
     btn.hidden = false;
-    btn.onclick = function (ev) {
-      if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
-      try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch (_) {}
-      location.reload();
-    };
+    btn.onclick = triggerManualReload;
+    try { if (typeof btn.focus === 'function') btn.focus({ preventScroll: true }); } catch (_) {}
   }
-  function showRecover() {
-    if (window.__hwatuBootOk && !fatal) return;
-    shown = true;
-    fitEarly();
-    var say = document.getElementById('door-say');
+  function ensureFallback() {
+    var fb = document.getElementById('boot-fallback');
     var btn = document.getElementById('btn-door-reload');
-    if (say) say.textContent = '문이 걸렸다. 아래 단추로 다시 열어 보거라.';
-    if (btn) {
-      bindReloadBtn(btn);
-      return;
+    if (fb && btn) {
+      fb.hidden = false;
+      return { fb: fb, btn: btn };
     }
     var st = document.getElementById('stage');
-    if (!st) return;
-    var fb = document.getElementById('boot-fallback');
+    if (!st) return { fb: fb, btn: btn };
     if (!fb) {
       fb = document.createElement('div');
       fb.id = 'boot-fallback';
-      fb.setAttribute('role', 'alert');
-      fb.style.cssText = 'position:absolute;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(11,7,9,0.94);color:#ffe9b8;text-align:center;';
+      if (typeof fb.setAttribute === 'function') {
+        fb.setAttribute('role', 'alert');
+        fb.setAttribute('aria-live', 'assertive');
+      }
+      if (fb.style) fb.style.cssText = 'position:absolute;inset:0;z-index:260;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(11,7,9,0.94);color:#ffe9b8;text-align:center;';
       var msg = document.createElement('b');
-      msg.id = 'door-say';
-      msg.style.cssText = 'font-size:30px;font-weight:900;text-shadow:0 2px 0 #000;';
+      msg.id = 'boot-fallback-say';
+      if (msg.style) msg.style.cssText = 'font-size:30px;font-weight:900;text-shadow:0 2px 0 #000;';
       msg.textContent = '문이 걸렸다. 아래 단추로 다시 열어 보거라.';
       var b = document.createElement('button');
       b.type = 'button';
       b.id = 'btn-door-reload';
       b.className = 'btn btn-red';
+      if (typeof b.setAttribute === 'function') b.setAttribute('aria-label', '다시 열기 (페이지 새로고침)');
       b.textContent = '다시 열기';
-      fb.appendChild(msg);
-      fb.appendChild(b);
-      st.appendChild(fb);
+      if (typeof fb.appendChild === 'function') {
+        fb.appendChild(msg);
+        fb.appendChild(b);
+      }
+      if (typeof st.appendChild === 'function') st.appendChild(fb);
       btn = b;
     }
-    bindReloadBtn(btn || document.getElementById('btn-door-reload'));
+    fb.hidden = false;
+    return { fb: fb, btn: btn || document.getElementById('btn-door-reload') };
+  }
+  function showRecover() {
+    if (window.__hwatuBootOk && !fatal) return;
+    shown = true;
+    window.__hwatuBootRecoverShown = true;
+    fitEarly();
+    var msg = '문이 걸렸다. 아래 단추로 다시 열어 보거라.';
+    var say = document.getElementById('door-say');
+    if (say) say.textContent = msg;
+    var pair = ensureFallback();
+    var fbsay = document.getElementById('boot-fallback-say');
+    if (fbsay) fbsay.textContent = msg;
+    bindReloadBtn(pair.btn);
   }
   window.__hwatuBootRecover = showRecover;
   window.__hwatuBootFatal = function () {
     fatal = true;
     window.__hwatuBootFatalState = true;
     window.__hwatuBootOk = false;
+    window.__hwatuBootDoorOk = false;
+    window.__hwatuBootAppOk = false;
     showRecover();
+  };
+  window.__hwatuBootDoorReady = function () {
+    if (fatal || window.__hwatuBootFatalState) return false;
+    window.__hwatuBootDoorOk = true;
+    window.__hwatuBootOk = true;
+    return true;
   };
   window.__hwatuBootReady = function () {
     if (fatal || window.__hwatuBootFatalState) return false;
     window.__hwatuBootOk = true;
+    window.__hwatuBootAppOk = true;
+    shown = false;
+    window.__hwatuBootRecoverShown = false;
     try { sessionStorage.removeItem('hwatu_boot_reloaded'); } catch (_) {}
+    var fb = document.getElementById('boot-fallback');
+    if (fb) fb.hidden = true;
     var btn = document.getElementById('btn-door-reload');
     if (btn) btn.hidden = true;
-    var fb = document.getElementById('boot-fallback');
-    if (fb && fb.remove) fb.remove();
     return true;
   };
   window.__hwatuBootFail = function () {
@@ -153,7 +187,7 @@
         if (window.__hwatuBootOk || window.__hwatuBootStarted || shown || fatal) return;
         var s = document.createElement('script');
         s.type = 'module';
-        s.src = 'src/app.js?v=r301&boot=1&t=' + Date.now();
+        s.src = 'src/app.js?v=r302&boot=1&t=' + Date.now();
         s.onerror = window.__hwatuBootFail;
         document.body.appendChild(s);
       }, 300);
@@ -171,6 +205,6 @@
   setTimeout(function () { if (!window.__hwatuBootOk || fatal) showRecover(); }, 15000);
 })();
 </script>
-<script type="module" src="src/app.js?v=r301" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>
+<script type="module" src="src/app.js?v=r302" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>
 </body>
 </html>

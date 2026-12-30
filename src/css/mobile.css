@@ -1129,7 +1129,7 @@ html.low-spec #btn-shop-next.broke,
 html.low-spec #talisman-bar::after,
 html.low-spec #hand .card.best::after,
 html.low-spec .bs-slot.r3 .bs-card::before,
-html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iglow, .item .ipic, .gr-rays, .item .iheir, .wantby img, .tb-end, .tb-go, .n-paper, .n-flame, .n-fog, .n-fire, #more-play, .why-c, .why-hit, .why-t, .bm-go, .tc.sale .bcard, .bo-rays, .ub-rays) {
+html.low-spec :is(#btn-start, #btn-again, #btn-result-bonus, .lobby-cell, .lotto-new, .item, .item.want, .item.r4 .iglow, .item .iglow, .item .ipic, .gr-rays, .item .iheir, .wantby img, .tb-end, .tb-go, .n-paper, .n-flame, .n-fog, .n-fire, #more-play, .why-c, .why-hit, .why-t, .bm-go, .tc.sale .bcard, .bo-rays, .ub-rays, #gd-go) {
   animation: none !important;
 }
 html.low-spec #stage {
@@ -1437,12 +1437,35 @@ html.is-mobile #btn-tut-off {
 }
 html.is-mobile #guardian #gd-less,
 html.is-mobile #guardian #gd-more {
-  min-width: 56px;
-  min-height: 54px;
+  position: relative;
+  min-width: 74px;
+  min-height: 74px;
+}
+html.is-mobile #guardian #gd-less::before,
+html.is-mobile #guardian #gd-more::before,
+html.is-mobile #guardian #gd-back::before,
+html.is-mobile #guardian #gd-go::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
 }
 html.is-mobile #guardian #gd-back {
-  min-width: 148px;
-  min-height: 54px;
+  position: relative;
+  min-width: 154px;
+  min-height: 74px;
+}
+html.is-mobile #guardian #gd-go {
+  position: relative;
+  min-height: 76px;
+}
+html.is-mobile #dlg-seed :is(#btn-seed-copy, .btn) {
+  position: relative;
+  min-height: 68px;
+}
+html.is-mobile #dlg-seed :is(#btn-seed-copy, .btn)::before {
+  content: '';
+  position: absolute;
+  inset: -6px -4px;
 }
 
 /* ── r276 Cycle 10: 시드 입력 가상키보드 상단 고정 + 판세/승부첩 나머지 터치 타겟 44px 보강 (Fresh QA #12 H4 · M2 & #13 H4 · M2) ── */
@@ -1537,7 +1560,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r301-beta';
+  --hwatu-build: 'r302-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
