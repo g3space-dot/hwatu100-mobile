@@ -368,7 +368,7 @@ function entryFactors(b) {
 function entryName(round) {
   if (round === CFG.finalRound) return '결승';
   const nextPan = (game?.handNo || game?.stats?.pans || game?.round || 1) + 1;
-  if (game?.hunt && nextPan > round) return `${nextPan}번째 판 (${round}단계)`;
+  if (game?.hunt && nextPan !== round) return `${nextPan}번째 판 (${round}단계)`;
   return round + '라운드';
 }
 function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
@@ -381,9 +381,12 @@ function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
     if (receipt?.state==='enter') {
       balance='입장 후 '+money(receipt.after);
     }
+    if (receipt?.state==='clear') {
+      balance=(game.stake===5 && game.mode==='normal' && !game.trueYeomraMode)?'진 염라 강림':game.mode==='endless'?'이번 회차 제패':'즉시 제패 확정';
+    }
     const bad=['broke','short'].includes(receipt?.state);
     const notes=entryFactors(receipt);
-    if(receipt?.rent!=null && lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent)) {
+    if(receipt?.state!=='clear' && receipt?.rent!=null && lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent)) {
       notes.unshift(entryName(receipt.round)+' 자릿세 '+money(receipt.rent));
     }
     const lines=[];
@@ -402,8 +405,10 @@ function entryComparison(stop, lost, pay, sampled, guard, calm, more) {
     const label = (pay>999999999?'지면 ':'고 뒤 지면 · ')+(sampled?'중앙값 ':'지출 예시 ')+(pay?'−':'')+money(pay);
     go=column('if-go',label,lost);
   }
-  const different = lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent);
-  const rent=different?'다음 판에 따라 자릿세 변동':entryName(stop.round)+(stop.rent?' 자릿세 '+money(stop.rent):' 자릿세 면제');
+  const different = stop.state!=='clear' && lost?.rent!=null && (stop.round!==lost.round || stop.rent!==lost.rent);
+  const rent=stop.state==='clear'
+    ?(game.stake===5 && game.mode==='normal' && !game.trueYeomraMode?'목표 달성 · 진 염라 결전':'목표 달성 · 다음 자릿세 없음')
+    :different?'다음 판에 따라 자릿세 변동':entryName(stop.round)+(stop.rent?' 자릿세 '+money(stop.rent):' 자릿세 면제');
   const caption='현재 '+money(game.nyang)+' · 굿당에서 안 사면 · '+rent+(stop.lottery||lost?.lottery?' · 귀신 복권 제외':'');
   return '<div class="gs-wallet"><div class="wallet-head fit" data-w="432" data-s="16">'+caption+'</div>'+
     go+column('if-stop','지금 스톱하고 수금하면',stop)+'</div>';
@@ -594,7 +599,7 @@ function fillGoStop(e) {
   const caught = gp.dok ? '내 고가 잡히면' : '백귀가 먼저 나면';
   const sample=amount!=null&&sampled ? '백귀 스톱 시 내 지출 중앙값 '+fmt(amount)+'냥' : '';
   const practice=!!game.practice?.back&&!game.practice.lost;
-  const lose = judged ? `판 끝까지 보호 · 족보 ${fmt(gp.more || 1)}점 더 못 내면 수금 실패` : practice ? '<span class="calm">첫 연습판 · 지면 처음 가진 돈으로 한 번 다시 친다</span>' : guard ? `<span class="calm">${josa(guardName, '이')} 한 번 막아 준다</span>`
+  const lose = judged ? (trueP1Any ? `백귀 스톱은 막지만, <b class="bad">족보 ${fmt(gp.more || 1)}점을 더 못 내면 여기서 끝난다</b>` : `판 끝까지 보호 · 족보 ${fmt(gp.more || 1)}점 더 못 내면 수금 실패`) : practice ? '<span class="calm">첫 연습판 · 지면 처음 가진 돈으로 한 번 다시 친다</span>' : guard ? `<span class="calm">${josa(guardName, '이')} 한 번 막아 준다</span>`
     : trueP1Any || gp.why === 'trueP1' ? '<b class="bad">진 염라 1페이즈 · 지면 여기서 끝난다 (실타래 무효)</b>'
     : gp.fatal || doom ? `${sample?sample+' ·':caught} <b class="bad">${doom || gp.why==='rent' ? (base>0?`다음 자릿세(${fmt(base)}냥) 미납 위험`:'자릿세 부족 위험') : (e.canStop?'고 실패 시 파산 위험':'파산 위험')}</b>`
     : gp.pay>0 ? (sample?sample:`${caught} <b class="bad">약 ${fmt(gp.pay)}냥</b> 지출 예시`)
@@ -666,8 +671,10 @@ function fillGoStop(e) {
   }
   if (game.isFinal && e.canStop && game.aliveCount > pv.bankrupt) numbers.push(`<b>${fmt(finishScore())}점</b>이면 남은 백귀 모두 파산`);
   const riskVal = guard === 'pangwan' ? 0 : (gp.ask ?? gp.risk ?? 0);
-  const pillCls = gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : riskVal >= 0.08 ? 'tense' : 'safe';
-  const pillText = pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? '쫄깃' : '안전';
+  const pillCls = trueP1Any ? (judged ? (gobRisk || (gp.gobP ?? 0) >= 0.2 ? 'danger' : 'tense') : 'danger')
+    : (gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : riskVal >= 0.08 ? 'tense' : 'safe');
+  const pillText = trueP1Any ? (judged ? (pillCls === 'danger' ? '고박 즉사' : '고박 주의') : '지면 끝')
+    : (pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? '쫄깃' : '안전');
   const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}"><i class="rp-dot" aria-hidden="true"></i>${pillText}</span>`;
   risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
   // 같은 판에서 두 선택을 비교할 때만 각 버튼 바로 아래에 입장 잔액을 둔다.
@@ -698,7 +705,7 @@ function fillGoStop(e) {
     let note = x && expires ? more + ' · 백귀 ' + left + '명 남음' : more;
     if (pv.supplement > 0) note += ' · 판돈 부족분 <b>' + choiceMoney(pv.supplement) + '냥</b> 포함';
     if (x || !sweep || pv.supplement > 0) rentEl.innerHTML += '<span class="fit">' + note + '</span>';
-  } else if (game.trial && pv.finalGoal && e.canStop && !broke) {
+  } else if (game.trial && pv.finalGoal && e.canStop && !broke && !trueP1Any) {
     const x = pv.finalGoal, pctGoal = Math.min(100, Math.floor((x.cash / Math.max(1, x.target)) * 100));
     const panNote = x.pansLeft > 0 ? `새벽까지 <b>${x.pansLeft}판</b>` : '<b>마지막 판</b>';
     rentEl.hidden = false;

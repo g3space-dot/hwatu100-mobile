@@ -624,36 +624,39 @@ export async function playTrueYeomraIntro(e = {}) {
   pauseTrueTimer(true);
   hideOverlays();
   hushGranny();
-  const c = cineCtx();
-  const [bossImg] = await Promise.all([loadImg(TRUE_BOSS_IMG)]);
-  setLetterbox(true);
-  audio.yeomraBossReveal?.();
-  if (c) {
-    const t0 = performance.now(), dur = 850;
-    while (true) {
-      const u = unit((performance.now() - t0) / dur);
-      c.clearRect(0, 0, 1280, 720);
-      c.fillStyle = `rgba(6, 1, 3, ${(0.76 * ease(u)).toFixed(3)})`;
-      c.fillRect(0, 0, 1280, 720);
-      if (bossImg) {
-        c.save(); c.globalAlpha = ease(u);
-        c.drawImage(bossImg, 640 - 280, 122 + (1 - ease(u)) * 34, 560, 315); c.restore();
+  try {
+    const c = cineCtx();
+    const [bossImg] = await Promise.all([loadImg(TRUE_BOSS_IMG)]);
+    setLetterbox(true);
+    audio.yeomraBossReveal?.();
+    if (c) {
+      const t0 = performance.now(), dur = 850;
+      while (true) {
+        const u = unit((performance.now() - t0) / dur);
+        c.clearRect(0, 0, 1280, 720);
+        c.fillStyle = `rgba(6, 1, 3, ${(0.76 * ease(u)).toFixed(3)})`;
+        c.fillRect(0, 0, 1280, 720);
+        if (bossImg) {
+          c.save(); c.globalAlpha = ease(u);
+          c.drawImage(bossImg, 640 - 280, 122 + (1 - ease(u)) * 34, 560, 315); c.restore();
+        }
+        if (u >= 1) break;
+        await waitFrame();
       }
-      if (u >= 1) break;
-      await waitFrame();
     }
+    await waitTrueConfirm({
+      text: e?.fromStake5
+        ? '무간왕까지 꺾었느냐… 이제 내가 직접 저승 밑바닥으로 데려가 주마.'
+        : '또 만났구나… 이번엔 빠져나갈 곳 없다.',
+      sub: '진(眞) 염라대왕 · 1페이즈 (30점 이상 · 2고 뒤 스톱 시 무간 지옥 돌입)',
+      stamp: '閻',
+      btnLabel: '최종전 시작',
+    });
+  } finally {
+    setLetterbox(false);
+    clearCine();
+    pauseTrueTimer(false);
   }
-  await waitTrueConfirm({
-    text: e?.fromStake5
-      ? '무간왕까지 꺾었느냐… 이제 내가 직접 저승 밑바닥으로 데려가 주마.'
-      : '또 만났구나… 이번엔 빠져나갈 곳 없다.',
-    sub: '진(眞) 염라대왕 · 1페이즈 (30점 이상 스톱 시 무간 지옥 돌입)',
-    stamp: '閻',
-    btnLabel: '최종전 시작',
-  });
-  setLetterbox(false);
-  clearCine();
-  pauseTrueTimer(false);
 }
 
 // ═══════════════════════════════════════════════════════════════

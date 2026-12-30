@@ -81,7 +81,7 @@ const roundName = (r) => (r >= CFG.finalRound ? '결승' : `${Math.max(1, r)}라
 const saveWhere = (sv) => {
   if (sv.extra > 0) return `연장 ${sv.extra}차`;
   const r = Math.max(1, sv.round | 0);
-  if (sv.hunt && r < CFG.finalRound && sv.panNo > r) return `${sv.panNo}판 (${r}단계)`;
+  if (sv.hunt && r < CFG.finalRound && sv.panNo !== r) return `${sv.panNo}판 (${r}단계)`;
   return roundName(r);
 };
 /** 저장된 판을 살짝 들여다본다 (불러오지는 않는다) */
@@ -151,7 +151,7 @@ export function renderTitle() {
   showCollection();
   $('#title-merit').innerHTML = `<i class="ic ic-seal"></i>공덕 <b>${fmt(meta.merit)}</b> · 제패 <b>${meta.stats.wins}</b>`;
   const c = $('#btn-continue'); c.hidden = !sv; c.classList.toggle('lead', !!sv); $('#btn-start').classList.toggle('lead', !sv); disarm();
-  if (sv) c.innerHTML = `이어하기 ▶ ${sv.stake ? `저승 ${sv.stake}단계` : '기본'} · ${saveWhere(sv)}<small>${walletText(sv.nyang)}냥 · 부적 ${sv.tali} · ${sv.shop?(sv.hunt && sv.round < CFG.finalRound && sv.panNo > sv.round ? `굿당 (다음 ${sv.panNo + 1}판)` : '굿당'):`백귀 ${sv.alive}`}</small>`;
+  if (sv) c.innerHTML = `이어하기 ▶ ${sv.stake ? `저승 ${sv.stake}단계` : '기본'} · ${saveWhere(sv)}<small>${walletText(sv.nyang)}냥 · 부적 ${sv.tali} · ${sv.shop?(sv.hunt && sv.round < CFG.finalRound && sv.panNo !== sv.round ? `굿당 (다음 ${sv.panNo + 1}판)` : '굿당'):`백귀 ${sv.alive}`}</small>`;
   $('#btn-daily').innerHTML = d ? `오늘의 도전<small>${fmt(d.score)}점</small>` : '오늘의 도전'; $('#btn-daily').classList.toggle('fresh', !d);
   $('#btn-lotto').innerHTML = meta.dailyLotto === dailySeed() ? '출석 · 오늘의 점괘' : '출석 · 오늘의 점괘<i class="lotto-new">출석</i>';
   $('#btn-endless').innerHTML = meta.stats.bestLoop ? `무한 모드<small>${meta.stats.bestLoop}회차</small>` : '무한 모드';

@@ -1067,6 +1067,17 @@ export const H = {
     const goalLabel = game?.hunt ? '염라까지' : '10판 목표까지';
     await banner('목표 절반 돌파!', `누적 ${e.pct}% 달성 · ${goalLabel} ${trialNumber(e.left)}냥 남음`, { ms: 1350, cls: 'scroll gold' });
   },
+  async nearGoal(e) {
+    audio.gong?.(1); audio.coin?.(4); haptic([18, 28, 36], 2);
+    if (!meta.settings.lowSpec) {
+      vfx.ring?.(640, 320, 520, 'gold');
+      vfx.ring?.(640, 320, 360, 'red');
+      vfx.burst(640, 320, 28, 'coin', 20);
+    }
+    granny('거의 다 왔다! 한 끗 차이다, 다음 판에 끝장을 보자꾸나!', 'shock', 3600, {}, 3);
+    const goalLabel = game?.hunt ? '염라까지' : '10판 목표까지';
+    await banner('목표 코앞!', `누적 ${e.pct}% · ${goalLabel} 단 ${trialNumber(e.left)}냥 — 한 판만 더!`, { ms: 1450, cls: 'scroll gold' });
+  },
   async ghostStop(e) {
     if (!S.prac) renderScore(game.score()); /* 마지막에 먹은 패의 점수까지. 요약표와 점수판이 같은 수를 말한다 */ hideOverlays(); calmDown(); gEls[e.ghost]?.classList.add('warn'); await freezeOn(e.ghost, { ms: 460, tag: `${e.name} — 스톱!`, sub: `${raised() ? '내가 멈추기 전에 ' : ''}${e.score}점으로 먼저 났다` });
     if (e.charge) {

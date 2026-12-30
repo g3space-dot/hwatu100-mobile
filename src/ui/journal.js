@@ -317,7 +317,7 @@ function detail(){
     r.rivalN?sheet('다른 백귀 '+n(r.rivalN)+'명 지출',exactMoney(r.rivalCash),'sub'):''
   ].join('');
   $('#jr-detail').innerHTML=`<div class="jr-head">
-    ${foe?.soul?`<button class="jr-foe" data-jr="foe" title="백귀 명부에서 보기" aria-label="${clean(foe.name)}의 기억 보기">${pic(portrait)}<span>기억 보기</span></button>`:`<div class="jr-foe">${pic(portrait)}</div>`}<div><small>${n(r.hand)}번째 판　·　${n(r.round)}라운드${r.ot?' 연장 '+n(r.ot):''}
+    ${foe?.soul?`<button class="jr-foe" data-jr="foe" title="백귀 명부에서 보기" aria-label="${clean(foe.name)}의 기억 보기">${pic(portrait)}<span>기억 보기</span></button>`:`<div class="jr-foe">${pic(portrait)}</div>`}<div><small>${n(r.hand)}번째 판　·　${n(r.round)>=6?'결승':n(r.hand)!==n(r.round)?`${n(r.round)}단계`:`${n(r.round)}라운드`}${r.ot?' 연장 '+n(r.ot):''}
       ${foe?'　·　'+(n(foe.i)+1)+'번 '+clean(foe.name)+(r.type==='stop'?' · 최다 지불':' · 승자'):''}</small>
       <h3>${clean(label(r))}　<b class="${(net??r.amount)<0?'loss':''}">${delta(net??r.amount)}</b><small>${net===null?'정산금':r.rent?'이번 판 순증감':'이번 판 자릿세 없음'}</small></h3>
       <p>${review?'<button data-jr="go-compare">'+review.go+'고 수금 비교 · 바로 멈췄을 때보다 '+delta(review.profit)+' ▶</button>':route&&route.length<=53&&!r.bust&&!r.risk?route:story(r)}</p></div></div>

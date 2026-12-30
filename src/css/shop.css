@@ -404,7 +404,7 @@ html.low-spec .item .iheir.isamhap, html.low-spec .item .iheir.ipity { animation
 html.is-mobile .item .ipin { height: 28px; padding: 0 11px; font-size: 14.5px; opacity: .96; }
 html.is-mobile .item .ipin.on { font-size: 15px; }
 html.is-mobile .item.mob-pick .ipin { opacity: 1; transform: scale(1.14); transform-origin: right top; }
-html.is-mobile .item .ipin::before { content: ''; position: absolute; inset: -24px -12px -24px -28px; }
+html.is-mobile .item .ipin::before { content: ''; position: absolute; inset: -29px -12px -29px -28px; }
 .item.pinned .iframe { box-shadow: 0 0 14px 2px rgba(255, 206, 84, .82); border-radius: 8px; }
 .tt-pin-hint { margin-top: 5px; font-size: 12px; font-weight: 800; color: #d6c3a0; text-align: right; }
 .tt-pin-hint kbd { padding: 0 4px; margin-right: 2px; }

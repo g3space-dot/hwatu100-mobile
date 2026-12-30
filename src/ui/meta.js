@@ -449,7 +449,7 @@ export function openHelp(k = 0, only = false) { queueMicrotask(fitHelp); // only
 
 // ───────────────────────── 설정 ─────────────────────────
 const PAIR = [[true, '물어보기'], [false, '자동']]; // 같은 달 바닥패가 둘일 때. false 만 자동이다 (meta.settings.askPair, 읽는 곳은 battle/view.js)
-const TOG = [['shake', '화면 흔들림'], ['flash', '번쩍임'], ['hint', '짝 맞추기 힌트'], ['monthTags', '달 이름표'], ['bigText', '글자 크게'], ['rumble', isMobile ? '진동 (햅틱)' : '패드 진동'], ['lowSpec', '저사양 모드']];
+const TOG = [['bigText', '글자 크게'], ['lowSpec', '저사양 모드'], ['rumble', isMobile ? '진동 (햅틱)' : '패드 진동'], ['shake', '화면 흔들림'], ['flash', '번쩍임'], ['hint', '짝 맞추기 힌트'], ['monthTags', '달 이름표']];
 const DEF_FALSE = new Set(['bigText', 'lowSpec']);
 // 전체 화면: 게임이 켠 것과 브라우저가 켠 것(F11)을 함께 본다. F11 로 켠 것은 F11 로만 끌 수 있다
 const wide = window.matchMedia('(display-mode: fullscreen)'), fullOn = () => isFull() || wide.matches;

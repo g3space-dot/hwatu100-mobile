@@ -2175,6 +2175,7 @@ export function renderHud() {
   if(busy||pan?.phase!=='play')$('#btn-tactics').hidden=true;
   renderTalk();
   renderWager();
+  $('#scr-battle')?.classList.toggle('late-tension', !!(game && !game.over && !game.isTrueYeomra && !game.yeomraP2 && ((game.trial && game.finalGoal && game.finalGoal.pansLeft <= 3) || (game.hunt && game.handNo >= 8))));
   const head = $('#hud-left'), gate = game.gate;
   if (game.isTrueYeomra || game.trueYeomraP2) {
     head.removeAttribute('aria-label');
@@ -2199,7 +2200,7 @@ export function renderHud() {
     head.classList.add('hunt');
   } else if (game.hunt) {
     head.removeAttribute('aria-label');
-    const finalTxt = game.trueYeomraP2 ? '진 염라 무간 추락전 · 3초 제한' : game.isTrueYeomra ? '진 염라 1페이즈 · 30점 이상 스톱' : game.yeomraP2 ? (game.yeomraP2.stage === 'halmae' ? '5고로 염라 격파!' : '염라 일대일 · 5고 필수') : game.isYeomra1 ? '결승 1페이즈 · 2고 후 스톱' : '결승 · 전원 파산하면 제패';
+    const finalTxt = game.trueYeomraP2 ? '진 염라 무간 추락전 · 3초 제한' : game.isTrueYeomra ? '진 염라 1페이즈 · 30점 이상 · 2고 뒤 스톱' : game.yeomraP2 ? (game.yeomraP2.stage === 'halmae' ? '5고로 염라 격파!' : '염라 일대일 · 5고 필수') : game.isYeomra1 ? '결승 1페이즈 · 2고 후 스톱' : '결승 · 전원 파산하면 제패';
     const left = gate ? (gate.left ? `${gate.title}까지 <b>${fmt(gate.left)}냥</b>` : `다음 판에 ${gate.title} 등장`) : finalTxt;
     const label = learningHand()?`<strong>족보 ${CFG.stopScore}점</strong>부터 고·스톱`:`<strong>누적 ${fmt(game.hunt.cash)}냥</strong> · ${left}`;
     if (head.innerHTML !== label) head.innerHTML = label;
@@ -2219,7 +2220,8 @@ export function renderHud() {
       if (hasOra) {
         const shieldTxt = ora.shield && !pan.oracleShield ? ' (방어 소모)' : '';
         const fTxt = pan.feverPayX > 1 ? ` · 피버 ×${pan.feverPayX}` : '';
-        txt(oraEl, `점괘 · ${ora.name}${shieldTxt}${fTxt}`);
+        const prefix = isMobile && (shieldTxt || fTxt) ? '' : '점괘 · ';
+        txt(oraEl, `${prefix}${ora.name}${shieldTxt}${fTxt}`);
         oraEl.title = `${ora.name}: ${ora.desc}`;
         oraEl.dataset.tier = ora.id === 'divine' ? 'divine' : 'normal';
       } else {

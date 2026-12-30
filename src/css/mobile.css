@@ -131,11 +131,15 @@ html.is-mobile #btn-battle-speed {
   height: 34px;
   min-height: 34px;
 }
-html.is-mobile #btn-battle-menu::before,
+html.is-mobile #btn-battle-menu::before {
+  content: '';
+  position: absolute;
+  inset: -24px -3px -24px -14px;
+}
 html.is-mobile #btn-battle-speed::before {
   content: '';
   position: absolute;
-  inset: -14px -3px;
+  inset: -24px -10px;
 }
 html.is-mobile #btn-memory {
   position: relative;
@@ -185,15 +189,21 @@ html.is-mobile #dlg-journal .jr-steps button {
   font-size: 16px;
 }
 html.is-mobile #dlg-settings :is(.seg button, .set-tog button) {
+  position: relative;
   min-height: 46px;
+}
+html.is-mobile #dlg-settings :is(.seg button, .set-tog button)::before {
+  content: '';
+  position: absolute;
+  inset: -14px -2px;
 }
 html.is-mobile #shop-tip {
   font-size: 17px;
   line-height: 1.44;
 }
-/* SUSU N2: 저사양 제안 막대가 굿당 툴팁 버튼이나 전투 할머니 말풍선을 가리지 않도록 자동 비킴 */
+/* SUSU N2/M1: 저사양 제안 막대가 굿당 툴팁 버튼이나 전투 할머니 말풍선(#granny-bubble.on)을 가리지 않도록 자동 비킴 */
 #stage:has(#scr-shop:not([hidden]) #shop-tip) #lowspec-bar,
-#stage:has(#scr-battle:not([hidden]) #granny-say:not([hidden])) #lowspec-bar {
+#stage:has(#scr-battle:not([hidden]) #granny-bubble.on) #lowspec-bar {
   display: none !important;
 }
 html.is-mobile #dlg-codex .tx-filter button {
@@ -247,22 +257,23 @@ html.is-mobile.big-text #dlg-lotto .dl strong {
 html.is-mobile.big-text #dlg-lotto #dlotto-side p {
   font-size: 16px;
 }
-html.is-mobile.big-text #dlg-shrine :is(.sr-offer p, .sr-info p, .sr-hint) {
+html.is-mobile.big-text #dlg-shrine :is(.sr-offer p, .sr-offer small, .sr-info p, .sr-info em, .sr-hint, .sr-card small, .sr-card b, .sr-item span, .sr-item small, .sr-current, .sr-level, .sr-level small, #sr-count, #sr-money) {
   font-size: 17px;
-  line-height: 1.46;
+  line-height: 1.42;
 }
-html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p) {
-  font-size: 17px;
-  line-height: 1.46;
-}
-html.is-mobile.big-text #dlg-perma .pm-row :is(p, small) {
-  font-size: 16px;
-}
-html.is-mobile.big-text #scr-result :is(#result-cause, #result-mvp, #rs-text, #rs-why) {
-  font-size: 17px;
-}
-html.is-mobile.big-text #dlg-journal :is(p, li, td, th) {
+html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p, #codex-body p, #codex-body small, #codex-body span, #codex-body b, #codex-body em, #codex-tabs button) {
   font-size: 16.5px;
+  line-height: 1.42;
+}
+html.is-mobile.big-text #dlg-perma :is(p, small, span, b, strong, em, li, button) {
+  font-size: 16.5px;
+  line-height: 1.4;
+}
+html.is-mobile.big-text #scr-result :is(#result-cause, #result-mvp, #rs-text, #rs-why, #result-stats span, #result-stats b, #result-stats small, .rs-row span, .rs-row b) {
+  font-size: 17.5px;
+}
+html.is-mobile.big-text #dlg-journal :is(p, li, td, th, small, span, b, em) {
+  font-size: 17px;
 }
 html.is-mobile .set-keys .set-touch {
   display: contents;
