@@ -10,7 +10,7 @@ import { CARDS, CARD_BY_ID, PUBLIC_BONUS, BLANK_CARD, SPECIAL_CARDS, SPECIAL_BY_
 import { installBonus, bonusStall as stall } from './bonus.js';
 import { BONUS, BONUS_BY_ID, isSplitBonus, SETS as BONUS_SETS, bonusPrice } from './data/bonus.js';
 import { BOSSES, FINALISTS, BOSS_BY_ID, FINAL_BOSS, DEFAULT_BOSS_PLAN, GHOSTS, BOSS_TWIN, facesFromKinds, PORTRAIT_COUNT } from './data/ghosts.js';
-import { newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js';
+import { GOALS, trialNumber, newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js';
 import { TALISMANS, TALISMAN_BY_ID, TV, RARITY, EDITIONS, DECK_OPS, PERMA_MAX, SV, SETS } from './data/relics.js';
 import { countOf, groupCount, setsOf, providers, runScoreTalismans, growthLabel, orderWeight, isOf, millFood, SCORE } from './talismans.js';
 
@@ -35,10 +35,10 @@ export const CFG = {
   pibakPi: 7,
   // 판돈은 한 사람의 1점 값이다. 저승 2~5단계는 저승 1단계의 판돈과 백귀 밑천을 함께 키운다.
   rate: 1, rateByRound: [0, 1, 2, 3, 4, 5, 10],
-  underworldRate: [0, 5, 10, 16, 28, 45, 120],
+  underworldRate: [0, 5, 8, 10, 20, 30, 100],
   stakeScale: [1, 2, 3, 10, 30, 100],
-  rentPoints: 1600,
-  overtimeRate: 25, // 결승 연장이 한 차 늘 때마다 점당 냥이 커지는 배율. 연장이 끝없이 늘어지지 않게 한다
+  rentPoints: 1000,
+  overtimeRate: 3, // 결승 연장이 한 차 늘 때마다 점당 냥이 커지는 배율 (1× → 3× → 9×)
   finalRound: 6,
   quota: [99, 77, 54, 34, 18, 8, 0], // 라운드 종료 후 남는 백귀 수 상한
   tableBase: [0, 0, 2500, 4000, 8000, 32000, 128000], // 빚쟁이 밑천과 족보 깨기 상금의 기존 기준
@@ -70,14 +70,9 @@ export const CFG = {
   bonusMeet: 8, // 보너스패를 이만큼 섞었으면 보너스를 듣는 부적 여섯도 한 갈래로 끌리고, 둘째 굿당까지 하나는 꼭 놓인다
   setPull: 4, setCap: 4, setLead: 2, setShare: 0.5, // 부적의 묶음: 이번 런의 보너스와 붙인 부적을 함께 세어, 한 장마다 이만큼 더 잘 진열된다(setCap 장까지). 가장 많은 묶음이 setLead 장 이상이면 앞 석 장에 한 장은 꼭 보인다
   kinPull: 4, kinCap: 3, // 이미 붙인 부적과 같은 갈래가 한 장마다 이만큼 더 잘 진열된다 (세 장까지)
-  // 백귀의 솜씨: r261 순정 고정 (대표님 확정: 백귀 솜씨 상향 금지, 클리어 난이도인 자릿세·목표·굿당 물가로만 발라트로식 난이도 조정)
+  // 백귀의 솜씨: r261 순정 고정 (대표님 확정: 백귀 솜씨·자릿세·굿당 물가는 건드리지 않고 오직 클리어 조건인 결승 목표 수금으로만 발라트로식 난이도 조정)
   skill: [0.06, 0.25, 0.6, 0.95], skillFace: 0.05, skillFinal: 1.6, skillOvertime: 1.5, skillNight: [1, 0.7, 0.8, 1.6, 8, 14, 32], loopSkill: 0.17, loopCurve: 1.8, lapLook: [0, 3, 3, 4, 16, 32, 48], loopLook: 4, yeomEye: 4, yeomAlone: 1, yeomPlays: 3, // 염라의 눈: 진짜로 오르는 1점을 이만큼 더 친다. 0이면 여느 고수와 같다 · 계급별 솜씨 · 얼굴마다의 들쭉날쭉 · 염라 판과 연장과 무한 모드에서 실수가 줄어드는 몫 · 밤이 깊을수록(라운드마다) 실수가 줄어드는 몫 · 라운드마다 제대로 칠 때 견주는 손패 수
-  // 발라트로 White→Gold 클리어 난이도 계단: 백귀 솜씨(stakeSpeedAt)는 순정 유지, 초반/후반 자릿세(Blind)·굿당 물가·보스 룰·부적 칸으로만 난이도를 올린다
-  stakeSpeedAt: [0, 0.1, 0.2, 0.3, 0.7, 1.3],
-  stakeRent: [1, 1.25, 1.45, 1.50, 1.62, 1.72],
-  stakeLateRent: [0, 1.60, 2.00, 2.25, 4.60, 9.50],
-  stakeShop: [1, 1.0, 1.08, 1.15, 1.22, 1.28],
-  stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
+  stakeSpeedAt: [0, 0.1, 0.2, 0.3, 0.7, 1.3], stakeBoss: 1.6, stakeSlots: [0, 0, 0, 0, 0, 1],
   overtimeMax: 2, // 결승 연장은 여기까지
   finalPay: [0.1, 0.45, 1.2], // 결승과 연장 1·2차에서 백귀가 나면 적어도 이만큼은 문다 (가진 냥의 몫. 1을 넘으면 끝장이다)
   rivals: 3, rivalSwap: 2, // 화면이 따라가는 앞선 셋(족보를 노리는 놈들). 바깥의 놈이 이만큼 앞지르면 자리를 바꾼다
@@ -120,13 +115,11 @@ export function initialNyang(stake, guardian, perma = {}, bonus = 0) {
 export function stakeInfo(k = 0) {
   k = Math.max(0, Math.min(5, k | 0));
   const speed = CFG.stakeSpeedAt[k], slots = CFG.stakeSlots[k];
-  const rentX = CFG.stakeRent?.[k] || 1, lateRent = CFG.stakeLateRent?.[k] || 0, shopX = CFG.stakeShop?.[k] || 1;
   const rates = Array.from({length:CFG.finalRound}, (_,i) => roundPrice(i+1,k));
   const range = rates[0].toLocaleString('ko-KR') + '→' + rates.at(-1).toLocaleString('ko-KR') + '냥';
-  return { k, rates, range, speed, slots, rentX, lateRent, shopX, bossRule: k > 2,
-    text: k ? '점당 ' + range + ' · 대여패 없음 · 백귀 실수 -' + Math.round(100 * (1 - 1 / (1 + speed))) + '%' +
-      (rentX > 1.01 ? ' · 자릿세 ×' + rentX.toFixed(2).replace(/\.?0+$/, '') + (lateRent >= 0.5 ? '(후반 가중)' : '') : '') +
-      (shopX > 1.01 ? ' · 굿당 +' + Math.round((shopX - 1) * 100) + '%' : '') +
+  const goal = k ? trialNumber(GOALS[k]) + '냥' : '800만 냥';
+  return { k, rates, range, speed, slots, goal: GOALS[k] || 0, bossRule: k > 2,
+    text: k ? '점당 ' + range + ' · 결승 목표 ' + goal + ' · 대여패 없음' +
       (k > 2 ? ' · 보스 룰 하나 더' : '') + (slots ? ' · 부적 칸 하나 적다' : '') : '입문 밤 · 염라 소환 800만 냥' };
 }
 
@@ -684,10 +677,9 @@ export class Game {
   rentFor(round) { return this.rentBase(round); }
   rentBase(round) {
     if (round <= 1 || round > CFG.finalRound || this.cnt('taxfree') || (round === CFG.finalRound && this.overtime > 0)) return 0;
-    const lateX = 1 + Math.max(0, round - 3) * (CFG.stakeLateRent?.[this.stake || 0] || 0);
-    return Math.min(SAFE, Math.round(this.rateAt(round) * CFG.rentPoints * this.rentRate() * lateX / 10) * 10);
+    return Math.min(SAFE, Math.round(this.rateAt(round) * CFG.rentPoints * this.rentRate() / 10) * 10);
   }
-  rentRate() { return (CFG.stakeRent?.[this.stake || 0] || 1) * Math.pow(TV.nojat.x, this.cnt('nojat')) * (this._gd.rent || 1) * (1 - 0.05 * (this.perma.p_rent || 0)); }
+  rentRate() { return Math.pow(TV.nojat.x, this.cnt('nojat')) * (this._gd.rent || 1) * (1 - 0.05 * (this.perma.p_rent || 0)); }
   _tableBase(round) { return (CFG.tableBase[Math.min(round, CFG.finalRound)] || 0) * this.scale; }
 
   _stringIncome() {
@@ -793,6 +785,11 @@ export class Game {
       if (this.isFinal && !this.ghosts.some((g) => g.bossRound === CFG.finalRound && g.state === 'alive')) { this._yeomra(); ev.push({ t: 'yeomra', early: false, round: this.round }); } // 앞서 털렸어도 결승에는 반드시 돌아온다
     }
     if (this.fullSeats && this.isFinal && this.overtime > 0) this._fillSeats(ev);
+    // 저승길 결승: 백귀 99명이 결승 목표 수금(GOALS)을 넉넉히 감당하도록 최소 지갑을 보장해 목표 미달 공짜 전원파산을 방지한다
+    if (this.trial && this.isFinal && GOALS[this.stake] > 0) {
+      const floorNyang = Math.min(SAFE, Math.round(GOALS[this.stake] / 35 / 10) * 10);
+      for (const g of this.alive) if (g.nyang < floorNyang) g.nyang = floorNyang;
+    }
     for (const g of this.ghosts) if (g.hurt) g.hurt = 0;
     this._deal(ev);
     return ev;
@@ -3139,13 +3136,12 @@ export class Game {
   usesBok(it) { return this.bok != null && ['talisman','relic','jar','book'].includes(it?.kind); }
   balanceFor(it) { return this.usesBok(it) ? this.bok : this.nyang; }
   unitFor(it) { return this.usesBok(it) ? '복전' : '냥'; }
-  static bokPrice(base,perma={},stake=0) {
-    const sx = CFG.stakeShop?.[stake || 0] || 1;
-    return Math.max(1,Math.round(base*CFG.priceBase*1.15*sx*(1-0.05*(perma.p_shop||0))/1000));
+  static bokPrice(base,perma={}) {
+    return Math.max(1,Math.round(base*CFG.priceBase*1.15*(1-0.05*(perma.p_shop||0))/1000));
   }
   static keptPrice(full) { return Math.max(1, Math.floor(full * CFG.heirloomRate)); }
   charmPrice(base) {
-    return this.bok==null ? this.priceOf(base) : Game.bokPrice(base,this.perma,this.stake);
+    return this.bok==null ? this.priceOf(base) : Game.bokPrice(base,this.perma);
   }
   _grantBok() {
     const r=this.pan?.result;
@@ -3157,15 +3153,13 @@ export class Game {
   }
   priceOf(base) {
     const r = Math.min(Math.max(this.round, 1), CFG.finalRound);
-    const sx = CFG.stakeShop?.[this.stake || 0] || 1;
-    let p = base * CFG.priceBase * CFG.priceRound[r] * sx * this.scale;
+    let p = base * CFG.priceBase * CFG.priceRound[r] * this.scale;
     p *= 1 - 0.05 * (this.perma.p_shop || 0);
     return Math.round(p / 100) * 100;
   }
   rerollCost() {
     if (this.perk && this.perk.reroll > 0) return 0; // 넘친 점수로 얻은 공짜 다시 뽑기
-    const sx = CFG.stakeShop?.[this.stake || 0] || 1;
-    let c = CFG.rerollBase * sx * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
+    let c = CFG.rerollBase * Math.pow(CFG.rerollGrow, this.rerolls) * Math.pow(CFG.priceGrow, Math.min(Math.max(this.round, 1), CFG.finalRound) - 1) * this.scale;
     return Math.round(c / 100) * 100;
   }
   /** 진열할 부적을 뽑는다: 초반엔 일반 부적 위주, 단독 연쇄 부적(soloChain)은 극저확률로 등장하며 이미 붙인 부적과 같은 갈래·묶음은 인연이 끌린다 */

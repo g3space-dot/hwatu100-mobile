@@ -1,5 +1,5 @@
-// 저승길 결승의 누적 수금. 주머니·공덕·시주함과 따로 저장한다.
-export const GOALS = [0, 30_000_000, 100_000_000, 400_000_000, 1_500_000_000, 6_000_000_000];
+// 저승길 결승의 누적 수금(발라트로 클리어 목표). 주머니·공덕·시주함과 따로 저장한다.
+export const GOALS = [0, 100_000_000, 1_200_000_000, 10_000_000_000, 60_000_000_000, 250_000_000_000];
 export function trialNumber(value) {
   return value && value % 10000 === 0 ? choiceMoney(value) : value.toLocaleString('ko-KR');
 }
@@ -16,8 +16,8 @@ export function choiceMoney(value) {
 }
 // 진행 표시만 두 자리에서 버린다. 목표와 세부 정산에는 정확한 금액을 쓴다.
 export function trialPair(x) {
-  const unit = x.target >= 100000000 ? 100000000 : 10000;
-  const name = unit === 100000000 ? '억' : '만';
+  const unit = x.target >= 1e12 ? 1e12 : x.target >= 100000000 ? 100000000 : 10000;
+  const name = unit === 1e12 ? '조' : unit === 100000000 ? '억' : '만';
   const cents = Math.floor(x.cash / (unit / 100));
   const compact = cents ? (cents / 100).toLocaleString('ko-KR') + name : x.cash.toLocaleString('ko-KR');
   const mark = cents && x.cash % (unit / 100) ? '약 ' : '';
