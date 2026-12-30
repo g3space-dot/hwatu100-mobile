@@ -401,10 +401,10 @@ html.low-spec .item .iheir.isamhap, html.low-spec .item .iheir.ipity { animation
 .item .ipin:hover { opacity: 1; filter: brightness(1.18) drop-shadow(0 2px 5px rgba(0,0,0,.9)); transform: scale(1.06); }
 .item .ipin.on { opacity: 1; font-size: 12px; color: #3a1400; background-image: url('../../assets/ui/btn_gold.png'); text-shadow: 0 1px 0 rgba(255,244,195,.85); }
 .swapping .item .ipin, .item.sold .ipin { display: none; }
-html.is-mobile .item .ipin { height: 26px; padding: 0 10px; font-size: 13px; opacity: .94; }
-html.is-mobile .item .ipin.on { font-size: 13.5px; }
+html.is-mobile .item .ipin { height: 28px; padding: 0 11px; font-size: 14.5px; opacity: .96; }
+html.is-mobile .item .ipin.on { font-size: 15px; }
 html.is-mobile .item.mob-pick .ipin { opacity: 1; transform: scale(1.14); transform-origin: right top; }
-html.is-mobile .item .ipin::before { content: ''; position: absolute; inset: -20px -12px -20px -28px; }
+html.is-mobile .item .ipin::before { content: ''; position: absolute; inset: -24px -12px -24px -28px; }
 .item.pinned .iframe { box-shadow: 0 0 14px 2px rgba(255, 206, 84, .82); border-radius: 8px; }
 .tt-pin-hint { margin-top: 5px; font-size: 12px; font-weight: 800; color: #d6c3a0; text-align: right; }
 .tt-pin-hint kbd { padding: 0 4px; margin-right: 2px; }

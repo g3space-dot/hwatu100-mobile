@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r286-beta';
+export const RELEASE_TAG = 'r287-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';

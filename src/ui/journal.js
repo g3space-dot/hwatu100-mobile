@@ -219,7 +219,7 @@ function finalLedger(r){
   const verdict=x.sweep?(left?'전원 파산으로 제패':'전원 파산 · 목표 달성'):x.cleared?'수금 목표로 제패':exact(left)+' 남음';
   const cell=(label,value,cls='')=>'<div><small>'+clean(label)+'</small><b class="'+cls+'">'+clean(value)+'</b></div>';
   const gate=Number.isInteger(x.doors)?' · 문 '+x.doors+'/3':'';
-  return '<div class="jr-final">'+cell('결승 누적 수금',exact(x.cash))+
+  return '<div class="jr-final">'+cell('10판 누적 수금',exact(x.cash))+
     cell('목표'+(n(x.raised)>0?' · 불길 +'+exact(x.raised):''),exact(x.target))+
     cell((x.boss||'결승')+gate,verdict,x.cleared?'good':'')+'</div>';
 }

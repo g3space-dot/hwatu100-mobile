@@ -2313,6 +2313,10 @@ export class Game {
   /** 지면 런이 끝나는가. dawn 마지막 연장 · broke 물 냥이 모자람 · rent 물고 나면 다음 자릿세를 못 냄. 막아 줄 부적이 있으면 거짓. gobakFatal 은 고박만 나도 자릿세를 못 내는가 */
   _fatal(pay) {
     if (this.practice) return { fatal: false, fatalWhy: null, gobakFatal: null, practice: true }; // 연습판은 져도 되돌아온다
+    if (this.isTrueYeomra && !this.trueYeomraP2) {
+      const guard = !!this.guardBy(this.pan.go);
+      return { fatal: !guard, fatalWhy: guard ? null : 'trueP1', gobakFatal: 'trueP1' };
+    }
     const need = this.isFinal || (this.rookie && this.round === 1) ? 0 : this.rentBase(this.nextRound), save = !!this.guardBy(this.pan.go) || this.has('thread'), dawn = this.isFinal && this.overtime >= CFG.overtimeMax;
     const why = dawn ? 'dawn' : this.nyang < pay ? 'broke' : this.nyang - pay < need ? 'rent' : null, bad = dawn ? 'dawn' : this.nyang < need && !this.has('thread') ? 'rent' : null;
     return { fatal: !!why && !save, fatalWhy: save ? null : why, gobakFatal: bad };

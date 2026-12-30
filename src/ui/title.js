@@ -64,7 +64,7 @@ mount('#dialogs', `
 <dialog id="dlg-seed" class="dlg frame small" aria-labelledby="seed-title">
   <header><h2 id="seed-title">시드 판</h2><button class="x" data-close aria-label="닫기">✕</button></header>
   <p>같은 시드라도 강화와 보너스패, 할머니 도움에 따라 패가 달라진다.<br>백귀 명부와 별개로 진행하며 백귀의 판돈까지만 걷는다.<br>공덕과 시주함, 업적은 쌓이지 않는다.</p>
-  <div class="sd-row"><input id="seed-input" maxlength="24" placeholder="시드 글자를 넣어라" autocomplete="off"><button class="btn btn-iron" id="btn-seed-copy">복사</button></div>
+  <div class="sd-row"><input id="seed-input" aria-label="판 번호(시드) 입력" maxlength="24" placeholder="시드 글자를 넣어라" autocomplete="off"><button class="btn btn-iron" id="btn-seed-copy">복사</button></div>
   <p id="seed-warn" role="alert"></p>
   <div id="seed-boss"></div>
   <div id="seed-old"><b></b><span></span></div>
@@ -78,10 +78,16 @@ document.fonts?.load('900 39px HwatuBrush', '백').catch(() => {}); // 큰 제�
 const isFirst = () => !QA && !meta.stats.runs && !meta.save && !meta.tutorialDone;
 const today = () => { const d = meta.stats.dailyBest; return d && d.date === dailySeed() ? d : null; };
 const roundName = (r) => (r >= CFG.finalRound ? '결승' : `${Math.max(1, r)}라운드`);
+const saveWhere = (sv) => {
+  if (sv.extra > 0) return `연장 ${sv.extra}차`;
+  const r = Math.max(1, sv.round | 0);
+  if (sv.hunt && r < CFG.finalRound && sv.panNo > r) return `${sv.panNo}판 (${r}단계)`;
+  return roundName(r);
+};
 /** 저장된 판을 살짝 들여다본다 (불러오지는 않는다) */
 function peekSave() {
   if (!meta.save) return null;
-  try { const d = typeof meta.save === 'string' ? JSON.parse(meta.save) : meta.save; if (!d || typeof d !== 'object' || d.over || !Array.isArray(d.ghosts)) return null; return { extra:d.overtime|0, ledger:d.pan?.turn===0?ledgerCount(d.pan.trace):0, mode:d.mode, stake:d.stake|0, hand:d.hunt && d.stats?.pans, town:!!d.town, cash:d.hunt?.cash, shop:!!d.shop && d.pan?.phase==='ended', round:d.round, loop: d.loop | 0, nyang: d.nyang, alive: d.ghosts.filter((g) => g && g.state === 'alive').length, tali: (d.talismans || d.relics || []).length }; } catch { return null; }
+  try { const d = typeof meta.save === 'string' ? JSON.parse(meta.save) : meta.save; if (!d || typeof d !== 'object' || d.over || !Array.isArray(d.ghosts)) return null; return { extra:d.overtime|0, ledger:d.pan?.turn===0?ledgerCount(d.pan.trace):0, mode:d.mode, stake:d.stake|0, hand:d.hunt && d.stats?.pans, hunt:!!d.hunt, panNo:Math.max(1, d.stats?.pans || d.round || 1), town:!!d.town, cash:d.hunt?.cash, shop:!!d.shop && d.pan?.phase==='ended', round:d.round, loop: d.loop | 0, nyang: d.nyang, alive: d.ghosts.filter((g) => g && g.state === 'alive').length, tali: (d.talismans || d.relics || []).length }; } catch { return null; }
 }
 // 실제로 돈을 주고받았거나 앙숙이 있는 백귀만 문 앞에서 말을 건다. 이 화면에서는 기억을 갱신하지 않는다.
 function greetVisitor(first) {
@@ -145,7 +151,7 @@ export function renderTitle() {
   showCollection();
   $('#title-merit').innerHTML = `<i class="ic ic-seal"></i>공덕 <b>${fmt(meta.merit)}</b> · 제패 <b>${meta.stats.wins}</b>`;
   const c = $('#btn-continue'); c.hidden = !sv; c.classList.toggle('lead', !!sv); $('#btn-start').classList.toggle('lead', !sv); disarm();
-  if (sv) c.innerHTML = `이어하기 ▶ ${sv.stake ? `저승 ${sv.stake}단계` : '기본'} · ${sv.extra>0?'연장 '+sv.extra+'차':roundName(sv.round)}<small>${walletText(sv.nyang)}냥 · 부적 ${sv.tali} · ${sv.shop?'굿당':`백귀 ${sv.alive}`}</small>`;
+  if (sv) c.innerHTML = `이어하기 ▶ ${sv.stake ? `저승 ${sv.stake}단계` : '기본'} · ${saveWhere(sv)}<small>${walletText(sv.nyang)}냥 · 부적 ${sv.tali} · ${sv.shop?(sv.hunt && sv.round < CFG.finalRound && sv.panNo > sv.round ? `굿당 (다음 ${sv.panNo + 1}판)` : '굿당'):`백귀 ${sv.alive}`}</small>`;
   $('#btn-daily').innerHTML = d ? `오늘의 도전<small>${fmt(d.score)}점</small>` : '오늘의 도전'; $('#btn-daily').classList.toggle('fresh', !d);
   $('#btn-lotto').innerHTML = meta.dailyLotto === dailySeed() ? '출석 · 오늘의 점괘' : '출석 · 오늘의 점괘<i class="lotto-new">출석</i>';
   $('#btn-endless').innerHTML = meta.stats.bestLoop ? `무한 모드<small>${meta.stats.bestLoop}회차</small>` : '무한 모드';
@@ -188,7 +194,7 @@ function alive() {
 function titleLine() {
   if (isFirst()) return '같은 월을 찾아 한 장 내 보렴. 처음엔 내가 짝을 짚어 주마.';
   const own = [], s = meta.stats, d = today(), sv = peekSave();
-  if (sv) own.push(`${roundName(sv.round)}에서 두고 간 판이 아직 따뜻하다. 이어서 칠 테냐?`);
+  if (sv) own.push(`${saveWhere(sv)}에서 두고 간 판이 아직 따뜻하다. 이어서 칠 테냐?`);
   if (freshShelf(meta)) { own.push('새 보너스패가 들어왔다. 한 장은 선물이니 골라 가거라.'); if (Math.random() < 0.6) return own.at(-1); }
   if (winPool(meta).length===73) own.push('한 판을 이기면 부적 하나가 열린다. 그때부터 굿당에 나온단다.');
   if (unopened(meta).length && meta.vault >= DRAW_COST) own.push('시주함이 찼구나. 아직 없는 부적을 뽑아 볼 테냐?');

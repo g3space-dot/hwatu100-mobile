@@ -161,11 +161,15 @@ function splitFace(c){
 }
 function paintChoice(node) {
   if(!node?.matches('.bm-pick')||!dlg.open)return;
+  for(const b of $$('.bm-pick',dlg)){
+    const on=b===node;
+    b.classList.toggle('reading',on);
+    b.setAttribute('aria-pressed',String(on));
+  }
   const panel=$('.bm-study',dlg), template=$('template',node);
   if(!panel||!template||panel.dataset.show===node.dataset.uid)return;
   panel.dataset.show=node.dataset.uid;
   panel.replaceChildren(template.content.cloneNode(true));
-  for(const b of $$('.bm-pick',dlg))b.classList.toggle('reading',b===node);
   fitBomb();
 }
 function readByKey(ev){

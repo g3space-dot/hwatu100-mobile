@@ -929,6 +929,16 @@ function syncHandAria() {
     else e.removeAttribute('aria-description');
   }
 }
+function syncHandLockAria() {
+  const hand = $('#hand'); if (!hand) return;
+  const locked = hand.classList.contains('locked');
+  for (const e of $$('#hand .card')) {
+    const off = locked || e.classList.contains('tied');
+    if (off) { e.setAttribute('aria-disabled', 'true'); e.setAttribute('tabindex', '-1'); }
+    else { e.removeAttribute('aria-disabled'); e.setAttribute('tabindex', '0'); }
+  }
+}
+new MutationObserver(syncHandLockAria).observe($('#hand'), { attributes: true, attributeFilter: ['class'] });
 /** 밝힐 패를 바꾼다. seenU 는 실제로 화면에 그려진 뒤에야 따라온다 */
 function setLit(u) {
   litU = u; gleam(u);
@@ -2155,7 +2165,7 @@ tipOn($('#hud-nyang').closest('.hud-item'), () => game?.pan
   ? '<strong>보유금 ' + Math.floor(game.nyang).toLocaleString('ko-KR') + '냥</strong>' + (game.isFinal && game.finalGoal && !game.isTrueYeomra && !game.trueYeomraP2 ? finalLedgerTip() : priceTip())
   : '');
 tipOn($('#round-plate'), () => { const b = game && (game.bossActive || (game.trial && game.isFinal) || game.isTrueYeomra || game.trueYeomraP2) ? game.boss : null; const x = game?.isFinal && !game.isTrueYeomra && !game.trueYeomraP2 && game.finalGoal;
-  const info = x ? '<strong>결승 수금 ' + x.cash.toLocaleString('ko-KR') + '냥</strong><span>목표 ' + x.target.toLocaleString('ko-KR') + '냥 · 남은 금액 ' + x.left.toLocaleString('ko-KR') + '냥</span>' : '';
+  const info = x ? '<strong>10판 누적 수금 ' + x.cash.toLocaleString('ko-KR') + '냥</strong><span>목표 ' + x.target.toLocaleString('ko-KR') + '냥 · 남은 금액 ' + x.left.toLocaleString('ko-KR') + '냥</span>' : '';
   return info + (b ? bossRules().map((x) => `<strong>${x.extra ? '추가 능력 · ' + ruleOrigin(x) + '의 ' : `${b.name}의 `}${x.ruleName}</strong><span>${x.ruleDesc}</span>`).join('') : '') + priceTip() + seatShortfall(true) + killTip() + seatTip(); });
 /** 생존 수. 아직 쓰러지지 않은 놈은 더하고, 아직 돌아오지 않은 원귀는 뺀다 */
 function paintAlive() { txt($('#hud-alive'), Math.min(100, game.aliveCount + 1 + [...pendingOut].filter((i) => gEls[i] && !gEls[i].classList.contains('out') && game.ghosts[i].state !== 'alive').length - [...pendingBack].filter((i) => game.ghosts[i].state === 'alive').length)); }
@@ -2170,9 +2180,9 @@ export function renderHud() {
     head.removeAttribute('aria-label');
     const label = game.trueYeomraP2
       ? '<strong>진(眞) 염라 무간 추락전</strong> · 3초 제한'
-      : '<strong>진(眞) 염라대왕</strong> · 1페이즈 스톱 시 2페이즈 돌입';
+      : '<strong>진(眞) 염라대왕</strong> · 30점 이상 · 2고 뒤 스톱';
     if (head.innerHTML !== label) head.innerHTML = label;
-    head.title = game.trueYeomraP2 ? '연쇄 점수로 진 염라의 체력을 깎아 제패하라.' : '진(眞) 염라대왕 1페이즈 · 30점 이상 스톱 시 2페이즈 돌입';
+    head.title = game.trueYeomraP2 ? '연쇄 점수로 진 염라의 체력을 깎아 제패하라.' : '진(眞) 염라대왕 1페이즈 · 30점 이상 · 2고 뒤 스톱 시 2페이즈 돌입';
     head.classList.add('hunt');
   } else if (game.trial && game.finalGoal) {
     const x = game.finalGoal;

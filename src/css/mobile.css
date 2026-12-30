@@ -97,8 +97,8 @@ html.is-mobile #hud-left {
 }
 html.is-mobile #table-wager {
   flex: 0 1 auto;
-  min-width: 0;
-  max-width: 152px;
+  min-width: 118px;
+  max-width: 268px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -163,16 +163,37 @@ html.is-mobile #codex-tabs button::before {
 html.is-mobile {
   --tap: calc(44px / var(--dlg-scale, 1));
 }
-html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
+html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
 }
-html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
-  inset-inline: -4px;
+html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #title-dock .btn, #title-sub .btn, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+  inset-inline: -3px;
+}
+html.is-mobile #dlg-journal .jr-steps {
+  gap: 8px;
+}
+html.is-mobile #dlg-journal .jr-steps button {
+  min-width: 68px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 16px;
+}
+html.is-mobile #dlg-settings :is(.seg button, .set-tog button) {
+  min-height: 46px;
+}
+html.is-mobile #shop-tip {
+  font-size: 17px;
+  line-height: 1.44;
+}
+/* SUSU N2: 저사양 제안 막대가 굿당 툴팁 버튼이나 전투 할머니 말풍선을 가리지 않도록 자동 비킴 */
+#stage:has(#scr-shop:not([hidden]) #shop-tip) #lowspec-bar,
+#stage:has(#scr-battle:not([hidden]) #granny-say:not([hidden])) #lowspec-bar {
+  display: none !important;
 }
 html.is-mobile #dlg-codex .tx-filter button {
   min-height: 40px;
@@ -203,16 +224,44 @@ html.is-mobile.big-text #title-sub .btn {
 }
 html.is-mobile .big-text :is(#shop-tip, #info-tip, #hint-tip),
 html.is-mobile.big-text :is(#shop-tip, #info-tip, #hint-tip) {
-  font-size: 17px;
-  line-height: 1.48;
+  font-size: 19px;
+  line-height: 1.46;
 }
 html.is-mobile .big-text #shop-grid .item .ishort,
 html.is-mobile.big-text #shop-grid .item .ishort {
-  font-size: 15px;
+  font-size: 15.5px;
 }
 html.is-mobile .big-text #souls-notes > *,
-html.is-mobile.big-text #souls-notes > * {
+html.is-mobile.big-text #souls-notes > *,
+html.is-mobile.big-text #dlg-souls {
   font-size: 18px;
+}
+html.is-mobile.big-text #dlg-lotto .dl {
+  font-size: 16.5px;
+}
+html.is-mobile.big-text #dlg-lotto .dl b,
+html.is-mobile.big-text #dlg-lotto .dl strong {
+  font-size: 18px;
+}
+html.is-mobile.big-text #dlg-lotto #dlotto-side p {
+  font-size: 16px;
+}
+html.is-mobile.big-text #dlg-shrine :is(.sr-offer p, .sr-info p, .sr-hint) {
+  font-size: 17px;
+  line-height: 1.46;
+}
+html.is-mobile.big-text #dlg-codex :is(.ts-text p, .cw-note p, .sm-t p) {
+  font-size: 17px;
+  line-height: 1.46;
+}
+html.is-mobile.big-text #dlg-perma .pm-row :is(p, small) {
+  font-size: 16px;
+}
+html.is-mobile.big-text #scr-result :is(#result-cause, #result-mvp, #rs-text, #rs-why) {
+  font-size: 17px;
+}
+html.is-mobile.big-text #dlg-journal :is(p, li, td, th) {
+  font-size: 16.5px;
 }
 html.is-mobile .set-keys .set-touch {
   display: contents;
@@ -230,7 +279,7 @@ html.is-mobile #btn-battle-speed {
 html.is-mobile #hud-oracle {
   min-width: 0;
   flex: 0 2 auto;
-  max-width: 98px;
+  max-width: 156px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

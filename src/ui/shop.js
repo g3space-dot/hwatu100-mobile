@@ -487,7 +487,7 @@ function renderRent() {
   const trialExtra = game.isFinal && game.finalGoal;
   box.classList.toggle('trial-extra',!!trialExtra);
   if (trialExtra) {
-    put(l1, '결승 수금 <b>'+trialNumber(trialExtra.cash)+'냥</b>');
+    put(l1, '10판 누적 <b>'+trialNumber(trialExtra.cash)+'냥</b>');
     put(l2, '목표 <b>'+trialNumber(trialExtra.target)+'냥</b>');
     go = '결승 재대결 ▶';
   } else if (game.isFinal) { put(l1, game.hunt ? '염라전 연장 '+game.overtime+'차' : '결승 연장전'); put(l2, game.fullSeats ? '생존 <b>'+game.aliveCount+'명</b> · 다시 99명' : `남은 백귀 <b>${game.aliveCount}명</b>`); go = '결승 재대결 ▶'; }
