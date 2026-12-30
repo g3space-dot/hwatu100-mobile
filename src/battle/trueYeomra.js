@@ -531,7 +531,7 @@ function startFallLoop() {
       if (dEl) dEl.textContent = `-${Math.floor(fallDepthM).toLocaleString()}m`;
     }
 
-    const quietFx = !!(vfx.calm || vfx.reduced);
+    const quietFx = !!(vfx.calm || vfx.reduced || vfx.lowSpec);
     if (quietFx && !wasQuiet) clearFallFx(scr);
     wasQuiet = quietFx;
     if (!quietFx) {
@@ -583,6 +583,8 @@ export function syncTrueYeomra() {
   const active = !!(game && ty && !game.over && ty.stage !== 'defeated');
   const intense = active && !!(ty.intense || (ty.bossHp ?? 100) <= Math.ceil((ty.bossMaxHp || 100) * 0.45));
   scr.classList.toggle('true-yeomra-fall', active);
+  $('#ty-boss-hp')?.setAttribute('aria-hidden', String(!active));
+  $('#ty-timer')?.setAttribute('aria-hidden', String(!active));
   scr.classList.toggle('ty-intense', intense);
 
   if (active) {

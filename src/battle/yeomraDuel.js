@@ -555,14 +555,9 @@ function startAmbientLoop() {
 
       const flick = 0.14 + 0.05 * sin(t * 6.3) + 0.03 * cos(t * 11.1);
       const lx = 640 - ptrCurX * 14;
-      const under = c.createRadialGradient(lx, 324, 18, lx, 250, 290);
-      under.addColorStop(0, isHalmae ? `rgba(245, 198, 96, ${flick * 1.15})` : `rgba(232, 86, 26, ${flick})`);
-      under.addColorStop(0.6, `rgba(140, 28, 12, ${flick * 0.35})`);
-      under.addColorStop(1, 'rgba(0, 0, 0, 0)');
       c.save();
       c.globalCompositeOperation = 'lighter';
-      c.fillStyle = under;
-      c.fillRect(0, 0, 1280, 720);
+      glow(c, lx, 292, 290, isHalmae ? '#f5c660' : '#e8561a', flick * (isHalmae ? 1.15 : 1));
       c.restore();
 
       if (!isHalmae && !scr.classList.contains('yeomra-entering')) {
@@ -591,6 +586,7 @@ export function syncYeomraP2() {
   scr.classList.toggle('yeomra-p2', active);
   scr.classList.toggle('yeomra-halmae', !!(active && p2.stage === 'halmae'));
   scr.classList.toggle('yeomra-overdrive', isOverdrive);
+  $('#yeomra-rule-badge')?.setAttribute('aria-hidden', String(!active));
   const creep = active && p2.stage === 'sal' ? min(1, (p2.burned || 0) / 4) : 0;
   scr.style.setProperty('--saja-creep', creep.toFixed(3));
   syncYeomraEnemyTray();

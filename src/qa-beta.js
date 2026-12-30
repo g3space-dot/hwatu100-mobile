@@ -5,7 +5,7 @@ import { Game } from './engine.js';
 import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r287-beta';
+export const RELEASE_TAG = 'r288-beta';
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
 const QUEUE_KEY = 'hwatu100_qa_queue_v1';
@@ -59,6 +59,8 @@ export function snapshotState() {
     screen: currentScreen(),
     skin: activeCardSkin?.() || 'hwatu',
     round: g?.round ?? null,
+    panNo: g ? (g.handNo || g.stats?.pans || g.round || null) : null,
+    hunt: !!g?.hunt,
     stake: g?.stake ?? null,
     mode: g?.mode || null,
     loop: g?.loop ?? null,
@@ -332,7 +334,7 @@ function installFloatingFeedback() {
     shotBox.innerHTML = shot ? `<img src="${shot}" alt="자동 캡처 화면">` : '화면 캡처를 건너뛰고 로그만 첨부합니다';
     const plat = detectPlatform();
     const vp = viewportInfo();
-    const roundTxt = state.round ? `${state.round}라운드` : '타이틀';
+    const roundTxt = !state.round ? '타이틀' : (state.hunt && state.round < 6 && state.panNo > state.round) ? `${state.panNo}판 (${state.round}단계)` : `${state.round}라운드`;
     metaBox.textContent = `${RELEASE_TAG} · ${plat} ${vp} · ${roundTxt} · 스킨 ${state.skin} · 최근 에러 ${errs.length}건 자동 첨부`;
     statusEl.textContent = '';
     statusEl.classList.remove('err');

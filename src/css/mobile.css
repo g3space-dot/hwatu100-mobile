@@ -91,8 +91,8 @@ html.is-mobile #hud {
   padding: 0 4px;
 }
 html.is-mobile #hud-left {
-  flex: 1 1 0;
-  min-width: 68px;
+  flex: 1 2 0;
+  min-width: 56px;
   font-size: 14.5px;
 }
 html.is-mobile #table-wager {
@@ -163,15 +163,16 @@ html.is-mobile #codex-tabs button::before {
 html.is-mobile {
   --tap: calc(44px / var(--dlg-scale, 1));
 }
-html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
+/* position:absolute 앵커(#btn-shop-next, #btn-copy, #btn-jr-shop, #btn-jr-end, #yc-confirm)는 이미 containing block이므로 절대 relative 덮어쓰기 금지! */
+html.is-mobile :is(.dlg header .x, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn) {
   position: relative;
 }
-html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(.dlg .x, #btn-mob-full, #btn-shrine, #btn-skin-quick, #souls-sort button, #btn-reroll, #btn-unlock, #btn-wish, #btn-copy, #btn-jr-end, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #title-dock .btn, #title-sub .btn, #result-menu .btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - var(--tap, 76px)) / 2)) min(0px, calc((100% - var(--tap, 76px)) / 2));
 }
-html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #title-dock .btn, #title-sub .btn, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
+html.is-mobile :is(#souls-sort button, #btn-shrine, #btn-skin-quick, #title-dock .btn, #title-sub .btn, #result-menu .btn, #btn-jr-shop, #btn-shop-next, #btn-dlotto-spin, #btn-inspect, #ty-confirm-btn, #yc-confirm-btn, #dlg-journal .jr-steps button, #shop-tip .tt-pin, #shop-tip .tt-more, #lowspec-bar .btn)::before {
   inset-inline: -3px;
 }
 html.is-mobile #dlg-journal .jr-steps {
@@ -278,8 +279,8 @@ html.is-mobile #btn-battle-speed {
 }
 html.is-mobile #hud-oracle {
   min-width: 0;
-  flex: 0 2 auto;
-  max-width: 156px;
+  flex: 0 0 auto;
+  max-width: 192px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

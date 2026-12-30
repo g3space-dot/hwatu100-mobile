@@ -137,7 +137,7 @@ export function noteTable(g,events,meta) {
     cards:(r.score?.lines||[]).slice(0,8).map(x=>[cuts(x.label,20),x.pts])});
   if(r.type==='stop'&&r.credits?.length)book.credits=r.credits.map(t=>({...t}));
   // 무한 회차를 넘기면 원귀와 목표가 초기화된다. 스톱은 그 전에 남긴 결산을 우선한다.
-  const goal=(book.round>=6 ? r.finalGoal : null) || (g.isFinal && g.trial && !g.isTrueYeomra ? g.finalGoal : null);
+  const goal=((book.round>=6 || r.finalGoal?.won) ? r.finalGoal : null) || (g.isFinal && g.trial && !g.isTrueYeomra ? g.finalGoal : null);
   if(goal && whole(goal.target) && whole(goal.cash)===goal.cash){
     const cleared=events.some(e=>e.t==='loop'||(e.t==='gameOver'&&e.win));
     const sweep=evt?.pays && evt?.bankrupt ? evt.pays.length===evt.bankrupt.length : !g.aliveCount;

@@ -216,7 +216,7 @@ function finalLedger(r){
   if(!x||!Number.isSafeInteger(x.target)||x.target<=0||!Number.isSafeInteger(x.cash)||x.cash<0)return '';
   const exact=v=>choiceMoney(v)+'냥';
   const left=Math.max(0,x.target-x.cash);
-  const verdict=x.sweep?(left?'전원 파산으로 제패':'전원 파산 · 목표 달성'):x.cleared?'수금 목표로 제패':exact(left)+' 남음';
+  const verdict=x.sweep?(left?'전원 파산으로 제패':'전원 파산 · 목표 달성'):x.cleared?'수금 목표로 제패':left<=0?'목표 달성 · 진 염라 결전':exact(left)+' 남음';
   const cell=(label,value,cls='')=>'<div><small>'+clean(label)+'</small><b class="'+cls+'">'+clean(value)+'</b></div>';
   const gate=Number.isInteger(x.doors)?' · 문 '+x.doors+'/3':'';
   return '<div class="jr-final">'+cell('10판 누적 수금',exact(x.cash))+
@@ -392,7 +392,7 @@ function journal(){
   if(!pages.length){main.innerHTML='<div class="jr-empty"><h3>아직 끝난 판이 없다</h3>첫 판을 마치면 승부와 정산 내역을 여기에서 볼 수 있다.</div>';return;}
   main.innerHTML='<div class="jr-rail">'+pages.map((r,i)=>{
     const net=r.start==null?r.amount:r.closing-r.start;
-    const when=r.finale?(r.ot?'연장 '+n(r.ot)+'차':'결승'):n(r.hand)+'판';
+    const when=r.finale?(r.ot?'연장 '+n(r.ot)+'차':r.round<6?(r.finale.cleared?n(r.hand)+'판 제패':n(r.hand)+'판 목표'):'결승'):n(r.hand)+'판';
     const full=delta(net);
     const amount=full.length<=12?full:'약 '+(net<0?'−':'+')+money(Math.abs(net));
     return '<button data-hand="'+i+'" title="'+n(r.hand)+'번째 판 · '+full+'"><span>'+when+'　'+clean(label(r))+'</span><b class="'+(net<0?'loss':'')+'">'+amount+'</b></button>';

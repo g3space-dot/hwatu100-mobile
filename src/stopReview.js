@@ -3,13 +3,14 @@ export function recordStop(game, offer) {
   const pan = game.pan;
   pan.stopSum = offer?.sum ?? null;
   delete pan.stopEntry;
-  if (!offer || game.isFinal || game._quick || game._imagined) return;
+  if (!offer || game.isFinal || offer.finalGoal?.won || game._quick || game._imagined) return;
   const b = game.stopBudget(offer);
   pan.stopEntry = {
     go: pan.go + 1, sum: offer.sum, round: b.round, rent: b.rent,
     after: b.after, short: b.after === null ? Math.max(0, -b.left) : 0,
     lottery: !!b.lottery, help: b.help || 0, revived: b.revived === 'rent',
-    boss: !!game.hunt && b.round === 4
+    boss: !!game.hunt && b.round === 4,
+    panNo: game.hunt ? (game.handNo + 1) : null
   };
 }
 
@@ -31,7 +32,7 @@ export function actualPaid(r) {
 }
 const money = n => n.toLocaleString('ko-KR') + '냥';
 export function entryLines(b) {
-  const place = b.boss ? '중간 보스' : b.round === 6 ? '결승' : b.round + '라운드';
+  const place = b.boss ? '중간 보스' : b.round === 6 ? '결승' : (b.panNo && b.panNo > b.round) ? `${b.panNo}번째 판 (${b.round}단계)` : b.round + '라운드';
   const effect = b.after === null ? money(b.short) + ' 부족' :
     (b.revived ? '실타래 부활 후 ' : b.help ? '할머니 지원 후 ' : '입장 후 ') + money(b.after);
   return [place + ' 자릿세 ' + money(b.rent),effect];

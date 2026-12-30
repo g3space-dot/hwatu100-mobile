@@ -523,11 +523,11 @@ function fillGoStop(e) {
   const trueP1 = !!(deciding && game.isTrueYeomra && !game.trueYeomraP2);
   const trueP1Any = !!(game.isTrueYeomra && !game.trueYeomraP2);
   const sweep = deciding && pv.bankrupt >= game.aliveCount;
-  const clears = deciding && (y1Win || trueP1 || sweep || pv.finalGoal?.won);
+  const clears = trueP1 || (e.canStop && !game.isTrueYeomra && ((deciding && (y1Win || sweep)) || !!pv.finalGoal?.won));
   const toTrue = !!(clears && !trueP1 && !y1Win && game.stake === 5 && game.mode === 'normal' && !game.trueYeomraMode);
   const expires = deciding && !clears && lastOvertime() && !pan.revived;
   const nextExtra = Math.min(game.overtime + 1, CFG.overtimeMax);
-  const outcome = !deciding ? '' : clears ? 'win' : expires ? 'loss' : 'extra';
+  const outcome = clears ? 'win' : !deciding ? '' : expires ? 'loss' : 'extra';
   ov.dataset.finish = outcome;
   // 한 번 더 고를 불렀을 때의 추정치와 지금 받을 돈을 분리한다. 잠김과 마지막 연장 패배는 확정으로 쓰지 않는다.
   const nextFever = !lock && game.feverPick ? game.feverPick(pan.go + 1) : null;
@@ -535,7 +535,7 @@ function fillGoStop(e) {
   $('#gs-projection').textContent=lock?'':feverTag || '다음 스톱 예상';
   $('#gs-projection').classList.toggle('fever-hint', !!feverTag);
   $('#gs-settlement').textContent=lock?'':expires?'마지막 수금':'지금 수금 확정';
-  if (deciding) {
+  if (deciding || clears) {
     const title = trueP1 ? '진 염라 1페이즈 격파 · 스톱하면 무간 추락전'
       : y1Win ? '염라대왕 1페이즈 격파! · 스톱으로 결판!'
       : toTrue ? '저승 5단계 목표 달성 · 스톱하면 진 염라 강림'
@@ -554,7 +554,7 @@ function fillGoStop(e) {
   const gap=previous?pv.sum-previous.sum:0;
   const changed=previous?pan.go+'고 예상과 같음':'';
   const update=previous&&gap?pan.go+'고 예상보다 '+exactCash(Math.abs(gap))+(gap>0?' 많음':' 적음'):changed;
-  const drop = lock ? '' : short ? '<b class="bad">'+(skipFinal?'결승 자릿세 부족':'다음 자릿세 부족')+'</b>' : skipText || support || entry || (clears ? (trueP1 || y1Win ? '<b>2페이즈 돌입</b>' : toTrue ? '<b>진 염라 강림</b>' : game.mode === 'endless' ? '<b>이번 회차 제패 확정</b>' : '<b>지금 제패 확정</b>') : expires ? '<b class="stop-loss">스톱하면 패배</b>' : pv.finalGoal ? '목표까지 ' + choiceMoney(pv.finalGoal.left) + '냥' : deciding ? '연장 ' + nextExtra + '차로' : spillNow || dropNote(sc) || update || (pv.bankrupt > 0 && pv.pibakN > 0 && !allPi ? `피박 ${fmt(pv.pibakN)}명은 두 배` : !game.isFinal && rent0 > 0 && rest0 >= 0 ? '다음 자릿세 통과' : ''));
+  const drop = lock ? '' : short ? '<b class="bad">'+(skipFinal?'결승 자릿세 부족':'다음 자릿세 부족')+'</b>' : clears ? (trueP1 || y1Win ? '<b>2페이즈 돌입</b>' : toTrue ? '<b>진 염라 강림</b>' : game.mode === 'endless' ? '<b>이번 회차 제패 확정</b>' : '<b>지금 제패 확정</b>') : skipText || support || entry || (expires ? '<b class="stop-loss">스톱하면 패배</b>' : pv.finalGoal ? '목표까지 ' + choiceMoney(pv.finalGoal.left) + '냥' : deciding ? '연장 ' + nextExtra + '차로' : spillNow || dropNote(sc) || update || (pv.bankrupt > 0 && pv.pibakN > 0 && !allPi ? `피박 ${fmt(pv.pibakN)}명은 두 배` : !game.isFinal && rent0 > 0 && rest0 >= 0 ? '다음 자릿세 통과' : ''));
   $('#btn-stop').classList.add('two');
   $('#stop-sub').innerHTML = lock ? '<span class="fit gs-sum">잠김 · <b>'+ (pan.go+lock)+'고</b>를 부른 뒤</span><span class="fit">족보 점수가 다시 오르면 가능</span>'
     : '<span class="fit gs-sum"><b>+'+(digits?exactCash(pv.sum):choiceCash(pv.sum))+'</b></span>'+
@@ -702,7 +702,7 @@ function fillGoStop(e) {
     const x = pv.finalGoal, pctGoal = Math.min(100, Math.floor((x.cash / Math.max(1, x.target)) * 100));
     const panNote = x.pansLeft > 0 ? `새벽까지 <b>${x.pansLeft}판</b>` : '<b>마지막 판</b>';
     rentEl.hidden = false;
-    rentEl.innerHTML = `<span class="fit">${panNote} · 지금 스톱 시 누적 <b>${trialPair(x)}</b> (${pctGoal}%${x.won ? ' · 즉시 제패!' : ''})</span>`;
+    rentEl.innerHTML = `<span class="fit">${panNote} · 지금 스톱 시 누적 <b>${trialPair(x)}</b> (${pctGoal}%${x.won ? (toTrue ? ' · 진 염라 강림!' : ' · 즉시 제패!') : ''})</span>`;
   } else if (e.canStop && pv.supplement > 0 && !broke) {
     const label=rentEl.hidden?'':($('.fit',rentEl)?.innerHTML??rentEl.innerHTML);
     rentEl.hidden=false;

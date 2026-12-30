@@ -154,12 +154,16 @@ function manage(id, filter = '소장', top = null) {
     });
     side.append(levels, el('p', 'sr-hint', '부적마다 양쪽 한 칸씩 영구 개방 · 안쪽 500만 냥, 양끝 추가 1,500만 냥<br>' + (p.stored ? '보관을 풀면 이전에 정한 빈도로 굿당에 등장한다.' : '굿당에서 사면 이번 도전에 장착된다. 뽑기 전용만 보관할 수 있다.')));
   };
+  let selectedBtn = null;
   for (const t of items) {
     const p = preference(meta, t), b = button(list, '', () => choose(t, b), 'sr-item');
+    b.type = 'button';
     b.dataset.id = t.id;
+    b.setAttribute('aria-pressed', 'false');
     b.append(card(t), el('span', '', t.name + '<small>' + (filter === '이번' ? '이번 도전 ' + (items.length - items.indexOf(t)) + '번째' : p.stored ? '보관' : LABELS[p.level + 2]) + '</small>'));
-    if (t === selected) choose(t, b);
+    if (t === selected) selectedBtn = b;
   }
+  if (selected && selectedBtn) choose(selected, selectedBtn);
   if (top != null) list.scrollTop = top;
   else if (selected) list.scrollTop = Math.max(0, Math.floor(items.indexOf(selected) / 2) - 2) * 65;
   foot.append(el('span', '', '다음 도전의 굿당부터 적용 · 오늘의 도전, 부적 뽑기와 요괴단지는 그대로'));

@@ -719,6 +719,7 @@ export class Game {
 
   _entryBudget(pv, pay) {
     if (this.isFinal) return {state:'final', after:null, rent:0, left:0, piggy:0, short:false};
+    if (pv?.finalGoal?.won) return {state:'clear', after:null, rent:0, left:0, piggy:0, short:false};
     const g=Object.create(this), collect=pv?.sum ?? 0;
     g.nyang=Math.min(SAFE,this.nyang+collect-pay);
     if(this.hunt)g.hunt={...this.hunt,cash:Math.min(SAFE,this.hunt.cash+collect)};
