@@ -1,16 +1,16 @@
-import { HOW, linkWords } from '../link-words.js?v=r324';
+import { HOW, linkWords } from '../link-words.js?v=r325';
 // 긴 연쇄 — 주인공은 카드다. 부른 패가 번쩍이고, 불린 패가 손이나 더미에서 저절로 튀어나가 같은 그림에 철썩 붙고, 더미에서 새 패가 날아와 손에 꽂히고, 그 패가 또 나간다.
 // 이벤트 하나(link)가 고리 하나다. 불과 피는 그 뒤를 받친다. 움직임은 옮기기·키우기·투명도만 쓴다.
 // { t:'link', n, kind:'draw'|'flip'|'steal'|'charm', by:{ uid, id, src:'bonus'|'card'|'talisman' }, card, from:'hand'|'deck'|'pile', takes:[uid], how, draws:[{ card, from }], pi, score, steal:{ hits:[{ i, n }], total }, out:[i], nyang, peak:'글' }
 // { t:'linkEnd', n, pi, nyang, out, steal }
-import { $, $$, el, fmt, stage, art, vfx, audio, game, onGameChanged, meta, saveMeta, spd, lrect, shake, flash } from '../core.js?v=r324';
-import * as V from './view.js?v=r324';
-import { roll, kick, still, fitText, pyre } from './overlays.js?v=r324';
-import { gutLink, gutEnd, impact, spread, drain } from './gut.js?v=r324';
-import { bonusCard } from '../ui/bonuscard.js?v=r324';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r324';
-import { FACE } from '../granny.js?v=r324';
-import { BONUS_BY_ID, SETS } from '../data/bonus.js?v=r324';
+import { $, $$, el, fmt, stage, art, vfx, audio, game, onGameChanged, meta, saveMeta, spd, lrect, shake, flash } from '../core.js?v=r325';
+import * as V from './view.js?v=r325';
+import { roll, kick, still, fitText, pyre } from './overlays.js?v=r325';
+import { gutLink, gutEnd, impact, spread, drain } from './gut.js?v=r325';
+import { bonusCard } from '../ui/bonuscard.js?v=r325';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r325';
+import { FACE } from '../granny.js?v=r325';
+import { BONUS_BY_ID, SETS } from '../data/bonus.js?v=r325';
 
 /** 고비: 5 · 10 · 20 · 30 … 한 번 숨을 멈췄다가 더 크게 */
 export const isPeak = (n) => n === 5 || (n >= 10 && n % 10 === 0);

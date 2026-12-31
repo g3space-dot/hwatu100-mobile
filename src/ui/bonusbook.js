@@ -1,7 +1,7 @@
 // 보너스패 장부. 도전마다 아직 모으지 않은 패 최대 세 장 중 하나를 무료로 소장한다.
-import * as D from '../data/bonus.js?v=r324';
-import * as E from '../engine.js?v=r324';
-import { linksWith } from './links.js?v=r324';
+import * as D from '../data/bonus.js?v=r325';
+import * as E from '../engine.js?v=r325';
+import { linksWith } from './links.js?v=r325';
 const { BONUS, BONUS_BY_ID } = D;
 
 const stall = E.bonusStall || ((seed, have) => { const l = new E.Rng(`보너스진열/${seed}`).shuffle(BONUS.filter((b) => !have.includes(b.id))), k = l.findIndex((b) => b.rarity === 1); if (k > 0) l.unshift(...l.splice(k, 1)); return l.slice(0, 3).map((b) => b.id); });

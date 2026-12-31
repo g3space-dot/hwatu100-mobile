@@ -1,38 +1,38 @@
-import { groupTitle } from '../data/relics.js?v=r324';
-import { trialNumber } from '../trials.js?v=r324';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r324';
+import { groupTitle } from '../data/relics.js?v=r325';
+import { trialNumber } from '../trials.js?v=r325';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r325';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js?v=r324';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r324';
-import { ghostImg } from '../battle/view.js?v=r324';
-import { playDawn } from '../dawn.js?v=r324';
-import { portraitPath, BOSSES } from '../data/ghosts.js?v=r324';
-import { FACE } from '../granny.js?v=r324';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r324';
-import { openCredits } from './credits.js?v=r324';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r324';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r324';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r324';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r324';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r324';
-import { attachGachaVfx } from './gachaFx.js?v=r324';
-import { blankCard } from './bonuscard.js?v=r324';
-import { BLANK } from '../data/stories.js?v=r324';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r324';
-import { H } from '../battle/events.js?v=r324';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r324';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r324';
-import { DEED_BY_ID } from '../data/deeds.js?v=r324';
-import { cardDef } from '../data/cards.js?v=r324';
-import { newDeeds } from './deeds.js?v=r324';
-import { isFixed, fixedWhy } from './fixed.js?v=r324';
-import { setLines } from './links.js?v=r324';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r324';
+import { openJournal } from './journal.js?v=r325';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r325';
+import { ghostImg } from '../battle/view.js?v=r325';
+import { playDawn } from '../dawn.js?v=r325';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r325';
+import { FACE } from '../granny.js?v=r325';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r325';
+import { openCredits } from './credits.js?v=r325';
+import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r325';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r325';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r325';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r325';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r325';
+import { attachGachaVfx } from './gachaFx.js?v=r325';
+import { blankCard } from './bonuscard.js?v=r325';
+import { BLANK } from '../data/stories.js?v=r325';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r325';
+import { H } from '../battle/events.js?v=r325';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r325';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r325';
+import { DEED_BY_ID } from '../data/deeds.js?v=r325';
+import { cardDef } from '../data/cards.js?v=r325';
+import { newDeeds } from './deeds.js?v=r325';
+import { isFixed, fixedWhy } from './fixed.js?v=r325';
+import { setLines } from './links.js?v=r325';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r325';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r324';
-import { openShrine, openShrineAsync } from './shrine.js?v=r324';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r325';
+import { openShrine, openShrineAsync } from './shrine.js?v=r325';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
