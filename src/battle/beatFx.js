@@ -3,7 +3,7 @@
 // - 진 염라대왕(V11): 지옥 심홍·업화 (초반 미궁 정적엔 잔불 → 드롭 폭발 시 전면 점화)
 // - 히든 보스(V8 메탈): 번개 보라·크림슨 록 플레임
 
-import { $, audio, game, vfx, meta, isMobile, onLowSpecChanged, onGameChanged } from '../core.js?v=r326';
+import { $, audio, game, vfx, meta, isMobile, isReducedMotion, onLowSpecChanged, onGameChanged } from '../core.js?v=r327';
 
 const W = 1280, H = 720;
 const FLAME_SRC = 'assets/fx/flame.png';
@@ -203,7 +203,7 @@ function drawEdgeFlames(c, pal, palKey, intensity, kick, calm) {
 }
 
 function scheduleTick() {
-  if (raf || !running || meta.settings.lowSpec) return;
+  if (raf || !running || isReducedMotion()) return;
   const battle = $('#scr-battle');
   if (document.hidden || !battle || battle.hidden) return;
   raf = requestAnimationFrame(tick);
@@ -213,7 +213,7 @@ function tick(now) {
   raf = 0;
   if (!cv || !ctx) return;
   const battle = $('#scr-battle');
-  if (meta.settings.lowSpec) {
+  if (isReducedMotion()) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
     cv.dataset.on = '0';

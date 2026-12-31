@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic } from '../core.js?v=r326';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r326';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r326';
-import { hideOverlays, pop } from './overlays.js?v=r326';
-import { hushGranny } from '../granny.js?v=r326';
-import { ease, unit, glow, textShade } from '../rites.js?v=r326';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile } from '../core.js?v=r327';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r327';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r327';
+import { hideOverlays, pop } from './overlays.js?v=r327';
+import { hushGranny } from '../granny.js?v=r327';
+import { ease, unit, glow, textShade } from '../rites.js?v=r327';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';
@@ -170,11 +170,12 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
   $('#tyc-stamp').textContent = stamp || '閻';
   const subEl = $('#tyc-sub');
   if (subEl) { subEl.textContent = sub; subEl.hidden = !sub; }
-  btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
+  btn.innerHTML = isMobile ? btnLabel : `${btnLabel} <kbd>엔터</kbd>`;
   $('#ty-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
   // Duet r293/r295 M6: 확인·결전 재개 창이 떠 있는 동안 뒤쪽 손패 클릭·터치(2탭 포함)·숫자키 완전 차단
   const hand = $('#hand');
+  const prevInert = !!hand?.inert;
   if (hand) hand.inert = true;
   btn.focus({ preventScroll: true });
 
@@ -186,7 +187,7 @@ function waitTrueConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인' } 
       done = true;
       closeTrueConfirm = null;
       btn.blur?.();
-      if (hand) hand.inert = false;
+      if (hand) hand.inert = prevInert;
       box.dataset.closedAt = quiet === true ? '0' : String(performance.now());
       box.hidden = true;
       $('#ty-cine')?.setAttribute('aria-hidden', 'true');

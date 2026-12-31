@@ -1,4 +1,4 @@
-import { CARD_BY_ID, MONTH_NAMES } from './data/cards.js?v=r326';
+import { CARD_BY_ID, MONTH_NAMES } from './data/cards.js?v=r327';
 
 // 공개된 획득 사건의 uid만 사용한다. 낸 패와 같은 그림이라도 별개 패일 수 있다.
 export function capturePairs(events) {

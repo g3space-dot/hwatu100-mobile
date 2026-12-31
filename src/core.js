@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r326';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r326';
-import { legacyWins, keepWins } from './shrine.js?v=r326';
-import { previousGuardians } from './data/guardians.js?v=r326';
+import { displayPath, setArtSkin } from './load-art.js?v=r327';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r327';
+import { legacyWins, keepWins } from './shrine.js?v=r327';
+import { previousGuardians } from './data/guardians.js?v=r327';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r326';
-import { AudioSys } from './audio.js?v=r326';
-import { facesFromKinds } from './data/ghosts.js?v=r326';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r326';
+import { Vfx } from './vfx.js?v=r327';
+import { AudioSys } from './audio.js?v=r327';
+import { facesFromKinds } from './data/ghosts.js?v=r327';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r327';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -43,8 +43,12 @@ export const runReady = () => { for (const f of readyQ.splice(0)) f(); };
 // ───────────────────────── 메타 저장 ─────────────────────────
 export const META_KEY = 'hwatu100_meta_v1';
 const META_BAK_KEY = 'hwatu100_meta_v1_bak';
-/** 윈도우에서 '동작 줄이기'를 켠 사람은 번쩍임을 줄인 채로 시작한다 */
-const calmOS = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+/** 윈도우/모바일 OS에서 '동작 줄이기'를 켠 사람은 번쩍임·흔들림·무한 연출을 줄인다 */
+const _rmMQ = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  ? window.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
+const calmOS = !!_rmMQ?.matches;
+export const isReducedMotion = () => !!meta.settings?.lowSpec || !!_rmMQ?.matches;
 export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
   settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, lowSpec: false, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
 export let meta = defMeta();
@@ -232,7 +236,7 @@ export function applySettings() {
   document.documentElement.classList.toggle('low-spec', low);
   vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
-  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('no-flash', !s.flash); stage.classList.toggle('big-text', big); document.documentElement.classList.toggle('big-text', big);
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.reduced = !!_rmMQ?.matches; vfx.calm = !s.flash || low || vfx.reduced; stage.classList.toggle('no-flash', !s.flash || vfx.reduced); stage.classList.toggle('big-text', big); document.documentElement.classList.toggle('big-text', big);
   const spBtn = $('#btn-battle-speed');
   if (spBtn) {
     const v = +s.speed || 1;
@@ -244,6 +248,33 @@ export function applySettings() {
   if (skin !== _lastSkin) { _lastSkin = skin; for (const fn of skinListeners) fn(skin); }
 }
 applySettings();
+_rmMQ?.addEventListener?.('change', () => applySettings());
+
+// Cycle 62 WCAG 2.1 AA: 전 <dialog> 닫힘 시 데스크톱·키보드 트리거 포커스 자동 복구 (모바일 터치 무간섭)
+if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype?.showModal && !HTMLDialogElement.prototype.__hwatuFocusPatched) {
+  const _origShowModal = HTMLDialogElement.prototype.showModal;
+  const _dlgReturnFocus = new WeakMap();
+  HTMLDialogElement.prototype.showModal = function hwatuShowModal(...args) {
+    if (!this.open) {
+      const ae = document.activeElement;
+      if (ae && ae !== document.body && ae !== document.documentElement && typeof ae.focus === 'function' && !this.contains(ae)) {
+        _dlgReturnFocus.set(this, ae);
+      }
+      if (!this.__hwatuFocusCloseBound) {
+        this.__hwatuFocusCloseBound = true;
+        this.addEventListener('close', () => {
+          const opener = _dlgReturnFocus.get(this);
+          _dlgReturnFocus.delete(this);
+          if (!isMobile && opener && opener.isConnected && !opener.hidden && opener.offsetParent !== null && !document.querySelector('dialog[open]')) {
+            try { opener.focus({ preventScroll: true }); } catch {}
+          }
+        });
+      }
+    }
+    return _origShowModal.apply(this, args);
+  };
+  HTMLDialogElement.prototype.__hwatuFocusPatched = true;
+}
 
 let _stageRect = null;
 export function resetStageScroll() {
@@ -489,12 +520,12 @@ export function lrect(node) {
 let rumble = null; /** 게임패드 진동을 잇는다 (src/ui/pad.js) */
 export const setRumble = (f) => { rumble = f; };
 export function shake(hard = false) {
-  rumble?.(hard); if (!meta.settings.shake) return;
+  rumble?.(hard); if (!meta.settings.shake || isReducedMotion()) return;
   _stageRect = null;
   stage.classList.remove('shake', 'shake-hard'); void getComputedStyle(stage).animationName; stage.classList.add(hard ? 'shake-hard' : 'shake');
 }
 export const flashAt = { r: 0, w: 0 };
-export function flash(red = false) { const now = performance.now(); const key = red ? 'r' : 'w'; if (now - flashAt[key] < (red ? 420 : 150) || !meta.settings.flash) return; flashAt[key] = now; const f = $('#flash'); f.className = red ? 'red' : ''; void getComputedStyle(f).animationName; f.classList.add('on'); }
+export function flash(red = false) { const now = performance.now(); const key = red ? 'r' : 'w'; if (now - flashAt[key] < (red ? 420 : 150) || !meta.settings.flash || isReducedMotion()) return; flashAt[key] = now; const f = $('#flash'); f.className = red ? 'red' : ''; void getComputedStyle(f).animationName; f.classList.add('on'); }
 /** 히트스톱: 타격 순간 화면과 입자를 잠깐 얼린다 */
 export async function hitstop(ms) { if (window.__HOLD__) return; const s = vfx.speed; vfx.speed = 0; stage.classList.add('hitstop'); await new Promise((r) => setTimeout(r, ms)); vfx.speed = s || spd(); stage.classList.remove('hitstop'); }
 export function toast(msg, ms = 1600) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast._t); toast._t = setTimeout(() => { t.hidden = true; }, ms); }
@@ -503,7 +534,7 @@ export function floatNum(text, x, y, cls = '') { const f = el('div', 'float-num 
 export function show(id) {
   resetStageScroll();
   const cur = $$('.screen').find((s) => !s.hidden);
-  if (!QA && cur && cur.id !== id) { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
+  if (!QA && !isReducedMotion() && cur && cur.id !== id) { const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
   $('#tut').hidden = true;
   const op = $('#oracle-pop'); if (op && !op.hidden) { op.hidden = true; op.classList.remove('out'); }
   for (const s of $$('.screen')) s.hidden = s.id !== id;
@@ -511,6 +542,7 @@ export function show(id) {
   for (const f of $$('.float-num, .flycard')) f.remove();
 }
 export function rollNumber(node, from, to, ms = 600, suffix = '') {
+  if (isReducedMotion()) { node.textContent = fmt(Math.round(to)) + suffix; return; }
   const t0 = performance.now(); const d = ms / spd();
   const step = (now) => { const k = Math.max(0, Math.min(1, (now - t0) / d)); const e = 1 - Math.pow(1 - k, 3); node.textContent = fmt(Math.round(from + (to - from) * e)) + suffix; if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);

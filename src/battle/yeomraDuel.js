@@ -1,10 +1,10 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile } from '../core.js?v=r326';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r326';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r326';
-import { hideOverlays } from './overlays.js?v=r326';
-import { hushGranny } from '../granny.js?v=r326';
-import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r326';
+import { $, $$, art, mount, meta, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile, isReducedMotion } from '../core.js?v=r327';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r327';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r327';
+import { hideOverlays } from './overlays.js?v=r327';
+import { hushGranny } from '../granny.js?v=r327';
+import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r327';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const DUEL_BG_IMG = 'assets/bg/yeomra_buckshot_25d.jpg';
@@ -201,6 +201,7 @@ function cineCtx() { return $('#yc-canvas')?.getContext('2d'); }
 function clearCine() { const c = cineCtx(); if (c) c.clearRect(0, 0, 1280, 720); }
 
 function pulseHurtScreen(intensity = 1) {
+  if (isReducedMotion() || !meta.settings?.flash) return;
   const h = $('#hurt');
   if (!h) return;
   h.animate([
