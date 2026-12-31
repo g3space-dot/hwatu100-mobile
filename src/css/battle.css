@@ -236,8 +236,8 @@ html.low-spec :is(#hand, #floor) .card.sweep-ready { animation: none !important;
 
 /* ── 패 읽기: Tab 이나 덱에 손을 올릴 때만 ── */
 #month-read { display: none; position: absolute; left: 410px; top: 93px; z-index: 8; padding: 0 2px; --frame-w: 9px; border: var(--frame-w) solid transparent; border-image: var(--frame) var(--frame-slice) fill / calc(var(--frame-w) * 1.96) calc(var(--frame-w) * 1.8) round; filter: drop-shadow(0 6px 10px rgba(0,0,0,.8)); }
-#month-read.open, #month-read.peek { display: block; animation: read-in .14s ease-out 1; }
-@keyframes read-in { 0% { opacity: 0; transform: translateY(-8px); } 100% { opacity: 1; transform: none; } }
+#month-read.open, #month-read.peek { display: block; animation: read-in .22s cubic-bezier(.16, 1, .3, 1) 1; }
+@keyframes read-in { 0% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: none; } }
 .mr-head { display: flex; gap: 14px; justify-content: center; font-size: 13px; font-weight: 800; line-height: 17px; color: #f3e6c8; white-space: nowrap; }
 .k-mine { color: var(--gold); } .k-floor { color: #ff8a78; } .k-mine::before { content: '▲ '; } .k-floor::before { content: '■ '; }
 .mr-row { display: flex; gap: 2px; margin-top: 2px; }
@@ -1100,4 +1100,21 @@ html.low-spec :is(#granny-bubble .say-face.face-pop, #granny-bubble.talk .say-fa
 @media (prefers-reduced-motion: reduce) {
   #granny-bubble .say-face.face-pop,
   #granny-bubble.talk .say-face { animation: none !important; }
+}
+
+/* Grok R19 TOP 2 + 전투 전역 저사양/모션축소 무한 애니메이션 0% 완전 소탕 */
+html.low-spec :is(#month-read.open, #month-read.peek, .gcell.revenant:not(.out) .g-soul, .gcell.warn .g-stop, .few .gcell:not(.out)::after, #scr-battle.dg .gcell.d2.d0:not(.out), #scr-battle.dg .gcell.d0:not(.out)::after, #talisman-bar::after, .tb-end, #talisman-bar .tali.kinlit, #talisman-bar .tali.empty::after, .tb-go, .rp-rule em.now, .rv.hot .rv-n b, .wantby img, #threat.danger .t-note b, #hand .card.best::after, .sk.on u::after, #scr-battle.go3 .candle-heat::before, #bonus-pile.wait i:nth-child(3), .sway #hand:not(.locked) .card, #scr-battle.brklit .brk, #scr-battle.pilelit #bonus-pile, .late-tension) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #month-read.open, #month-read.peek,
+  .gcell.revenant:not(.out) .g-soul, .gcell.warn .g-stop,
+  .few .gcell:not(.out)::after, #scr-battle.dg .gcell.d2.d0:not(.out), #scr-battle.dg .gcell.d0:not(.out)::after,
+  #talisman-bar::after, .tb-end, #talisman-bar .tali.kinlit, #talisman-bar .tali.empty::after, .tb-go,
+  .rp-rule em.now, .rv.hot .rv-n b, .wantby img, #threat.danger .t-note b,
+  #hand .card.best::after, .sk.on u::after, #scr-battle.go3 .candle-heat::before,
+  #bonus-pile.wait i:nth-child(3), .sway #hand:not(.locked) .card,
+  #scr-battle.brklit .brk, #scr-battle.pilelit #bonus-pile, .late-tension {
+    animation: none !important;
+  }
 }

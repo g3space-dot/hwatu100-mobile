@@ -263,3 +263,7 @@ html.low-spec #scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).in
 #scr-battle.night2 .hud-item.hi-deck, #scr-battle.night1 .hud-item.hi-rank { display: none; }
 #scr-battle.night2 #key-hint .kh:not(:nth-child(2)):not(:nth-child(3)) { display: none; }
 #scr-battle.night2 #key-hint { padding-right: 7px; }
+
+/* Cycle 79: 결과 화면 즉시 재도전 무한 펄스 lowSpec/reduced-motion 차단 */
+html.low-spec #scr-result.done #btn-quick-again:not([hidden]) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #scr-result.done #btn-quick-again:not([hidden]) { animation: none !important; } }

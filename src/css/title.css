@@ -117,6 +117,30 @@ html.low-spec :is(#gd-light.lit, #gd-go:not(:disabled), .gd-card.sel.gd-activate
   #gd-go:not(:disabled),
   .gd-card.sel.gd-activate { animation: none !important; }
 }
+
+/* Grok R19 TOP 1: 후계자 현판(.th-plate) & 이어하기(.cont-in) 유한 진입 + 타이틀 잔여 무한 애니 lowSpec/reduced 차단 */
+@keyframes heir-in {
+  0% { opacity: 0; transform: scale(.92); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes cont-in {
+  0% { transform: scale(1.06); }
+  100% { transform: none; }
+}
+#title-heir:not([hidden]) .th-plate { animation: heir-in .32s cubic-bezier(.22, 1, .36, 1) 1; }
+#btn-continue.cont-in { animation: cont-in .28s ease-out 1; }
+html.low-spec :is(.lobby-cell.blink img, #btn-continue, #scr-title:not(.saved) #btn-start, #title-heir .th-plate, #btn-continue.cont-in) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lobby-cell.blink img,
+  #btn-continue,
+  #scr-title:not(.saved) #btn-start,
+  #title-heir .th-plate,
+  #btn-continue.cont-in {
+    animation: none !important;
+  }
+}
 #btn-seed-go { width: 340px; height: 62px; padding: 0 0 3px; font-size: 21px; }
 /* 어둑시니는 온몸이 검어 작은 칸에서 빈칸처럼 보인다. 그 얼굴만 바탕과 눈빛을 밝힌다 (정산의 벽과 순위표도 함께) */
 .lobby-cell:not(.away) img[src*="g09.png"], .lobby-cell:not(.away) img[src*="g25.png"], .lobby-cell:not(.away) img[src*="g41.png"], .lobby-cell:not(.away) img[src*="boss_eoduksini.png"] { filter: brightness(1.6) saturate(1.1); animation: none; }

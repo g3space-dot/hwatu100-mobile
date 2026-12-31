@@ -66,3 +66,7 @@
 .tt-head.r5 em { background-image: url('../../assets/ui/btn_gold.png'); color: #2a1300; text-shadow: 0 1px 0 rgba(255,240,180,.8); } .tali.r5 { filter: drop-shadow(0 0 5px rgba(255,205,90,.75)); } .tali.r5.fire { animation-name: tali-fire-gold; }
 /* 규칙이 셋을 넘는 설명: 한 줄에 하나씩, 첫 줄이 으뜸 */
 .tt-desc .rl { display: block; } .tt-desc .rl:first-child { font-weight: 900; color: #fff; } .tt-desc .rl + .rl { position: relative; margin-top: 4px; padding-left: 11px; } .tt-desc .rl + .rl::before { content: '·'; position: absolute; left: 1px; font-weight: 900; color: var(--gold); }
+
+/* Cycle 79: 홀로 부적 무한 색조 회전 lowSpec/reduced-motion 차단 */
+html.low-spec .tali.ed-holo .tali-ed { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tali.ed-holo .tali-ed { animation: none !important; } }

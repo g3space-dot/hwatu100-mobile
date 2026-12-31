@@ -1,4 +1,4 @@
-import { BONUS_BY_ID } from './bonus.js?v=r343';
+import { BONUS_BY_ID } from './bonus.js?v=r344';
 // 화투 48장 정본 + 요괴 특수패 정의 (순수 데이터 · 브라우저/Node 공용)
 // type: gwang(광) / yeol(열끗) / tti(띠) / pi(피)
 

@@ -81,11 +81,11 @@ kbd { display: inline-block; font-family: inherit; font-size: 12px; font-weight:
 
 /* ── 전환·피격·족보 완성 ── */
 #wipe { position: absolute; inset: 0; z-index: 90; background: #050308; opacity: 0; pointer-events: none; }
-#wipe.go { animation: wipe .42s ease-out 1; }
-@keyframes wipe { 0% { opacity: 1; } 40% { opacity: 1; } 100% { opacity: 0; } }
-#hurt { position: absolute; inset: 0; z-index: 61; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 52%, rgba(200,0,10,.7) 100%); }
-#hurt.go { animation: hurt .5s ease-out 1; }
-@keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+#wipe.go { animation: wipe .28s cubic-bezier(.4, 0, .2, 1) 1; }
+@keyframes wipe { 0% { opacity: 1; } 35% { opacity: .92; } 100% { opacity: 0; } }
+#hurt { position: absolute; inset: 0; z-index: 61; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 54%, rgba(180,0,12,.55) 100%); }
+#hurt.go { animation: hurt .26s ease-out 1; }
+@keyframes hurt { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: 0; } }
 .tgt, .mbtn, .link-btn, .hud-btn { transition: filter .1s, transform .1s; }
 .tgt:hover, .mbtn:hover, .link-btn:hover, .hud-btn:hover { filter: brightness(1.25); transform: translateY(-1px); }
 .tgt:active, .mbtn:active, .link-btn:active, .hud-btn:active { transform: scale(.96); }
@@ -227,9 +227,21 @@ html.low-spec #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::af
   white-space: nowrap;
 }
 
-/* r324 Cycle 59: OS 동작 줄이기(prefers-reduced-motion: reduce) 전역 준수 — 보스전·타이틀·굿당 무한 점멸/흔들림 0건 */
+/* r324 Cycle 59 + r344 Cycle 79 Grok R19: OS 동작 줄이기 및 저사양 전역 무한 애니·피로도 비네트/와이프 완전 준수 */
+html.low-spec :is(.btn.pulse, #scr-battle.fever-on #fever-rim, #btn-shop-next.ready-go, #wipe.go) {
+  animation: none !important;
+}
+html.low-spec #hurt.go { animation-duration: .12s; opacity: .25; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-iteration-count: 1 !important;
+  }
+  .btn.pulse,
+  #scr-battle.fever-on #fever-rim,
+  #btn-shop-next.ready-go,
+  #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::after,
+  #hurt.go,
+  #wipe.go {
+    animation: none !important;
   }
 }

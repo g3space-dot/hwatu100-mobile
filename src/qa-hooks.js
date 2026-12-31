@@ -1,15 +1,15 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r343';
-import { hideOverlays, openGoStop } from './battle/overlays.js?v=r343';
-import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r343';
-import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r343';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r343';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r343';
-import { openResult } from './ui/result.js?v=r343';
-import { openShop } from './ui/shop.js?v=r343';
-import { openTitle, startRun } from './ui/title.js?v=r343';
-import { Game, botPickCard } from './engine.js?v=r343';
-import { recordStop } from './stopReview.js?v=r343';
+import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r344';
+import { hideOverlays, openGoStop } from './battle/overlays.js?v=r344';
+import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r344';
+import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r344';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r344';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r344';
+import { openResult } from './ui/result.js?v=r344';
+import { openShop } from './ui/shop.js?v=r344';
+import { openTitle, startRun } from './ui/title.js?v=r344';
+import { Game, botPickCard } from './engine.js?v=r344';
+import { recordStop } from './stopReview.js?v=r344';
 
 /** 선로딩이 끝나면 app.js 가 켠다 */
 export const boot = { ready: false };
