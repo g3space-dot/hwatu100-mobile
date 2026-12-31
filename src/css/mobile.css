@@ -217,7 +217,7 @@ html.is-mobile #btn-mob-full {
 html.is-mobile #btn-mob-full::before {
   content: '';
   position: absolute;
-  inset: -6px -10px -22px -10px;
+  inset: -6px -10px -32px -10px;
 }
 html.is-mobile :is(#btn-shrine, #btn-skin-quick)::before {
   content: '';
@@ -1728,7 +1728,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r316-beta';
+  --hwatu-build: 'r317-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -1850,6 +1850,9 @@ html.is-mobile #dlg-journal {
   max-height: 624px;
   padding: 16px 26px;
 }
+html.is-mobile.big-text #dlg-journal #jr-night {
+  font-size: 19px;
+}
 html.is-mobile.big-text #dlg-journal #jr-lab :is(p, button, span, em, small, strong, li, b.jr-ed) {
   font-size: 17.5px;
 }
@@ -1925,4 +1928,43 @@ html.is-mobile #dlg-tactics :is(#tac-voices, #tac-hands, #tac-targets, #tac-comp
   content: '';
   position: absolute;
   inset: -14px -4px;
+}
+
+/* ── r317 Cycle 51: #dlg-shrine 부적 편성(manage) 모바일 터치 >=40px 완결 ── */
+html.is-mobile #dlg-shrine .sr-filter {
+  position: relative;
+  min-height: 48px;
+}
+html.is-mobile #dlg-shrine .sr-filter::before {
+  content: '';
+  position: absolute;
+  inset: -18px -2px;
+}
+html.is-mobile #dlg-shrine .sr-list {
+  grid-auto-rows: 84px;
+  gap: 6px;
+}
+html.is-mobile #dlg-shrine .sr-item {
+  min-height: 84px;
+}
+html.is-mobile #dlg-shrine #sr-main .sr-rest {
+  position: relative;
+  height: 48px;
+}
+html.is-mobile #dlg-shrine #sr-main .sr-rest::before {
+  content: '';
+  position: absolute;
+  inset: -18px -4px;
+}
+html.is-mobile #dlg-shrine .sr-level {
+  min-height: 84px;
+}
+html.is-mobile #dlg-shrine #sr-foot .btn {
+  position: relative;
+  height: 52px;
+}
+html.is-mobile #dlg-shrine #sr-foot .btn::before {
+  content: '';
+  position: absolute;
+  inset: -16px -4px;
 }

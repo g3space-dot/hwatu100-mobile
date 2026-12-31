@@ -1,8 +1,8 @@
-import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r316';
-import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r316';
-import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r316';
-import { talismanCard } from './talisman.js?v=r316';
-import { attachGachaVfx } from './gachaFx.js?v=r316';
+import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r317';
+import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r317';
+import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r317';
+import { talismanCard } from './talisman.js?v=r317';
+import { attachGachaVfx } from './gachaFx.js?v=r317';
 
 mount('#dialogs', `<dialog class="dlg wide frame" id="dlg-shrine" aria-labelledby="sr-title">
   <header><h2 id="sr-title">부적</h2><span id="sr-count"></span><b id="sr-money" aria-live="polite"></b><button class="x" aria-label="닫기">✕</button></header>
@@ -12,7 +12,8 @@ const money = n => n.toLocaleString('ko-KR') + '냥';
 const short = n => n === 100000000 ? '1억 냥' : (n / 10000).toLocaleString('ko-KR') + '만 냥';
 const button = (root, text, fn, cls = 'btn btn-iron') => {
   const node = el('button', cls, text);
-  node.onclick = () => { if (d.open && node.isConnected) { audio.ui(); fn(); } };
+  node.type = 'button';
+  node.onclick = () => { if (d.open && node.isConnected) { audio.ui(); haptic(8); fn(); } };
   root.appendChild(node); return node;
 };
 const card = t => talismanCard(t.id, { size: 'l', name: false });

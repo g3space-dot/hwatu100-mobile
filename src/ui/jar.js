@@ -1,13 +1,13 @@
-import { groupTitle } from '../data/relics.js?v=r316';
+import { groupTitle } from '../data/relics.js?v=r317';
 // 굿당의 큰 장면 둘 — 신줏단지(셋 중 하나 뽑기)와 합굿(부적 둘 → 신물). 규칙은 엔진(growth.js)이 정하고 여기서는 보여 주기만 한다.
-import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r316';
-import { CFG } from '../engine.js?v=r316';
-import { termify, termList, termsDone, trimTerms } from './terms.js?v=r316';
-import { talismanCard, hideTalismanTip } from './talisman.js?v=r316';
-import { attachGachaVfx } from './gachaFx.js?v=r316';
-import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r316';
-import { josa } from '../granny.js?v=r316';
-import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r316';
+import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r317';
+import { CFG } from '../engine.js?v=r317';
+import { termify, termList, termsDone, trimTerms } from './terms.js?v=r317';
+import { talismanCard, hideTalismanTip } from './talisman.js?v=r317';
+import { attachGachaVfx } from './gachaFx.js?v=r317';
+import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r317';
+import { josa } from '../granny.js?v=r317';
+import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r317';
 
 // 전설 보상 세 장은 같은 순서로 비교한다. 자세한 효과와 연계 설명은 원문을 유지한다.
 function legendSummary(c) {
