@@ -76,28 +76,28 @@
   will-change: background-position;
 }
 .ty-w-left {
-  width: 2400px; height: 920px;
+  width: 3600px; height: 920px;
   background: url('../../assets/bg/yeomra_tunnel_wall.jpg') 0 0 / 1024px 920px repeat-x;
   background-position-x: calc(var(--ty-scroll) * -1);
-  transform: translate(-50%, -50%) translateX(-440px) translateZ(-760px) rotateY(90deg);
+  transform: translate(-50%, -50%) translateX(-440px) translateZ(-1360px) rotateY(90deg);
 }
 .ty-w-right {
-  width: 2400px; height: 920px;
+  width: 3600px; height: 920px;
   background: url('../../assets/bg/yeomra_tunnel_wall.jpg') 0 0 / 1024px 920px repeat-x;
   background-position-x: var(--ty-scroll);
-  transform: translate(-50%, -50%) translateX(440px) translateZ(-760px) rotateY(-90deg);
+  transform: translate(-50%, -50%) translateX(440px) translateZ(-1360px) rotateY(-90deg);
 }
 .ty-w-top {
-  width: 920px; height: 2400px;
+  width: 920px; height: 3600px;
   background: url('../../assets/bg/yeomra_tunnel_roof.jpg') 0 0 / 920px 1024px repeat-y;
   background-position-y: calc(var(--ty-scroll) * -1);
-  transform: translate(-50%, -50%) translateY(-410px) translateZ(-760px) rotateX(-90deg);
+  transform: translate(-50%, -50%) translateY(-410px) translateZ(-1360px) rotateX(-90deg);
 }
 .ty-w-bot {
-  width: 920px; height: 2400px;
+  width: 920px; height: 3600px;
   background: url('../../assets/bg/yeomra_tunnel_roof.jpg') 0 0 / 920px 1024px repeat-y;
   background-position-y: var(--ty-scroll);
-  transform: translate(-50%, -50%) translateY(410px) translateZ(-760px) rotateX(90deg);
+  transform: translate(-50%, -50%) translateY(410px) translateZ(-1360px) rotateX(90deg);
 }
 
 /* 깊이 심연 안개 + 용광로 코어 글로우 (45% 심연 가속 시 용암 심연만 묵직하게 짙어짐) */

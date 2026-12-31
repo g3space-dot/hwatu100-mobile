@@ -226,3 +226,10 @@ html.low-spec #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::af
 #set-release-tag {
   white-space: nowrap;
 }
+
+/* r324 Cycle 59: OS 동작 줄이기(prefers-reduced-motion: reduce) 전역 준수 — 보스전·타이틀·굿당 무한 점멸/흔들림 0건 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+  }
+}

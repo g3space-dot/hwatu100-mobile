@@ -1,14 +1,14 @@
 // 업적 — 저장할 때마다 판을 훑어 이룬 것을 적고(meta.deeds), 화투 한 장을 뒤집어 알린다. 도감의 업적 칸도 여기서 그린다.
 // 무엇을 이뤘는지는 되도록 "지금 상태"로 가린다. 그래야 연출 도중에 새로고침해도 놓치거나 두 번 세지 않는다.
-import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r323';
-import { H } from '../battle/events.js?v=r323';
-import { piCount } from '../engine.js?v=r323';
-import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r323';
-import { collected } from '../shrine.js?v=r323';
-import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r323';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r323';
-import { door } from './boot.js?v=r323';
-import { isFixed } from './fixed.js?v=r323';
+import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r324';
+import { H } from '../battle/events.js?v=r324';
+import { piCount } from '../engine.js?v=r324';
+import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r324';
+import { collected } from '../shrine.js?v=r324';
+import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r324';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r324';
+import { door } from './boot.js?v=r324';
+import { isFixed } from './fixed.js?v=r324';
 
 setTaliInfo((id) => TALISMAN_BY_ID[id] || {});
 const stat = () => (meta.deedStat ||= {});
@@ -104,8 +104,8 @@ whenReady(() => { // 모듈이 서로를 부르므로 다 실린 뒤에 감싼�
 // ───────────────────────── 알림 ─────────────────────────
 mount('#stage', '<div id="deed-pop" hidden aria-live="polite"><div class="dp-card"><i class="dp-back"></i><i class="dp-face"></i></div><div class="dp-text"><em></em><b></b><span></span></div></div>');
 const queue = []; let timer = 0, calm = 0, shown = 0, cur = null;
-/** 신내림과 보너스 연쇄, 백 개의 눈, 할머니가 패를 빌려주는 장면, 산 물건이 날아가는 동안: 끝날 때까지 미루고, 떠 있던 알림도 비켜 준다 */
-const grand = () => !!$('#scr-battle:is(.gut-on, .gut-hundred), #chain-num, #lend, .buyfly');
+/** 신내림과 보너스 연쇄, 백 개의 눈, 보스 강림 컷신, 할머니가 패를 빌려주는 장면, 산 물건이 날아가는 동안: 끝날 때까지 미루고, 떠 있던 알림도 비켜 준다 */
+const grand = () => !!$('#scr-battle:is(.gut-on, .gut-hundred, .ty-entering, .ty-letterbox), #ov-yeomra.on, #ty-confirm:not([hidden]), #yc-confirm:not([hidden]), #chain-num, #lend, .buyfly');
 const HOLD_MS = 2600, up = (id) => { const n = $('#' + id); return !!n && !n.hidden; };
 /** 큰 연출이나 고르는 창이 떠 있으면 기다린다 */
 const blocked = () => busy || grand() || up('toast') || !!$('#boss-intro, #bonus-mix, #lowspec-bar') || (up('scr-shop') && !!$('#shop-tip, #tali-tip:not([hidden])')) /* 읽고 있는 물건 설명을 덮지 않는다 */ || door.shut || window.__HOLD__ || document.hidden || !!$('dialog[open], #hint-tip:is(.asking,.brief,.hand-detail):not([hidden])') || ['ov-gostop', 'ov-choice', 'ov-panend', 'ov-count', 'banner', 'tut', 'guardian', 'jar', 'fuse', 'oracle-pop'].some(up);
