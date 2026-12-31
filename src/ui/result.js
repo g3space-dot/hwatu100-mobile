@@ -1,38 +1,38 @@
-import { groupTitle } from '../data/relics.js?v=r321';
-import { trialNumber } from '../trials.js?v=r321';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r321';
+import { groupTitle } from '../data/relics.js?v=r322';
+import { trialNumber } from '../trials.js?v=r322';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r322';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js?v=r321';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r321';
-import { ghostImg } from '../battle/view.js?v=r321';
-import { playDawn } from '../dawn.js?v=r321';
-import { portraitPath, BOSSES } from '../data/ghosts.js?v=r321';
-import { FACE } from '../granny.js?v=r321';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r321';
-import { openCredits } from './credits.js?v=r321';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r321';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r321';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r321';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r321';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r321';
-import { attachGachaVfx } from './gachaFx.js?v=r321';
-import { blankCard } from './bonuscard.js?v=r321';
-import { BLANK } from '../data/stories.js?v=r321';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r321';
-import { H } from '../battle/events.js?v=r321';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r321';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r321';
-import { DEED_BY_ID } from '../data/deeds.js?v=r321';
-import { cardDef } from '../data/cards.js?v=r321';
-import { newDeeds } from './deeds.js?v=r321';
-import { isFixed, fixedWhy } from './fixed.js?v=r321';
-import { setLines } from './links.js?v=r321';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r321';
+import { openJournal } from './journal.js?v=r322';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r322';
+import { ghostImg } from '../battle/view.js?v=r322';
+import { playDawn } from '../dawn.js?v=r322';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r322';
+import { FACE } from '../granny.js?v=r322';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r322';
+import { openCredits } from './credits.js?v=r322';
+import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r322';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r322';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r322';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r322';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r322';
+import { attachGachaVfx } from './gachaFx.js?v=r322';
+import { blankCard } from './bonuscard.js?v=r322';
+import { BLANK } from '../data/stories.js?v=r322';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r322';
+import { H } from '../battle/events.js?v=r322';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r322';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r322';
+import { DEED_BY_ID } from '../data/deeds.js?v=r322';
+import { cardDef } from '../data/cards.js?v=r322';
+import { newDeeds } from './deeds.js?v=r322';
+import { isFixed, fixedWhy } from './fixed.js?v=r322';
+import { setLines } from './links.js?v=r322';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r322';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r321';
-import { openShrine, openShrineAsync } from './shrine.js?v=r321';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r322';
+import { openShrine, openShrineAsync } from './shrine.js?v=r322';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
@@ -141,6 +141,7 @@ $('#dlg-shrine').addEventListener('collectionchange', () => {
 });
 for (const id of ['btn-unlock', 'btn-wish', 'rs-card']) {
   $('#' + id).addEventListener('click', () => {
+    if (window.__REPLAYING__) { toast('리플레이 중에는 하단 종료 단추로 나가 주세요', 2000); return; }
     skipResult(); hideTalismanTip();
     openShrine({ manage: id !== 'btn-unlock', earned:wonThisRun(), showEarned:id==='rs-card', refresh: () => renderShrine() });
   });
@@ -800,11 +801,11 @@ $('#scr-result').addEventListener('pointermove', () => $('#scr-result').classLis
 window.addEventListener('keydown', (ev) => {
   if (ev.code === 'Tab' && !$('#scr-result').hidden) $('#scr-result').classList.add('keys');
   if ($('#scr-result').hidden || picking() || $('dialog[open]')) return;
-  if (ev.code === 'KeyR' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { if (performance.now() - openedAt > 350) quick(); return; }
+  if (ev.code === 'KeyR' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { if (window.__REPLAYING__) { toast('리플레이 중에는 하단 종료 단추로 나가 주세요', 2000); return; } if (performance.now() - openedAt > 350) quick(); return; }
   if (ev.code === 'KeyC' && !ev.repeat && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { if ($('#btn-copy').classList.contains('on')) copyResult(); return; }
   if (ev.code === 'Escape') { // 열린 창 → 부적 쪽지 → 아직 펼쳐지는 결과를 차례로 정리하고, 더 닫을 것이 없으면 타이틀로 간다
     ev.preventDefault(); ev.stopImmediatePropagation(); if (ev.repeat || performance.now() - openedAt < 350) return;
-    const o = $('.rs-open, .rs-cloth', $('#scr-result')), tip = $('#tali-tip'); if (o) o.dispatchEvent(new Event('pointerdown')); else if (tip && !tip.hidden) hideTalismanTip(); else if (!skipResult()) $('#btn-to-title').click(); return;
+    const o = $('.rs-open, .rs-cloth', $('#scr-result')), tip = $('#tali-tip'); if (o) o.dispatchEvent(new Event('pointerdown')); else if (tip && !tip.hidden) hideTalismanTip(); else if (!skipResult() && !window.__REPLAYING__) $('#btn-to-title').click(); return;
   }
   if (ev.code === 'Space') { ev.preventDefault(); if (ev.repeat || performance.now() - openedAt < 800) return; const o = $('.rs-open, .rs-cloth'); if (o) o.dispatchEvent(new Event('pointerdown')); else skipResult(); return; } // 스페이스는 재촉만 한다. 단추는 엔터나 클릭으로 누른다
   if (ev.code === 'Enter' && ev.repeat) { ev.preventDefault(); return; }
@@ -828,13 +829,14 @@ $('#btn-jr-end').addEventListener('click',()=>openJournal());
 $('#btn-copy').addEventListener('click', copyResult);
 const leave = (fn) => () => { audio.ui(); seq++; skipResult(); hideTalismanTip(); fn(); };
 /** 고르지 않고 곧바로. 같은 몸주신, 같은 저승 단계, 새 패 */
-let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { haptic(14); startRun(game?.mode || 'normal',null,game); });
+let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { if (window.__REPLAYING__) return; haptic(14); startRun(game?.mode || 'normal',null,game); });
+const replayBlocked = () => { if (!window.__REPLAYING__) return false; toast('리플레이 중에는 하단 종료 단추로 나가 주세요', 2000); return true; };
 const resultGuarded = () => !QA && !window.__REPLAYING__ && performance.now() - menuShownAt < 280;
-$('#btn-quick-again').addEventListener('click', () => { if (resultGuarded()) return; quick(); });
-$('#btn-again').addEventListener('click', async () => { if (resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
-$('#btn-same-seed').addEventListener('click', leave(() => startRun(game.mode, game.seed, game)));
-$('#btn-to-title').addEventListener('click', () => { if (resultGuarded()) return; leave(() => openTitle())(); });
+$('#btn-quick-again').addEventListener('click', () => { if (replayBlocked() || resultGuarded()) return; quick(); });
+$('#btn-again').addEventListener('click', async () => { if (replayBlocked() || resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
+$('#btn-same-seed').addEventListener('click', () => { if (replayBlocked()) return; leave(() => startRun(game.mode, game.seed, game))(); });
+$('#btn-to-title').addEventListener('click', () => { if (replayBlocked() || resultGuarded()) return; leave(() => openTitle())(); });
 /** 첫 런을 마친 정산에서 보너스패 가게가 처음 열린다 */
 function drawBonusBtn() { const on = bonusOpen(meta), b = $('#btn-result-bonus'), c = $('#result-menu').classList; b.hidden = !on; c.toggle('has-bonus', on); c.toggle('first', on && bonusFirst()); if (on) b.innerHTML = bonusFirst() ? '보너스패 선물<small>한 장 무료 선택</small>' : bonusBtn(); }
-$('#btn-result-bonus').addEventListener('click', async () => { audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); await openBonus(); if ($('#scr-result').hidden) return; drawBonusBtn(); renderShrine(); focusMain(); });
-$('#btn-result-perma').addEventListener('click', () => { audio.ui(); autoPopCancelled = true; skipResult(); openPerma(); });
+$('#btn-result-bonus').addEventListener('click', async () => { if (replayBlocked()) return; audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); await openBonus(); if ($('#scr-result').hidden) return; drawBonusBtn(); renderShrine(); focusMain(); });
+$('#btn-result-perma').addEventListener('click', () => { if (replayBlocked()) return; audio.ui(); autoPopCancelled = true; skipResult(); openPerma(); });

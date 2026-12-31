@@ -1,10 +1,10 @@
 // 결정론 초단위 액션 리플레이 레코더 (r260)
 // - 런 시작 시 초기 Game.serialize() 스냅샷 1회 + 모든 유저 입력을 ms 타임스탬프로 기록
 // - 턴마다 네트워크 전송하지 않고 라운드 전환·종료·20초 주기·이탈(sendBeacon)·피드백 시에만 묶어서 전송 (모바일 렉 0%)
-import { game, onGameChanged } from './core.js?v=r321';
-import { MONTH_NAMES } from './data/cards.js?v=r321';
-import { TALISMAN_BY_ID } from './data/relics.js?v=r321';
-import { BONUS_BY_ID } from './data/bonus.js?v=r321';
+import { game, onGameChanged, isDemoNoSave } from './core.js?v=r322';
+import { MONTH_NAMES } from './data/cards.js?v=r322';
+import { TALISMAN_BY_ID } from './data/relics.js?v=r322';
+import { BONUS_BY_ID } from './data/bonus.js?v=r322';
 
 const TYPE_KO = { gwang: '광', yeol: '열끗', tti: '띠', pi: '피' };
 const DECK_OP_KO = { compress: '귀신 덱 압축', inscribe: '쌍피 각인', bless: '달 축복' };
@@ -52,7 +52,7 @@ function nowMs() {
 }
 
 function startRecording(g) {
-  if (!g || window.__REPLAYING__) return;
+  if (!g || window.__REPLAYING__ || isDemoNoSave()) return;
   if (rec && rec.game === g) return;
   // 이전 런이 아직 미전송 상태면 먼저 플러시
   if (rec && rec.dirty) flushReplay('switch');
@@ -82,7 +82,7 @@ function startRecording(g) {
 }
 
 function pushAction(entry) {
-  if (!rec || rec.game !== game || window.__REPLAYING__) return;
+  if (!rec || rec.game !== game || window.__REPLAYING__ || isDemoNoSave()) return;
   if (rec.actions.length >= 2000) return;
   rec.actions.push({
     t: nowMs(),
@@ -125,7 +125,7 @@ function buildPayload({ forceInit = false } = {}) {
 }
 
 export async function flushReplay(reason = 'auto', { beacon = false } = {}) {
-  if (!rec || !ctx || window.__REPLAYING__) return false;
+  if (!rec || !ctx || window.__REPLAYING__ || isDemoNoSave()) return false;
   if (!ctx.shouldSend()) return false;
   if (!rec.dirty && rec.initSent && reason !== 'feedback') return true;
   if (!rec.actions.length && reason !== 'feedback' && reason !== 'end') return false;

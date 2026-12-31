@@ -1,17 +1,17 @@
 // 원클릭 인게임 비주얼 리플레이 플레이어 (r260/r261)
 // URL ?replay=<runId>&rkey=<adminKey> 로 진입하면 내 저장본을 건드리지 않고 테스터의 플레이를 그대로 재현한다.
-import { $, $$, el, game, setGame, meta, setSpeedBoost, applySettings, toast, show, DEMO_SESSION } from './core.js?v=r321';
-import { Game } from './engine.js?v=r321';
-import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r321';
-import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r321';
-import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r321';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r321';
-import { syncTrueYeomra } from './battle/trueYeomra.js?v=r321';
-import { openShop, renderShop } from './ui/shop.js?v=r321';
-import { closeGrow } from './ui/jar.js?v=r321';
-import { openResult } from './ui/result.js?v=r321';
-import { openTitle } from './ui/title.js?v=r321';
-import { setTutStep } from './ui/tutorial.js?v=r321';
+import { $, $$, el, game, setGame, meta, setSpeedBoost, applySettings, toast, show, QA, SANDBOX_SESSION, restoreDemoMeta } from './core.js?v=r322';
+import { Game } from './engine.js?v=r322';
+import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r322';
+import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r322';
+import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r322';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r322';
+import { syncTrueYeomra } from './battle/trueYeomra.js?v=r322';
+import { openShop, renderShop } from './ui/shop.js?v=r322';
+import { closeGrow } from './ui/jar.js?v=r322';
+import { openResult } from './ui/result.js?v=r322';
+import { openTitle } from './ui/title.js?v=r322';
+import { setTutStep } from './ui/tutorial.js?v=r322';
 
 function fmtDur(ms) {
   const s = Math.max(0, Number(ms) || 0) / 1000;
@@ -312,9 +312,10 @@ export async function startReplayData(replay) {
     closeGrow();
     $('#replay-hud')?.remove();
     restoreReplayMeta(); // r321: 리플레이 중 오염된 인메모리 meta(도감/업적/통계)도 원복 후 저장 잠금 해제
+    restoreDemoMeta(); // r322 Dots P0: URL ?replay= 세션의 원본 메타 스냅샷도 이중 보강 복원
     setGame(null); // C1: 반드시 플래그 해제 전에 테스터 Game을 제거해 로컬 프로필/저장 오염 차단
     window.__REPLAYING__ = false;
-    window.__DEMO_NO_SAVE__ = DEMO_SESSION;
+    window.__DEMO_NO_SAVE__ = SANDBOX_SESSION;
     setSpeedBoost(1);
     applySettings();
     $('#beta-fb-btn')?.removeAttribute('hidden');
@@ -425,6 +426,24 @@ export async function startReplayFromUrl({ runId, rkey, endpoint }) {
   if (window.__TEST_REPLAY_DATA__) {
     return startReplayData(window.__TEST_REPLAY_DATA__);
   }
+  if (QA && runId === 'synth') {
+    const g0 = new Game({ seed: 'qa-replay-synth', wins: 1 });
+    g0.startRound();
+    if (g0.pan.phase === 'choice') g0.chooseFight();
+    const initState = JSON.parse(g0.serialize());
+    const c0 = g0.pan.hand.find((h) => h.month && !h.bonus && !h.wild);
+    return startReplayData({
+      runId: 'synth',
+      platform: 'QA-Synth',
+      seed: 'qa-replay-synth',
+      durationMs: 900,
+      initState,
+      actions: [
+        ...(c0 ? [{ t: 150, r: 1, a: 'play', uid: c0.uid, label: '합성 첫 수' }] : []),
+        { t: 450, r: 1, a: 'giveup', label: '합성 판 엎기' },
+      ],
+    });
+  }
   toast('리플레이 데이터를 불러오는 중...', 2000);
   try {
     const res = await fetch(`${endpoint}/api/replay/${encodeURIComponent(runId)}?key=${encodeURIComponent(rkey || '')}`);
@@ -433,8 +452,10 @@ export async function startReplayFromUrl({ runId, rkey, endpoint }) {
     return await startReplayData(j.replay);
   } catch (e) {
     toast(`리플레이 불러오기 실패: ${e?.message || e}`, 3500);
+    restoreReplayMeta();
+    restoreDemoMeta();
     window.__REPLAYING__ = false;
-    window.__DEMO_NO_SAVE__ = false;
+    window.__DEMO_NO_SAVE__ = SANDBOX_SESSION;
     openTitle();
     return false;
   }

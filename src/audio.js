@@ -610,7 +610,7 @@ export class AudioSys {
   _starts(key) { this.at = this.at || {}; if (this.at[key]) return this.at[key]; const B = BARS[key], o = [0.9]; for (let i = 0; i < B.length * 2; i++) o.push(o[i] + B[i % B.length]); return (this.at[key] = o); }
   /** 지금 곡의 자리에서 0.6초 앞까지 칠 것을 걸어 둔다. 건너뛸 자리가 그 안에 있으면 건너간 뒤의 박까지 이어서 건다 */
   _follow(e) {
-    const A = e.decks[e.act].el; if (!this.lay || !BARS[e.key] || this.cur !== e || this.asleep || e.going || A.paused) return; const x = A.currentTime, c = this._cut(e, x), D = c.from - c.to, to = x + 0.6;
+    const A = e.decks[e.act].el; if (!this.lay || !BARS[e.key] || this.cur !== e || this.asleep || e.going || A.paused || !this.ctx || (!this.offline && this.ctx.state !== 'running')) return; const x = A.currentTime, c = this._cut(e, x), D = c.from - c.to, to = x + 0.6;
     if (e.beat == null || Math.abs(e.beat - x) > 1.2) e.beat = x + 0.02; if (to <= e.beat) return;
     if (e.beat < c.from) this._strata(e, e.beat, Math.min(to, c.from), x); if (to > c.from) this._strata(e, Math.max(e.beat, c.from) - D, to - D, x - D); e.beat = to;
   }
@@ -687,6 +687,7 @@ export class AudioSys {
     this._sample('slide', { rate: rnd(0.95, 1.15), g: g * 0.6, cut: Math.min(0.4, dur), when });
   }
   _sample(key, { rate = 1, g = 1, when = 0, cut = 0, lp = 0, hp = 0, at = 0, from = 0, off = 0 } = {}) {
+    if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return false;
     const b = this.buf[key]; if (!b) return false; if (this._full()) return true;
     const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; if (from) { s.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t); s.playbackRate.setTargetAtTime(rate, t + 0.012, 0.022); } /* 아래(또는 위)에서 꺾어 들어온다 */ const a = c.createGain(); if (at) { a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + at); } else a.gain.setValueAtTime(g, t); if (cut) a.gain.exponentialRampToValueAtTime(0.001, t + cut); let o = s; for (const [ty, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const q = c.createBiquadFilter(); q.type = ty; q.frequency.value = f; o.connect(q); o = q; } o.connect(a); a.connect(this.dst || this.sfxGain);
     try { s.start(t, off ? Math.min(off, Math.max(0, b.duration - 0.05)) : 0); if (cut) s.stop(t + cut); this._end(s, t); } catch (_) { try { s.disconnect(); a.disconnect(); } catch {} return false; }

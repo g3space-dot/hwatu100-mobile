@@ -1,15 +1,15 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r321';
-import { hideOverlays, openGoStop } from './battle/overlays.js?v=r321';
-import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r321';
-import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r321';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r321';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r321';
-import { openResult } from './ui/result.js?v=r321';
-import { openShop } from './ui/shop.js?v=r321';
-import { openTitle, startRun } from './ui/title.js?v=r321';
-import { Game, botPickCard } from './engine.js?v=r321';
-import { recordStop } from './stopReview.js?v=r321';
+import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r322';
+import { hideOverlays, openGoStop } from './battle/overlays.js?v=r322';
+import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r322';
+import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r322';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r322';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r322';
+import { openResult } from './ui/result.js?v=r322';
+import { openShop } from './ui/shop.js?v=r322';
+import { openTitle, startRun } from './ui/title.js?v=r322';
+import { Game, botPickCard } from './engine.js?v=r322';
+import { recordStop } from './stopReview.js?v=r322';
 
 /** 선로딩이 끝나면 app.js 가 켠다 */
 export const boot = { ready: false };
@@ -82,7 +82,7 @@ if (QA) window.__HWATU__ = {
   yeomraDemo(mode = 'p1') {
     window.__DEMO_NO_SAVE__ = true;
     meta.tutorialDone = true;
-    if (mode === 'shopjar' || mode === 'shopswap' || mode === 'shopvary' || mode === 'shoplinks') {
+    if (mode === 'shopjar' || mode === 'shopswap' || mode === 'shopvary' || mode === 'shoplinks' || mode === 'shopworth') {
       const g = new Game({ seed: `qa-${mode}-demo`, wins: 1 });
       g.round = 2;
       g.nyang = 500000;
@@ -92,7 +92,21 @@ if (QA) window.__HWATU__ = {
       g.pan.result = { type: 'stop', score: 12, pay: 12000, lines: [] };
       g.samhapDone = {};
       g.talismans = [];
-      if (mode === 'shopvary') {
+      if (mode === 'shopworth') {
+        // Real lastPan captures + 5/5 relics so shop.js natively renders live "지난 판 xN" + linkChip combos (direct & swap)
+        g.pan.go = 2;
+        g.pan.cap.gwang = [g._inst('c01_1'), g._inst('c03_1'), g._inst('c08_1')];
+        g.pan.cap.tti = [g._inst('c01_2'), g._inst('c02_2'), g._inst('c03_2')];
+        g.pan.cap.pi = [g._inst('c01_3'), g._inst('c01_4'), g._inst('c02_3'), g._inst('c02_4'), g._inst('c03_3'), g._inst('c03_4'), g._inst('c04_3'), g._inst('c04_4'), g._inst('c05_3'), g._inst('c05_4')];
+        for (const id of ['bell7', 'bloodtalisman', 'fan', 'janggu', 'bloodwind']) g.addTalisman(id, null, 4);
+        g._makeShop();
+        g.shop.items = [
+          { kind: 'talisman', id: 'monomania', ed: null, price: 4, base: 4, sold: false },
+          { kind: 'talisman', id: 'yeomdice', ed: null, price: 4, base: 4, sold: false },
+          { kind: 'talisman', id: 'heartdrum', ed: null, price: 4, base: 4, sold: false },
+          { kind: 'talisman', id: 'census', ed: null, price: 4, base: 4, sold: false },
+        ];
+      } else if (mode === 'shopvary') {
         // Dots r305 target-variability live fixture: 5/5 (plain abacus + plain jakdu + holo gorush + 2 jusa 광) + incoming holo heartdrum
         // Sell abacus -> 3장 고, awakens jakdu; sell jakdu/gorush -> 3장 고, awakens abacus; sell redbrush/obanggi -> 4장 고, awakens abacus
         g.addTalisman('abacus', null, 5);

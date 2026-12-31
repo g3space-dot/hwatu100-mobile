@@ -304,7 +304,7 @@ html.is-mobile #dlg-settings :is(.seg button, .set-tog button)::before {
   inset: -5px -2px;
 }
 html.is-mobile #dlg-settings .set-body input[type="range"] {
-  height: 52px;
+  height: 76px;
 }
 html.is-mobile #dlg-settings .dlg-row .btn {
   position: relative;
@@ -351,7 +351,7 @@ html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .dlg-row .btn, .btn)
   position: relative;
   min-height: 80px;
 }
-html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, #sr-foot .btn)::before {
+html.is-mobile #dlg-shrine :is(.sr-draw, .sr-mode, .sr-btn, .sr-buy, #sr-foot .btn)::before {
   content: '';
   position: absolute;
   inset: -4px -2px;
@@ -1735,7 +1735,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r321-beta';
+  --hwatu-build: 'r322-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -1965,7 +1965,7 @@ html.is-mobile #dlg-shrine #sr-main .sr-rest {
 html.is-mobile #dlg-shrine #sr-main .sr-rest::before {
   content: '';
   position: absolute;
-  inset: -26px -4px -8px;
+  inset: -29px -4px -4px;
 }
 html.is-mobile #dlg-shrine .sr-level {
   min-height: 84px;

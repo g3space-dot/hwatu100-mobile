@@ -1,15 +1,15 @@
 // 몸주신 고르기 — 런을 시작하기 전에 여섯 신 가운데 하나를 모신다. 저승 단계도 여기서 고른다
-import { $, $$, el, mount, meta, saveMeta, audio, spd, art, haptic } from '../core.js?v=r321';
-import { talismanCard } from './talisman.js?v=r321';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r321';
-import { Game, dailySeed, CFG, stakeInfo, initialNyang } from '../engine.js?v=r321';
-import { FINALISTS } from '../data/ghosts.js?v=r321';
-import { GOALS, trialNumber } from '../trials.js?v=r321';
-import { portraitPath } from '../data/ghosts.js?v=r321';
-import { veil } from './veil.js?v=r321';
+import { $, $$, el, mount, meta, saveMeta, audio, spd, art, haptic } from '../core.js?v=r322';
+import { talismanCard } from './talisman.js?v=r322';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r322';
+import { Game, dailySeed, CFG, stakeInfo, initialNyang } from '../engine.js?v=r322';
+import { FINALISTS } from '../data/ghosts.js?v=r322';
+import { GOALS, trialNumber } from '../trials.js?v=r322';
+import { portraitPath } from '../data/ghosts.js?v=r322';
+import { veil } from './veil.js?v=r322';
 
-import { GUARDIANS as LIST, guardianOpen as openFn } from '../data/guardians.js?v=r321';
-import { preference, collected } from '../shrine.js?v=r321';
+import { GUARDIANS as LIST, guardianOpen as openFn } from '../data/guardians.js?v=r322';
+import { preference, collected } from '../shrine.js?v=r322';
 
 const SAY = { halmi: '네 숨을 붙여 준 게 나다. 그냥 치거라.', sansin: '광 하나는 내가 밝혀 주마.', yongwang: '한 번 물살을 타면 피가 쏟아진다.', dokkaebi: '판이 바뀌면 또 한 발 장전이다!', bari: '저승에서 건진 복을 두 배로 돌려주마.', pangwan: '고를 부르거라. 저들의 스톱은 기각한다.' };
 const STAND_IN = { halmi: 'assets/granny/g1.png', sansin: portraitPath(14), yongwang: portraitPath(7), dokkaebi: 'assets/ghosts/boss_dokkaebi.png', bari: portraitPath(13), pangwan: 'assets/ghosts/boss_reaper.png' };

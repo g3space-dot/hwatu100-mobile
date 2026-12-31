@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r321';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r321';
-import { legacyWins, keepWins } from './shrine.js?v=r321';
-import { previousGuardians } from './data/guardians.js?v=r321';
+import { displayPath, setArtSkin } from './load-art.js?v=r322';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r322';
+import { legacyWins, keepWins } from './shrine.js?v=r322';
+import { previousGuardians } from './data/guardians.js?v=r322';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r321';
-import { AudioSys } from './audio.js?v=r321';
-import { facesFromKinds } from './data/ghosts.js?v=r321';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r321';
+import { Vfx } from './vfx.js?v=r322';
+import { AudioSys } from './audio.js?v=r322';
+import { facesFromKinds } from './data/ghosts.js?v=r322';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r322';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,9 +23,11 @@ export function walletText(n) {
 }
 export const params = new URLSearchParams(location.search);
 export const QA = params.get('qa') === '1';
+export const REPLAY_SESSION = !!params.get('replay');
 export const DEMO_SESSION = !!(QA && params.get('yeomra'));
-if (DEMO_SESSION) window.__DEMO_NO_SAVE__ = true;
-export const isDemoNoSave = () => DEMO_SESSION || !!window.__DEMO_NO_SAVE__;
+export const SANDBOX_SESSION = DEMO_SESSION || REPLAY_SESSION;
+if (SANDBOX_SESSION) window.__DEMO_NO_SAVE__ = true;
+export const isDemoNoSave = () => SANDBOX_SESSION || !!window.__DEMO_NO_SAVE__ || !!window.__REPLAYING__;
 export const isMobile = params.get('mobile') === '1' || (!!window.matchMedia?.('(pointer: coarse)').matches && (navigator.maxTouchPoints > 0 || window.innerWidth <= 1024));
 export const isIOS = params.get('ios') === '1' || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 document.documentElement.classList.toggle('is-mobile', isMobile);
@@ -88,16 +90,16 @@ let bootRecoverMsg = '';
 }
 // 백귀 도감이 16종에서 99명으로 바뀌었다. 옛 종 k 는 새 번호 k+1 이다. 기본값에 faces 를 넣으면 옛 기록이 옮겨지지 않는다
 if (!meta.seen.faces) { meta.seen.faces = facesFromKinds(meta.seen.kinds); const o = meta.seenNew?.ghosts; if (o && typeof o === 'object') meta.seenNew.ghosts = Object.fromEntries(Object.keys(o).map((k) => [+k + 1, 1])); }
-const _demoCleanMeta = DEMO_SESSION ? JSON.stringify(meta) : null;
+const _demoCleanMeta = SANDBOX_SESSION ? JSON.stringify(meta) : null;
 export function restoreDemoMeta() {
-  if (!DEMO_SESSION || !_demoCleanMeta) return false;
+  if (!SANDBOX_SESSION || !_demoCleanMeta) return false;
   try {
     const clean = JSON.parse(_demoCleanMeta);
     const keepSettings = { ...(clean.settings || {}), ...(meta.settings || {}) };
     for (const k of Object.keys(meta)) { if (!(k in clean)) delete meta[k]; }
     Object.assign(meta, clean);
     meta.settings = keepSettings;
-    meta.tutorialDone = true;
+    if (DEMO_SESSION) meta.tutorialDone = true;
     window.__DEMO_NO_SAVE__ = true;
     return true;
   } catch { return false; }

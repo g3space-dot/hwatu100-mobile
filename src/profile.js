@@ -3,9 +3,10 @@
 // 다른 서버나 외부 호스트에서는 null 그대로라 localStorage 만 쓰고 요청도 보내지 않는다.
 const BOOT = null;
 
-const API = '/__profile', qa = new URLSearchParams(location.search).get('qa') === '1';
-const demoUrl = qa && !!new URLSearchParams(location.search).get('yeomra');
-const isDemoNoSave = () => demoUrl || (typeof window !== 'undefined' && !!window.__DEMO_NO_SAVE__);
+const API = '/__profile', sp = new URLSearchParams(location.search), qa = sp.get('qa') === '1';
+const replayUrl = !!sp.get('replay');
+const demoUrl = (qa && !!sp.get('yeomra')) || replayUrl;
+const isDemoNoSave = () => demoUrl || (typeof window !== 'undefined' && (!!window.__DEMO_NO_SAVE__ || !!window.__REPLAYING__));
 /** 파일 저장을 쓰는가. ?qa=1 화면은 qa 프로필에서만 쓴다 (진짜 기록을 건드리지 않게) */
 const on = !!BOOT && location.hostname === '127.0.0.1' && (BOOT.name === 'qa' || !qa) && !demoUrl;
 const me = Math.random().toString(36).slice(2) + Date.now().toString(36); // 이 창의 이름표
