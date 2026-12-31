@@ -1450,8 +1450,18 @@ html.is-mobile #dlg-souls #souls-grid {
   max-height: none;
 }
 html.is-mobile #dlg-souls :is(#souls-sort button, #btn-jr-souls) {
+  position: relative;
+  min-width: 78px;
   min-height: 44px;
   font-size: 15px;
+}
+html.is-mobile #dlg-souls #btn-jr-souls::before {
+  content: '';
+  position: absolute;
+  inset: -14px -2px;
+}
+html.is-mobile #dlg-souls #souls-notes button {
+  min-height: 68px;
 }
 html.is-mobile #dlg-souls #souls-nav button {
   position: relative;
@@ -1462,7 +1472,7 @@ html.is-mobile #dlg-souls #souls-nav button {
 html.is-mobile #dlg-souls #souls-nav button::before {
   content: '';
   position: absolute;
-  inset: -6px -2px;
+  inset: -8px -2px;
 }
 html.is-mobile #dlg-souls #souls-foot {
   height: auto;
@@ -1718,7 +1728,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r314-beta';
+  --hwatu-build: 'r315-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;

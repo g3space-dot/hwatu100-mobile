@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r314';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt } from '../core.js?v=r314';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r314';
-import { VOICES } from '../data/voices.js?v=r314';
+import { openJournal } from './journal.js?v=r315';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r315';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r315';
+import { VOICES } from '../data/voices.js?v=r315';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">
@@ -147,7 +147,7 @@ export function showSouls(id){
 }
 dlg.addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b || b.hasAttribute('data-close')) return;
-  audio.ui();
+  audio.ui(); haptic(8);
   if (b.dataset.sort) {sort=b.dataset.sort;grid();page();}
   if (b.dataset.what) {category=b.dataset.what;page();}
   const n=Number(b.dataset.goTo||b.dataset.soul);

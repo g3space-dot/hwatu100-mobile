@@ -1056,13 +1056,13 @@
 
 /* 경계 순위와 지금 내 손에서 견제할 대상을 구분한다. */
 #tac-targets,#tac-note button {font:inherit;font-size:16px;font-weight:800;cursor:pointer;color:#ffe9af;
- line-height:24px;padding:3px 12px;border:1px solid #a07042;background:#382015;white-space:nowrap;}
+ line-height:24px;padding:3px 12px;border:0;background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat;text-shadow:0 1px 0 #000;white-space:nowrap;}
 #tac-targets {margin-left:auto;}
-#tac-targets[aria-pressed=true] {background:#6c2b1b;}
+#tac-targets[aria-pressed=true] {background-image:url('../../assets/ui/btn_red.png');}
 #tac-targets:not([hidden])+#tac-compare {margin-left:0;}
-#tac-note button {font-size:15px;padding:0 8px;line-height:20px;}
+#tac-note button {font-size:15px;padding:2px 10px;line-height:20px;}
 #tac-note b {color:#ffbe70;}
-#tac-note button:is(:focus-visible,:hover),#tac-targets:is(:focus-visible,:hover){outline:2px solid #ffd27d;outline-offset:1px;background:#673722;}
+#tac-note button:is(:focus-visible,:hover),#tac-targets:is(:focus-visible,:hover){outline:2px solid #ffd27d;outline-offset:1px;filter:brightness(1.22);}
 #dlg-tactics:has(#tac-targets[aria-pressed=true]) .tac-rival {border-color:#d7a050;}
 #dlg-tactics:has(#tac-targets[aria-pressed=true]) #tac-rivals {justify-content:center;}
 

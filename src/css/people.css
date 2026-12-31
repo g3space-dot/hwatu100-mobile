@@ -1,12 +1,12 @@
 /* 백귀 명부 — 대기실과 판의 같은 초상을 사용한다. */
 #lobby-plate { color:var(--gold-hi); font-weight:900; background-color:transparent; }
 #lobby-plate:hover, .lobby-cell[data-soul]:hover { filter:brightness(1.25); cursor:pointer; }
-#btn-memory { display:flex; flex:0 2 220px; min-width:68px; max-width:240px; align-items:center; margin:0 4px; padding:0 5px 0 1px; gap:6px; height:30px; background:#100810b8; border:1px solid #885734; font-size:14px; font-weight:700; color:var(--paper); }
-#btn-memory img { width:28px; height:28px; object-fit:cover; }
+#btn-memory { display:flex; flex:0 2 220px; min-width:68px; max-width:240px; align-items:center; margin:0 4px; padding:0 6px 0 2px; gap:6px; height:30px; background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat; border:0; font-size:14px; font-weight:700; color:var(--paper); text-shadow:0 1px 0 #000; }
+#btn-memory img { width:26px; height:26px; object-fit:cover; }
 #btn-memory b { color:var(--gold-hi); white-space:nowrap; }
 #btn-memory span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #btn-memory i { color:var(--gold); font:900 20px/1 sans-serif; margin-left:auto; }
-#btn-memory:hover { border-color:var(--gold); }
+#btn-memory:hover { filter:brightness(1.22); }
 #hud:has(#btn-memory:not([hidden])) #hud-right { gap:10px; font-size:14px; }
 #hud:has(#btn-memory:not([hidden])) #hud-left { font-size:15px; }
 #scr-battle:has(#btn-memory:not([hidden])) .gcell[data-i] { cursor:pointer; }
@@ -36,8 +36,8 @@
 #souls-name { font:900 28px/1.25 var(--head); margin:0 0 5px; color:#ffe5a4; }
 #souls-trait { color:#ffae8f; font-size:17px; font-weight:900; }
 #souls-habit, #souls-aim { margin-top:5px; }
-#souls-quote { display:flex; align-items:center; justify-content:center; text-align:center; font-size:18px; height:47px; color:#fff4d1; font-weight:900; }
-#souls-why { text-align:center; font-size:14px; color:#e2b28c; height:25px; }
+#souls-quote { display:flex; align-items:center; justify-content:center; text-align:center; font-size:18px; min-height:47px; height:auto; color:#fff4d1; font-weight:900; }
+#souls-why { text-align:center; font-size:14px; color:#e2b28c; min-height:25px; height:auto; }
 .souls-stats { display:grid; grid-template-columns:1.2fr 1.2fr 1fr 1fr; padding:8px 0; border-block:1px solid #976740; background:#140b0ba6; }
 .souls-stats div { text-align:center; font-size:14px; color:#dbc6ab; }
 .souls-stats b { display:block; color:#ffe691; font-size:16px; margin-top:3px; }
@@ -46,8 +46,9 @@
 #souls-nav button { flex:1 0 auto; padding-inline:8px; }
 #souls-notes { margin-top:6px; height:177px; overflow-y:auto; }
 #souls-notes > * { display:flex; width:100%; gap:12px; align-items:center; padding:8px 7px; font-size:14px; font-weight:700; line-height:1.35; text-align:left; border:0; border-bottom:1px solid #624034; background:#120b104d; }
+#souls-notes button { border-bottom:0; background:url('../../assets/ui/btn_dark.png') center/100% 100% no-repeat; text-shadow:0 1px 0 #000; color:#f4e6cc; margin-bottom:3px; cursor:pointer; }
 #souls-notes b { color:#e4b075; flex-shrink:0; max-width:145px; }
-#souls-notes button:hover { background:#501c18; }
+#souls-notes button:hover { filter:brightness(1.22); }
 #souls-nav button { font-size:14px; padding-inline:5px; }
 #souls-notes small { font-size:13px; border-bottom:0; color:#d1ab84; }
 #panend-body .pe-cover { display:none; text-align:right; font-size:15px; font-weight:800; padding:3px 0 5px; color:#ffdc8f; }
