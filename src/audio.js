@@ -97,7 +97,7 @@ export class AudioSys {
   }
   /** 창이 완전히 가려지면 0.3초에 걸쳐 재운다. 시계째 멈추므로 효과음도 곡도 끊긴 자리에 그대로 있다. 설정 음량은 건드리지 않는다 */
   sleep() {
-    if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; this._wdWall = 0; if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
+    if (this.asleep) return; this.asleep = true; this._wasSleeping = true; this._iosTagUnlocked = false; this._wdWall = 0; if (this.heart) { clearInterval(this.heart); this.heart = null; } if (!this.ctx || this.offline) return; this._ramp(this.master.gain, 0, 0.3); clearTimeout(this.napT);
     this.napT = setTimeout(() => { if (!this.asleep) return; const e = this.cur; if (e) { clearTimeout(e.swap); e.swap = null; e.going = 0; e.cued = false; } for (const x of Object.values(this.tracks)) for (const d of x.decks || []) d.el.pause(); this.ctx.suspend().catch(() => {}); }, 340);
   }
   _restore(keepStuck = false) {
@@ -115,6 +115,7 @@ export class AudioSys {
       this.curKey = null;
       this.bgm(key);
     }
+    if (!this.heart && (this.beatBpm || this.risk || this.heatLv)) this._pulse();
   }
   /** 핵심 타격 SFX 우선 순차 배치 디코딩(4개씩 분할) */
   _decodeSamples() {
@@ -467,6 +468,7 @@ export class AudioSys {
     if (!this.unlocked) { this.pendingBgm = key; return; }
     this._ensure(); if (!this.ctx) return;
     const gen = (this._bgmGen = (this._bgmGen || 0) + 1);
+    if (key !== 'boss_yeomra' && key !== 'boss_hidden' && this._trueWind) this.trueWindLoop?.(false);
     if (!key || CALM.has(key)) { this.heat(0); if (this.beatBpm) this.heartbeat(0); if (this.lay) { this.lay.want = this.lay.now = 0; this._danger(0); } }
     clearInterval(this.loopIv); this.loopIv = null;
     this._stopOtherTracks(key);
@@ -478,7 +480,7 @@ export class AudioSys {
     this._stopBufTrack(e);
     const fadeSec = (key === 'boss_yeomra' || key === 'boss_hidden') ? 0.22 : (key === 'boss' || key === 'tension') ? 0.35 : key === 'title' ? 0.85 : 0.55;
     e.ready.then(() => {
-      if (this._bgmGen !== gen || this.cur !== e || !this.ctx) return;
+      if (this._bgmGen !== gen || this.cur !== e || !this.ctx) { this._releaseIdleTrack(key, e); return; }
       if (!e.loopBuf) {
         // 일시적 네트워크 끊김으로 BGM 로드 실패 시 무음 고착을 막고 자동 재시도(최대 2회) + online/unlock 복구
         this.curKey = null;
@@ -648,7 +650,7 @@ export class AudioSys {
   /** 소리가 가득 찼나: 자리(_seat) 밖의 소리는 130개까지만 */
   _full() { return !this.bag && !this.vip && this.voices >= 130; }
   _env(a, t, at, g, dur) { a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + at); a.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(dur, at + 0.01)); }
-  _end(s, t = 0) { if (this.bag) this.bag.push([s, t]); this.voices++; if (!this.vip && !this.bag) this.on.add(s); s.onended = () => { this.voices--; this.on.delete(s); }; }
+  _end(s, t = 0) { if (this.bag) this.bag.push([s, t]); this.voices++; if (!this.vip && !this.bag) this.on.add(s); s.onended = () => { this.voices = Math.max(0, this.voices - 1); this.on.delete(s); }; }
   /** 자리를 비운다: 지금 울리는 잔소리를 모두 거두고(0.03초), build 의 소리는 목소리 수를 따지지 않고 낸다. 고비와 끝만 쓴다 */
   _alone(build, to = this.gutGain) {
     const t = this.ctx.currentTime + 0.03; for (const x of this.on) try { x.stop(t); } catch (e) { /* 이미 끝난 소리 */ } this.on.clear(); const v = this.vip; this.vip = true; try { this._via(build, to); } finally { this.vip = v; }
@@ -686,7 +688,9 @@ export class AudioSys {
   }
   _sample(key, { rate = 1, g = 1, when = 0, cut = 0, lp = 0, hp = 0, at = 0, from = 0, off = 0 } = {}) {
     const b = this.buf[key]; if (!b) return false; if (this._full()) return true;
-    const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; if (from) { s.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t); s.playbackRate.setTargetAtTime(rate, t + 0.012, 0.022); } /* 아래(또는 위)에서 꺾어 들어온다 */ const a = c.createGain(); if (at) { a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + at); } else a.gain.setValueAtTime(g, t); if (cut) a.gain.exponentialRampToValueAtTime(0.001, t + cut); let o = s; for (const [ty, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const q = c.createBiquadFilter(); q.type = ty; q.frequency.value = f; o.connect(q); o = q; } o.connect(a); a.connect(this.dst || this.sfxGain); s.start(t, off ? Math.min(off, Math.max(0, b.duration - 0.05)) : 0); if (cut) s.stop(t + cut); this._end(s, t); return true;
+    const c = this.ctx, t = this._t() + when; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; if (from) { s.playbackRate.setValueAtTime(rate * Math.pow(2, from / 12), t); s.playbackRate.setTargetAtTime(rate, t + 0.012, 0.022); } /* 아래(또는 위)에서 꺾어 들어온다 */ const a = c.createGain(); if (at) { a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(g, t + at); } else a.gain.setValueAtTime(g, t); if (cut) a.gain.exponentialRampToValueAtTime(0.001, t + cut); let o = s; for (const [ty, f] of [['lowpass', lp], ['highpass', hp]]) if (f) { const q = c.createBiquadFilter(); q.type = ty; q.frequency.value = f; o.connect(q); o = q; } o.connect(a); a.connect(this.dst || this.sfxGain);
+    try { s.start(t, off ? Math.min(off, Math.max(0, b.duration - 0.05)) : 0); if (cut) s.stop(t + cut); this._end(s, t); } catch (_) { try { s.disconnect(); a.disconnect(); } catch {} return false; }
+    return true;
   }
   /** 연출 속도(설정의 1·1.6·2.4배). core.js 가 speed 를 넣어 주면 그것을, 아니면 굿판(#gut)에 적힌 값을 읽는다 */
   _spd() { let v = this.speed; if (!v && !this.offline && typeof document !== 'undefined') v = parseFloat(document.getElementById('gut')?.style.getPropertyValue('--spd')); return v >= 1 && v <= 4 ? v : 1; }

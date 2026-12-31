@@ -1,5 +1,5 @@
 // 이름과 자리를 분리한다. 지난 사건에는 인물만 남아 있고 좌석은 이번 판의 것이다.
-import { soul, nameOf, portraitOf, describe, moodText, historyOf, nature, tieText, answer } from '../people.js?v=r312';
+import { soul, nameOf, portraitOf, describe, moodText, historyOf, nature, tieText, answer } from '../people.js?v=r313';
 
 const mine=e=>e.kind==='took'||e.kind==='paid';
 const money=n=>Number(n||0).toLocaleString('ko-KR')+'냥';
