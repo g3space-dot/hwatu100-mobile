@@ -1,32 +1,32 @@
-import { groupTitle } from '../data/relics.js?v=r325';
-import { victoryOffer } from '../victoryOffer.js?v=r325';
-import { trialNumber } from '../trials.js?v=r325';
+import { groupTitle } from '../data/relics.js?v=r326';
+import { victoryOffer } from '../victoryOffer.js?v=r326';
+import { trialNumber } from '../trials.js?v=r326';
 // 할머니 굿당 상점 — 진열대, 내 부적 줄, 덱 손질
-import { openJournal } from './journal.js?v=r325';
-import { trialSwap } from '../trial.js?v=r325';
-import { compareOffers } from '../offer.js?v=r325';
-import { shopBudget, rerollBudget } from './shopBudget.js?v=r325';
-import { rentPlan } from './rentGuide.js?v=r325';
-import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r325';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged, onBigTextChanged } from '../core.js?v=r325';
-import { LINES } from '../data/lines.js?v=r325';
-import { FACE, onceLine, josa } from '../granny.js?v=r325';
-import { shouldShowGrannyDual } from '../grannyDual.js?v=r325';
-import { nextRound } from '../battle/events.js?v=r325';
-import { maybeTut, finishShopLesson } from './tutorial.js?v=r325';
-import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r325';
-import { CFG, calcScore } from '../engine.js?v=r325';
-import * as TX from '../talismans.js?v=r325';
-import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r325';
-import * as RD from '../data/relics.js?v=r325';
-import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r325';
-import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r325';
-import { bookLevel, jarPool } from '../growth.js?v=r325';
-import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r325';
-import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r325';
-import { asked, rested } from './again.js?v=r325';
-import { bonusOpen } from './bonusbook.js?v=r325';
-import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r325';
+import { openJournal } from './journal.js?v=r326';
+import { trialSwap } from '../trial.js?v=r326';
+import { compareOffers } from '../offer.js?v=r326';
+import { shopBudget, rerollBudget } from './shopBudget.js?v=r326';
+import { rentPlan } from './rentGuide.js?v=r326';
+import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r326';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged, onBigTextChanged } from '../core.js?v=r326';
+import { LINES } from '../data/lines.js?v=r326';
+import { FACE, onceLine, josa } from '../granny.js?v=r326';
+import { shouldShowGrannyDual } from '../grannyDual.js?v=r326';
+import { nextRound } from '../battle/events.js?v=r326';
+import { maybeTut, finishShopLesson } from './tutorial.js?v=r326';
+import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r326';
+import { CFG, calcScore } from '../engine.js?v=r326';
+import * as TX from '../talismans.js?v=r326';
+import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r326';
+import * as RD from '../data/relics.js?v=r326';
+import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r326';
+import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r326';
+import { bookLevel, jarPool } from '../growth.js?v=r326';
+import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r326';
+import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r326';
+import { asked, rested } from './again.js?v=r326';
+import { bonusOpen } from './bonusbook.js?v=r326';
+import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r326';
 
 /** 비법을 n번 배웠을 때 붙는 값 */
 const bookUp = (id, n) => `${fmt(GV.book[id].pts * n)}점 · 배수 +${fmt(GV.book[id].plus * n)}`;
@@ -1435,7 +1435,7 @@ window.addEventListener('keydown', (ev) => {
   const node = nodeOf(cur); const uid = node && node.dataset.uid;
   if (dir) { audio.hover(); select(spatial(navNodes(), node && navNodes().includes(node) ? node : null, dir)); }
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
-  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r325').then((m) => m.openSettings()); }
+  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r326').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
@@ -1686,7 +1686,7 @@ function land(it, t, src, before = null, wt = null, combo = null, samhap = null)
     for (let k = 0; k < n; k++) { const c = el('i', 'buycoin'), ms = (big ? 240 : 200) * q, wait = (A - 60 + k * 45) * q, ex = hand.x + (k % 3 - 1) * 13, ey = hand.y + (k % 2 ? 9 : -9); c.style.left = purse.x - 24 + 'px'; c.style.top = purse.cy - 13 + 'px'; scr.appendChild(c); const x = ex - purse.x + 11, y = ey - purse.cy; c.animate([{ opacity: 0, transform: 'none' }, { opacity: 1, offset: 0.12 }, { transform: `translate(${x * 0.55}px, ${y * 0.3 + 26}px) rotate(200deg)`, offset: 0.5 }, { opacity: 1, transform: `translate(${x}px, ${y}px) rotate(400deg)` }], { duration: ms, delay: wait, easing: 'ease-in', fill: 'both' }); setTimeout(() => { c.remove(); if (scr.hidden) return; audio.tack?.(k + (big ? 3 : 0)); vfx.burst(ex, ey, 2, 'coin', 9); }, wait + ms); }
     const no = ++purseNo; at(A - 40, () => { audio.buy(); if (no === purseNo) money(before, now,unit(it)); });
   }
-  if (t) { const c = el('i', 'slotcall'); c.style.cssText = `left:${to.cx - to.w / 2}px;top:${to.cy - to.h / 2}px;width:${to.w}px;height:${to.h}px`; scr.appendChild(c); c.animate([{ opacity: 0.5, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1.08)' }], { duration: 170 * q, direction: 'alternate', iterations: Infinity }); setTimeout(() => c.remove(), E * q); } // 빈 자리가 저를 부른다
+  if (t) { const reduced = !!meta.settings?.lowSpec || !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches); const c = el('i', 'slotcall'); c.style.cssText = `left:${to.cx - to.w / 2}px;top:${to.cy - to.h / 2}px;width:${to.w}px;height:${to.h}px`; scr.appendChild(c); if (reduced) { c.style.opacity = '0.82'; } else { c.animate([{ opacity: 0.5, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1.08)' }], { duration: 170 * q, direction: 'alternate', iterations: Math.max(2, Math.ceil(E / 170)) }); } setTimeout(() => c.remove(), E * q); } // 빈 자리가 저를 부른다 (Dots r325 P1: 유한 반복 · 동작 줄이기 정적)
   const myGen = shopGen;
   at(B, () => audio.whoosh()); if (big) at(C, () => audio.talisman?.(6));
   setTimeout(() => {

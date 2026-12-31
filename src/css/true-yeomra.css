@@ -153,12 +153,18 @@
 #ty-boss.lunge {
   animation: none !important;
   transform: translateX(-50%) translateY(18px) scale(1.09);
-  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .98)) drop-shadow(0 0 34px rgba(255, 86, 22, .95)) brightness(1.18) contrast(1.14);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, .98)) drop-shadow(0 0 34px rgba(255, 146, 54, .95)) brightness(1.2) contrast(1.14);
+  transition: filter .12s ease-out, transform .12s ease-out;
 }
 #ty-boss.hit {
   animation: none !important;
   transform: translateX(-50%) translateY(-14px) scale(.93) rotate(-2.4deg);
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .95)) drop-shadow(0 0 30px rgba(255, 224, 102, .92)) brightness(1.24);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .95)) drop-shadow(0 0 32px rgba(255, 224, 118, .95)) brightness(1.24) contrast(1.14);
+  transition: filter .12s ease-out, transform .12s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #ty-boss, #ty-table-crack { animation: none !important; }
+  #ty-boss.hit, #ty-boss.lunge { filter: none !important; transition: none !important; }
 }
 #ty-boss.defeated { opacity: 0 !important; animation: none !important; transition: none !important; }
 @keyframes ty-boss-hover {

@@ -236,6 +236,16 @@
   animation: y-boss-overdrive-tremble .11s linear infinite !important;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .98)) drop-shadow(0 0 26px rgba(255, 168, 56, .78)) brightness(1.12) contrast(1.12);
 }
+@media (prefers-reduced-motion: reduce) {
+  #scr-battle.yeomra-p2.yeomra-overdrive #yeomra-boss,
+  #scr-battle.yeomra-p2 #yeomra-boss {
+    animation: none !important;
+    transform: translateX(-50%) !important;
+  }
+  #scr-battle.yeomra-p2 .ym-saja {
+    animation: none !important;
+  }
+}
 @keyframes y-boss-overdrive-tremble {
   0%   { transform: translateX(calc(-50% - var(--y-tremble, 4px))) translateY(calc(var(--y-tremble, 4px) * -0.45)) rotate(-0.6deg); }
   25%  { transform: translateX(calc(-50% + var(--y-tremble, 4px))) translateY(calc(var(--y-tremble, 4px) * 0.45)) rotate(0.6deg); }

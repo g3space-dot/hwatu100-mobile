@@ -1,6 +1,6 @@
 // 백귀들의 장부와 기억. 대국용 난수를 소비하지 않는다. 저장에는 사건과 그 당사자만 남긴다.
-import { GHOSTS, BOSS_TWIN, BOSS_BY_ID } from './data/ghosts.js?v=r325';
-import { VOICES, RECALL } from './data/voices.js?v=r325';
+import { GHOSTS, BOSS_TWIN, BOSS_BY_ID } from './data/ghosts.js?v=r326';
+import { VOICES, RECALL } from './data/voices.js?v=r326';
 
 const LIMIT = Number.MAX_SAFE_INTEGER;
 const whole = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;

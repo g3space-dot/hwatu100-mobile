@@ -42,11 +42,11 @@
 }
 .purse-rattle { animation: purse-rattle .28s ease-out 1; }
 @keyframes card-tap-pulse {
-  0% { filter: brightness(1.08); box-shadow: 0 0 0 1px rgba(255, 214, 120, .85), 0 0 10px rgba(220, 62, 42, .45); }
-  45% { filter: brightness(1.24); box-shadow: 0 0 0 2px rgba(255, 198, 92, .95), 0 0 18px rgba(235, 76, 46, .72); }
-  100% { filter: brightness(1.1); box-shadow: none; }
+  0% { filter: brightness(1.06) contrast(1.02); box-shadow: 0 0 0 1px rgba(255, 214, 120, .88), 0 0 10px rgba(212, 175, 55, .52); }
+  45% { filter: brightness(1.22) contrast(1.1); box-shadow: 0 0 0 2px rgba(255, 210, 108, .96), 0 0 18px rgba(235, 168, 52, .74), 0 6px 14px rgba(0, 0, 0, .7); }
+  100% { filter: brightness(1.08); box-shadow: none; }
 }
-#hand .card.tap-pulse { animation: card-tap-pulse .18s ease-out 1; }
+#hand .card.tap-pulse { animation: card-tap-pulse .24s cubic-bezier(.2, .85, .3, 1) 1; }
 #hand .card.tap-pulse.rec-card, #hand .card.tap-pulse.sweep-ready {
   box-shadow: 0 0 0 2px #ff9a5a, 0 0 18px rgba(235, 58, 36, .78);
 }

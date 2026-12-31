@@ -1,29 +1,29 @@
-import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r325';
-import { pendingAttack } from '../bossCue.js?v=r325';
-import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r325';
-import { actualPaid, missedStop } from '../stopReview.js?v=r325';
-import { goComparison } from '../goReview.js?v=r325';
-import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r325';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r326';
+import { pendingAttack } from '../bossCue.js?v=r326';
+import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r326';
+import { actualPaid, missedStop } from '../stopReview.js?v=r326';
+import { goComparison } from '../goReview.js?v=r326';
+import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r326';
 // 전투 위에 뜨는 것 — 현판, 출전/광팔이, 고·스톱, 정산 카운팅, 로또, 판 종료
-import { reelSteps,lastRise } from './reel.js?v=r325';
-import { params } from '../core.js?v=r325';
-import { rivalOdds, displayRiskP } from './odds.js?v=r325';
-import { openCredits } from '../ui/credits.js?v=r325';
-import { openJournal } from '../ui/journal.js?v=r325';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r325';
+import { reelSteps,lastRise } from './reel.js?v=r326';
+import { params } from '../core.js?v=r326';
+import { rivalOdds, displayRiskP } from './odds.js?v=r326';
+import { openCredits } from '../ui/credits.js?v=r326';
+import { openJournal } from '../ui/journal.js?v=r326';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r326';
 export { haptic };
-import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r325';
-import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r325';
-import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r325';
-import { openShop, shopSay } from '../ui/shop.js?v=r325';
-import { maybeTut, tutOn } from '../ui/tutorial.js?v=r325';
-import { hurtFlash, snap, afterTurn } from './events.js?v=r325';
-import { CFG, PLANS } from '../engine.js?v=r325';
-import * as REL from '../data/relics.js?v=r325';
-import { cardDef } from '../data/cards.js?v=r325';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r325';
-import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r325';
-import { buildPanRecap } from '../grannyDual.js?v=r325';
+import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r326';
+import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r326';
+import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r326';
+import { openShop, shopSay } from '../ui/shop.js?v=r326';
+import { maybeTut, tutOn } from '../ui/tutorial.js?v=r326';
+import { hurtFlash, snap, afterTurn } from './events.js?v=r326';
+import { CFG, PLANS } from '../engine.js?v=r326';
+import * as REL from '../data/relics.js?v=r326';
+import { cardDef } from '../data/cards.js?v=r326';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r326';
+import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r326';
+import { buildPanRecap } from '../grannyDual.js?v=r326';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -289,7 +289,7 @@ $('#btn-sell').addEventListener('click', async () => { if (busy || $('#ov-choice
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }
 
 // ── 낱말 풀이 ── 피박·광박·고박·독박 같은 말에 점선을 긋고 뜻을 붙인다. 숫자 칸은 붙들고 굴리므로 글만 든 요소에만 쓴다
-let termify = null; import('../ui/terms.js?v=r325').then((m) => { termify = m.termify || null; }).catch(() => {});
+let termify = null; import('../ui/terms.js?v=r326').then((m) => { termify = m.termify || null; }).catch(() => {});
 const terms = (...ns) => { if (termify) for (const n of ns) n.innerHTML = termify(n.innerHTML); };
 
 // ── 고 / 스톱 ──
@@ -1038,29 +1038,31 @@ export const GW_NAME = { c01_1: '1월\n송학광', c03_1: '3월\n벚꽃광', c08
 /** 릴을 돌려 왼쪽부터 세운다. 앞의 둘이 맞으면 마지막 하나는 천천히 기어가다 멎는다. 굿당 밖 '매일 복권'도 쓴다 */
 export async function spinReels(wrap, reels, onStop, lv = 0) {
   wrap.innerHTML = ''; wrap.classList.remove('tense'); const url = (id) => `url('${art(cardDef(id).img)}')`;
-  const nodes = reels.map((r, k) => { const n = el('div', 'reel spin'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
+  const reduced = !!meta.settings?.lowSpec || !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const nodes = reels.map((r, k) => { const n = el('div', 'reel spin'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = reduced ? null : s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
   let ticks = 0, beat = 0; const dlgHost = wrap.closest?.('dialog'); const dead = () => !wrap.isConnected || !nodes[0]?.isConnected || (dlgHost && !dlgHost.open);
   const iv = setInterval(() => { if (dead()) { clearInterval(iv); return; } const left = nodes.filter((n) => n.classList.contains('spin')).length; if (left) audio.reel([560, 700, 900, 1200][left] || 700); ticks++; }, 84 / Math.min(2, spd()));
   try {
     for (let k = 0; k < reels.length; k++) {
       if (dead()) return;
       const n = nodes[k], r = reels[k]; const last = k === reels.length - 1, tense = k > 0 && (last || lv > 1) && reels.slice(0, k).every((x) => x.hit); /* 몽땅 걸었으면 둘째 릴부터 뜸을 들인다 */ const strip = n.firstChild;
-      await sleep((k === 0 ? 900 : 560) + lv * 130);
+      await sleep(reduced ? 180 : (k === 0 ? 900 : 560) + lv * 130);
       if (dead()) return;
-      if (tense) { // 뜸: 불이 꺼지고 마지막 릴만 남아 점점 느려진다
+      if (tense && !reduced) { // 뜸: 불이 꺼지고 마지막 릴만 남아 점점 느려진다
         wrap.classList.add('tense'); n.classList.add('last'); if (last) clearInterval(iv); audio.holdDuck(0.22); audio.heartbeat(118); if (k === 2) granny('lottoTense', 'shock', 3000, {}, 3);
         for (const [rate, ms] of !last ? [[0.6, 300], [0.3, 420]] : lv > 1 ? [[0.6, 460], [0.34, 520], [0.18, 640], [0.1, 760]] : [[0.6, 420], [0.34, 460], [0.18, 560]]) {
           if (dead()) return;
-          n._a.updatePlaybackRate(rate); audio.heartbeat(118 + (0.6 - rate) * 130); beat = setInterval(() => { if (!dead()) audio.reel(420 + rate * 500); }, 90 / rate / 2.4); await sleep(ms); clearInterval(beat); beat = 0;
+          n._a?.updatePlaybackRate(rate); audio.heartbeat(118 + (0.6 - rate) * 130); beat = setInterval(() => { if (!dead()) audio.reel(420 + rate * 500); }, 90 / rate / 2.4); await sleep(ms); clearInterval(beat); beat = 0;
         }
       }
       if (dead()) return;
       // 마지막 한 칸: 다른 광이 걸친 채 올라가고 진짜 패가 내려온다
-      n._a.cancel(); strip.className = 'strip two'; const other = GW.filter((id) => id !== r.card.id); strip.innerHTML = ''; const a = el('i'), b = el('i'); a.style.backgroundImage = `url('${cardImg(r.card)}')`; b.style.backgroundImage = url(pick(other)); strip.append(a, b);
-      if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
+      n._a?.cancel(); strip.className = 'strip two'; const other = GW.filter((id) => id !== r.card.id); strip.innerHTML = ''; const a = el('i'), b = el('i'); a.style.backgroundImage = `url('${cardImg(r.card)}')`; b.style.backgroundImage = url(pick(other)); strip.append(a, b);
+      if (reduced) { strip.style.transform = 'translateY(0)'; }
+      else if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
       else { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); if (dead()) return; }
       n.classList.remove('spin', 'last'); n.innerHTML = ''; n.style.backgroundImage = `url('${cardImg(r.card)}')`; n.classList.add(r.hit ? 'hit' : 'miss'); if (r.hit) n.appendChild(el('span', 'rname', (GW_NAME[r.card.id] || r.card.name).replace('\n', ' '))); wrap.classList.remove('tense');
-      audio.reelStop(r.hit); shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
+      audio.reelStop(r.hit); if (!reduced) shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
     }
   } finally { clearInterval(iv); clearInterval(beat); for (const n of nodes) { n._a?.cancel(); n.classList.remove('spin', 'last'); } wrap.classList.remove('tense'); audio.heartbeat(0); audio.holdDuck(1); }
 }

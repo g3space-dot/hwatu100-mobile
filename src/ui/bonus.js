@@ -1,18 +1,18 @@
-import { bonusHistoryPanel } from './bonusHistory.js?v=r325';
+import { bonusHistoryPanel } from './bonusHistory.js?v=r326';
 // 보너스패 가게(런 사이), 도감의 보너스패 칸, 새 런에 섞인 패 보여 주기
-import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic, onGameChanged } from '../core.js?v=r325';
-import { FACE } from '../granny.js?v=r325';
-import { RARITY } from '../data/relics.js?v=r325';
-import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js?v=r325';
-import { BLANK, blankSay, storyOf } from '../data/stories.js?v=r325';
-import { linksWith, linkOf, setLine, setLines, SETS, setRule } from './links.js?v=r325';
-import { bonusCard, bonusBack, blankCard } from './bonuscard.js?v=r325';
-import { attachGachaVfx } from './gachaFx.js?v=r325';
+import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic, onGameChanged } from '../core.js?v=r326';
+import { FACE } from '../granny.js?v=r326';
+import { RARITY } from '../data/relics.js?v=r326';
+import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js?v=r326';
+import { BLANK, blankSay, storyOf } from '../data/stories.js?v=r326';
+import { linksWith, linkOf, setLine, setLines, SETS, setRule } from './links.js?v=r326';
+import { bonusCard, bonusBack, blankCard } from './bonuscard.js?v=r326';
+import { attachGachaVfx } from './gachaFx.js?v=r326';
 /** 이 패의 묶음을 모은 패로 센 진척. 묶음이 없으면 null. 아직 없는 패면 사고 난 뒤로 센다 */
 const mySet = (id) => { const s = linkOf(id)?.set, l = owned(meta); return s ? setLine(s, l.includes(id) ? l : [...l, id], true) : null; };
-import { bonusOpen, book, owned, hasBonus, freshShelf, shelf, onSale, buyBonus, matesOf, myMates, isLead } from './bonusbook.js?v=r325';
-import { trialPlay, bonusStepNote } from './bonusTrial.js?v=r325';
-import { cardDef } from '../data/cards.js?v=r325';
+import { bonusOpen, book, owned, hasBonus, freshShelf, shelf, onSale, buyBonus, matesOf, myMates, isLead } from './bonusbook.js?v=r326';
+import { trialPlay, bonusStepNote } from './bonusTrial.js?v=r326';
+import { cardDef } from '../data/cards.js?v=r326';
 const LEAD_SAY = '뽑히면 매판 첫손', kindOf = (c) => (c.first ? '길잡이패' : RARITY[c.rarity].name), textOf = (c) => (c.first ? (owned(meta).some(id=>!isLead(id))?'보너스패를 불러 피와 연쇄만 얻는다. 같은 묶음이 먼저 온다.':'부를 보너스패가 없으면 손의 화투 한 장이 자동으로 나간다.') : c.text);
 
 mount('#dialogs', `
@@ -60,7 +60,7 @@ export function openBonus({ autoPick = false } = {}) {
 }
 dlg.addEventListener('close', () => { live++; audio.holdDuck?.(1); closePractice(); $('#bs-open').hidden = true; endBanner?.(); const f = after; after = null; f?.(); });
 for (const id of ['#bs-out', '#bs-x']) $(id).addEventListener('click', () => { audio.ui(); haptic(8); dlg.close(); });
-$('#bs-all').addEventListener('click', async () => { audio.ui(); haptic(8); const m = await import('./meta.js?v=r325'); m.openCodex('bonus'); });
+$('#bs-all').addEventListener('click', async () => { audio.ui(); haptic(8); const m = await import('./meta.js?v=r326'); m.openCodex('bonus'); });
 
 function greet() {
   if (owned(meta).length >= BONUS.length) say('마지막 패까지 다 모았구나.', 'laugh');

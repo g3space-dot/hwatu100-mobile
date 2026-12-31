@@ -1735,7 +1735,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r325-beta';
+  --hwatu-build: 'r326-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -2113,4 +2113,16 @@ html.is-mobile #dlg-bomb .bm-foot .btn::before {
   content: '';
   position: absolute;
   inset: -10px -4px;
+}
+
+/* ── r326 Cycle 61 (Dots r325 P1): OS 동작 줄이기(prefers-reduced-motion) 시 저사양 OFF에서도 염라 폭주 무한 떨림 완전 차단 ── */
+@media (prefers-reduced-motion: reduce) {
+  #scr-battle.yeomra-p2.yeomra-overdrive #yeomra-boss,
+  #scr-battle.yeomra-p2 #yeomra-boss {
+    animation: none !important;
+    transform: translateX(-50%) !important;
+  }
+  #scr-battle.yeomra-p2 .ym-saja {
+    animation: none !important;
+  }
 }
