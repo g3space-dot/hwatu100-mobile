@@ -1,8 +1,8 @@
 // 보너스패가 하는 일. Game 에 붙는 함수들이다. 패의 글과 숫자는 data/bonus.js 에 있다. (DOM 없음 · 브라우저/Node 공용)
-import { BONUS, BONUS_BY_ID, isSplitBonus, BONUS_COST, CHAIN, SETS, chainMark } from './data/bonus.js?v=r304';
-import { PUBLIC_BONUS, cardDef } from './data/cards.js?v=r304';
-import { partsOf } from './data/growth.js?v=r304';
-import { TV, TALISMAN_BY_ID } from './data/relics.js?v=r304';
+import { BONUS, BONUS_BY_ID, isSplitBonus, BONUS_COST, CHAIN, SETS, chainMark } from './data/bonus.js?v=r305';
+import { PUBLIC_BONUS, cardDef } from './data/cards.js?v=r305';
+import { partsOf } from './data/growth.js?v=r305';
+import { TV, TALISMAN_BY_ID } from './data/relics.js?v=r305';
 
 /** 런 사이에 내놓는 보너스패 세 장. 등급별 가중치(일반 10 · 희귀 3.5 · 전설 1)와 단독 연쇄 극희소 가중치(soloWeight)를 적용한다. 맨 앞은 남은 것 중 가장 싼 보통 패, 맨 뒤 한 장은 길잡이패다 */
 export function bonusStall(Rng, hashSeed, seed, owned = []) {

@@ -1,41 +1,41 @@
-import { groupTitle } from '../data/relics.js?v=r304';
-import { openShrine } from './shrine.js?v=r304';
-import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r304';
+import { groupTitle } from '../data/relics.js?v=r305';
+import { openShrine } from './shrine.js?v=r305';
+import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r305';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r304';
-import { CARD_SKINS } from '../skins.js?v=r304';
-import { resetMeta } from '../profile.js?v=r304';
-import { markHints } from '../battle/view.js?v=r304';
-import { hideOverlays, spinReels } from '../battle/overlays.js?v=r304';
-import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r304';
-import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r304';
-import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r304';
-import { isYeomraAutoBusy } from '../battle/events.js?v=r304';
-import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r304';
-import { openResult } from './result.js?v=r304';
-import { spatial, wayOf, setOf } from './shop.js?v=r304';
-import { talismanCard } from './talisman.js?v=r304';
-import { guardianPic, isOpen } from './guardian.js?v=r304';
-import { veil } from './veil.js?v=r304';
-import { asked, rested } from './again.js?v=r304';
-import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r304';
-import { drawBonus, bonusCount } from './bonus.js?v=r304';
-import { bonusCard } from './bonuscard.js?v=r304';
-import { BOSS_RUMOR } from '../data/stories.js?v=r304';
-import { BONUS } from '../data/bonus.js?v=r304';
-import { RELEASE_TAG } from '../qa-beta.js?v=r304';
-import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r304';
-import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r304';
-import { CHAIN } from '../data/bonus.js?v=r304';
-import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r304';
-import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r304';
-import { GOALS, trialNumber } from '../trials.js?v=r304';
-import { SINMUL, BOOKS } from '../data/growth.js?v=r304';
-import { bookLevel } from '../growth.js?v=r304';
-import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r304';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r305';
+import { CARD_SKINS } from '../skins.js?v=r305';
+import { resetMeta } from '../profile.js?v=r305';
+import { markHints } from '../battle/view.js?v=r305';
+import { hideOverlays, spinReels } from '../battle/overlays.js?v=r305';
+import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r305';
+import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r305';
+import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r305';
+import { isYeomraAutoBusy } from '../battle/events.js?v=r305';
+import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r305';
+import { openResult } from './result.js?v=r305';
+import { spatial, wayOf, setOf } from './shop.js?v=r305';
+import { talismanCard } from './talisman.js?v=r305';
+import { guardianPic, isOpen } from './guardian.js?v=r305';
+import { veil } from './veil.js?v=r305';
+import { asked, rested } from './again.js?v=r305';
+import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r305';
+import { drawBonus, bonusCount } from './bonus.js?v=r305';
+import { bonusCard } from './bonuscard.js?v=r305';
+import { BOSS_RUMOR } from '../data/stories.js?v=r305';
+import { BONUS } from '../data/bonus.js?v=r305';
+import { RELEASE_TAG } from '../qa-beta.js?v=r305';
+import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r305';
+import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r305';
+import { CHAIN } from '../data/bonus.js?v=r305';
+import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r305';
+import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r305';
+import { GOALS, trialNumber } from '../trials.js?v=r305';
+import { SINMUL, BOOKS } from '../data/growth.js?v=r305';
+import { bookLevel } from '../growth.js?v=r305';
+import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r305';
 export { termify };
-import * as RD from '../data/relics.js?v=r304';
-import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r304';
+import * as RD from '../data/relics.js?v=r305';
+import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r305';
 
 mount('#dialogs', `
 <dialog id="dlg-codex" tabindex="-1" class="dlg frame wide" aria-labelledby="codex-title">
@@ -261,7 +261,7 @@ function seeTab(tab) { const f = freshIn(tab); const s = (stamps[tab] ||= new Se
 export const codexNew = () => Object.keys(FOUND).reduce((n, t) => n + freshIn(t).length, 0);
 // 몸주신은 엔진의 data/guardians.js 가 있을 때만 탭이 생긴다
 let GODS = [];
-import('../data/guardians.js?v=r304').then((m) => {
+import('../data/guardians.js?v=r305').then((m) => {
   GODS = Array.isArray(m.GUARDIANS) ? m.GUARDIANS : Object.values(m.GUARDIANS || {}); if (!GODS.length) return;
   count.gods = () => [GODS.filter((g) => isOpen(g)).length, GODS.length]; TABS.splice(TABS.length - 1, 0, ['gods', '몸주신']); baseline('gods'); if ($('#dlg-codex').open && $('#unbox').hidden) openCodex(codexTab);
 }).catch(() => { /* 아직 없다 */ });
@@ -435,18 +435,22 @@ const HELP_FIRST = 4; // 첫 런을 마치기 전에는 앞의 네 쪽만 보인
 function fitHelp() {
   const L = $$('#help-body .hs').filter((s) => $('.hp', s)); if (!L.length) return; const hq = L[0].parentNode, z = stage.getBoundingClientRect().width / 1280 || 1;
   const free = (s) => { const r = s.getBoundingClientRect(), u = [...s.children].map((x) => x.getBoundingClientRect()); return Math.min(u[0].top - r.top, r.bottom - u[u.length - 1].bottom) / z; };
-  for (let k = 1; k > 0.55; k -= 0.06) { hq.style.setProperty('--hz', k); if (L.every((s) => free(s) >= 16)) return; }
+  for (let k = 1; k >= 0.44; k -= 0.05) { hq.style.setProperty('--hz', k.toFixed(2)); if (L.every((s) => free(s) >= 14)) return; }
 }
 export function openHelp(k = 0, only = false) { queueMicrotask(fitHelp); // only: '고스톱을 안다'로 들어와 다른 점 한 장만 본다
   const pages = HELP(); if (typeof k === 'string') k = pages.findIndex(([n]) => n === k); k = Math.max(0, Math.min(pages.length - 1, k | 0)); if (meta.stats.runs || (k >= HELP_FIRST && !only)) helpAll = true; const brief = !helpAll; if (window.event?.type === 'keydown') window.event.preventDefault();
   helpAt = k; const nav = $('#help-nav'), body = $('#help-body'); nav.innerHTML = ''; pages.slice(0, brief ? HELP_FIRST : pages.length).forEach(([name], i) => { const b = el('button', i === k ? 'on' : '', `<b>${i + 1}</b>${name}`); if (!brief && !isMobile && pages.length > 13) b.style.height = '36px'; /* 열네 쪽도 한 줄로 다 선다 */ b.addEventListener('click', () => { audio.flip?.(); openHelp(i); $$('#help-nav button')[i]?.focus({ focusVisible: false }); }); nav.appendChild(b); });
   const more = (cls, name) => { const b = el('button', cls, name); b.addEventListener('click', () => { audio.flip?.(); openHelp(HELP_FIRST); $$('#help-nav button')[HELP_FIRST]?.focus({ focusVisible: false }); }); return b; }; if (brief) nav.appendChild(more('more', '더 보기'));
-  body.innerHTML = pages[k][1]; $$('.wt button', body).forEach((b, i) => b.addEventListener('click', () => { audio.flip?.(); wordAt = i; openHelp(k); $$('.wt button', body)[i]?.focus({ focusVisible: false }); })); if (!$('.hg, .hw', body)) { const own = []; for (const p of $$('.lead, .hs h4, .hs p', body)) { p.innerHTML = termify(p.innerHTML, { focus: true, skip: own }); own.push(...$$('.term', p).map((n) => n.dataset.term)); } } for (const n of $$('.ht', body)) n.replaceWith(talismanCard(n.dataset.t, { size: 'm' })); for (const n of $$('.hb', body)) n.replaceWith(bonusCard(n.dataset.b, { size: 62 }));
+  body.innerHTML = pages[k][1]; body.scrollTop = 0; $$('.wt button', body).forEach((b, i) => b.addEventListener('click', () => { audio.flip?.(); wordAt = i; openHelp(k); $$('.wt button', body)[i]?.focus({ focusVisible: false }); })); if (!$('.hg, .hw', body)) { const own = []; for (const p of $$('.lead, .hs h4, .hs p', body)) { p.innerHTML = termify(p.innerHTML, { focus: true, skip: own }); own.push(...$$('.term', p).map((n) => n.dataset.term)); } } for (const n of $$('.ht', body)) n.replaceWith(talismanCard(n.dataset.t, { size: 'm' })); for (const n of $$('.hb', body)) n.replaceWith(bonusCard(n.dataset.b, { size: 62 }));
+  const hint = el('div', 'help-more-hint', '아래로 내려 더 보기 ▼'); hint.id = 'help-more-hint'; hint.hidden = true; hint.setAttribute('aria-hidden', 'true');
+  const syncHelpHint = () => { hint.hidden = (body.scrollHeight - body.clientHeight - body.scrollTop) <= 16; };
+  if (!body._helpHintWired) { body._helpHintWired = true; body.addEventListener('scroll', () => { const h = $('#help-more-hint', body); if (h) h.hidden = (body.scrollHeight - body.clientHeight - body.scrollTop) <= 16; }, { passive: true }); }
   const row = el('div', 'dlg-row help-go');
-  if (only) { const a = el('button', 'btn btn-iron', '처음부터 보기'), z = el('button', 'btn btn-gold', '이제 친다'); a.addEventListener('click', () => { audio.flip?.(); openHelp(0); }); z.addEventListener('click', () => { audio.flip?.(); $('#dlg-help').close(); }); row.append(a, z); body.appendChild(row); if (!$('#dlg-help').open) show($('#dlg-help')); return; }
+  if (only) { const a = el('button', 'btn btn-iron', '처음부터 보기'), z = el('button', 'btn btn-gold', '이제 친다'); a.addEventListener('click', () => { audio.flip?.(); openHelp(0); }); z.addEventListener('click', () => { audio.flip?.(); $('#dlg-help').close(); }); row.append(a, z); body.append(hint, row); if (!$('#dlg-help').open) show($('#dlg-help')); body.scrollTop = 0; queueMicrotask(() => { fitHelp(); body.scrollTop = 0; syncHelpHint(); requestAnimationFrame(syncHelpHint); }); return; }
   if (!k) { const b = el('button', 'btn btn-iron', '고스톱을 안다'); b.id = 'btn-help-know'; b.addEventListener('click', () => { audio.flip?.(); openHelp(DIFF, true); $('.help-go .btn-gold', body)?.focus({ focusVisible: false }); }); row.appendChild(b); }
-  if (k) { const b = el('button', 'btn btn-iron', '◀ 앞 장'); b.addEventListener('click', () => { audio.flip?.(); openHelp(k - 1); }); row.appendChild(b); } const last = k >= (brief ? HELP_FIRST : pages.length) - 1; if (brief && last) row.appendChild(more('btn btn-iron', '더 보기')); const n = el('button', 'btn ' + (last ? 'btn-gold' : 'btn-red'), !last ? '다음 장 ▶' : brief ? '이제 친다' : '다 읽었다'); n.addEventListener('click', () => { audio.flip?.(); if (!last) openHelp(k + 1); else $('#dlg-help').close(); }); row.appendChild(n); body.appendChild(row);
+  if (k) { const b = el('button', 'btn btn-iron', '◀ 앞 장'); b.addEventListener('click', () => { audio.flip?.(); openHelp(k - 1); }); row.appendChild(b); } const last = k >= (brief ? HELP_FIRST : pages.length) - 1; if (brief && last) row.appendChild(more('btn btn-iron', '더 보기')); const n = el('button', 'btn ' + (last ? 'btn-gold' : 'btn-red'), !last ? '다음 장 ▶' : brief ? '이제 친다' : '다 읽었다'); n.addEventListener('click', () => { audio.flip?.(); if (!last) openHelp(k + 1); else $('#dlg-help').close(); }); row.appendChild(n); body.append(hint, row);
   if (!$('#dlg-help').open) show($('#dlg-help'));
+  body.scrollTop = 0; queueMicrotask(() => { fitHelp(); body.scrollTop = 0; syncHelpHint(); requestAnimationFrame(syncHelpHint); });
 }
 
 // ───────────────────────── 설정 ─────────────────────────

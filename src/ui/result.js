@@ -1,38 +1,38 @@
-import { groupTitle } from '../data/relics.js?v=r304';
-import { trialNumber } from '../trials.js?v=r304';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r304';
+import { groupTitle } from '../data/relics.js?v=r305';
+import { trialNumber } from '../trials.js?v=r305';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r305';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js?v=r304';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r304';
-import { ghostImg } from '../battle/view.js?v=r304';
-import { playDawn } from '../dawn.js?v=r304';
-import { portraitPath, BOSSES } from '../data/ghosts.js?v=r304';
-import { FACE } from '../granny.js?v=r304';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r304';
-import { openCredits } from './credits.js?v=r304';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r304';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r304';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r304';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r304';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r304';
-import { attachGachaVfx } from './gachaFx.js?v=r304';
-import { blankCard } from './bonuscard.js?v=r304';
-import { BLANK } from '../data/stories.js?v=r304';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r304';
-import { H } from '../battle/events.js?v=r304';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r304';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r304';
-import { DEED_BY_ID } from '../data/deeds.js?v=r304';
-import { cardDef } from '../data/cards.js?v=r304';
-import { newDeeds } from './deeds.js?v=r304';
-import { isFixed, fixedWhy } from './fixed.js?v=r304';
-import { setLines } from './links.js?v=r304';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r304';
+import { openJournal } from './journal.js?v=r305';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile } from '../core.js?v=r305';
+import { ghostImg } from '../battle/view.js?v=r305';
+import { playDawn } from '../dawn.js?v=r305';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r305';
+import { FACE } from '../granny.js?v=r305';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r305';
+import { openCredits } from './credits.js?v=r305';
+import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r305';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r305';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r305';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r305';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r305';
+import { attachGachaVfx } from './gachaFx.js?v=r305';
+import { blankCard } from './bonuscard.js?v=r305';
+import { BLANK } from '../data/stories.js?v=r305';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r305';
+import { H } from '../battle/events.js?v=r305';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r305';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r305';
+import { DEED_BY_ID } from '../data/deeds.js?v=r305';
+import { cardDef } from '../data/cards.js?v=r305';
+import { newDeeds } from './deeds.js?v=r305';
+import { isFixed, fixedWhy } from './fixed.js?v=r305';
+import { setLines } from './links.js?v=r305';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r305';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r304';
-import { openShrine, openShrineAsync } from './shrine.js?v=r304';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r305';
+import { openShrine, openShrineAsync } from './shrine.js?v=r305';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
@@ -493,8 +493,8 @@ export function openResult() {
       $('.rc-tip span').innerHTML='"'+L.tip.replace(/[\d,]+냥/g,'<b>$&</b>')+'"';
       fitCause();
     }
-    // KEI r298 L-13 + r300 §1-3: CSS @media (max-width: 1080px)와 동일 기준(1080px)으로 932×430·915×412·1024×600 겹침 제거
-    const narrow = typeof window !== 'undefined' && window.innerWidth <= 1080;
+    // Duet r303 L12 / KEI L-17: 터치 태블릿(1100×620·1180×820·1366×1024 + big-text) 포함 모든 모바일/좁은 화면에서 단문 복기 적용 (+12px 0-겹침)
+    const narrow = isMobile || (typeof window !== 'undefined' && window.innerWidth <= 1080);
     const recap = buildPanRecap(g.pan, g.pan?.result, g, narrow);
     if (recap) {
       const rEl = el('p', 'rc-recap', `복기 · ${recap}`);

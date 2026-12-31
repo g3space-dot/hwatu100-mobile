@@ -1,9 +1,9 @@
 // 연습판 물러 주기 — 첫 런의 맨 첫 판에서 고를 부르다 졌을 때 한 번만. 왜 졌는지 짚고, 돈을 돌려주고, 진짜 1라운드로 보낸다
-import { $, el, stage, game, onGameChanged, audio, haptic, vfx, sleep as nap, spd, lrect, QA, params, isMobile } from '../core.js?v=r304';
-import { gEls, ghostAt as ghostPt } from './view.js?v=r304';
-import { roll } from './overlays.js?v=r304';
-import { FACE, josa } from '../granny.js?v=r304';
-import { CFG } from '../engine.js?v=r304';
+import { $, el, stage, game, onGameChanged, audio, haptic, vfx, sleep as nap, spd, lrect, QA, params, isMobile } from '../core.js?v=r305';
+import { gEls, ghostAt as ghostPt } from './view.js?v=r305';
+import { roll } from './overlays.js?v=r305';
+import { FACE, josa } from '../granny.js?v=r305';
+import { CFG } from '../engine.js?v=r305';
 
 let activePracticeAbort = null;
 onGameChanged(() => { activePracticeAbort?.(); });

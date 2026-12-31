@@ -1,13 +1,14 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r304';
-import { hideOverlays, openGoStop } from './battle/overlays.js?v=r304';
-import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r304';
-import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r304';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r304';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r304';
-import { openResult } from './ui/result.js?v=r304';
-import { openTitle, startRun } from './ui/title.js?v=r304';
-import { Game, botPickCard } from './engine.js?v=r304';
+import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r305';
+import { hideOverlays, openGoStop } from './battle/overlays.js?v=r305';
+import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r305';
+import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r305';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r305';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r305';
+import { openResult } from './ui/result.js?v=r305';
+import { openShop } from './ui/shop.js?v=r305';
+import { openTitle, startRun } from './ui/title.js?v=r305';
+import { Game, botPickCard } from './engine.js?v=r305';
 
 /** 선로딩이 끝나면 app.js 가 켠다 */
 export const boot = { ready: false };
@@ -80,6 +81,43 @@ if (QA) window.__HWATU__ = {
   yeomraDemo(mode = 'p1') {
     window.__DEMO_NO_SAVE__ = true;
     meta.tutorialDone = true;
+    if (mode === 'shopjar' || mode === 'shopswap') {
+      const g = new Game({ seed: `qa-${mode}-demo`, wins: 1 });
+      g.round = 2;
+      g.nyang = 500000;
+      g.bok = 25;
+      g.startRound();
+      g.pan.phase = 'ended';
+      g.pan.result = { type: 'stop', score: 12, pay: 12000, lines: [] };
+      g.samhapDone = {};
+      g.talismans = [];
+      if (mode === 'shopswap') {
+        // Dots r304 exact counterexample: 5/5 all-jusa 광 relics + plain lonelylight offer + gift jar
+        for (const id of ['redbrush', 'obanggi', 'mask', 'fullmoon', 'raincoat']) g.addTalisman(id, 'jusa', 4);
+        g._makeShop();
+        g.shop.items = [
+          { kind: 'talisman', id: 'lonelylight', ed: null, price: 4, base: 4, sold: false },
+          { kind: 'jar', id: 'jar_tali', ed: null, price: 3, base: 3, sold: false },
+          { kind: 'talisman', id: 'heartdrum', ed: null, price: 3, base: 3, sold: false },
+          { kind: 'special', id: 'sp_dokkaebi', ed: null, price: 1500, base: 1500, sold: false },
+        ];
+      } else {
+        // Isolated live QA Shop: 2 광 mates + 1 non-mate (3/5 slots), Gift Jar + direct Samhap buy + normal buy (0 localStorage writes)
+        g.addTalisman('redbrush', null, 4);
+        g.addTalisman('obanggi', null, 4);
+        g.addTalisman('heartdrum', null, 3);
+        g._makeShop();
+        g.shop.items = [
+          { kind: 'jar', id: 'jar_tali', ed: null, price: 3, base: 3, sold: false },
+          { kind: 'talisman', id: 'lonelylight', ed: null, price: 4, base: 4, sold: false },
+          { kind: 'talisman', id: 'loom', ed: null, price: 3, base: 3, sold: false },
+          { kind: 'special', id: 'sp_dokkaebi', ed: null, price: 1500, base: 1500, sold: false },
+        ];
+      }
+      setGame(g);
+      openShop();
+      return { mode, bok: g.bok, nyang: g.nyang, talismans: g.talismans.length, items: g.shop.items.map((x) => x.id) };
+    }
     if (mode === 'defeat') {
       const g = new Game({ seed: 'defeat-teaser-demo', wins: 0 });
       g.round = 2;

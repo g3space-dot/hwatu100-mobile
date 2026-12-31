@@ -203,18 +203,21 @@ html.is-mobile #ty-confirm-btn::before {
   position: absolute;
   inset: -16px -6px 0 -6px;
 }
-/* r300 SUSU 9.6+ 마감: 상단 부적/스킨·명부판 실화면 ≥40px 유지 + #btn-mob-full 하향 -6px로 축소해 백귀 54·55번 초상 100% 비침범 복구 */
+/* r305 SUSU #4: #btn-mob-full을 우측 백귀벽(.lobby-grid.right, x=966) 왼쪽 빈 통로(right:324px, top:50px)로 이동해 실화면 35~38px 보장 + 백귀 54·55번 100% 비침범 */
 html.is-mobile #title-status,
 html.is-mobile #lobby-plate {
   z-index: 30;
 }
 html.is-mobile #btn-mob-full {
-  z-index: 5;
+  right: 324px;
+  top: 50px;
+  height: 42px;
+  z-index: 25;
 }
 html.is-mobile #btn-mob-full::before {
   content: '';
   position: absolute;
-  inset: -34px -20px -6px -20px;
+  inset: -6px -10px -22px -10px;
 }
 html.is-mobile :is(#btn-shrine, #btn-skin-quick)::before {
   content: '';
@@ -262,7 +265,7 @@ html.is-mobile #dlg-settings .set-col {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  padding: 4px 6px 6px 2px;
+  padding: 4px 6px 0 2px;
   gap: 10px;
 }
 html.is-mobile #set-more-hint {
@@ -270,6 +273,7 @@ html.is-mobile #set-more-hint {
   position: sticky;
   bottom: 0;
   z-index: 4;
+  margin-bottom: -1px;
   text-align: center;
   padding: 4px 8px;
   font-size: 15px;
@@ -389,30 +393,46 @@ html.is-mobile.big-text #dlg-settings .set-keys {
   font-size: 19px;
   line-height: 26px;
 }
-/* SUSU r297/r298 #2/#5/#6: 큰 글자 설정 고지문(.legal-note)·버전·도감 탭 개수(#dlg-codex 특이도 승격)·판돈 폭 보강 */
+/* SUSU r300 #2: 큰 글자 설정 고지문(.legal-note)·안내(#set-more-hint)·도감 탭 숫자 20px(740x360 실화면 ≥10.0px) + 설정 외곽 0-오버플로우 */
 html.is-mobile .big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn),
 html.is-mobile.big-text #dlg-settings :is(.set-keys h4, .set-keys b, .dlg-row .btn) {
   font-size: 19px;
 }
 html.is-mobile .big-text #dlg-settings :is(.legal-note, .set-legal, .set-ver),
 html.is-mobile.big-text #dlg-settings :is(.legal-note, .set-legal, .set-ver) {
-  font-size: 16.5px;
-  line-height: 1.35;
+  font-size: 20px;
+  line-height: 1.28;
+}
+html.is-mobile.big-text #dlg-settings .set-col {
+  max-height: 386px;
+}
+html.is-mobile.big-text #dlg-settings .set-keys {
+  max-height: 386px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+html.is-mobile.big-text #set-more-hint {
+  font-size: 20px;
+  padding: 3px 8px;
+}
+html.is-mobile .big-text #dlg-codex #codex-tabs button,
+html.is-mobile.big-text #dlg-codex #codex-tabs button {
+  padding-inline: 10px;
 }
 html.is-mobile .big-text #dlg-codex #codex-tabs button :is(span, small, em, b),
 html.is-mobile.big-text #dlg-codex #codex-tabs button :is(span, small, em, b) {
-  font-size: 17.5px;
+  font-size: 20px;
 }
 html.is-mobile .big-text #table-wager,
 html.is-mobile.big-text #table-wager {
   max-width: 332px;
 }
-/* SUSU r297/r298 #2/#3: 모바일 놀이법 보통·큰 글자 모두 .hs 칸 고정 1fr 해제 및 .hsm 줄바꿈 허용 → 12쪽 보통 글자 5.8px 넘침·따닥 잘림 완전 해소 */
-html.is-mobile #dlg-help .hq {
+/* SUSU r300 #1: 보통 글자는 r298의 1화면 1fr+fitHelp 레이아웃 유지(1~12·14쪽 스크롤 ≤8px, 띠 아래 글 0), 큰 글자만 .hq/.hs 자동 높이 스크롤 + 불투명 띠 + 더보기 안내 */
+html.is-mobile.big-text #dlg-help .hq {
   flex: 0 0 auto;
   grid-auto-rows: auto;
 }
-html.is-mobile #dlg-help .hs {
+html.is-mobile.big-text #dlg-help .hs {
   height: auto;
   min-height: 0;
   justify-content: flex-start;
@@ -422,6 +442,43 @@ html.is-mobile #dlg-help .hs {
 html.is-mobile #help-body .hsm p {
   white-space: normal;
 }
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .lead {
+  margin: 2px 0 5px;
+  line-height: 1.3;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hq {
+  gap: 5px;
+  --cw: 52px;
+  --ic: 56px;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hs {
+  padding: 1px 8px;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hs h4 {
+  margin: 2px 0 0;
+  font-size: 17.5px;
+  line-height: 21px;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hs p {
+  font-size: 14.5px;
+  line-height: 1.24;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hsm {
+  margin-top: 4px;
+  gap: 1px 10px;
+}
+html.is-mobile:not(.big-text) #help-body:has(.hsm) .hsm p {
+  font-size: 13.5px;
+  line-height: 17px;
+}
+html.is-mobile:not(.big-text) #dlg-help .q-4 {
+  --cw: 58px;
+  --ic: 80px;
+}
+html.is-mobile:not(.big-text) #dlg-help .q-6 {
+  --cw: 56px;
+  --ic: 72px;
+}
 html.is-mobile.big-text #dlg-help .q-3 { --cw: 58px; --ic: 112px; }
 html.is-mobile.big-text #dlg-help .q-4 { --cw: 52px; --ic: 76px; }
 html.is-mobile.big-text #dlg-help .q-5,
@@ -430,12 +487,35 @@ html.is-mobile #dlg-help .hs .hp {
   flex-shrink: 0;
   margin-bottom: 2px;
 }
+html.is-mobile #help-more-hint {
+  display: block;
+  position: sticky;
+  bottom: 84px;
+  z-index: 6;
+  text-align: center;
+  padding: 3px 8px;
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffe39c;
+  background: #14080b;
+  border-top: 1px solid rgba(212, 168, 86, .5);
+  pointer-events: none;
+  text-shadow: 0 1px 0 #000;
+}
+html.is-mobile.big-text #help-more-hint {
+  font-size: 20px;
+}
+html.is-mobile #help-more-hint[hidden],
+html:not(.is-mobile) #help-more-hint {
+  display: none;
+}
 html.is-mobile #dlg-help .help-go {
   position: sticky;
   bottom: 0;
   z-index: 5;
   padding: 6px 0 2px;
-  background: linear-gradient(180deg, rgba(16, 7, 10, .86), rgba(16, 7, 10, .98));
+  background: #10070a;
+  border-top: 1px solid rgba(212, 168, 86, .28);
 }
 html.is-mobile .big-text #title-status,
 html.is-mobile.big-text #title-status {
@@ -522,14 +602,6 @@ html.is-mobile.big-text #dlg-help #help-body .hm span {
 html.is-mobile.big-text #scr-result :is(#result-cause .rc-recap, #rc-next-action) {
   font-size: 19px;
   line-height: 22px;
-}
-/* KEI r303 L-17: 1081px 이상 터치 태블릿 + 큰 글자 모드에서도 2줄 복기(#result-cause)가 #result-mvp와 겹치지 않게 동일 축약 적용 */
-html.is-mobile.big-text #result-cause:has(#rc-next-action) {
-  top: 290px;
-  padding: 1px 10px 3px;
-}
-html.is-mobile.big-text #result-cause:has(#rc-next-action) .rc-tip {
-  display: none;
 }
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 18px;
@@ -1573,7 +1645,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r304-beta';
+  --hwatu-build: 'r305-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
