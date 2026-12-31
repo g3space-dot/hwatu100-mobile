@@ -1265,3 +1265,23 @@ html.low-spec #score-plate.first-match-pop { animation: none !important; }
   #round-plate .rp-boss .rule-break-badge,
   #score-plate.first-match-pop { animation: none !important; }
 }
+
+/* Grok R24 TOP 2: 덱·보너스패·먹은패 한 손 터치 120ms 하이라이트 + 덱 잔량<=3 정적 황동 강조 + tabular-nums (lowSpec/reduced 안전) */
+@keyframes hud-tap-ack {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.18) drop-shadow(0 0 8px rgba(139, 90, 43, .72)); }
+  100% { filter: none; }
+}
+#hud-deck, #hud-deck-total, #cap-row .cap-head b { font-variant-numeric: tabular-nums; }
+#deck.deck-low .deck-stack { outline: 2px solid var(--gold); outline-offset: 2px; }
+#deck.tap-ack, #bonus-pile.tap-ack, #cap-row .cap-box.tap-ack {
+  animation: hud-tap-ack .12s ease-out 1;
+}
+html.low-spec #deck.tap-ack,
+html.low-spec #bonus-pile.tap-ack,
+html.low-spec #cap-row .cap-box.tap-ack { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #deck.tap-ack,
+  #bonus-pile.tap-ack,
+  #cap-row .cap-box.tap-ack { animation: none !important; }
+}

@@ -1,11 +1,11 @@
 // 판세 보기. 손패와 공개된 바닥패, 이미 계산된 확률만 읽는다.
-import { $, mount, game, meta, busy, audio, fmt, isMobile, haptic } from '../core.js?v=r348';
-import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r348';
-import { cardDef } from '../data/cards.js?v=r348';
-import { covered, movesFor, measure } from '../battle/compare.js?v=r348';
-import { recent, recollection, rivalry } from './recollection.js?v=r348';
-import { josa } from '../granny.js?v=r348';
-import { oddsTxt } from '../battle/odds.js?v=r348';
+import { $, mount, game, meta, busy, audio, fmt, isMobile, haptic } from '../core.js?v=r349';
+import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r349';
+import { cardDef } from '../data/cards.js?v=r349';
+import { covered, movesFor, measure } from '../battle/compare.js?v=r349';
+import { recent, recollection, rivalry } from './recollection.js?v=r349';
+import { josa } from '../granny.js?v=r349';
+import { oddsTxt } from '../battle/odds.js?v=r349';
 
 const safe = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const kind = c => ({pi:c.piValue>1?'쌍피':'피',tti:'띠',yeol:'열끗',gwang:'광'}[c.type] || '패');

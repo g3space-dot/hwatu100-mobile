@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r348';
-import { fullOpening } from '../openingOdds.js?v=r348';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r348';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r348';
-import { bossCue } from '../bossCue.js?v=r348';
-import { signature as spellStyle } from '../rites.js?v=r348';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r348';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r348';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r348';
-import { installTactics } from '../ui/tactics.js?v=r348';
-import { showSouls, renderTalk } from '../ui/people.js?v=r348';
-import { soul } from '../people.js?v=r348';
+import { groupTitle } from '../data/relics.js?v=r349';
+import { fullOpening } from '../openingOdds.js?v=r349';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r349';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r349';
+import { bossCue } from '../bossCue.js?v=r349';
+import { signature as spellStyle } from '../rites.js?v=r349';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r349';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r349';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r349';
+import { installTactics } from '../ui/tactics.js?v=r349';
+import { showSouls, renderTalk } from '../ui/people.js?v=r349';
+import { soul } from '../people.js?v=r349';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r348';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r348';
-import { onPlay } from './events.js?v=r348';
-import { finishScore } from './overlays.js?v=r348';
-import { syncGo } from './gut.js?v=r348';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r348';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r348';
-import * as REL from '../data/relics.js?v=r348';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r348';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r348';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r348';
-import { bonusCard } from '../ui/bonuscard.js?v=r348';
-import { lendBadge } from '../ui/lend.js?v=r348';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r348';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r348';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r349';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r349';
+import { onPlay } from './events.js?v=r349';
+import { finishScore } from './overlays.js?v=r349';
+import { syncGo } from './gut.js?v=r349';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r349';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r349';
+import * as REL from '../data/relics.js?v=r349';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r349';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r349';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r349';
+import { bonusCard } from '../ui/bonuscard.js?v=r349';
+import { lendBadge } from '../ui/lend.js?v=r349';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r349';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r349';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r348', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r349', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -2478,18 +2478,39 @@ function placePile(t) {
   t.style.left=Math.ceil(x)+'px';
   t.style.top=Math.max(46,Math.min(174,548-t.offsetHeight))+'px';
 }
+$('#cap-row').addEventListener('pointerdown', (ev) => {
+  const box = ev.target.closest?.('.cap-box');
+  if (!box) return;
+  if (!meta.settings.lowSpec && !isReducedMotion()) {
+    box.classList.remove('tap-ack'); void box.offsetWidth; box.classList.add('tap-ack');
+    setTimeout(() => box.classList.remove('tap-ack'), 140);
+  }
+  haptic(8, 0);
+});
 $('#bonus-pile').addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') showPile(); });
 $('#bonus-pile').addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch') info(null); });
 $('#bonus-pile').addEventListener('click', (ev) => { if (!isMobile) return; ev.stopPropagation(); togglePile(); });
 export function togglePile() {
   if ($('#bonus-pile').hidden) return;
-  const t=$('#info-tip'), shown=tipNow?.node===$('#bonus-pile') && !t.hidden;
+  const bp = $('#bonus-pile');
+  if (!meta.settings.lowSpec && !isReducedMotion()) { bp.classList.remove('tap-ack'); void bp.offsetWidth; bp.classList.add('tap-ack'); setTimeout(() => bp.classList.remove('tap-ack'), 140); }
+  haptic(8, 0);
+  const t=$('#info-tip'), shown=tipNow?.node===bp && !t.hidden;
   if (shown && tipNow.full) info(null); else showPile(true);
   audio.hover();
 }
 let deckN = -1;
 /** 덱 더미는 남은 장수만큼 높다 */
-function renderDeck() { const pan = game.pan; const n = pan ? Math.max(1, Math.round((pan.deck.length / Math.max(1, pan.total)) * 24)) : 24; if (n === deckN) return; deckN = n; $('.deck-stack').innerHTML = Array.from({ length: n }, (_, k) => `<i style="--k:${k}"></i>`).join(''); $('#deck').style.setProperty('--n', n); }
+function renderDeck() {
+  const pan = game.pan;
+  const leftCards = pan ? pan.deck.length : 0;
+  $('#deck')?.classList.toggle('deck-low', !!pan && leftCards <= 3);
+  const n = pan ? Math.max(1, Math.round((leftCards / Math.max(1, pan.total)) * 24)) : 24;
+  if (n === deckN) return;
+  deckN = n;
+  $('.deck-stack').innerHTML = Array.from({ length: n }, (_, k) => `<i style="--k:${k}"></i>`).join('');
+  $('#deck').style.setProperty('--n', n);
+}
 
 // ───────────────────────── 패 읽기 (평소엔 접어 둔다) ─────────────────────────
 export function deckMonths() { const cnt = new Array(13).fill(0); const pan = game.pan; if (pan) for (const id of pan.deck) cnt[+id.slice(1, 3)]++; return cnt; }
@@ -2508,6 +2529,8 @@ $('#deck').addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'to
 $('#deck').addEventListener('click', (ev) => {
   if (!game?.pan || $('#scr-battle').hidden || stage.classList.contains('deciding') || $('#scr-battle').classList.contains('modal')) return;
   ev.stopPropagation();
+  const dk = $('#deck');
+  if (dk && !meta.settings.lowSpec && !isReducedMotion()) { dk.classList.remove('tap-ack'); void dk.offsetWidth; dk.classList.add('tap-ack'); setTimeout(() => dk.classList.remove('tap-ack'), 140); }
   if (!meta.seen.deck) { meta.seen.deck = 1; saveMeta(); paintVeil(); }
   audio.ui(); haptic(8);
   toggleRead();

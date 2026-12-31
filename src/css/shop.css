@@ -504,3 +504,21 @@ html.low-spec :is(.item .iheir, .item .iheir.isamhap, .item .iheir.ipity, .item.
 .combo-pop b{font-size:24px;font-weight:900;color:#fff7df;text-shadow:0 2px 0 #000}
 .combo-pop span{font-size:16px;font-weight:800;color:#f4d4a6}
 .combo-pop strong{color:#ffec96;font-size:18px}
+
+/* Grok R24 TOP 1: 상점 경제 가독성(복전 tabular-nums · 자릿세 부족 황동 1.5px 테두리 · 천장 3/3 유한 180ms 펄스 · #shop-air 저사양 차단) */
+@keyframes pity-arm-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+#shop-bok, #shop-next-info { font-variant-numeric: tabular-nums; }
+#shop-next-info.bad { box-shadow: 0 0 0 1.5px var(--gold); }
+#btn-reroll.pity-arm { animation: pity-arm-pop .18s ease-out 1; }
+html.low-spec #btn-reroll.pity-arm,
+html.low-spec #scr-shop[data-omen='3'] #shop-air,
+html.low-spec #scr-shop[data-omen='4'] #shop-air { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #btn-reroll.pity-arm,
+  #scr-shop[data-omen='3'] #shop-air,
+  #scr-shop[data-omen='4'] #shop-air { animation: none !important; }
+}

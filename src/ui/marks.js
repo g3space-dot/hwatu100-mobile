@@ -1,7 +1,7 @@
 // 창과 판의 상태를 #stage·#scr-battle·손패·먹은 패 칸의 class(m-…)로 옮겨 적는다. 모양은 CSS 가 그 class 로 고른다.
 // 전투 화면과 그 위의 창에 거는 모양에는 CSS 의 :has() 를 쓰지 않는다: 글자 하나만 바뀌어도 백귀 아흔아홉 칸까지
 // 육백 개가 넘는 요소의 모양을 다시 셈하고 다시 옮겨, 한 번에 30ms 쯤 화면이 멎었다.
-import { $, $$, stage } from '../core.js?v=r348';
+import { $, $$, stage } from '../core.js?v=r349';
 
 const battle = $('#scr-battle'), hand = $('#hand'), up = (n) => !!n && !n.hidden, is = (n, c) => !!n && n.classList.contains(c);
 const set = (n, c, on) => { if (n.classList.contains(c) !== on) n.classList.toggle(c, on); };
