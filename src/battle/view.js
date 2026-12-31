@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r345';
-import { fullOpening } from '../openingOdds.js?v=r345';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r345';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r345';
-import { bossCue } from '../bossCue.js?v=r345';
-import { signature as spellStyle } from '../rites.js?v=r345';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r345';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r345';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r345';
-import { installTactics } from '../ui/tactics.js?v=r345';
-import { showSouls, renderTalk } from '../ui/people.js?v=r345';
-import { soul } from '../people.js?v=r345';
+import { groupTitle } from '../data/relics.js?v=r346';
+import { fullOpening } from '../openingOdds.js?v=r346';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r346';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r346';
+import { bossCue } from '../bossCue.js?v=r346';
+import { signature as spellStyle } from '../rites.js?v=r346';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r346';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r346';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r346';
+import { installTactics } from '../ui/tactics.js?v=r346';
+import { showSouls, renderTalk } from '../ui/people.js?v=r346';
+import { soul } from '../people.js?v=r346';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r345';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r345';
-import { onPlay } from './events.js?v=r345';
-import { finishScore } from './overlays.js?v=r345';
-import { syncGo } from './gut.js?v=r345';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r345';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r345';
-import * as REL from '../data/relics.js?v=r345';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r345';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r345';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r345';
-import { bonusCard } from '../ui/bonuscard.js?v=r345';
-import { lendBadge } from '../ui/lend.js?v=r345';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r345';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r345';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r346';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r346';
+import { onPlay } from './events.js?v=r346';
+import { finishScore } from './overlays.js?v=r346';
+import { syncGo } from './gut.js?v=r346';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r346';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r346';
+import * as REL from '../data/relics.js?v=r346';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r346';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r346';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r346';
+import { bonusCard } from '../ui/bonuscard.js?v=r346';
+import { lendBadge } from '../ui/lend.js?v=r346';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r346';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r346';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r345', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r346', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -835,8 +835,8 @@ export function layoutHand(live = false) {
   if (live && !vfx.calm) { const now = new Set(cards.map((e) => e.dataset.uid)); for (const [u, s] of seats) if (!now.has(u)) { const h = el('i', 'hand-gap'); h.style.cssText = s; $('#hand').appendChild(h); h.animate([{ opacity: .75 }, { opacity: 0, scale: .82 }], { duration: 420 / spd(), easing: 'ease-in', fill: 'forwards' }); setTimeout(() => h.remove(), 440 / spd()); } }
   // 폭을 다시 나눈다: 보너스패는 이름과 효과가 들어가게 보통 화투보다 반쯤 넓다. 많이 쥘수록 부채를 덜 눕혀 아래쪽의 달 이름이 가리지 않는다
   const CWH = 74, big = cards.map((e) => e.classList.contains('mybonus')), pack = Math.max(0, Math.min(1, (n - 10) / 5)), room = HAND_WIDTH - CWH - 30 - 18 * (1 - pack), nb = big.slice(0, -1).filter(Boolean).length, nm = Math.max(0, n - 1 - nb);
-  let sb = Math.min(72, Math.max(28, (room / Math.max(1, nm + nb * 1.5)) * 1.5)); if (nb && nm * 17 + nb * sb > room) sb = Math.max(20, (room - nm * 17) / nb); const sm = nm ? Math.min(67, (room - nb * sb) / nm) : 0, step = big.map((b) => (b ? sb : sm)), len = step.slice(0, -1).reduce((x, y) => x + y, 0);
-  const tilt = Math.min(2.4, (20 - 13 * pack) / Math.max(1, n - 1)), arc = Math.min(1.9, (12 - 7 * pack) / Math.max(1, (n - 1) / 2)); let x = (HAND_WIDTH - CWH - len) / 2; $('#hand').classList.toggle('tight', sm > 0 && sm < 33);
+  let sb = Math.min(72, Math.max(28, (room / Math.max(1, nm + nb * 1.5)) * 1.5)); if (nb && nm * 17 + nb * sb > room) sb = Math.max(20, (room - nm * 17) / nb); const maxStep = n <= 2 ? 94 : n === 3 ? 90 : 67; const sm = nm ? Math.min(maxStep, (room - nb * sb) / nm) : 0, step = big.map((b) => (b ? sb : sm)), len = step.slice(0, -1).reduce((x, y) => x + y, 0);
+  const tilt = Math.min(2.4, (20 - 13 * pack) / Math.max(1, n - 1)), arc = Math.min(1.9, (12 - 7 * pack) / Math.max(1, (n - 1) / 2)); let x = (HAND_WIDTH - CWH - len) / 2; $('#hand').classList.toggle('tight', sm > 0 && sm < 33); $('#hand').classList.toggle('sparse', n > 0 && n <= 3);
   $('#hand').classList.toggle('ferry-tight',!!pan?.ferry && sm>0 && sm<48);
   cards.forEach((e, i) => { const off = i - (n - 1) / 2; e.style.left = x + 'px'; x += step[i]; e.style.top = 17 + Math.abs(off) * arc + 'px'; e.style.zIndex = 10 + i; e.style.transform = `translateX(var(--sx, 0px)) rotate(${off * tilt}deg)`; e.style.setProperty('--r', off * tilt + 'deg'); { const a = (off * tilt * Math.PI) / 180; e.style.setProperty('--dip', Math.max(0, 18.2 + Math.abs(off) * arc - 37 * Math.sin(a) - 22.2 * Math.cos(a)).toFixed(1) + 'px'); } /* 누운 패의 왼쪽 아래가 화면 밑으로 내려간 만큼. 달과 효과 글을 그만큼 올린다 */ e.classList.toggle('open', i === n - 1); e.style.setProperty('--strip', (i < n - 1 ? Math.min(CWH, step[i] + 5) : CWH) + 'px'); const no = e.querySelector('.no'); const s = '1234567890-=[]\\'[i] || ''; if (no && no.textContent !== s) no.textContent = s; if (no) e.classList.toggle('nokey', !s); if (no && no.hidden !== !s) no.hidden = !s; });
   seats = new Map(cards.map((e) => [e.dataset.uid, `left:${e.style.left};top:${e.style.top};rotate:${e.style.getPropertyValue('--r')}`])); spread();
@@ -1665,13 +1665,20 @@ function aimPair(k) {
 }
 /** 손을 바닥으로 옮기는 동안 밝힌 두 장을 잠깐 남겨 둔다 */
 function linger() { clearTimeout(PK.t); if (!PK.opts) { hoverCard(null); return; } PK.t = setTimeout(() => { if (!PK.ask) hoverCard(null); }, 1400); }
-function takePair(k) { const u = PK.uid, o = PK.opts && PK.opts[k]; if (!o) return; haptic(10); setFocus(null); hoverCard(null); onPlay(u, { take: o.uid }); }
+function takePair(k) {
+  if (PK.ask && performance.now() - (PK.born || 0) < 90) return;
+  const u = PK.uid, o = PK.opts && PK.opts[k]; if (!o) return;
+  if (!meta.settings.lowSpec && !isReducedMotion() && PK.opts.length > 1) {
+    for (let j = 0; j < PK.opts.length; j++) if (j !== k) pairEl(PK.opts[j])?.classList.add('pair-dismiss');
+  }
+  haptic(8); setFocus(null); hoverCard(null); onPlay(u, { take: o.uid });
+}
 function dropPair() { setFocus(null); hoverCard(null); audio.ui(); }
 function pairUnder(x, y) { return PK.opts ? PK.opts.findIndex((o) => { const r = lrect(pairEl(o)); return x > r.x - 8 && x < r.x + r.w + 8 && y > r.y - 8 && y < r.y + r.h + 8; }) : -1; }
 /** 짝이 둘이면 어느 쪽을 먹을지 묻는다. 물었으면 true. 설정 `meta.settings.askPair` 가 false 면 묻지 않는다 */
 export function askPair(uid) {
   uid = +uid; if (game?.tied(uid) || (meta.settings.askPair === false && !game?.pan?.hand.some(h=>h.uid===uid&&h.wildGwang)) || lockedCard() != null || busy || !game || !game.pan || game.pan.phase !== 'play') return false; const l = pairsOf(uid), c = l && game.pan.hand.find((h) => h.uid === uid); if (!c) return false;
-  setFocus(uid); hoverCard(uid, null, true); PK.opts = l; PK.ask = true; $('#scr-battle').classList.add('choosing-pair'); PK.born = performance.now(); tipAt(uid, c.wildGwang?(isMobile?'<b>만능 광</b>　원하는 바닥패를 눌러 고르세요 · 같은 달 3장은 전부 획득':'<b>만능 광</b>　원하는 바닥패를 고르세요 · 같은 달 3장은 전부 획득　<kbd>엔터</kbd> 결정 <kbd>ESC</kbd> 취소'):(isMobile?`<b>${c.month}월 ${c.name}</b> — 먹을 바닥패를 눌러 고르세요`:`<b>${c.month}월 ${c.name}</b> — 바닥 두 장 중 하나를 고른다 <kbd>←</kbd><kbd>→</kbd><kbd>엔터</kbd> 취소 <kbd>ESC</kbd>`)); aimPair(Math.max(0, l.findIndex((o) => o.best))); audio.ui(); return true;
+  setFocus(uid); hoverCard(uid, null, true); PK.opts = l; PK.ask = true; $('#scr-battle').classList.add('choosing-pair'); PK.born = performance.now(); tipAt(uid, c.wildGwang?(isMobile?'<b>만능 광</b>　원하는 바닥패를 눌러 고르세요 · 같은 달 3장은 전부 획득':'<b>만능 광</b>　원하는 바닥패를 고르세요 · 같은 달 3장은 전부 획득　<kbd>엔터</kbd> 결정 <kbd>ESC</kbd> 취소'):(isMobile?`<b>${c.month}월 ${c.name}</b> — 먹을 바닥패를 눌러 고르세요`:`<b>${c.month}월 ${c.name}</b> — 바닥 두 장 중 하나를 고른다 <kbd>←</kbd><kbd>→</kbd><kbd>엔터</kbd> 취소 <kbd>ESC</kbd>`)); aimPair(Math.max(0, l.findIndex((o) => o.best))); if (!meta.settings.lowSpec && !isReducedMotion()) for (const o of l) { const pe = pairEl(o); if (pe) { pe.classList.remove('pair-enter', 'pair-dismiss'); void pe.offsetWidth; pe.classList.add('pair-enter'); } } audio.ui(); return true;
 }
 /** 손패를 낸다. 같은 패를 한 번 더 누르면 지금 밝은 짝으로 낸다 */
 export function tryPlay(uid) { if (PK.ask && PK.uid === uid && !busy) { if (performance.now() - PK.born > 300) takePair(PK.at); return; } if (!askPair(uid)) onPlay(uid); }

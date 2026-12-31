@@ -264,6 +264,42 @@ html.low-spec #scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).in
 #scr-battle.night2 #key-hint .kh:not(:nth-child(2)):not(:nth-child(3)) { display: none; }
 #scr-battle.night2 #key-hint { padding-right: 7px; }
 
-/* Cycle 79: 결과 화면 즉시 재도전 무한 펄스 lowSpec/reduced-motion 차단 */
+/* Cycle 79 + Grok R21 TOP 1: 결과 화면 재도전 훅 (유한 220ms 스케일·황동 윤광 + 마라톤 5판+ "한 판 더" 인장 + 확장 히트 영역 · lowSpec/reduced 안전) */
+@keyframes rematch-hook-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.06); filter: brightness(1.15) drop-shadow(0 0 10px rgba(200, 162, 72, .72)); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes one-more-in {
+  0% { opacity: 0; transform: translateY(-4px); }
+  100% { opacity: 1; transform: none; }
+}
+#btn-quick-again, #btn-again { position: relative; }
+html.is-mobile #btn-quick-again::before { content: ''; position: absolute; inset: -4px -6px; }
+#btn-quick-again.rematch-hook, #btn-again.rematch-hook {
+  animation: rematch-hook-pop .22s ease-out 1;
+}
+#btn-quick-again.marathon-on::after {
+  content: '한 판 더';
+  position: absolute;
+  right: 8px;
+  top: -11px;
+  padding: 1px 8px 2px;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  color: var(--gold-hi);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 15px;
+  text-shadow: 0 1px 0 #000;
+  box-shadow: 0 0 0 1px var(--gold), 0 2px 6px rgba(0, 0, 0, .85);
+  pointer-events: none;
+  animation: one-more-in .15s ease-out 1;
+}
 html.low-spec #scr-result.done #btn-quick-again:not([hidden]) { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { #scr-result.done #btn-quick-again:not([hidden]) { animation: none !important; } }
+html.low-spec :is(#btn-quick-again.rematch-hook, #btn-again.rematch-hook, #btn-quick-again.marathon-on::after) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #scr-result.done #btn-quick-again:not([hidden]),
+  #btn-quick-again.rematch-hook,
+  #btn-again.rematch-hook,
+  #btn-quick-again.marathon-on::after { animation: none !important; }
+}

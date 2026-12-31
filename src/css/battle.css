@@ -1060,10 +1060,28 @@ html.low-spec #round-plate .rp-boss.boss-cast-telegraph { animation: none !impor
 html.low-spec :is(#hud #table-wager, #round-plate).loop-ascend { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(#hud #table-wager, #round-plate).loop-ascend { animation: none !important; } }
 
-/* Grok R14 TOP 2: 바닥 짝 선택 리프트 + 먹은패 수납 착지 바운스 (유한 160ms · lowSpec/reduced 안전) */
+/* Grok R14 TOP 2 + Grok R21 TOP 2: 바닥 짝 선택 진입·리프트·반대패 축소 + 손패 3장 이하(.sparse) 엄지 히트 확장 + 먹은패 수납 착지 바운스 (lowSpec/reduced 안전) */
+@keyframes pair-rim-in {
+  0% { box-shadow: 0 0 0 1px rgba(200, 162, 72, 0); }
+  100% { box-shadow: 0 0 0 3px var(--gold), 0 0 16px 4px rgba(200, 162, 72, .75); }
+}
+@keyframes pair-dismiss {
+  0% { transform: scale(1) rotate(var(--rot, 0deg)); opacity: 1; }
+  100% { transform: scale(.92) rotate(var(--rot, 0deg)); opacity: .68; }
+}
+#floor .card.pair.pair-enter { animation: pair-rim-in .16s ease-out 1; }
+#floor .card.pair-dismiss { animation: pair-dismiss .12s ease-out 1 forwards; }
+html.is-mobile #hand.sparse .card::before { content: ''; position: absolute; inset: -6px -8px; pointer-events: none; }
 #floor .card.pair:active {
   transform: translateY(-6px) scale(1.06) rotate(var(--rot, 0deg));
   transition: transform .09s ease-out;
+}
+html.low-spec :is(#floor .card.pair.pair-enter, #floor .card.pair-dismiss) { animation: none !important; }
+html.low-spec #floor .card.pair { box-shadow: 0 0 0 2px var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  #floor .card.pair.pair-enter,
+  #floor .card.pair-dismiss { animation: none !important; }
+  #floor .card.pair { box-shadow: 0 0 0 2px var(--gold); }
 }
 @keyframes cap-land {
   0% { transform: translateY(-14px) scale(.92); opacity: .72; }

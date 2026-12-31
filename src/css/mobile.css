@@ -1755,7 +1755,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r345-beta';
+  --hwatu-build: 'r346-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;

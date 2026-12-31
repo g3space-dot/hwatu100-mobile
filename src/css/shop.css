@@ -465,6 +465,27 @@ html.low-spec :is(.item .ipin.pin-pop, .item.pity-pop, #dlg-month .btn.month-sea
 @media (prefers-reduced-motion: reduce) {
   :is(.item .ipin.pin-pop, .item.pity-pop, #dlg-month .btn.month-seal, #jar .jc.jar-seal .jc-card) { animation: none !important; }
 }
+/* Grok R21 TOP 3: 굿당 3장+ 시너지(삼합/갈래 세트) 1회 유한 황동 펄스 + 탭 스캔 플래시 (lowSpec/reduced 정적 황동 2px 폴백) */
+@keyframes syn-once-pulse {
+  0% { box-shadow: 0 0 0 2px rgba(200, 162, 72, .4); }
+  50% { box-shadow: 0 0 0 3px var(--gold), 0 0 14px 2px rgba(200, 162, 72, .85); }
+  100% { box-shadow: 0 0 0 2px rgba(200, 162, 72, .45); }
+}
+@keyframes scan-once-flash {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.12); }
+  100% { filter: brightness(1); }
+}
+.item.syn-pulse .iframe { animation: syn-once-pulse .24s ease-out 1; }
+.item.scan-flash { animation: scan-once-flash .14s ease-out 1; }
+html.low-spec :is(.item.samhap-ready, .item.setwin) .iframe { box-shadow: 0 0 0 2px var(--gold); animation: none !important; }
+html.low-spec :is(.item.syn-pulse .iframe, .item.scan-flash) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .item.samhap-ready .iframe,
+  .item.setwin .iframe { box-shadow: 0 0 0 2px var(--gold); animation: none !important; }
+  .item.syn-pulse .iframe,
+  .item.scan-flash { animation: none !important; }
+}
 /* Grok R18 추가 점검: 굿당 잔여 무한 글로우·회전·흔들림 lowSpec/reduced-motion 일괄 차단 */
 html.low-spec :is(.item .iheir, .item .iheir.isamhap, .item .iheir.ipity, .item.r3 .iglow, .item.r4 .iglow, .item .ised-shine, .item.want, .item.k-jar .iglow, .item.k-jar:not(.sold) .ipic, .fbtn, #shop-mine .fusing, .gr-rays, .jc.done.w3 .jc-halo, .jc.done.w4 .jc-halo, #btn-shop-next.broke, #shop-mine .prey, #shop-mine .tali.kinlit, #shop-mine .tali.save, #shop-mine .tali.shift) {
   animation: none !important;

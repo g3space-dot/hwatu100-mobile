@@ -1,25 +1,25 @@
 // 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 시작점: 공통 버튼 소리, 키보드, 선로딩
-import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, isIOS, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js?v=r345';
-import { prepareArt, preparePortraits, loadArt } from './load-art.js?v=r345';
-import { skinCardPath } from './skins.js?v=r345';
-import { FACE } from './granny.js?v=r345';
-import * as V from './battle/view.js?v=r345';
-import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js?v=r345';
-import { queued, onPlay, isYeomraAutoBusy } from './battle/events.js?v=r345';
-import { openTitle } from './ui/title.js?v=r345';
-import { renderShop } from './ui/shop.js?v=r345';
-import { openSettings } from './ui/meta.js?v=r345';
-import { talismanArt } from './ui/talisman.js?v=r345';
-import { boot } from './qa-hooks.js?v=r345';
-import { door, tableArt } from './ui/boot.js?v=r345';
-import { Game, CFG } from './engine.js?v=r345';
-import { openResult } from './ui/result.js?v=r345';
-import { CARDS, SPECIAL_CARDS } from './data/cards.js?v=r345';
-import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js?v=r345';
-import './ui/tutorial.js?v=r345';
-import './ui/pad.js?v=r345';
-import './battle/night.js?v=r345';
-import './ui/marks.js?v=r345';
+import { $, $$, el, runReady, mount, stage, audio, game, busy, toast, missing, meta, setGame, QA, isMobile, isIOS, activeCardSkin, onSkinChanged, flushBootRecover } from './core.js?v=r346';
+import { prepareArt, preparePortraits, loadArt } from './load-art.js?v=r346';
+import { skinCardPath } from './skins.js?v=r346';
+import { FACE } from './granny.js?v=r346';
+import * as V from './battle/view.js?v=r346';
+import { hurryUp, focusBtn, toggleRisk, toggleSum } from './battle/overlays.js?v=r346';
+import { queued, onPlay, isYeomraAutoBusy } from './battle/events.js?v=r346';
+import { openTitle } from './ui/title.js?v=r346';
+import { renderShop } from './ui/shop.js?v=r346';
+import { openSettings } from './ui/meta.js?v=r346';
+import { talismanArt } from './ui/talisman.js?v=r346';
+import { boot } from './qa-hooks.js?v=r346';
+import { door, tableArt } from './ui/boot.js?v=r346';
+import { Game, CFG } from './engine.js?v=r346';
+import { openResult } from './ui/result.js?v=r346';
+import { CARDS, SPECIAL_CARDS } from './data/cards.js?v=r346';
+import { BOSSES, GHOSTS, PORTRAIT_COUNT, portraitPath } from './data/ghosts.js?v=r346';
+import './ui/tutorial.js?v=r346';
+import './ui/pad.js?v=r346';
+import './battle/night.js?v=r346';
+import './ui/marks.js?v=r346';
 
 if (window.__hwatuBootStarted) { throw new Error('hwatu_boot_duplicate'); }
 window.__hwatuBootStarted = true;
@@ -166,10 +166,10 @@ function preload() {
     if (hasDoor) (window.__hwatuBootDoorReady || window.__hwatuBootReady)?.();
   });
 }
-import { initBossBeatFx } from './battle/beatFx.js?v=r345';
-import { syncYeomraEnemyTray } from './battle/yeomraCards.js?v=r345';
-import { initBetaQa, QA_ENDPOINT } from './qa-beta.js?v=r345';
-import { startReplayFromUrl } from './qa-replay-player.js?v=r345';
+import { initBossBeatFx } from './battle/beatFx.js?v=r346';
+import { syncYeomraEnemyTray } from './battle/yeomraCards.js?v=r346';
+import { initBetaQa, QA_ENDPOINT } from './qa-beta.js?v=r346';
+import { startReplayFromUrl } from './qa-replay-player.js?v=r346';
 const candle=el('div','candle-heat');
 $('#scr-battle').prepend(candle);
 if (!bootHalted) {
