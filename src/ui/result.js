@@ -1,38 +1,38 @@
-import { groupTitle } from '../data/relics.js?v=r335';
-import { trialNumber } from '../trials.js?v=r335';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r335';
+import { groupTitle } from '../data/relics.js?v=r336';
+import { trialNumber } from '../trials.js?v=r336';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r336';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js?v=r335';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile, isReducedMotion } from '../core.js?v=r335';
-import { ghostImg } from '../battle/view.js?v=r335';
-import { playDawn } from '../dawn.js?v=r335';
-import { portraitPath, BOSSES } from '../data/ghosts.js?v=r335';
-import { FACE } from '../granny.js?v=r335';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r335';
-import { openCredits } from './credits.js?v=r335';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r335';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r335';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r335';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r335';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r335';
-import { attachGachaVfx } from './gachaFx.js?v=r335';
-import { blankCard } from './bonuscard.js?v=r335';
-import { BLANK } from '../data/stories.js?v=r335';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r335';
-import { H } from '../battle/events.js?v=r335';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r335';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r335';
-import { DEED_BY_ID } from '../data/deeds.js?v=r335';
-import { cardDef } from '../data/cards.js?v=r335';
-import { newDeeds } from './deeds.js?v=r335';
-import { isFixed, fixedWhy } from './fixed.js?v=r335';
-import { setLines } from './links.js?v=r335';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r335';
+import { openJournal } from './journal.js?v=r336';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile, isReducedMotion } from '../core.js?v=r336';
+import { ghostImg } from '../battle/view.js?v=r336';
+import { playDawn } from '../dawn.js?v=r336';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r336';
+import { FACE } from '../granny.js?v=r336';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r336';
+import { openCredits } from './credits.js?v=r336';
+import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r336';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r336';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r336';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r336';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r336';
+import { attachGachaVfx } from './gachaFx.js?v=r336';
+import { blankCard } from './bonuscard.js?v=r336';
+import { BLANK } from '../data/stories.js?v=r336';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r336';
+import { H } from '../battle/events.js?v=r336';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r336';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r336';
+import { DEED_BY_ID } from '../data/deeds.js?v=r336';
+import { cardDef } from '../data/cards.js?v=r336';
+import { newDeeds } from './deeds.js?v=r336';
+import { isFixed, fixedWhy } from './fixed.js?v=r336';
+import { setLines } from './links.js?v=r336';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r336';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r335';
-import { openShrine, openShrineAsync } from './shrine.js?v=r335';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r336';
+import { openShrine, openShrineAsync } from './shrine.js?v=r336';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
@@ -639,7 +639,7 @@ export function openResult() {
     if (win) { audio.jackpot(1); flash(); shake(true); fireworks(live); } else { audio.fail(); shake(); }
     pop($('#result-crest')); pop($('#result-ribbon')); pop($('#result-ink')); await wait(win ? 420 : 260);
     pop($('#result-title')); await wait(win ? 820 : 320); if (!live()) return;
-    if (win) { pop($('#result-flag')); if (!fast) audio.seal?.(); } else { pop($('#result-stamp')); audio.stamp(); shake(); pop(cause); }
+    if (win) { pop($('#result-flag')); if (!fast) { audio.seal?.(); if (!isReducedMotion()) haptic([24, 24, 42], 2); } } else { pop($('#result-stamp')); audio.stamp(); if (!fast && !isReducedMotion()) haptic(18, 2); shake(); pop(cause); }
     pop($('#result-menu')); menuShownAt = performance.now(); pop($('#btn-copy'));
     if (!win && !isReducedMotion()) {
       setTimeout(() => {
@@ -676,7 +676,7 @@ export function openResult() {
     pop($('#result-build')); for (const c of cards) { if (!live()) return; pop(c); await wait(win ? 70 : 50); }
     if (mvp && !fast && (m.fixed||m.keep)) { const k = keepCard(mvp, m.keep); scr.appendChild(k); audio.seal?.(); vfx.ring?.(640, 360, 260, 'gold'); vfx.burst(640, 360, 16, 'coin', 16); await wait(1600); k.classList.add('bye'); setTimeout(() => k.remove(), 260); await wait(200); if (!live()) return; }
     $$('.mvp', tb).forEach((c) => { c.classList.add('fire'); const r = lrect(c); if (!fast) vfx.talismanFire?.(r.cx, r.cy, { rarity: 3 }); });
-    if (recHtml) { pop(rec); if (!near && !fast) { audio.unlockFx?.(); audio.gong(2); const r = lrect(rec); vfx.burst(r.cx, r.cy, 24, 'coin', 24); } await wait(win ? 480 : 220); }
+    if (recHtml) { pop(rec); if (!near && !fast) { audio.unlockFx?.(); audio.gong(2); if (!isReducedMotion()) haptic([14, 28, 22], 2); const r = lrect(rec); vfx.burst(r.cx, r.cy, 24, 'coin', 24); } await wait(win ? 480 : 220); }
     if (!live()) return; pop($('#result-shrine')); await wait(win ? 220 : 120);
     if (m.gained > 0) { if (!fast) pour(m.gained); pop($('#rs-gain')); await wait(320); if (!live()) return; await roll(m.before + m.gained, win ? 1150 : 850, drawVault, m.before); }
     if (!live()) return; renderShrine(); if (!$('#btn-unlock').hidden && !fast) audio.seal?.();

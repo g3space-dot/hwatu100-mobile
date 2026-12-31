@@ -1,18 +1,18 @@
-import { soul, openTown, sitDown, closeHand, witnessRobbery, settlePot } from './people.js?v=r335';
-import { recordStop } from './stopReview.js?v=r335';
-import { snapshotGo } from './goReview.js?v=r335';
+import { soul, openTown, sitDown, closeHand, witnessRobbery, settlePot } from './people.js?v=r336';
+import { recordStop } from './stopReview.js?v=r336';
+import { snapshotGo } from './goReview.js?v=r336';
 // 할머니의 비밀 화투방: 100인 백귀야행 고스톱 — 순수 게임 엔진 (DOM 없음 · 브라우저/Node 공용 · 시드 결정론)
-import { GV, BOOK_BY_ID, JARS, partsOf } from './data/growth.js?v=r335';
-import { newBooks, bookBonus, bookLevel, bookItem, openBooks, learnBook, jarItem, openJar, pickJar, skipJar, skullX, skullCount, skullInfo, fusions, fuseHint, fuse } from './growth.js?v=r335';
-import { GD, GD_R97, LEGACY_GD, GUARDIANS, GUARDIAN_BY_ID } from './data/guardians.js?v=r335';
-import { shopWeight } from './shrine.js?v=r335';
-import { CARDS, CARD_BY_ID, PUBLIC_BONUS, BLANK_CARD, SPECIAL_CARDS, SPECIAL_BY_ID, cardDef } from './data/cards.js?v=r335';
-import { installBonus, bonusStall as stall } from './bonus.js?v=r335';
-import { BONUS, BONUS_BY_ID, isSplitBonus, SETS as BONUS_SETS, bonusPrice } from './data/bonus.js?v=r335';
-import { BOSSES, FINALISTS, BOSS_BY_ID, FINAL_BOSS, DEFAULT_BOSS_PLAN, GHOSTS, BOSS_TWIN, facesFromKinds, PORTRAIT_COUNT } from './data/ghosts.js?v=r335';
-import { GOALS, MAX_PANS, trialNumber, newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js?v=r335';
-import { TALISMANS, TALISMAN_BY_ID, TV, RARITY, EDITIONS, DECK_OPS, PERMA_MAX, SV, SETS } from './data/relics.js?v=r335';
-import { countOf, groupCount, setsOf, providers, runScoreTalismans, growthLabel, orderWeight, isOf, millFood, SCORE } from './talismans.js?v=r335';
+import { GV, BOOK_BY_ID, JARS, partsOf } from './data/growth.js?v=r336';
+import { newBooks, bookBonus, bookLevel, bookItem, openBooks, learnBook, jarItem, openJar, pickJar, skipJar, skullX, skullCount, skullInfo, fusions, fuseHint, fuse } from './growth.js?v=r336';
+import { GD, GD_R97, LEGACY_GD, GUARDIANS, GUARDIAN_BY_ID } from './data/guardians.js?v=r336';
+import { shopWeight } from './shrine.js?v=r336';
+import { CARDS, CARD_BY_ID, PUBLIC_BONUS, BLANK_CARD, SPECIAL_CARDS, SPECIAL_BY_ID, cardDef } from './data/cards.js?v=r336';
+import { installBonus, bonusStall as stall } from './bonus.js?v=r336';
+import { BONUS, BONUS_BY_ID, isSplitBonus, SETS as BONUS_SETS, bonusPrice } from './data/bonus.js?v=r336';
+import { BOSSES, FINALISTS, BOSS_BY_ID, FINAL_BOSS, DEFAULT_BOSS_PLAN, GHOSTS, BOSS_TWIN, facesFromKinds, PORTRAIT_COUNT } from './data/ghosts.js?v=r336';
+import { GOALS, MAX_PANS, trialNumber, newTrial, progress, sealing, sealSlot, countHeat, tieHand, isTied } from './trials.js?v=r336';
+import { TALISMANS, TALISMAN_BY_ID, TV, RARITY, EDITIONS, DECK_OPS, PERMA_MAX, SV, SETS } from './data/relics.js?v=r336';
+import { countOf, groupCount, setsOf, providers, runScoreTalismans, growthLabel, orderWeight, isOf, millFood, SCORE } from './talismans.js?v=r336';
 
 // ───────────────────────── 설정 (밸런스 테이블) ─────────────────────────
 export const CFG = {

@@ -1,8 +1,8 @@
 // 보너스패 한 장 — 가게, 도감, 전투가 함께 쓰는 부품.
 // 그림(assets/bonus/*.png)이 있으면 저절로 그것을 쓰고, 없으면 있는 부적 그림을 빌려 화투 뒷면 위에 얹는다.
-import { el, missing } from '../core.js?v=r335';
-import { BONUS, BONUS_BY_ID } from '../data/bonus.js?v=r335';
-import { BLANK } from '../data/stories.js?v=r335';
+import { el, missing } from '../core.js?v=r336';
+import { BONUS, BONUS_BY_ID } from '../data/bonus.js?v=r336';
+import { BLANK } from '../data/stories.js?v=r336';
 
 /** 빌려 쓰는 그림. 여기 없는 패는 남은 부적 그림을 차례로 받는다 */
 const LEND = { mungori: 82, sotbul: 56, bangul: 1, saesori: 44, cheongsil: 41, daenggi: 28, noru: 45, janbul: 68, bukso: 60, sulzan: 48, deungbul: 37, doraebi: 66, ssanggeoul: 87, gutpan: 27, hongsil: 39, bulssi: 65, dokkaebibul: 10, chosil: 88, jeolgu: 94, pibottari: 58, talchum: 25, jingsori: 6, haebit: 12, yeopjeon: 9, gonggi: 30, binsang: 98, galkwi: 54, gotgam: 62, saekki: 26, geumgwan: 'assets/icons/i04.png' };

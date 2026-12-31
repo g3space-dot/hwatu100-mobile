@@ -140,8 +140,10 @@ html.low-spec #scr-result.lose #result-stamp.on { animation: none !important; fi
 #scr-result.lose #result-record { top: 250px; } #scr-result.lose.has-rec #result-title { margin-top: -20px; } #scr-result.lose.has-rec #result-stamp { margin-top: -29px; }
 /* 기록·부적 줄 */
 #result-record { position: absolute; left: 50%; top: 420px; transform: translateX(-50%); padding: 5px 46px 9px; white-space: nowrap; font-size: 18px; font-weight: 900; line-height: 26px; color: #2a1300; text-shadow: 0 1px 0 rgba(255,240,180,.8); background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; opacity: 0; }
-#result-record.on { opacity: 1; animation: recpop .34s cubic-bezier(.2,1.7,.4,1) 1, recglow 1.5s .4s ease-in-out infinite; } #result-record b { color: #8d0f0f; }
+#result-record.on { opacity: 1; animation: recpop .34s cubic-bezier(.2,1.7,.4,1) 1, recglow .6s .4s ease-in-out 2; } #result-record b { color: #8d0f0f; }
 @keyframes recpop { from { transform: translateX(-50%) scale(2); opacity: 0; } } @keyframes recglow { 50% { filter: brightness(1.2) drop-shadow(0 0 12px rgba(255,200,80,.9)); } }
+html.low-spec #result-record.on { animation: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce) { #result-record.on { animation: none !important; filter: none !important; } }
 #result-record.near { font-size: 15px; line-height: 22px; padding: 4px 22px 7px; color: #f3e4c4; text-shadow: 0 1px 0 #000; background-image: url('../../assets/ui/btn_dark.png'); } #result-record.near.on { animation: rowin .2s 1; } #result-record.near b { color: var(--gold); }
 #result-build { position: absolute; left: 398px; top: 458px; width: 484px; text-align: center; opacity: 0; } #result-build.on { opacity: 1; }
 #result-mvp { width: max-content; margin: -3px auto 0; padding: 0 30px; background: linear-gradient(90deg, rgba(8,4,8,0), rgba(8,4,8,.95) 9%, rgba(8,4,8,.95) 91%, rgba(8,4,8,0)); font-size: 14px; font-weight: 800; line-height: 20px; color: #f0e0c0; text-shadow: 0 1px 0 #000, 0 0 5px #000, 0 0 5px #000; }

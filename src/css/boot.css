@@ -24,8 +24,10 @@
 #door.open .leaf { animation: none; transition: transform 1.15s cubic-bezier(.62,.02,.2,1); } #door.open .leaf.l { transform: translateX(-656px); } #door.open .leaf.r { transform: translateX(656px); }
 #door.open #door-glow { animation: none; opacity: 0; transition: opacity .7s; } #door.open #door-light { animation: doorlight 1.15s ease-out; }
 @keyframes doorlight { 0% { opacity: 0; transform: scaleX(.02); } 14% { opacity: 1; transform: scaleX(.1); } 55% { opacity: .7; transform: scaleX(2.4); } 100% { opacity: 0; transform: scaleX(6); } }
-/* 동작 줄이기: 흔들림과 빛 없이 문만 스르르 */
+/* 동작 줄이기 · 저사양: 흔들림과 빛 없이 문만 스르르 (Grok R11 TOP 1) */
 #door.calm .leaf, #door.calm #door-glow, #door.calm #door-key { animation: none; } #door.calm.open #door-light { animation: none; } #door.calm.open .leaf { transition: opacity .8s; transform: none; opacity: 0; }
+html.low-spec #door :is(.leaf, #door-glow, #door-key, #door-light) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #door :is(.leaf, #door-glow, #door-key, #door-light) { animation: none !important; } }
 
 
 dialog.table-deal {width:422px;max-width:92vw;height:fit-content;padding:16px 20px;text-align:center;color:#ffe8b6;}
