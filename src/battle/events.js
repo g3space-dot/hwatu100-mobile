@@ -1,33 +1,33 @@
-import { groupTitle } from '../data/relics.js?v=r344';
-import { trialNumber } from '../trials.js?v=r344';
-import { noteTable } from '../chronicle.js?v=r344';
-import { firstBill } from '../firstReceipt.js?v=r344';
-import { stealReview, piReceipt } from '../stealReview.js?v=r344';
-import { recordTalk } from '../people.js?v=r344';
+import { groupTitle } from '../data/relics.js?v=r345';
+import { trialNumber } from '../trials.js?v=r345';
+import { noteTable } from '../chronicle.js?v=r345';
+import { firstBill } from '../firstReceipt.js?v=r345';
+import { stealReview, piReceipt } from '../stealReview.js?v=r345';
+import { recordTalk } from '../people.js?v=r345';
 // 엔진 이벤트를 받아 차례로 연출하고, 패 내기와 라운드 진행을 맡는다
-import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile, isReducedMotion } from '../core.js?v=r344';
-import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js?v=r344';
-import { pickGrannyDual, shouldShowGrannyDual } from '../grannyDual.js?v=r344';
-import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js?v=r344';
-import * as V from './view.js?v=r344';
-import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js?v=r344';
-import { openResult } from '../ui/result.js?v=r344';
-import { chooseBojagi, chooseBomb } from '../ui/bomb.js?v=r344';
-import { maybeTut, tutOn, teachChain, tutForceAllow, pulseTutHole, checkSituationalTut } from '../ui/tutorial.js?v=r344';
-import { calcScore, CFG } from '../engine.js?v=r344';
-import { MONTH_NAMES } from '../data/cards.js?v=r344';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r344';
-import * as TL from '../talismans.js?v=r344';
-import { bonusFx, newTally, pilePt, landAt } from './bonusfx.js?v=r344';
-import { chainFx, foldLinks, markLinks, linkFloor, linkSeats, piOf } from './chain.js?v=r344';
-import { practiceBack } from './practice.js?v=r344';
-import { goShadow, goRelease, gutChain, gutEnd, gutDeal, foldGo, ghostGo, ghostWin, bakSlam, bakLoot, tierOf, impact, spread, goBeat, swell, drain, bonusBeat, hold as pressHold } from './gut.js?v=r344';
-import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r344';
-import { bonusCard } from '../ui/bonuscard.js?v=r344';
-import { lendCard, lendLeave, lendDone } from '../ui/lend.js?v=r344';
-import { syncYeomraP2, playYeomraP2Enter, playYeomraSal, playYeomraSalBlocked, playHalmaeRescue, playCounterSalStrike, playYeomraShatter } from './yeomraDuel.js?v=r344';
-import { syncYeomraEnemyTray, playYeomraPlay } from './yeomraCards.js?v=r344';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraCombo, playTrueYeomraHit, playTrueYeomraRealm, playTrueYeomraFinale, pulseTrueBossHit, registerTrueCallbacks } from './trueYeomra.js?v=r344';
+import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile, isReducedMotion } from '../core.js?v=r345';
+import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js?v=r345';
+import { pickGrannyDual, shouldShowGrannyDual } from '../grannyDual.js?v=r345';
+import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js?v=r345';
+import * as V from './view.js?v=r345';
+import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js?v=r345';
+import { openResult } from '../ui/result.js?v=r345';
+import { chooseBojagi, chooseBomb } from '../ui/bomb.js?v=r345';
+import { maybeTut, tutOn, teachChain, tutForceAllow, pulseTutHole, checkSituationalTut } from '../ui/tutorial.js?v=r345';
+import { calcScore, CFG } from '../engine.js?v=r345';
+import { MONTH_NAMES } from '../data/cards.js?v=r345';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r345';
+import * as TL from '../talismans.js?v=r345';
+import { bonusFx, newTally, pilePt, landAt } from './bonusfx.js?v=r345';
+import { chainFx, foldLinks, markLinks, linkFloor, linkSeats, piOf } from './chain.js?v=r345';
+import { practiceBack } from './practice.js?v=r345';
+import { goShadow, goRelease, gutChain, gutEnd, gutDeal, foldGo, ghostGo, ghostWin, bakSlam, bakLoot, tierOf, impact, spread, goBeat, swell, drain, bonusBeat, hold as pressHold } from './gut.js?v=r345';
+import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r345';
+import { bonusCard } from '../ui/bonuscard.js?v=r345';
+import { lendCard, lendLeave, lendDone } from '../ui/lend.js?v=r345';
+import { syncYeomraP2, playYeomraP2Enter, playYeomraSal, playYeomraSalBlocked, playHalmaeRescue, playCounterSalStrike, playYeomraShatter } from './yeomraDuel.js?v=r345';
+import { syncYeomraEnemyTray, playYeomraPlay } from './yeomraCards.js?v=r345';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraCombo, playTrueYeomraHit, playTrueYeomraRealm, playTrueYeomraFinale, pulseTrueBossHit, registerTrueCallbacks } from './trueYeomra.js?v=r345';
 
 // ───────────────────────── 도우미 ─────────────────────────
 /** 한 차례를 재생하는 동안의 기억. at: 마지막으로 패가 떨어진 자리, sc: 화면에 보이는 점수, stolen: 화면에 보이는 뜯은 피 */
@@ -653,7 +653,9 @@ export const H = {
     const line = e.people ? '백귀 ' + fmt(e.people) + '명' + (e.count === 1 ? '에게서 1피씩' : '에게서 강탈') +
       ' · ' + (e.linked ? '연쇄에 ' : '내 피 ') + '+' + fmt(e.pi) + '장' : '같은 달 네 장 획득 · 뺏을 피 없음';
     const b = $('#banner');
-    const show = banner(title, line, { ms: Math.max(1090, 810 * spd()), cls: 'storm ttadak', size: .76 });
+    const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+    haptic(quiet ? 6 : [8, 12, 18], 1);
+    const show = banner(title, line, { ms: Math.max(1090, 810 * spd()), cls: 'storm ttadak' + (quiet ? '' : ' fx-special-hit'), size: .76 });
     const main = b.querySelector('.banner-main');
     const first = el('span','tta-first','따'), last = el('span','tta-last',title.slice(1));
     main.replaceChildren(first, last);
@@ -672,8 +674,10 @@ export const H = {
   async sweepNotice(e) {
     const title=e.count>1 ? '판쓸 '+e.count+'회!' : '판쓸!';
     const sub=e.pi>0 ? (e.linked?'연쇄 합계에 포함된 피 '+fmt(e.pi)+'장':'바닥을 모두 쓸어 피 '+fmt(e.pi)+'장 강탈') : e.blocked ? '바닥은 모두 획득 · 쇠귀가 강탈 차단' : '바닥을 모두 쓸었다 · 뺏을 피 없음';
+    const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+    haptic(quiet ? 6 : [8, 12, 18], 1);
     audio.sweepFx?.(); vfx.ring?.(640, 350, 260, 'gold');
-    const shown=banner(title,sub,{ms:Math.max(1060,760*spd()),cls:'scroll gold'});
+    const shown=banner(title,sub,{ms:Math.max(1060,760*spd()),cls:'scroll gold' + (quiet ? '' : ' fx-special-hit')});
     const b=$('#banner');
     await new Promise(resolve=>setTimeout(resolve,160));
     if(e.record && !b.hidden && Number(getComputedStyle(b).opacity)>0 && getComputedStyle(b).visibility==='visible' && b.querySelector('.banner-main')?.textContent===title && b.getClientRects().length && !document.hidden) {
@@ -685,7 +689,7 @@ export const H = {
   async event(e) {
     const k = e.kind, p = S.at;
     if(k==='ppuk'&&e.first){await payFirstPpuk(e);return;}
-    if (k === 'ppuk') { (audio.ppukFx || audio.hurt).call(audio); shake(); floorRipple(p, 0.85); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' }); return; }
+    if (k === 'ppuk') { const quiet = !!(meta.settings.lowSpec || isReducedMotion()); haptic(quiet ? 6 : [8, 12, 18], 1); (audio.ppukFx || audio.hurt).call(audio); shake(); floorRipple(p, 0.85); granny('ppuk', 'shock', 2800, {}, 2); vfx.ring?.(p.x, p.y, 230, 'purple'); await banner(e.n === 2 ? '두 번째 뻑!' : e.label, e.n === 2 ? '한 번 더 싸면 그 자리에서 난다' : game.ironLeft ? '같은 달로 먹으면 쇠귀의 빗장을 깬다' : '석 장이 묶였다 — 같은 월로 다시 먹으면 전원 강탈!', { ms: e.n === 2 ? 900 : 760, cls: 'small' + (quiet ? '' : ' fx-special-hit') }); return; }
     S.label = e.label.replace(/[!.]+$/, ''); if (e.blocked) return;
     if (k === 'ppukEat') { haptic([22, 18, 36]); (audio.ppukEatFx || audio.jokbo).call(audio); vfx.ring?.(p.x, p.y, 220, 'gold'); vfx.ring?.(p.x, p.y, 150, 'red'); floorRipple(p, 1.05); shake(); }
     else if (k === 'jjok' || k === 'ttadak' || k === 'sseul') {
@@ -1199,7 +1203,7 @@ export const H = {
   async revive() { calmDown(); audio.jackpot(); flash(); vfx.ring?.(640, 330, 620, 'gold'); granny('thread', 'shock', 4000, {}, 4); for (let k = 0; k < 14; k++) vfx.stream('coin', { x: 640, y: 740 }, { x: 400 + Math.random() * 480, y: 60 }, { delay: k * 40, dur: 620, size: 22, clear: false }); await banner('삼신 실타래!', '끊어진 명줄이 다시 이어졌다', { ms: 1500 }); renderHud(); },
   async nagari(e) {
     if (!S.prac) renderScore(game.score()); hideOverlays(); calmDown();
-    if (e.why === 'gobak') { audio.fail(); shake(true); hurtFlash(); flash(true); granny('gobak', 'angry', 3800, {}, 4); await banner('고박!', '고를 외치고 점수를 못 올렸다 — 수금 없이 판이 깨졌다', { ms: 1500 }); }
+    if (e.why === 'gobak') { const quiet = !!(meta.settings.lowSpec || isReducedMotion()); haptic(quiet ? 10 : [12, 8, 24, 16], 2); audio.fail(); shake(true); hurtFlash(); flash(true); granny('gobak', 'angry', 3800, {}, 4); await banner('고박!', '고를 외치고 점수를 못 올렸다 — 수금 없이 판이 깨졌다', { ms: 1500, cls: quiet ? '' : 'fx-special-hit' }); }
     else if (e.why === 'mustGo') { audio.fail(); granny('nagari', 'angry', 3000, {}, 3); await banner('염라의 심판', `${game.needGo ? game.needGo() : 2}고를 채우지 못해 수금이 막혔다`, { ms: 1400 }); }
     else { audio.gong?.(0); granny('nagari', 'calm', 3000, {}, 3); await banner('나가리', e.next > 1 ? `아무도 나지 못했다 — 다음 판은 ${e.next === 2 ? '두' : fmt(e.next)} 배!` : e.gaepyeong > 0 ? `아무도 나지 못했다 — 개평 +${fmt(e.gaepyeong)}냥` : '아무도 나지 못했다', { ms: e.next > 1 ? 1400 : 1100 }); if (e.gaepyeong > 0) { audio.coin(); renderHud(); } }
   },
@@ -1561,7 +1565,7 @@ function remark(t0) {
   if (!say) return; S.told = say[0]; S.mute = 0; granny(say[0], say[1], 3000, say[2], 0);
 }
 // ── 패 내기 ──
-import { bombOffer } from './compare.js?v=r344';
+import { bombOffer } from './compare.js?v=r345';
 export async function onPlay(uid, opt) { // opt: { take: 먹을 바닥패 }
   if (yeomraAutoBusy || (game?.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto)) return;
   if (busy && game && game.pan && game.pan.phase === 'play') { if (!game.pan.hand.some((c) => c.uid === +uid)) return; queued = uid; for (const c of $$('#hand .card')) c.classList.toggle('queued', c.dataset.uid === String(uid)); audio.hover(); return; }

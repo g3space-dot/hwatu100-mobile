@@ -788,3 +788,38 @@ html.low-spec :is(.tut-hole::after, .tut-box.pop, .catch-set .catch-card) { anim
   .tut-box.pop,
   .catch-set .catch-card { animation: none !important; }
 }
+
+/* Grok R20 TOP 1: 특수 연출(뻑·판쓸·따닥·고박·귀문반전 #ov-gate) 1회 황동 인장 타격감 + 가로 안전 여백 + lowSpec/reduced 무해화 */
+@keyframes special-hit-core {
+  0% { filter: drop-shadow(0 0 0 rgba(200, 162, 72, 0)); }
+  45% { filter: brightness(1.16) drop-shadow(0 0 12px rgba(200, 162, 72, .85)); }
+  100% { filter: none; }
+}
+@keyframes gate-impact-rim {
+  0% { transform: scale(.96); filter: brightness(1.22) drop-shadow(0 0 14px rgba(200, 162, 72, .85)); }
+  55% { transform: scale(1.04); filter: brightness(1.12) drop-shadow(0 0 10px rgba(200, 162, 72, .55)); }
+  100% { transform: none; filter: none; }
+}
+#banner.fx-special-hit {
+  animation: bannerin .18s cubic-bezier(.2, 1.4, .4, 1) 1, special-hit-core .22s ease-out 1;
+}
+#ov-gate p {
+  max-width: calc(100% - 8vw);
+  box-sizing: border-box;
+}
+#ov-gate.gate-impact p {
+  animation: slam .22s cubic-bezier(.2, 1.4, .4, 1) 1, gate-impact-rim .22s ease-out 1;
+}
+html.low-spec :is(#banner.fx-special-hit, #ov-gate i, #ov-gate.slam u, #ov-gate.flip u, #ov-gate.say p, #ov-gate.gate-impact p) {
+  animation: none !important;
+}
+html.low-spec #ov-gate.flip i { transition-duration: .01ms !important; }
+@media (prefers-reduced-motion: reduce) {
+  #banner.fx-special-hit,
+  #ov-gate i,
+  #ov-gate.slam u,
+  #ov-gate.flip u,
+  #ov-gate.say p,
+  #ov-gate.gate-impact p { animation: none !important; }
+  #ov-gate.flip i { transition-duration: .01ms !important; }
+}

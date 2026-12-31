@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r344';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r344';
-import { legacyWins, keepWins } from './shrine.js?v=r344';
-import { previousGuardians } from './data/guardians.js?v=r344';
+import { displayPath, setArtSkin } from './load-art.js?v=r345';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r345';
+import { legacyWins, keepWins } from './shrine.js?v=r345';
+import { previousGuardians } from './data/guardians.js?v=r345';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r344';
-import { AudioSys } from './audio.js?v=r344';
-import { facesFromKinds } from './data/ghosts.js?v=r344';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r344';
+import { Vfx } from './vfx.js?v=r345';
+import { AudioSys } from './audio.js?v=r345';
+import { facesFromKinds } from './data/ghosts.js?v=r345';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r345';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -406,15 +406,82 @@ window.addEventListener('pointerdown', onUserUnlock, { once: false, capture: tru
 window.addEventListener('touchstart', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('touchend', () => audio.unlock(), { passive: true, capture: true });
 window.addEventListener('click', () => audio.unlock(), { passive: true, capture: true });
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    const op = $('#oracle-pop'); if (op && !op.hidden) { op.hidden = true; op.classList.remove('out'); }
-  } else if (audio.unlocked) {
-    audio.wake();
+// Grok R20 TOP 2: 잠금화면·앱전환 시 부유 툴팁·드래그·오라클 즉시 정리 + 복귀 1.2s 정합성 가드
+const cleanupTransientUi = () => {
+  const op = $('#oracle-pop'); if (op && !op.hidden) { op.hidden = true; op.classList.remove('out'); }
+  $('#shop-tip')?.remove();
+  for (const id of ['tali-tip', 'card-tip', 'term-tip']) {
+    const n = document.getElementById(id);
+    if (n && !n.hidden) n.hidden = true;
   }
+  window.dispatchEvent(new CustomEvent('hwatu:lifecycle-hide'));
+};
+const markAppResume = () => {
+  window.__hwatuResumeAt = performance.now();
+  resetStageScroll();
+  if (audio.unlocked) audio.wake();
+};
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cleanupTransientUi();
+  else markAppResume();
 });
-window.addEventListener('pageshow', () => { resetStageScroll(); if (audio.unlocked) audio.wake(); });
-window.addEventListener('focus', () => { if (!document.hidden && audio.unlocked) audio.wake(); });
+window.addEventListener('blur', cleanupTransientUi);
+window.addEventListener('pageshow', markAppResume);
+window.addEventListener('focus', () => { if (!document.hidden) markAppResume(); });
+try {
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => {
+    if (!document.hidden && audio.unlocked) audio.wake();
+  });
+} catch {}
+/** Grok R20 TOP 3: 긴 스크롤 다이얼로그(도감·놀이법·승부첩) 끝단 황동 인장 1회 피드백 + 닫기 ✕ 안내 */
+export function wireScrollEnd(dlg, root) {
+  if (!dlg || !root || dlg._scrollEndWired) return;
+  dlg._scrollEndWired = true;
+  let seal = null, hideT = 0, pingT = 0;
+  const armed = new WeakMap();
+  const clearSeal = () => {
+    clearTimeout(hideT); hideT = 0;
+    clearTimeout(pingT); pingT = 0;
+    if (seal) { seal.classList.remove('on', 'pop'); seal.hidden = true; }
+    dlg.querySelector('header .x')?.classList.remove('x-end-ping');
+  };
+  root.addEventListener('scroll', (ev) => {
+    const sc = ev.target;
+    if (!sc || sc.nodeType !== 1 || !dlg.open) return;
+    if (sc.scrollHeight <= sc.clientHeight + 24) return;
+    const dist = sc.scrollHeight - (sc.scrollTop + sc.clientHeight);
+    if (dist > 44) { armed.set(sc, true); return; }
+    if (dist <= 6 && armed.get(sc) !== false) {
+      armed.set(sc, false);
+      const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+      if (!seal) {
+        seal = el('div', 'scroll-end-seal', '끝까지 살폈습니다');
+        seal.setAttribute('aria-live', 'polite');
+        seal.hidden = true;
+        dlg.appendChild(seal);
+      }
+      seal.hidden = false;
+      seal.classList.add('on');
+      if (!quiet) {
+        seal.classList.remove('pop');
+        void seal.offsetWidth;
+        seal.classList.add('pop');
+        haptic(6, 0);
+        const xBtn = dlg.querySelector('header .x');
+        if (xBtn) {
+          xBtn.classList.remove('x-end-ping');
+          void xBtn.offsetWidth;
+          xBtn.classList.add('x-end-ping');
+          clearTimeout(pingT);
+          pingT = setTimeout(() => xBtn.classList.remove('x-end-ping'), 260);
+        }
+      }
+      clearTimeout(hideT);
+      hideT = setTimeout(() => { if (seal) { seal.classList.remove('on', 'pop'); seal.hidden = true; } }, 1500);
+    }
+  }, true);
+  dlg.addEventListener('close', clearSeal);
+}
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
 whenReady(() => {
   const spBtn = $('#btn-battle-speed');
@@ -435,16 +502,18 @@ whenReady(() => {
     });
   }
 });
-// SUSU §3-2: iOS 통화/앱 전환 뒤 WebAudio가 멈춰 있을 때만 1탭 복구 칩 표시
+// SUSU §3-2 + Grok R20 TOP 2: iOS 통화/앱 전환 뒤 WebAudio 멈춤 시 1탭 황동 인장 복구 칩
 audio.onAudioStuck = (stuck) => {
   if (QA || audio.muted || audio.silent || !isMobile) return;
   let chip = $('#btn-audio-wake');
   if (!stuck) { chip?.remove(); return; }
   if ((meta.settings?.bgm | 0) === 0 && (meta.settings?.sfx | 0) === 0) return;
   if (!chip) {
-    chip = el('button', 'btn btn-red', '탭해 소리 켜기');
+    const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+    chip = el('button', 'btn btn-red' + (quiet ? '' : ' wake-in'), '탭해 소리 켜기');
     chip.id = 'btn-audio-wake';
     chip.type = 'button';
+    chip.setAttribute('aria-label', '탭해 소리 켜기');
     chip.addEventListener('click', () => {
       const t0 = audio.ctx?.currentTime ?? -1, tapAt = performance.now();
       chip.disabled = true;

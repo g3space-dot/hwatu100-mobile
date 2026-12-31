@@ -221,3 +221,41 @@ html.low-spec :is(.pm.up, #perma-merit.merit-spent, .seg button.seg-pop, .set-to
     animation: none !important;
   }
 }
+
+/* Grok R20 TOP 3: 도감·놀이법·승부첩 긴 스크롤 끝단 황동 인장 피드백 + 닫기 ✕ 안내 (lowSpec/reduced 정적 폴백) */
+@keyframes scroll-end-pop {
+  0% { opacity: 0; transform: translateX(-50%) scale(.86); }
+  55% { opacity: 1; transform: translateX(-50%) scale(1.04); }
+  100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+@keyframes x-end-ping {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.14); box-shadow: 0 0 0 2px var(--gold), 0 2px 6px #000; }
+  100% { transform: scale(1); }
+}
+.scroll-end-seal {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 8;
+  padding: 5px 18px 6px;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 1.5px var(--gold), 0 4px 12px rgba(0, 0, 0, .82);
+  color: var(--gold-hi);
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: -.02em;
+  text-shadow: 0 1px 0 #000;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
+.scroll-end-seal.on { opacity: 1; }
+.scroll-end-seal.pop { animation: scroll-end-pop .2s ease-out 1; }
+.dlg .x.x-end-ping { animation: x-end-ping .22s ease-out 1; }
+html.low-spec :is(.scroll-end-seal.pop, .dlg .x.x-end-ping) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-end-seal.pop,
+  .dlg .x.x-end-ping { animation: none !important; }
+}

@@ -686,10 +686,14 @@ html.is-mobile #gostop-risk {
   min-height: 44px;
   padding: 4px 14px;
 }
+@keyframes audio-wake-in {
+  0% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: none; }
+}
 #btn-audio-wake {
   position: absolute;
   right: 16px;
-  top: 52px;
+  top: calc(52px + var(--sat, 0px));
   z-index: 98;
   min-height: 44px;
   padding: 6px 16px 8px;
@@ -697,7 +701,12 @@ html.is-mobile #gostop-risk {
   font-weight: 900;
   color: #fff6dc;
   text-shadow: 0 1px 0 #000;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.85);
+  box-shadow: 0 0 0 1.5px var(--gold), 0 6px 18px rgba(0, 0, 0, 0.85);
+}
+#btn-audio-wake.wake-in { animation: audio-wake-in .16s ease-out 1; }
+html.low-spec #btn-audio-wake.wake-in { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #btn-audio-wake.wake-in { animation: none !important; }
 }
 html.is-mobile #hand .card.lit::after {
   content: '한 번 더 탭 · 위로 내기';
@@ -1746,7 +1755,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r344-beta';
+  --hwatu-build: 'r345-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
