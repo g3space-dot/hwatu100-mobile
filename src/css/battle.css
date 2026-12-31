@@ -897,3 +897,6 @@ html.low-spec #boss-edge { animation: none !important; }
   #ov-gostop.gs-hush .gostop-row .btn,
   #boss-edge { animation: none !important; }
 }
+
+/* Grok R2 TOP 1: 일반 짝 맞추기 간결 칠기 마이크로 팝 */
+.float-num.match-pop { font-size: 24px; color: #ffe594; text-shadow: 0 2px 0 #3a0b04, 0 0 10px rgba(255,180,50,.65); pointer-events: none; }

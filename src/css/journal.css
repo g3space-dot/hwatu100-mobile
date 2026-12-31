@@ -118,7 +118,7 @@
 .jr-stand img {width:36px;height:49px;object-fit:contain;}
 #jr-lab footer {margin-top:auto;border-top:1px solid #866043;padding-top:8px;}
 #jr-lab footer .btn {height:43px;min-height:0;font-size:17px;}
-#dlg-journal #jr-lab footer button:disabled {background:#160e0b99;border:1px solid #805736;box-shadow:none;color:#d2cabd;opacity:.65;text-shadow:none;filter:none;cursor:default;}
+#dlg-journal #jr-lab footer button:disabled {background:url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;border:0;box-shadow:none;color:#d2cabd;opacity:.48;text-shadow:0 1px 0 #000;filter:grayscale(.65);cursor:default;}
 #jr-advice {flex:1;}
 #dlg-journal #jr-lab button[data-jr="suggest"] {color:#ffdf92;white-space:nowrap;}
 #jr-lab button[data-jr="suggest"]+#jr-advice {font-size:15px;line-height:18px;}

@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r308';
-import { fullOpening } from '../openingOdds.js?v=r308';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r308';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r308';
-import { bossCue } from '../bossCue.js?v=r308';
-import { signature as spellStyle } from '../rites.js?v=r308';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r308';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r308';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r308';
-import { installTactics } from '../ui/tactics.js?v=r308';
-import { showSouls, renderTalk } from '../ui/people.js?v=r308';
-import { soul } from '../people.js?v=r308';
+import { groupTitle } from '../data/relics.js?v=r309';
+import { fullOpening } from '../openingOdds.js?v=r309';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r309';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r309';
+import { bossCue } from '../bossCue.js?v=r309';
+import { signature as spellStyle } from '../rites.js?v=r309';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r309';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r309';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r309';
+import { installTactics } from '../ui/tactics.js?v=r309';
+import { showSouls, renderTalk } from '../ui/people.js?v=r309';
+import { soul } from '../people.js?v=r309';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r308';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r308';
-import { onPlay } from './events.js?v=r308';
-import { finishScore } from './overlays.js?v=r308';
-import { syncGo } from './gut.js?v=r308';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r308';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r308';
-import * as REL from '../data/relics.js?v=r308';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r308';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r308';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r308';
-import { bonusCard } from '../ui/bonuscard.js?v=r308';
-import { lendBadge } from '../ui/lend.js?v=r308';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r308';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r308';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r309';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r309';
+import { onPlay } from './events.js?v=r309';
+import { finishScore } from './overlays.js?v=r309';
+import { syncGo } from './gut.js?v=r309';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r309';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r309';
+import * as REL from '../data/relics.js?v=r309';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r309';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r309';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r309';
+import { bonusCard } from '../ui/bonuscard.js?v=r309';
+import { lendBadge } from '../ui/lend.js?v=r309';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r309';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r309';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r308', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r309', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -2501,9 +2501,13 @@ export function renderTalismans(force = false) {
 const taliNode = (uid) => $(`#talisman-bar .tali[data-uid="${uid}"]`);
 export function talismanPt(uid) { const c = taliNode(uid); if (!c) return { x: 640, y: 138 }; const b = lrect($('#talisman-bar')); return { x: b.x + c.offsetLeft + c.offsetWidth / 2, y: b.y + c.offsetTop + c.offsetHeight / 2 }; }
 /** 부적 하나를 튀게 하고 아래에 글자를 띄운다. 가운데 좌표를 돌려준다 */
+let _lastTaliHaptic = 0;
 export function fireTalisman(uid, text = '', cls = '') {
   const c = taliNode(uid); const p = talismanPt(uid); if (!c) return p;
   c.classList.remove('fire'); void c.offsetWidth; c.classList.add('fire'); clearTimeout(c._f); c._f = setTimeout(() => c.classList.remove('fire'), 420);
+  if (!meta.settings.lowSpec && !vfx.lowSpec) vfx.burst?.(p.x, p.y, 6, 'coin', 6);
+  const now = performance.now();
+  if (now - _lastTaliHaptic >= 140) { _lastTaliHaptic = now; haptic(10); }
   if (text) { const f = el('b', 'tb-pop ' + cls, text); f.style.left = c.offsetLeft + c.offsetWidth / 2 + 'px'; $('#talisman-bar').appendChild(f); setTimeout(() => f.remove(), 900); } return p;
 }
 const sellOf = (t) => (game.sellPrice ? game.sellPrice(t.uid) : null);
