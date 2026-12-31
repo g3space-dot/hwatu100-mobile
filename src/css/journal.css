@@ -511,7 +511,8 @@
 #tac-call {margin-left:auto;color:#ffbd8e;}
 #tac-rivals,#tac-picks {display:flex;align-items:stretch;gap:14px;}
 #tac-rivals {margin-top:19px;min-height:189px;}
-.tac-rival,#tac-picks button {width:calc((100% - 28px) / 3);background:#160f0cba;border:1px solid #976739;box-shadow:inset 0 0 13px #100907;}
+.tac-rival {width:calc((100% - 28px) / 3);background:#160f0cba;border:1px solid #976739;box-shadow:inset 0 0 13px #100907;}
+#tac-picks button {width:calc((100% - 28px) / 3);border:0;border-image:var(--frame) var(--frame-slice) / 14px 12px / 2px round;background:linear-gradient(#230d08ce,#130c0ad6),url('../../assets/ui/banner_ink.png') center/cover;box-shadow:inset 0 0 13px #100907;}
 .tac-rival {padding:14px 14px 9px;}
 .tac-name {display:flex;align-items:center;gap:13px;}
 .tac-name img {width:65px;height:65px;object-fit:cover;border:2px solid #b98a52;box-shadow:0 2px 5px #070408;}
@@ -538,7 +539,7 @@
 #dlg-tactics .tac-line {gap:12px;}
 #dlg-tactics .tac-line #tac-hint {font-size:15px;}
 #tac-picks i {font-size:23px;font-style:normal;margin-left:auto;}
-#tac-picks button:is(:hover,:focus-visible) {outline:2px solid #ffd685;outline-offset:-2px;background:#563514b5;}
+#tac-picks button:is(:hover,:focus-visible) {outline:2px solid #ffd685;outline-offset:-2px;filter:brightness(1.22);}
 #tac-picks p {margin:20px auto;font-weight:600;}
 
 /* 연계 원인은 손패를 고를 수 없는 동안만 위에 둬서 아래쪽 백귀의 자리도 보이게 한다. */
@@ -1229,7 +1230,7 @@
 #dlg-credits header {display:flex;align-items:center;gap:20px;padding-bottom:10px;border-bottom:1px solid #8a6138;}
 #dlg-credits h2,#dlg-credits h3 {margin:0;font:900 29px/1.3 var(--head);color:#ffe2a1;}
 #dlg-credits header span {color:#94e5cb;font-size:19px;}
-#dlg-credits header .x {position:static;margin-left:auto;flex:none;}
+#dlg-credits header .x {position:relative;margin-left:auto;flex:none;}
 .credit-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px;margin:14px 0 10px;}
 #dlg-credits .credit-grid>div>h3 {font-size:20px;margin-bottom:6px;}
 #dlg-credits small {font-size:15px;color:#ceae80;}

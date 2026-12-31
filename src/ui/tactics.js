@@ -1,11 +1,11 @@
 // 판세 보기. 손패와 공개된 바닥패, 이미 계산된 확률만 읽는다.
-import { $, mount, game, meta, busy, audio, fmt, isMobile } from '../core.js?v=r313';
-import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r313';
-import { cardDef } from '../data/cards.js?v=r313';
-import { covered, movesFor, measure } from '../battle/compare.js?v=r313';
-import { recent, recollection, rivalry } from './recollection.js?v=r313';
-import { josa } from '../granny.js?v=r313';
-import { oddsTxt } from '../battle/odds.js?v=r313';
+import { $, mount, game, meta, busy, audio, fmt, isMobile } from '../core.js?v=r314';
+import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r314';
+import { cardDef } from '../data/cards.js?v=r314';
+import { covered, movesFor, measure } from '../battle/compare.js?v=r314';
+import { recent, recollection, rivalry } from './recollection.js?v=r314';
+import { josa } from '../granny.js?v=r314';
+import { oddsTxt } from '../battle/odds.js?v=r314';
 
 const safe = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const kind = c => ({pi:c.piValue>1?'쌍피':'피',tti:'띠',yeol:'열끗',gwang:'광'}[c.type] || '패');
@@ -541,7 +541,7 @@ export function installTactics(view) {
     const cs=getComputedStyle(document.documentElement);
     const safeW=Math.max(240,vw-(parseFloat(cs.getPropertyValue('--sal'))||0)-(parseFloat(cs.getPropertyValue('--sar'))||0));
     const safeH=Math.max(180,vh-(parseFloat(cs.getPropertyValue('--sat'))||0)-(parseFloat(cs.getPropertyValue('--sab'))||0));
-    dlg.style.setProperty('--dlg-scale',Math.min(1.25,safeW*.97/dlg.offsetWidth,safeH*.97/dlg.offsetHeight));
+    dlg.style.setProperty('--dlg-scale',Math.min(1.25,safeW*.95/dlg.offsetWidth,safeH*.94/dlg.offsetHeight));
   }
   window.addEventListener('resize',fit);
   window.visualViewport?.addEventListener('resize',fit);

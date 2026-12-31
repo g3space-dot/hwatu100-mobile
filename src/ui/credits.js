@@ -1,6 +1,6 @@
-import { $, $$, el, art, mount, audio } from '../core.js?v=r313';
-import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js?v=r313';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r313';
+import { $, $$, el, art, mount, audio } from '../core.js?v=r314';
+import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js?v=r314';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r314';
 
 const defs={...TALISMAN_BY_ID,...SINMUL_BY_ID};
 const points=v=>v.toLocaleString('ko-KR')+'점';
@@ -42,7 +42,7 @@ function size(){
   const cs=getComputedStyle(document.documentElement);
   const safeW=Math.max(240,vw-(parseFloat(cs.getPropertyValue('--sal'))||0)-(parseFloat(cs.getPropertyValue('--sar'))||0));
   const safeH=Math.max(180,vh-(parseFloat(cs.getPropertyValue('--sat'))||0)-(parseFloat(cs.getPropertyValue('--sab'))||0));
-  dlg.style.setProperty('--dlg-scale',Math.min(1.22,safeW*.965/dlg.offsetWidth,safeH*.97/dlg.offsetHeight));
+  dlg.style.setProperty('--dlg-scale',Math.min(1.22,safeW*.95/dlg.offsetWidth,safeH*.94/dlg.offsetHeight));
 }
 window.addEventListener('resize',size);
 window.visualViewport?.addEventListener('resize',size);
