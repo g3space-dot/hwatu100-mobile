@@ -994,3 +994,37 @@ html.is-mobile #result-cause.compare {
   top: 286px;
   padding: 0 6px 2px;
 }
+
+/* Grok R8 TOP 1-3: 스와이프 투척 물리 + 고/스톱 황동 긴장 펄스 + 봉인 인장 (유한 1~2회, lowSpec/reduced 완전 안전) */
+@keyframes card-throw {
+  0% { transform: rotate(var(--r, 0deg)) translateY(-56px) scale(1.14); }
+  40% { transform: rotate(calc(var(--r, 0deg) + var(--throw-rot, 0deg))) translateY(-90px) scale(1.08); }
+  100% { transform: rotate(0deg) translateY(0) scale(1); }
+}
+#hand .card.throwing {
+  animation: card-throw .22s cubic-bezier(.18, .85, .28, 1) 1 forwards;
+  pointer-events: none;
+}
+html.low-spec #hand .card.throwing { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #hand .card.throwing { animation: none !important; } }
+
+@keyframes brass-tension {
+  0%, 100% { filter: brightness(1); }
+  40% { filter: brightness(1.18) drop-shadow(0 0 12px rgba(212, 175, 55, .65)); }
+}
+#ov-gostop :is(#btn-go, #btn-stop).brass-tension {
+  animation: brass-tension .48s ease-out 2;
+}
+html.low-spec #ov-gostop :is(#btn-go, #btn-stop).brass-tension { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #ov-gostop :is(#btn-go, #btn-stop).brass-tension { animation: none !important; } }
+
+@keyframes seal-hit {
+  0% { filter: brightness(1.25); transform: scale(1.06); }
+  60% { filter: brightness(1.08) drop-shadow(0 0 10px rgba(212, 175, 55, .55)); transform: scale(.98); }
+  100% { filter: none; transform: scale(1); }
+}
+:is(.tali, .item, #btn-start).seal-hit {
+  animation: seal-hit .32s cubic-bezier(.2, .9, .3, 1) 1;
+}
+html.low-spec :is(.tali, .item, #btn-start).seal-hit { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { :is(.tali, .item, #btn-start).seal-hit { animation: none !important; } }

@@ -1,5 +1,5 @@
-import { shopBudget } from './shopBudget.js?v=r330';
-import { countOf, echoTarget, isOf, millFood } from '../talismans.js?v=r330';
+import { shopBudget } from './shopBudget.js?v=r331';
+import { countOf, echoTarget, isOf, millFood } from '../talismans.js?v=r331';
 
 function discount(list) {
   const times=countOf(list,'nojat');

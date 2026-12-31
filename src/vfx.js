@@ -3,7 +3,7 @@
 // 색을 바꿔 한 장(아틀라스)에 구워 두고, 매 화면에서는 그 한 장에서 잘라 찍기만 한다.
 // 부르는 때와 인자는 _work/r4/reports/vfx.md 의 표를 본다. 여기 있는 것은 전부 장식이라 게임 진행을 기다리게 하지 않는다.
 
-import { ChainFx, bakeChain } from './vfx-chain.js?v=r330';
+import { ChainFx, bakeChain } from './vfx-chain.js?v=r331';
 
 const SRC = {
   explosion: 'assets/fx/explosion.png', flame: 'assets/fx/flame.png', soul: 'assets/fx/soul.png',
@@ -38,7 +38,7 @@ const hueOf = (c) => {
   const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16)); return b > g && b > r * 0.6 ? 'purple' : g > r * 0.45 ? 'gold' : 'red';
 };
 
-import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r330';
+import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r331';
 export class Vfx {
   rites = [];
   castFace = new Map();
@@ -357,8 +357,8 @@ export class Vfx {
     const maxQ = this.lowSpec ? 0.4 : this._ios ? 0.58 : this._mobile ? 0.72 : 1;
     if (gap < 200) { this._avg += (gap - this._avg) * 0.04; this.quality = clamp(this.quality + (this._avg > 21 ? -0.01 : 0.004), 0.35, maxQ); }
     const active = !!(this.items.length || this.parts.length || this.flames.length || this.rites.length || this.zones.size || this.chain.count() || this._fire > 0.03 || this._fireTo > 0.03 || this._heat > 0.02 || this._heatTo > 0.02);
-    const ambActive = !this.lowSpec && !!(this._amb && (this._ambOn > 0.02 || this._ambTo > 0 || this._ash.length));
-    const embersActive = !this.lowSpec && !!(this.emberRate > 0 || this.embers.length);
+    const ambActive = !this.lowSpec && !this.reduced && !!(this._amb && (this._ambOn > 0.02 || this._ambTo > 0 || this._ash.length));
+    const embersActive = !this.lowSpec && !this.reduced && !!(this.emberRate > 0 || this.embers.length);
     const anyDraw = active || ambActive || embersActive || this.shields.size > 0;
     if (!anyDraw && !this._dirty) return;
     const minInterval = this.lowSpec ? (active ? 32 : 80) : this._mobile ? (active ? 0 : 42) : 0;
@@ -376,9 +376,9 @@ export class Vfx {
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (!T || !anyDraw) return;
     c.globalCompositeOperation = 'lighter'; c.imageSmoothingEnabled = true;
-    if (!this.lowSpec) this._drawAmbient(c, T, dtRaw);
+    if (!this.lowSpec && !this.reduced) this._drawAmbient(c, T, dtRaw);
     this._drawHeat(c, dtRaw);
-    if (!this.lowSpec) this._drawEmbers(c, T, dtRaw);
+    if (!this.lowSpec && !this.reduced) this._drawEmbers(c, T, dtRaw);
     this._drawFire(c, T, dtRaw); this._drawFlames(c, dt);
     this._drawStreams(c, T, dt); this.chain.draw(c, T, dt); this._drawPuffs(c, T, dt); this._drawParts(c, T, dt); drawRites(this,c,dt); this._drawZones(c, T, dt); this._drawShields(c);
     c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';

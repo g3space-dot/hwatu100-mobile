@@ -1,33 +1,33 @@
-import { tableArt } from './boot.js?v=r330';
-import { DRAW_COST, shopSettings, winPool, unopened } from '../shrine.js?v=r330';
-import { ledgerCount } from '../seatReview.js?v=r330';
-import { openShrine } from './shrine.js?v=r330';
-import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js?v=r330';
-import { resumeTrace } from '../chronicle.js?v=r330';
+import { tableArt } from './boot.js?v=r331';
+import { DRAW_COST, shopSettings, winPool, unopened } from '../shrine.js?v=r331';
+import { ledgerCount } from '../seatReview.js?v=r331';
+import { openShrine } from './shrine.js?v=r331';
+import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js?v=r331';
+import { resumeTrace } from '../chronicle.js?v=r331';
 // 타이틀 로비와 런 시작
-import { $, $$, QA, DEMO_SESSION, SANDBOX_SESSION, restoreDemoMeta, params, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull, isMobile, isReducedMotion, haptic } from '../core.js?v=r330';
-import { skinLabel, nextCardSkin } from '../skins.js?v=r330';
-import { LINES } from '../data/lines.js?v=r330';
-import { lockedTalismans } from './talisman.js?v=r330';
-import { TALISMANS } from '../data/relics.js?v=r330';
-import { buildGhostGrid, resetFloor, renderBattle } from '../battle/view.js?v=r330';
-import { openChoice, openGoStop } from '../battle/overlays.js?v=r330';
-import { nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from '../battle/events.js?v=r330';
-import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r330';
-import { syncTrueYeomra, promptTrueYeomraResume } from '../battle/trueYeomra.js?v=r330';
-import { openShop } from './shop.js?v=r330';
-import { codexNew, openHelp } from './meta.js?v=r330';
-import { deedCount48 } from './deeds.js?v=r330';
-import { DEED_BY_ID } from '../data/deeds.js?v=r330';
-import { cardDef } from '../data/cards.js?v=r330';
-import { setTutStep, checkSituationalTut } from './tutorial.js?v=r330';
-import { openBonus, bonusBtn, bonusFirst, bonusCount, showMix } from './bonus.js?v=r330';
-import { bonusOpen, owned as ownedBonus, mixed, freshShelf } from './bonusbook.js?v=r330';
-import { markRun, fixedText, dailyUsed } from './fixed.js?v=r330';
-import { asked, rested } from './again.js?v=r330';
-import { Rng, dailySeed, Game, CFG, stakeInfo } from '../engine.js?v=r330';
-import { GHOSTS, BOSS_BY_ID, DEFAULT_BOSS_PLAN } from '../data/ghosts.js?v=r330';
-import { STAKE_NAME, stakeWhat, pickGuardian, showGuardian, dailyGuardian, guardianOf, isOpen, myGuardian, myHeirloom, picking } from './guardian.js?v=r330';
+import { $, $$, QA, DEMO_SESSION, SANDBOX_SESSION, restoreDemoMeta, params, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull, isMobile, isReducedMotion, haptic } from '../core.js?v=r331';
+import { skinLabel, nextCardSkin } from '../skins.js?v=r331';
+import { LINES } from '../data/lines.js?v=r331';
+import { lockedTalismans } from './talisman.js?v=r331';
+import { TALISMANS } from '../data/relics.js?v=r331';
+import { buildGhostGrid, resetFloor, renderBattle } from '../battle/view.js?v=r331';
+import { openChoice, openGoStop } from '../battle/overlays.js?v=r331';
+import { nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from '../battle/events.js?v=r331';
+import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r331';
+import { syncTrueYeomra, promptTrueYeomraResume } from '../battle/trueYeomra.js?v=r331';
+import { openShop } from './shop.js?v=r331';
+import { codexNew, openHelp } from './meta.js?v=r331';
+import { deedCount48 } from './deeds.js?v=r331';
+import { DEED_BY_ID } from '../data/deeds.js?v=r331';
+import { cardDef } from '../data/cards.js?v=r331';
+import { setTutStep, checkSituationalTut } from './tutorial.js?v=r331';
+import { openBonus, bonusBtn, bonusFirst, bonusCount, showMix } from './bonus.js?v=r331';
+import { bonusOpen, owned as ownedBonus, mixed, freshShelf } from './bonusbook.js?v=r331';
+import { markRun, fixedText, dailyUsed } from './fixed.js?v=r331';
+import { asked, rested } from './again.js?v=r331';
+import { Rng, dailySeed, Game, CFG, stakeInfo } from '../engine.js?v=r331';
+import { GHOSTS, BOSS_BY_ID, DEFAULT_BOSS_PLAN } from '../data/ghosts.js?v=r331';
+import { STAKE_NAME, stakeWhat, pickGuardian, showGuardian, dailyGuardian, guardianOf, isOpen, myGuardian, myHeirloom, picking } from './guardian.js?v=r331';
 
 mount('#scr-title', `
 <div class="lobby-grid left" id="lobby-left"></div>
@@ -170,17 +170,27 @@ export function openTitle() {
   const rng = new Rng('lobby' + new Date().getDate()); cells = [];
   const faces = rng.shuffle([...GHOSTS]); let fi = 0; // 아흔아홉 칸에 아흔아홉 얼굴. 겹치지 않는다
   for (const [id, n] of [['lobby-left', 50], ['lobby-right', 49]]) {
-    const g = $('#' + id); g.innerHTML = '';
-    for (let i = 0; i < n; i++) { const c = el('div', 'lobby-cell' + (rng.next() < 0.25 ? ' blink' : '')); c.style.animationDelay = `${-rng.next() * 3}s`; const im = el('img'); c.dataset.soul = faces[fi % faces.length].n; c.dataset.seat = fi+1; c.title = (fi+1) + '번 자리 · ' + faces[fi % faces.length].name + '의 기억'; const face=faces[fi++ % faces.length]; im.src = art(face.img,face.old); im.alt = ''; c.appendChild(im); c.appendChild(el('b', '', String(fi))); g.appendChild(c); cells.push(c); }
-    if(id==='lobby-right')g.appendChild(el('span','lobby-me','내 자리'));
+    const g = $('#' + id), frag = document.createDocumentFragment(); g.innerHTML = '';
+    for (let i = 0; i < n; i++) { const c = el('div', 'lobby-cell' + (rng.next() < 0.25 ? ' blink' : '')); c.style.animationDelay = `${-rng.next() * 3}s`; const im = el('img'); im.decoding = 'async'; c.dataset.soul = faces[fi % faces.length].n; c.dataset.seat = fi+1; c.title = (fi+1) + '번 자리 · ' + faces[fi % faces.length].name + '의 기억'; const face=faces[fi++ % faces.length]; im.src = art(face.img,face.old); im.alt = ''; c.appendChild(im); c.appendChild(el('b', '', String(fi))); frag.appendChild(c); cells.push(c); }
+    if(id==='lobby-right')frag.appendChild(el('span','lobby-me','내 자리'));
+    g.appendChild(frag);
   }
   $('#lobby-count').textContent = '99명'; $('#title-hint').classList.remove('on'); $('#title-say').classList.remove('on');
   renderTitle(); alive(); ($('#btn-continue').hidden ? $('#btn-start') : $('#btn-continue')).focus({ preventScroll: true });
+  clearTimeout(sealT);
+  if (!meta.settings.lowSpec && !isReducedMotion()) {
+    sealT = setTimeout(() => {
+      if (!onTitle() || document.hidden || meta.settings.lowSpec || isReducedMotion()) return;
+      const sb = $('#btn-start'); if (!sb) return;
+      sb.classList.remove('seal-hit'); void sb.offsetWidth; sb.classList.add('seal-hit');
+      setTimeout(() => sb.classList.remove('seal-hit'), 360);
+    }, 1200);
+  }
   window.__hwatuBootReady?.();
 }
 
 // ── 백귀들이 뒤척이고 할머니가 말을 건다 ──
-let cells = [], lifeT = 0, sayT = 0;
+let cells = [], lifeT = 0, sayT = 0, sealT = 0;
 const onTitle = () => !$('#scr-title').hidden;
 function alive() {
   clearInterval(lifeT); clearTimeout(sayT);
@@ -337,7 +347,7 @@ $('#btn-continue').addEventListener('click', async () => {
     if(!tableArt.ready && !(await tableArt.wait()))return;
     audio.ui(); haptic(12, 1); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
     resumeTrace(g);
-    setGame(g); if (g.over) { import('./result.js?v=r330').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
+    setGame(g); if (g.over) { import('./result.js?v=r331').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
     if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); $('#scr-battle')?.classList.toggle('fever-on', !!(game.pan.fever3Kind || (game.pan.feverPayX || 1) > 1 || game.pan.go >= 3)); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); const g0 = Math.min(3, game.pan.go || 0); if (g0) { audio.heat?.(g0); vfx.heat?.(g0); vfx.setEmbers(Math.min(0.5, 0.08 + game.pan.go * 0.07)); } if (game.trueYeomraP2 && game.pan.phase === 'play' && (!QA || params.get('resume_gate') === '1')) promptTrueYeomraResume(); else if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
     else if (game.shop) openShop(); else nextRound();
   } finally {

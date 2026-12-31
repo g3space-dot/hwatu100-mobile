@@ -3,7 +3,7 @@
 // - 진 염라대왕(V11): 지옥 심홍·업화 (초반 미궁 정적엔 잔불 → 드롭 폭발 시 전면 점화)
 // - 히든 보스(V8 메탈): 번개 보라·크림슨 록 플레임
 
-import { $, audio, game, vfx, meta, isMobile, isReducedMotion, onLowSpecChanged, onGameChanged } from '../core.js?v=r330';
+import { $, audio, game, vfx, meta, isMobile, isReducedMotion, onLowSpecChanged, onGameChanged } from '../core.js?v=r331';
 
 const W = 1280, H = 720;
 const FLAME_SRC = 'assets/fx/flame.png';

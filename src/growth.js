@@ -1,5 +1,5 @@
 // 런 안에서 키우는 것들의 규칙. Game 을 받아 움직이는 순수 함수만 둔다. engine.js 가 갈고리를 걸어 쓴다. (DOM 없음)
-import { GV as V, BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from './data/growth.js?v=r330';
+import { GV as V, BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from './data/growth.js?v=r331';
 
 // ── 할머니 비법 ──
 export const newBooks = () => Object.fromEntries(BOOKS.map((b) => [b.id, 0]));
