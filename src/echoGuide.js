@@ -1,7 +1,7 @@
 // 장착한 순서만 읽는다. 대상과 배수는 실제 판정과 같은 자료를 쓴다.
-import { echoTarget, millFood } from './talismans.js?v=r315';
-import { TALISMAN_BY_ID, TV } from './data/relics.js?v=r315';
-import { SINMUL_BY_ID } from './data/growth.js?v=r315';
+import { echoTarget, millFood } from './talismans.js?v=r316';
+import { TALISMAN_BY_ID, TV } from './data/relics.js?v=r316';
+import { SINMUL_BY_ID } from './data/growth.js?v=r316';
 
 const data=t=>TALISMAN_BY_ID[t.id]||SINMUL_BY_ID[t.id];
 const slot=(list,i)=>(i+1)+'번 '+data(list[i]).name;

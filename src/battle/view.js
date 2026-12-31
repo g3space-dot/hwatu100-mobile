@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r315';
-import { fullOpening } from '../openingOdds.js?v=r315';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r315';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r315';
-import { bossCue } from '../bossCue.js?v=r315';
-import { signature as spellStyle } from '../rites.js?v=r315';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r315';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r315';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r315';
-import { installTactics } from '../ui/tactics.js?v=r315';
-import { showSouls, renderTalk } from '../ui/people.js?v=r315';
-import { soul } from '../people.js?v=r315';
+import { groupTitle } from '../data/relics.js?v=r316';
+import { fullOpening } from '../openingOdds.js?v=r316';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r316';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r316';
+import { bossCue } from '../bossCue.js?v=r316';
+import { signature as spellStyle } from '../rites.js?v=r316';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r316';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r316';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r316';
+import { installTactics } from '../ui/tactics.js?v=r316';
+import { showSouls, renderTalk } from '../ui/people.js?v=r316';
+import { soul } from '../people.js?v=r316';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r315';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r315';
-import { onPlay } from './events.js?v=r315';
-import { finishScore } from './overlays.js?v=r315';
-import { syncGo } from './gut.js?v=r315';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r315';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r315';
-import * as REL from '../data/relics.js?v=r315';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r315';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r315';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r315';
-import { bonusCard } from '../ui/bonuscard.js?v=r315';
-import { lendBadge } from '../ui/lend.js?v=r315';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r315';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r315';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r316';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r316';
+import { onPlay } from './events.js?v=r316';
+import { finishScore } from './overlays.js?v=r316';
+import { syncGo } from './gut.js?v=r316';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r316';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r316';
+import * as REL from '../data/relics.js?v=r316';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r316';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r316';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r316';
+import { bonusCard } from '../ui/bonuscard.js?v=r316';
+import { lendBadge } from '../ui/lend.js?v=r316';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r316';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r316';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r315', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r316', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -962,7 +962,17 @@ window.addEventListener('pointerdown', (ev) => {
   if (!PK.ask && seenU != null && seenU !== u && game && game.pan && game.pan.hand.some((c) => c.uid === seenU) && (lockedCard() ?? seenU) === seenU && drawnAt(seenU, x, y)) u = seenU;
   const wasLit = litU ?? focusU;
   ptr.on = ev.pointerType === 'mouse'; ptr.x = x; ptr.y = y; if (u == null) return;
-  if (!PK.ask && u !== litU && (u !== focusU || ev.pointerType === 'touch')) { setFocus(null); setLit(u); hoverCard(u, cardEl(u), true); }
+  if (!PK.ask && u !== litU && (u !== focusU || ev.pointerType === 'touch')) {
+    setFocus(null); setLit(u); hoverCard(u, cardEl(u), true);
+    if (ev.pointerType === 'touch' && u !== wasLit) {
+      haptic(10);
+      const ce = cardEl(u);
+      if (ce && !meta.settings.lowSpec) {
+        ce.classList.remove('tap-pulse'); void ce.offsetWidth; ce.classList.add('tap-pulse');
+        setTimeout(() => ce.classList.remove('tap-pulse'), 200);
+      }
+    }
+  }
   dragCard(cardEl(u), u, ev, wasLit);
 }, true);
 /** 뗄 때까지 임자는 바뀌지 않는다. 마우스는 1클릭 즉시 내기, 터치는 1탭 미리보기 → 2탭 내기(또는 1동작 위로 드래그 내기) */
@@ -1182,6 +1192,14 @@ export function markHints() {
   const chase = on && pan.go && !game.askBlock?.() ? Math.max(0,askNeed()-ownOf(game.score())) : 0;
   const possible = q => !!(chase && q?.asks && !q.unknown && !covered(pan) && q?.sc?.own >= askNeed());
   for(const n of $$('#floor .card.opening-match'))n.classList.remove('opening-match');
+  const floorMonCnt = {};
+  if (on && Array.isArray(pan.floor)) for (const fc of pan.floor) if (fc?.month > 0) floorMonCnt[fc.month] = (floorMonCnt[fc.month] || 0) + 1;
+  const sweepMonths = new Set();
+  if (on) for (const hc of pan.hand) if (hc?.month > 0 && floorMonCnt[hc.month] >= 2) sweepMonths.add(hc.month);
+  for (const fn of $$('#floor .card')) {
+    const fm = Number(fn.dataset.month || 0);
+    fn.classList.toggle('sweep-ready', on && sweepMonths.has(fm));
+  }
   clearMonthPair();
   const lesson = on ? openingMatch(bq,pick?.take) : '';
   // 추천 및 폭탄 안내와 부딪히지 않는 대안만 손패 위에 띄운다. 나머지는 개별 풀이에서 확인한다.
@@ -1203,7 +1221,7 @@ export function markHints() {
       e.setAttribute('aria-label', `${cname.trim()} · ${actState}`);
     }
     const wrapped=isSplitBonus(q?.c?.id) && !game.bojagiTargets().length;e.classList.toggle('wrap-wait',!!wrapped);
-    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best);
+    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best); e.classList.toggle('sweep-ready', on && !!cardObj && sweepMonths.has(cardObj.month));
     const name = k === 'bomb' ? '폭탄!' : k === 'sweep' ? '싹쓸이' : ''; const key = name && q.c.month ? name + q.c.month : e.dataset.uid;
     if (e === best) tag = whyBest(bq, bq && bq.sc ? bq.sc.total - now : 0, gain) || null; else if (name && !seen.has(key) && !(best && bq && bq.c.month === q.c.month) && !(best && Math.abs(parseFloat(best.style.left) - parseFloat(e.style.left)) < 104)) tag = name; seen.add(key);
     if (lesson && e===best) tag=lesson;

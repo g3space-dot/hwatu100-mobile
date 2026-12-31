@@ -1,5 +1,5 @@
 // 잠긴 그림. 매끈하게 흐리는 대신 그림을 아주 작게 줄였다가 도트 그대로 키운다: 누구인지는 모르고 덩치만 보인다
-import { el } from '../core.js?v=r315';
+import { el } from '../core.js?v=r316';
 
 /** src 그림을 w×h 칸의 굵은 도트로 그린 캔버스. round 면 둘레를 계단진 동그라미로 도려낸다. 그림이 없으면 alt 로 한 번 더 */
 export function veil(src, w = 16, h = w, { round = false, alt = '', cls = '' } = {}) {

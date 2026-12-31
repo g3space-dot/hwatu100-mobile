@@ -1,6 +1,6 @@
 // 첫 화면: 닫힌 창호지 문. 그림을 싣는 동안 촛불이 하나씩 켜지고, 두드리면 문이 열리며 타이틀이 나온다.
 // 브라우저는 손이 닿기 전에는 소리를 내주지 않는다. 그래서 이 문이 소리를 깨우는 일도 맡는다.
-import { $, el, meta, audio, vfx, params, isMobile } from '../core.js?v=r315';
+import { $, el, meta, audio, vfx, params, isMobile } from '../core.js?v=r316';
 
 const root = $('#door');
 /** 검사 도구로 열면 문을 건너뛴다. 주소에 door=1 을 붙이면 검사할 때도 문부터 본다 */

@@ -1,8 +1,8 @@
-import { $, el, audio, meta, fmt } from '../core.js?v=r315';
-import { SETS } from '../data/bonus.js?v=r315';
-import { cardRecordRows } from '../bonusHistory.js?v=r315';
-import { bonusCard } from './bonuscard.js?v=r315';
-import { owned } from './bonusbook.js?v=r315';
+import { $, el, audio, meta, fmt } from '../core.js?v=r316';
+import { SETS } from '../data/bonus.js?v=r316';
+import { cardRecordRows } from '../bonusHistory.js?v=r316';
+import { bonusCard } from './bonuscard.js?v=r316';
+import { owned } from './bonusbook.js?v=r316';
 
 const count=x=>x.toLocaleString('ko-KR');
 const signed=r=>r.met>0;

@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r315';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r315';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r315';
-import { VOICES } from '../data/voices.js?v=r315';
+import { openJournal } from './journal.js?v=r316';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r316';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r316';
+import { VOICES } from '../data/voices.js?v=r316';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">
@@ -101,7 +101,12 @@ function notes(){
 function page(){
   for(const b of $$('[data-soul]',dlg)) b.setAttribute('aria-pressed',+b.dataset.soul===focus);
   const n=focus, a=row(n), k=nature(n), g=seat(n), thought=mind(town,n), fromDoor=visitorFocus===n, s=fromDoor?thought:a.said||thought;
-  $('#souls-face').src=face(n);
+  const faceEl = $('#souls-face');
+  faceEl.src=face(n);
+  if (!meta.settings.lowSpec && meta.settings.shake) {
+    faceEl.classList.remove('gaze'); void faceEl.offsetWidth; faceEl.classList.add('gaze');
+    setTimeout(() => faceEl.classList.remove('gaze'), 240);
+  }
   const filed=returnTo?.id===n && category==='me'?returnTo:null;
   text('#souls-name',seatName(n)+label(n));
   text('#souls-trait',k.style+'　·　'+moodText(a));
