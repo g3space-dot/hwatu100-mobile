@@ -576,11 +576,11 @@
 #stage #scr-battle:has(#ov-lotto:not([hidden])) #hud:has(#hud-left.hunt) #btn-memory,#stage.deciding #btn-memory {display:none;}
 #lotto-goal,#btn-inspect,#btn-inspect strong {display:none;}
 #stage #scr-battle:has(#ov-lotto:not([hidden])) #hud:has(#hud-left.hunt) #lotto-goal {display:block;color:#ffdf9a;font-size:15px;white-space:nowrap;}
-#stage.deciding #hud {z-index:63;}
-#stage.deciding #btn-inspect {display:block;border:1px solid #aa7745;padding:0 14px;height:30px;background:#200d09f0;color:#ffda87;cursor:pointer;
- font-weight:900;font-size:16px;letter-spacing:-.03em;white-space:nowrap;line-height:25px;}
-#stage.deciding #btn-inspect:hover,#stage.deciding #btn-inspect:focus-visible {background:#633310;color:#fff2b8;outline:1px solid #ffcb66;}
-#stage.inspect-board #btn-inspect {background:#8c280f;color:#fff6d6;}
+#stage.deciding #hud {z-index:64;}
+#stage.deciding #btn-inspect {display:block;border:0;padding:0 16px 2px;height:32px;background:url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;color:#ffda87;text-shadow:0 1px 0 #000;cursor:pointer;
+ font-weight:900;font-size:16px;letter-spacing:-.03em;white-space:nowrap;line-height:28px;}
+#stage.deciding #btn-inspect:hover,#stage.deciding #btn-inspect:focus-visible {filter:brightness(1.25);color:#fff2b8;outline:1px solid #ffcb66;}
+#stage.inspect-board #btn-inspect {background-image:url('../../assets/ui/btn_red.png');color:#fff6d6;}
 #stage.inspect-board #btn-inspect strong {display:inline;}
 #stage.inspect-board #btn-inspect span,#stage.inspect-board #ov-gostop,#stage.inspect-board #hand .tag {visibility:hidden;}
 #stage.inspect-board #btn-inspect span {display:none;}

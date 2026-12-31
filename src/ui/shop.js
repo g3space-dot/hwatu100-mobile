@@ -1,32 +1,32 @@
-import { groupTitle } from '../data/relics.js?v=r307';
-import { victoryOffer } from '../victoryOffer.js?v=r307';
-import { trialNumber } from '../trials.js?v=r307';
+import { groupTitle } from '../data/relics.js?v=r308';
+import { victoryOffer } from '../victoryOffer.js?v=r308';
+import { trialNumber } from '../trials.js?v=r308';
 // 할머니 굿당 상점 — 진열대, 내 부적 줄, 덱 손질
-import { openJournal } from './journal.js?v=r307';
-import { trialSwap } from '../trial.js?v=r307';
-import { compareOffers } from '../offer.js?v=r307';
-import { shopBudget, rerollBudget } from './shopBudget.js?v=r307';
-import { rentPlan } from './rentGuide.js?v=r307';
-import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r307';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r307';
-import { LINES } from '../data/lines.js?v=r307';
-import { FACE, onceLine, josa } from '../granny.js?v=r307';
-import { shouldShowGrannyDual } from '../grannyDual.js?v=r307';
-import { nextRound } from '../battle/events.js?v=r307';
-import { maybeTut, finishShopLesson } from './tutorial.js?v=r307';
-import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r307';
-import { CFG, calcScore } from '../engine.js?v=r307';
-import * as TX from '../talismans.js?v=r307';
-import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r307';
-import * as RD from '../data/relics.js?v=r307';
-import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r307';
-import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r307';
-import { bookLevel, jarPool } from '../growth.js?v=r307';
-import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r307';
-import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r307';
-import { asked, rested } from './again.js?v=r307';
-import { bonusOpen } from './bonusbook.js?v=r307';
-import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r307';
+import { openJournal } from './journal.js?v=r308';
+import { trialSwap } from '../trial.js?v=r308';
+import { compareOffers } from '../offer.js?v=r308';
+import { shopBudget, rerollBudget } from './shopBudget.js?v=r308';
+import { rentPlan } from './rentGuide.js?v=r308';
+import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r308';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r308';
+import { LINES } from '../data/lines.js?v=r308';
+import { FACE, onceLine, josa } from '../granny.js?v=r308';
+import { shouldShowGrannyDual } from '../grannyDual.js?v=r308';
+import { nextRound } from '../battle/events.js?v=r308';
+import { maybeTut, finishShopLesson } from './tutorial.js?v=r308';
+import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r308';
+import { CFG, calcScore } from '../engine.js?v=r308';
+import * as TX from '../talismans.js?v=r308';
+import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r308';
+import * as RD from '../data/relics.js?v=r308';
+import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r308';
+import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r308';
+import { bookLevel, jarPool } from '../growth.js?v=r308';
+import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r308';
+import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r308';
+import { asked, rested } from './again.js?v=r308';
+import { bonusOpen } from './bonusbook.js?v=r308';
+import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r308';
 
 /** 비법을 n번 배웠을 때 붙는 값 */
 const bookUp = (id, n) => `${fmt(GV.book[id].pts * n)}점 · 배수 +${fmt(GV.book[id].plus * n)}`;
@@ -331,7 +331,7 @@ export function exchangeChainInfo(it, g = game, idx = -1, exchangeOpt = null) {
   if (it.id === 'soulbond' || !owned.length || owned.length < cap) return null;
   const viableUids = viableSwapUids(it, g, idx, exchangeOpt);
   if (!viableUids.length) {
-    return { empty: true, viableCount: 0, outcomes: [], name: null, setKey: null, beforeN: 0, beforeTimes: 0, minN: 0, maxN: 0, minTimes: 0, maxTimes: 0, upAny: false, upAll: false, varies: false, retainedLinks: [], conditionalLinks: [] };
+    return { empty: true, viableCount: 0, outcomes: [], name: null, setKey: null, beforeN: 0, beforeTimes: 0, minN: 0, maxN: 0, minTimes: 0, maxTimes: 0, upAny: false, upAll: false, varies: false, minL: 0, maxL: 0, retainedLinks: [], conditionalLinks: [] };
   }
   const beforeBuild = postSwapBuild(g, null);
   const setKey0 = linkOf(it.id)?.set || null;
@@ -353,6 +353,9 @@ export function exchangeChainInfo(it, g = game, idx = -1, exchangeOpt = null) {
   const upAny = sets.some((s) => s.up);
   const upAll = sets.length > 0 && sets.every((s) => s.up);
   const varies = minN !== maxN || minTimes !== maxTimes || upAny !== upAll;
+  const linkCounts = outcomes.map((o) => o.links.length);
+  const minL = linkCounts.length ? Math.min(...linkCounts) : 0;
+  const maxL = linkCounts.length ? Math.max(...linkCounts) : 0;
   const seenMap = new Map();
   for (const o of outcomes) for (const l of o.links) if (!seenMap.has(l.id)) seenMap.set(l.id, l);
   const retainedLinks = [], conditionalLinks = [];
@@ -360,7 +363,7 @@ export function exchangeChainInfo(it, g = game, idx = -1, exchangeOpt = null) {
     if (outcomes.every((o) => o.links.some((l) => l.id === lid))) retainedLinks.push(link);
     else conditionalLinks.push(link);
   }
-  return { empty: false, viableCount: viableUids.length, outcomes, name, setKey, beforeN, beforeTimes, minN, maxN, minTimes, maxTimes, upAny, upAll, varies, retainedLinks, conditionalLinks };
+  return { empty: false, viableCount: viableUids.length, outcomes, name, setKey, beforeN, beforeTimes, minN, maxN, minTimes, maxTimes, upAny, upAll, varies, minL, maxL, retainedLinks, conditionalLinks };
 }
 /** Muse r293 §3 TOP 1: 한국어 말맛 + 실규칙 수치 이중 코딩 할머니 한마디 (장·단문 이원화, 0ms 비차단) */
 export function grannyDualTip(g = game, narrow = typeof window !== 'undefined' && window.innerWidth < 760) {
@@ -555,12 +558,15 @@ function linkText(id, it = null, idx = -1) {
       }
     }
     const allL = [...ex.retainedLinks.map((x) => ({ ...x, cond: false })), ...ex.conditionalLinks.map((x) => ({ ...x, cond: true }))];
-    if (!set && !allL.length) return '';
-    const linkHead = allL.length
-      ? (ex.conditionalLinks.length ? `<b>유지 시 ${allL.length}장과 맞는다</b>` : `<b>내 것 ${allL.length}장과 맞는다</b>`)
+    if (!set && !ex.maxL) return '';
+    const cTxt = ex.minL === ex.maxL ? `${ex.minL}장` : `${ex.minL}~${ex.maxL}장`;
+    const linkHead = ex.maxL > 0
+      ? (ex.conditionalLinks.length && allL.length > ex.maxL
+          ? `<b>교체 후 ${cTxt}과 맞는다</b> · <small>유지 조건 후보 ${allL.length}장</small>`
+          : `<b>교체 후 ${cTxt}과 맞는다</b>`)
       : '';
     const fmtWhy = (x) => `<span class="tl">${x.why}${x.cond ? ' (유지 시)' : ''}</span>`;
-    return `<div class="tp-kin tp-link">${set}${allL.length ? `${linkHead}${fmtWhy(allL[0])}` : ''}${allL.length > 1 ? `<span class="tl-more">${allL.slice(1, n).map(fmtWhy).join('')}${allL.length > n ? `<span class="tl">그 밖에 ${allL.length - n}장</span>` : ''}</span>` : ''}</div>`;
+    return `<div class="tp-kin tp-link">${set}${ex.maxL > 0 ? `${linkHead}${fmtWhy(allL[0])}` : ''}${ex.maxL > 0 && allL.length > 1 ? `<span class="tl-more">${allL.slice(1, n).map(fmtWhy).join('')}${allL.length > n ? `<span class="tl">그 밖에 ${allL.length - n}장</span>` : ''}</span>` : ''}</div>`;
   }
   const l = linksOf(id), s = setWith(id, build()), n = more ? 4 : 2; if (!l.length && !s) return '';
   const set = !s ? '' : held().some(t=>t.id===id)
@@ -581,10 +587,8 @@ function linkChip(itOrId, low, idx = -1) {
       const tTxt = ex.minTimes === ex.maxTimes ? `${ex.minTimes}회` : `${ex.minTimes}~${ex.maxTimes}회`;
       return `<em class="ilink up">${low ? '' : `묶음 ${nTxt} · `}반복 최대 ${tTxt}</em>`;
     }
-    const minL = Math.min(...ex.outcomes.map((o) => o.links.length));
-    const maxL = Math.max(...ex.outcomes.map((o) => o.links.length));
-    if (maxL > 0) {
-      const cTxt = minL === maxL ? `${minL}장` : `${minL}~${maxL}장`;
+    if (ex.maxL > 0) {
+      const cTxt = ex.minL === ex.maxL ? `${ex.minL}장` : `${ex.minL}~${ex.maxL}장`;
       return `<em class="ilink">${low ? `${cTxt} 맞음` : `내 것 ${cTxt}과 맞음`}</em>`;
     }
     return '';
@@ -1418,7 +1422,7 @@ window.addEventListener('keydown', (ev) => {
   const node = nodeOf(cur); const uid = node && node.dataset.uid;
   if (dir) { audio.hover(); select(spatial(navNodes(), node && navNodes().includes(node) ? node : null, dir)); }
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
-  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r307').then((m) => m.openSettings()); }
+  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r308').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
@@ -1454,10 +1458,18 @@ function openAct(t, confirm = false) {
       const grp=TALISMAN_BY_ID[it.id]?.group;
       const postCnt=grp?(game.talismans||[]).filter((x)=>x.uid!==t.uid&&TALISMAN_BY_ID[x.id]?.group===grp).length+1:0;
       if(grp&&postCnt>=2)lines.push('교체 후 '+groupTitle(grp)+' <b>'+postCnt+'장</b>');
-      const rawPostSet=setWith(it.id,postSwapBuild(game,t.uid));
+      const postBuild=postSwapBuild(game,t.uid);
+      const rawPostSet=setWith(it.id,postBuild);
       const beforeSetN=rawPostSet?postSwapBuild(game,null).filter((o)=>linkOf(o)?.set===rawPostSet.set).length:0;
       const postUp=!!rawPostSet&&rawPostSet.times>setTimes(beforeSetN);
       if(rawPostSet&&rawPostSet.n>=2)lines.push('교체 후 묶음 '+rawPostSet.name+' <b>'+rawPostSet.n+'장'+(rawPostSet.n===beforeSetN?' 유지':'')+' · 반복 최대 '+rawPostSet.times+'회</b>'+(postUp?' <b class="g">(증폭!)</b>':rawPostSet.next?' ('+rawPostSet.next[0]+'장 시 '+rawPostSet.next[1]+'회)':''));
+      const postLinks=linksWith(it.id,postBuild);
+      if(postLinks.length){
+        const pNames=postLinks.slice(0,3).map((x)=>x.name).join('·')+(postLinks.length>3?' 외 '+(postLinks.length-3)+'장':'');
+        lines.push('교체 후 시너지 <b>'+postLinks.length+'장</b> ('+pNames+')');
+      } else if((exchangeChainInfo(it,game,swap)?.maxL||0)>0){
+        lines.push('<b class="r">이 부적을 팔면 시너지가 끊긴다.</b>');
+      }
       const exactTarget=samhapTargetAfter(it,game,t.uid);
       if(exactTarget)lines.push('<b class="g">삼합 주사(×1.5배) 각성: '+(TALISMAN_BY_ID[exactTarget.id]?.name||itemInfo(it).name)+' 승급 확정!</b>');
       else if(isSamhapOffer(it,game,swap))lines.push('<b class="r">이 부적을 팔면 삼합 주사 각성이 발동하지 않는다.</b>');

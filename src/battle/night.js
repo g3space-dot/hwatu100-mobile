@@ -1,7 +1,7 @@
 // 밤이 깊어지는 판 — 여섯 라운드가 저녁에서 새벽 직전으로 간다. 겉모습뿐이고 판을 기다리게 하지 않는다.
 // 스스로 game.round 를 보고 바뀌므로 부르는 곳이 없다. app.js 가 싣기만 하면 된다.
 // 라운드 그림(assets/night/r1~6.jpg, veil1~6.png)은 assets/fx/manifest.json 의 night 에 있는 것만 쓴다. 없으면 battle.jpg 위에 빛과 색만으로 돈다.
-import { $, $$, el, meta, game, vfx, spd, isMobile, isIOS, onLowSpecChanged } from '../core.js?v=r307';
+import { $, $$, el, meta, game, vfx, spd, isMobile, isIOS, onLowSpecChanged } from '../core.js?v=r308';
 
 const CX = 45, CY = 22, KX = 1190 / 1920, KY = 713 / 1080; // 배경 그림의 점 → 무대 좌표
 const GRADE = 'brightness(1.22) contrast(1.04)'; // battle.css 가 배경에 거는 것과 같은 밝기

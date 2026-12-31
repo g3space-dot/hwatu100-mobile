@@ -1,5 +1,5 @@
 // 정산된 판만 집계한다. 진행 중에는 승부첩에 편성표와 패별 최고 단계만 저장한다.
-import { BONUS, BONUS_BY_ID } from './data/bonus.js?v=r307';
+import { BONUS, BONUS_BY_ID } from './data/bonus.js?v=r308';
 
 const ids=new Set(BONUS.map(c=>c.id));
 const intact=x=>x && typeof x==='object' && !Array.isArray(x);
