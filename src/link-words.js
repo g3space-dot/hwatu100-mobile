@@ -1,7 +1,7 @@
 // 실시간과 승부첩에서 같은 사건을 같은 말로 설명한다. 공개된 정보만 받는다.
-import { cardDef } from './data/cards.js?v=r331';
-import { TALISMAN_BY_ID } from './data/relics.js?v=r331';
-import { BONUS_BY_ID } from './data/bonus.js?v=r331';
+import { cardDef } from './data/cards.js?v=r332';
+import { TALISMAN_BY_ID } from './data/relics.js?v=r332';
+import { BONUS_BY_ID } from './data/bonus.js?v=r332';
 export const HOW = { jjok: '쪽!', ttadak: '따닥!', ppuk: '뻑!', ppukEat: '뻑 먹기!', sweep: '판쓸!', sseul: '판쓸!', bomb: '폭탄!' };
 export function linkWords(e) {
     const b=e.by, own=BONUS_BY_ID[e.card?.id];

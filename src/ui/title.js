@@ -1,33 +1,33 @@
-import { tableArt } from './boot.js?v=r331';
-import { DRAW_COST, shopSettings, winPool, unopened } from '../shrine.js?v=r331';
-import { ledgerCount } from '../seatReview.js?v=r331';
-import { openShrine } from './shrine.js?v=r331';
-import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js?v=r331';
-import { resumeTrace } from '../chronicle.js?v=r331';
+import { tableArt } from './boot.js?v=r332';
+import { DRAW_COST, shopSettings, winPool, unopened } from '../shrine.js?v=r332';
+import { ledgerCount } from '../seatReview.js?v=r332';
+import { openShrine } from './shrine.js?v=r332';
+import { historyOf, mind, nameOf, portraitOf, tieText } from '../people.js?v=r332';
+import { resumeTrace } from '../chronicle.js?v=r332';
 // 타이틀 로비와 런 시작
-import { $, $$, QA, DEMO_SESSION, SANDBOX_SESSION, restoreDemoMeta, params, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull, isMobile, isReducedMotion, haptic } from '../core.js?v=r331';
-import { skinLabel, nextCardSkin } from '../skins.js?v=r331';
-import { LINES } from '../data/lines.js?v=r331';
-import { lockedTalismans } from './talisman.js?v=r331';
-import { TALISMANS } from '../data/relics.js?v=r331';
-import { buildGhostGrid, resetFloor, renderBattle } from '../battle/view.js?v=r331';
-import { openChoice, openGoStop } from '../battle/overlays.js?v=r331';
-import { nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from '../battle/events.js?v=r331';
-import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r331';
-import { syncTrueYeomra, promptTrueYeomraResume } from '../battle/trueYeomra.js?v=r331';
-import { openShop } from './shop.js?v=r331';
-import { codexNew, openHelp } from './meta.js?v=r331';
-import { deedCount48 } from './deeds.js?v=r331';
-import { DEED_BY_ID } from '../data/deeds.js?v=r331';
-import { cardDef } from '../data/cards.js?v=r331';
-import { setTutStep, checkSituationalTut } from './tutorial.js?v=r331';
-import { openBonus, bonusBtn, bonusFirst, bonusCount, showMix } from './bonus.js?v=r331';
-import { bonusOpen, owned as ownedBonus, mixed, freshShelf } from './bonusbook.js?v=r331';
-import { markRun, fixedText, dailyUsed } from './fixed.js?v=r331';
-import { asked, rested } from './again.js?v=r331';
-import { Rng, dailySeed, Game, CFG, stakeInfo } from '../engine.js?v=r331';
-import { GHOSTS, BOSS_BY_ID, DEFAULT_BOSS_PLAN } from '../data/ghosts.js?v=r331';
-import { STAKE_NAME, stakeWhat, pickGuardian, showGuardian, dailyGuardian, guardianOf, isOpen, myGuardian, myHeirloom, picking } from './guardian.js?v=r331';
+import { $, $$, QA, DEMO_SESSION, SANDBOX_SESSION, restoreDemoMeta, params, art, el, fmt, walletText, mount, meta, saveMeta, applySettings, activeCardSkin, setCardSkin, onSkinChanged, vfx, audio, game, setGame, saveRun, spd, toast, show, pick, whenReady, onSaved, isFull, toggleFull, isMobile, isReducedMotion, haptic } from '../core.js?v=r332';
+import { skinLabel, nextCardSkin } from '../skins.js?v=r332';
+import { LINES } from '../data/lines.js?v=r332';
+import { lockedTalismans } from './talisman.js?v=r332';
+import { TALISMANS } from '../data/relics.js?v=r332';
+import { buildGhostGrid, resetFloor, renderBattle } from '../battle/view.js?v=r332';
+import { openChoice, openGoStop } from '../battle/overlays.js?v=r332';
+import { nextRound, bgmBattle, bgmLayer, runYeomraAutoPlay } from '../battle/events.js?v=r332';
+import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r332';
+import { syncTrueYeomra, promptTrueYeomraResume } from '../battle/trueYeomra.js?v=r332';
+import { openShop } from './shop.js?v=r332';
+import { codexNew, openHelp } from './meta.js?v=r332';
+import { deedCount48 } from './deeds.js?v=r332';
+import { DEED_BY_ID } from '../data/deeds.js?v=r332';
+import { cardDef } from '../data/cards.js?v=r332';
+import { setTutStep, checkSituationalTut } from './tutorial.js?v=r332';
+import { openBonus, bonusBtn, bonusFirst, bonusCount, showMix } from './bonus.js?v=r332';
+import { bonusOpen, owned as ownedBonus, mixed, freshShelf } from './bonusbook.js?v=r332';
+import { markRun, fixedText, dailyUsed } from './fixed.js?v=r332';
+import { asked, rested } from './again.js?v=r332';
+import { Rng, dailySeed, Game, CFG, stakeInfo } from '../engine.js?v=r332';
+import { GHOSTS, BOSS_BY_ID, DEFAULT_BOSS_PLAN } from '../data/ghosts.js?v=r332';
+import { STAKE_NAME, stakeWhat, pickGuardian, showGuardian, dailyGuardian, guardianOf, isOpen, myGuardian, myHeirloom, picking } from './guardian.js?v=r332';
 
 mount('#scr-title', `
 <div class="lobby-grid left" id="lobby-left"></div>
@@ -347,7 +347,7 @@ $('#btn-continue').addEventListener('click', async () => {
     if(!tableArt.ready && !(await tableArt.wait()))return;
     audio.ui(); haptic(12, 1); const g = Game.load(meta.save); if (!g) { meta.save = null; saveMeta(); openTitle(); return; }
     resumeTrace(g);
-    setGame(g); if (g.over) { import('./result.js?v=r331').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
+    setGame(g); if (g.over) { import('./result.js?v=r332').then((m) => m.openResult()); return; } setTutStep(99); vfx.speed = spd();
     if (game.pan && game.pan.phase !== 'ended') { show('scr-battle'); $('#scr-battle')?.classList.toggle('fever-on', !!(game.pan.fever3Kind || (game.pan.feverPayX || 1) > 1 || game.pan.go >= 3)); resetFloor(); buildGhostGrid(); syncYeomraP2(); syncTrueYeomra(); renderBattle(); bgmBattle(); bgmLayer(game.pan.go); const g0 = Math.min(3, game.pan.go || 0); if (g0) { audio.heat?.(g0); vfx.heat?.(g0); vfx.setEmbers(Math.min(0.5, 0.08 + game.pan.go * 0.07)); } if (game.trueYeomraP2 && game.pan.phase === 'play' && (!QA || params.get('resume_gate') === '1')) promptTrueYeomraResume(); else if (game.yeomraP2?.stage === 'halmae' && game.yeomraP2?.auto && (game.pan.phase === 'play' || game.pan.phase === 'gostop')) runYeomraAutoPlay(); else if (game.pan.phase === 'choice') openChoice(); else if (game.pan.phase === 'gostop') openGoStop({ score: game.score(), preview: game.stopPreview(), canStop: game.canStop() }); else if (game.pan.phase === 'play') checkSituationalTut(); }
     else if (game.shop) openShop(); else nextRound();
   } finally {

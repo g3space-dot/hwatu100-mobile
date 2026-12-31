@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r331';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r331';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r331';
-import { VOICES } from '../data/voices.js?v=r331';
+import { openJournal } from './journal.js?v=r332';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r332';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r332';
+import { VOICES } from '../data/voices.js?v=r332';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">
@@ -27,7 +27,7 @@ const dlg=$('#dlg-souls'), text=(sel,s)=>{ $(sel).textContent=s; };
 const money=x=>x==null?'—':fmt(x)+'냥';
 let returnTo=null,visitorFocus=0;
 $('#btn-jr-souls').addEventListener('click',()=>openJournal({returnTo}));
-dlg.addEventListener('close',()=>{returnTo=null;visitorFocus=0;$('#btn-jr-souls').textContent='승부첩';});
+dlg.addEventListener('close',()=>{returnTo=null;visitorFocus=0;$('#btn-jr-souls').textContent='승부첩';$('#souls-grid')?.replaceChildren();$('#souls-notes')?.replaceChildren();});
 let town, live, roster, focus, sort, category;
 const row=n=>historyOf(town,n);
 const seatName=n=>{const i=roster.indexOf(n);return i<0 ? '' : (i+1)+'번 · ';};

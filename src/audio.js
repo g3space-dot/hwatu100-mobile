@@ -354,7 +354,21 @@ export class AudioSys {
       }
     }
   }
-  setVolumes(bgm, sfx) { this.bgmVol = bgm; this.sfxVol = sfx; if (this.ctx) { this.bgmGain.gain.value = bgm; this.sfxGain.gain.value = sfx; this.gutGain.gain.value = sfx; this.deep.gain.value = sfx; } }
+  setVolumes(bgm, sfx) {
+    this.bgmVol = bgm; this.sfxVol = sfx;
+    if (!this.ctx) return;
+    const set = (g, v) => {
+      if (!g) return;
+      if (!this.offline && this.ctx.state === 'running') {
+        const t = this.ctx.currentTime;
+        g.gain.cancelScheduledValues(t);
+        g.gain.setTargetAtTime(v, t, 0.015);
+      } else {
+        g.gain.value = v;
+      }
+    };
+    set(this.bgmGain, bgm); set(this.sfxGain, sfx); set(this.gutGain, sfx); set(this.deep, sfx);
+  }
   /** 실시간 BGM 주파수 분석 (테두리 불길·보스 비트 연출용). 저음·중음·고음·타격(kick) 0~1 반환 */
   beatEnergy() {
     if (!this.bgmAnalyser || !this.ctx || this.asleep || this.muted || !this.curKey || this.ctx.state !== 'running') {
@@ -509,6 +523,7 @@ export class AudioSys {
         const introSrc = c.createBufferSource();
         introSrc.buffer = e.introBuf;
         introSrc.connect(e.out);
+        introSrc.onended = () => { const i = e.nodes?.indexOf(introSrc); if (i >= 0) e.nodes.splice(i, 1); try { introSrc.disconnect(); } catch {} };
         introSrc.start(t0);
         e.nodes.push(introSrc);
         loopAt = t0 + e.introBuf.duration;
@@ -522,7 +537,7 @@ export class AudioSys {
       loopSrc.loopStart = hasLoopSpan ? e.T.a : 0;
       loopSrc.loopEnd = hasLoopSpan ? Math.min(dur, e.T.b) : dur;
       loopSrc.connect(e.out);
-      loopSrc.onended = () => { const i = e.nodes?.indexOf(loopSrc); if (i >= 0) e.nodes.splice(i, 1); };
+      loopSrc.onended = () => { const i = e.nodes?.indexOf(loopSrc); if (i >= 0) e.nodes.splice(i, 1); try { loopSrc.disconnect(); } catch {} };
       loopSrc.start(loopAt, e.T.start || 0);
       e.nodes.push(loopSrc);
       e._needsRestart = false;
@@ -650,7 +665,7 @@ export class AudioSys {
   /** 소리가 가득 찼나: 자리(_seat) 밖의 소리는 130개까지만 */
   _full() { return !this.bag && !this.vip && this.voices >= 130; }
   _env(a, t, at, g, dur) { a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + at); a.gain.exponentialRampToValueAtTime(0.0008, t + Math.max(dur, at + 0.01)); }
-  _end(s, t = 0) { if (this.bag) this.bag.push([s, t]); this.voices++; if (!this.vip && !this.bag) this.on.add(s); s.onended = () => { this.voices = Math.max(0, this.voices - 1); this.on.delete(s); }; }
+  _end(s, t = 0) { if (this.bag) this.bag.push([s, t]); this.voices++; if (!this.vip && !this.bag) this.on.add(s); s.onended = () => { this.voices = Math.max(0, this.voices - 1); this.on.delete(s); try { s.disconnect(); } catch {} }; }
   /** 자리를 비운다: 지금 울리는 잔소리를 모두 거두고(0.03초), build 의 소리는 목소리 수를 따지지 않고 낸다. 고비와 끝만 쓴다 */
   _alone(build, to = this.gutGain) {
     const t = this.ctx.currentTime + 0.03; for (const x of this.on) try { x.stop(t); } catch (e) { /* 이미 끝난 소리 */ } this.on.clear(); const v = this.vip; this.vip = true; try { this._via(build, to); } finally { this.vip = v; }
@@ -1250,13 +1265,18 @@ export class AudioSys {
       if (this._trueWind) {
         const w = this._trueWind;
         this._trueWind = null;
-        try {
-          const t = this.ctx.currentTime;
-          w.g.gain.cancelScheduledValues(t);
-          w.g.gain.setValueAtTime(w.g.gain.value, t);
-          w.g.gain.linearRampToValueAtTime(0, t + 0.45);
-          setTimeout(() => { try { w.src.stop(); } catch (_) {} }, 520);
-        } catch (_) {}
+        const drop = () => { try { w.src.stop(); } catch (_) {} try { w.src.disconnect(); } catch (_) {} try { w.g.disconnect(); } catch (_) {} };
+        if (this.ctx && this.ctx.state === 'running') {
+          try {
+            const t = this.ctx.currentTime;
+            w.g.gain.cancelScheduledValues(t);
+            w.g.gain.setValueAtTime(w.g.gain.value, t);
+            w.g.gain.linearRampToValueAtTime(0, t + 0.45);
+            setTimeout(drop, 520);
+          } catch (_) { drop(); }
+        } else {
+          drop();
+        }
       }
       return;
     }
