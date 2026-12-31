@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r347';
-import { fullOpening } from '../openingOdds.js?v=r347';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r347';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r347';
-import { bossCue } from '../bossCue.js?v=r347';
-import { signature as spellStyle } from '../rites.js?v=r347';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r347';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r347';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r347';
-import { installTactics } from '../ui/tactics.js?v=r347';
-import { showSouls, renderTalk } from '../ui/people.js?v=r347';
-import { soul } from '../people.js?v=r347';
+import { groupTitle } from '../data/relics.js?v=r348';
+import { fullOpening } from '../openingOdds.js?v=r348';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r348';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r348';
+import { bossCue } from '../bossCue.js?v=r348';
+import { signature as spellStyle } from '../rites.js?v=r348';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r348';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r348';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r348';
+import { installTactics } from '../ui/tactics.js?v=r348';
+import { showSouls, renderTalk } from '../ui/people.js?v=r348';
+import { soul } from '../people.js?v=r348';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r347';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r347';
-import { onPlay } from './events.js?v=r347';
-import { finishScore } from './overlays.js?v=r347';
-import { syncGo } from './gut.js?v=r347';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r347';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r347';
-import * as REL from '../data/relics.js?v=r347';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r347';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r347';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r347';
-import { bonusCard } from '../ui/bonuscard.js?v=r347';
-import { lendBadge } from '../ui/lend.js?v=r347';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r347';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r347';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r348';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r348';
+import { onPlay } from './events.js?v=r348';
+import { finishScore } from './overlays.js?v=r348';
+import { syncGo } from './gut.js?v=r348';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r348';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r348';
+import * as REL from '../data/relics.js?v=r348';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r348';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r348';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r348';
+import { bonusCard } from '../ui/bonuscard.js?v=r348';
+import { lendBadge } from '../ui/lend.js?v=r348';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r348';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r348';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r347', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r348', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -2171,6 +2171,7 @@ function bossRoundTitle(){
   const short=name.replace(/마지막 연장 .+/, '마지막 연장').replace(/연장 (\d+)\/\d+차/,'연장 $1차').replace('번째 판 · 중간 보스','판 · 보스');
   return name===short?name:'<span class="rp-full">'+name+'</span><span class="rp-short">'+short+'</span>';
 }
+let _lastBossPlatePan = null;
 function renderRound() {
   const pan = game.pan, b = game.bossActive || (game.trial && game.isFinal) ? game.boss : null; const box = $('#round-plate'); const dbl = pan?.dbl > 1 ? pan.dbl : 0, tags = [`<b class="rp-unit">점당 ${trialNumber(displayedWager()?.rate ?? game.rate)}냥</b>`, dbl ? `<b class="rp-dbl">${{ 2: '두', 4: '네', 8: '여덟' }[dbl] || dbl} 배 판</b>` : '', game.loop > 0 ? `무한 ${game.loop + 1}회차` : '', game.stake > 0 ? `저승 ${game.stake}단계` : '', pan && pan.luckyMonth ? `운수 ${pan.luckyMonth}월` : '', ].filter(Boolean).map((s) => (s.startsWith('<') ? s : `<span>${s}</span>`)).join('');
   const gone = !b && game.boss ? game.ghosts.find((g) => g.bossId === game.boss.id) : null; // 앞에서 이미 쓰러뜨린 보스의 라운드
@@ -2178,6 +2179,16 @@ function renderRound() {
   put(box, b ? `<div class="rp-boss frame"><img src="${game.bossGhost ? ghostImg(game.bossGhost) : b.portrait}" alt=""><div class="rp-who"><small>${bossRoundTitle()}</small><b>${b.name}</b></div>${rules.body}</div>${hang}` : gone ? `<div class="rp-boss frame gone"><img src="${ghostImg(gone)}" alt=""><div class="rp-who"><small>${bossRoundTitle()}</small><b>${game.boss.name}</b></div><div class="rp-rule"><b>${gone.state === 'pasan' ? '이미 파산' : '이미 탈락'}</b> · 보스 룰 없음</div></div>${hang}` : `<div class="rp-name frame">${roundName()}</div>${hang}`);
   box.classList.toggle('has-boss', !!(b || gone));
   box.classList.toggle('quiet-cue',!!(vfx.calm||vfx.reduced));
+  // Grok R23 TOP 2: 보스 라운드 최초 진입 시 상단 규칙 배너 220ms 슬라이드인 + 햅틱
+  if (b && pan && _lastBossPlatePan !== pan) {
+    _lastBossPlatePan = pan;
+    const rb = $('.rp-boss', box);
+    if (rb && !meta.settings.lowSpec && !isReducedMotion()) {
+      rb.classList.add('boss-rule-in');
+      setTimeout(() => rb.classList.remove('boss-rule-in'), 260);
+    }
+    if (!QA) haptic(28, 1);
+  }
 }
 /** 이 판의 자리와 배. 까닭은 가리킬 때만 말한다 */
 const SEAT = { first: '첫 판이라 내가 선이다', won: '지난 판을 이겨 내가 선이다', lost: '지난 판을 져서 끝자리다', draw: '지난 판이 나가리라 끝자리다', sold: '지난 판에 광을 팔아 끝자리다' };
@@ -2551,12 +2562,12 @@ function taliWave(ms) {
 /** 부적 줄을 다시 그린다. 바뀐 것이 없으면 그대로 둔다 */
 export function renderTalismans(force = false) {
   const bar = $('#talisman-bar'), list = held(), n = slotCount(), kin = kinLines().find((x) => x.n > 1 && list.some((t) => linkOf(t.id)?.set === x.set))?.set; /* 붙인 부적이 있는 묶음 가운데 가장 많이 모은 것에 같은 고리를 단다 */ const key = n + '|' + kin + '|' + list.map((t) => [t.uid, t.id, t.ed, t.n, +!!t.asleep]).join('|'); if (key === taliKey && !force && bar.children.length) return; cancelTaliDrag?.(); taliKey = key;
-  const gap = n <= 5 ? 20 : n === 6 ? 17 : n === 7 ? 14 : n === 8 ? 11 : 6, pad = n >= 9 ? 29 : 40; bar.style.setProperty('--gap', gap + 'px'); bar.style.setProperty('--pad', pad + 'px'); bar.innerHTML = '<i class="tb-end"></i>';
+  const gap = n <= 5 ? 20 : n === 6 ? 17 : n === 7 ? 14 : n === 8 ? 11 : 6, pad = n >= 9 ? 29 : 40; bar.style.setProperty('--gap', gap + 'px'); bar.style.setProperty('--pad', pad + 'px'); bar.classList.toggle('dense5', list.length >= 5); bar.innerHTML = '<i class="tb-end"></i>';
   $('#scr-battle').style.setProperty('--side', Math.floor(640 - (n * 50 + (n - 1) * gap) / 2 - pad - 206) + 'px');
   for (let k = 0; k < n; k++) {
     const t = list[k]; const c = t ? talismanCard(t,{equipped:list}) : talismanSlot(); c.style.setProperty('--k', k); if (k) bar.appendChild(el('i', 'tb-go' + (t ? ' lit' : ''))).style.setProperty('--k', k);
     if (t && kin && linkOf(t.id)?.set === kin) c.classList.add('kin');
-    if (t) { bindTalisman(c, t); const no = c.querySelector('.tali-n'), gr = no && no.textContent.length > 7 && /[+×]\s?[\d.,]+[점배장]?/.exec(no.textContent); if (gr) no.textContent = gr[0]; if (grown.has(t.uid) && (t.n || 0) > grown.get(t.uid)) c.classList.add('grew'); } else tipOn(c, () => '<strong>빈 부적 칸</strong><span>굿당에서 부적을 사면 여기에 걸린다. 왼쪽 부적부터 차례로 발동한다.</span>');
+    if (t) { bindTalisman(c, t); if (list.length >= 5) { const ord = el('em', 'tb-ord', String(k + 1)); ord.setAttribute('aria-hidden', 'true'); c.appendChild(ord); } const no = c.querySelector('.tali-n'), gr = no && no.textContent.length > 7 && /[+×]\s?[\d.,]+[점배장]?/.exec(no.textContent); if (gr) no.textContent = gr[0]; if (grown.has(t.uid) && (t.n || 0) > grown.get(t.uid)) c.classList.add('grew'); } else tipOn(c, () => '<strong>빈 부적 칸</strong><span>굿당에서 부적을 사면 여기에 걸린다. 왼쪽 부적부터 차례로 발동한다.</span>');
     bar.appendChild(c);
   }
   taliWave(1200); grown = new Map(list.map((t) => [t.uid, t.n || 0])); if (pinned != null) { const t = list.find((x) => x.uid === pinned); if (t) pinTalisman(t); else unpin(); }
@@ -2567,10 +2578,19 @@ export function talismanPt(uid) { const c = taliNode(uid); if (!c) return { x: 6
 let _lastTaliHaptic = 0;
 export function fireTalisman(uid, text = '', cls = '') {
   const c = taliNode(uid); const p = talismanPt(uid); if (!c) return p;
-  c.classList.remove('fire'); void c.offsetWidth; c.classList.add('fire'); clearTimeout(c._f); c._f = setTimeout(() => c.classList.remove('fire'), 420);
+  c.classList.remove('fire', 'fire-pop'); void c.offsetWidth; c.classList.add('fire');
+  const quietTali = !!(meta.settings.lowSpec || isReducedMotion());
+  if (!quietTali) {
+    c.classList.add('fire-pop');
+    if (c.classList.contains('kin')) {
+      const adj = c.previousElementSibling?.classList?.contains('tb-go') ? c.previousElementSibling : c.nextElementSibling?.classList?.contains('tb-go') ? c.nextElementSibling : null;
+      if (adj) { adj.classList.remove('resonate'); void adj.offsetWidth; adj.classList.add('resonate'); setTimeout(() => adj.classList.remove('resonate'), 260); }
+    }
+  }
+  clearTimeout(c._f); c._f = setTimeout(() => c.classList.remove('fire', 'fire-pop'), 420);
   if (!meta.settings.lowSpec && !vfx.lowSpec) vfx.burst?.(p.x, p.y, 6, 'coin', 6);
   const now = performance.now();
-  if (now - _lastTaliHaptic >= 140) { _lastTaliHaptic = now; haptic(10); }
+  if (now - _lastTaliHaptic >= 140) { _lastTaliHaptic = now; haptic(c.classList.contains('kin') ? [8, 30, 12] : 12); }
   if (text) { const f = el('b', 'tb-pop ' + cls, text); f.style.left = c.offsetLeft + c.offsetWidth / 2 + 'px'; $('#talisman-bar').appendChild(f); setTimeout(() => f.remove(), 900); } return p;
 }
 const sellOf = (t) => (game.sellPrice ? game.sellPrice(t.uid) : null);

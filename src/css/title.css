@@ -147,3 +147,13 @@ html.low-spec :is(.lobby-cell.blink img, #btn-continue, #scr-title:not(.saved) #
 .lobby-cell:not(.away):has(img[src*="g09.png"], img[src*="g25.png"], img[src*="g41.png"], img[src*="boss_eoduksini.png"]) { border-color: #c2553c; }
 .rcell:not(.out) img[src*="g09.png"], .rcell:not(.out) img[src*="g25.png"], .rcell:not(.out) img[src*="g41.png"], .rcell:not(.out) img[src*="boss_eoduksini.png"] { filter: brightness(1.4); }
 #result-top-list img[src*="g09.png"], #result-top-list img[src*="g25.png"], #result-top-list img[src*="g41.png"], #result-top-list img[src*="boss_eoduksini.png"] { filter: brightness(1.8); }
+
+/* Grok R23 TOP 3: 타이틀 시작·이어하기 80ms 미만 즉각 촉각 눌림(scale 0.96, lowSpec/reduced 안전) */
+#btn-start, #btn-continue { transition: transform .06s ease-out, filter .06s ease-out; }
+#btn-start:active, #btn-continue:active { transform: scale(.96); }
+html.low-spec #btn-start,
+html.low-spec #btn-continue { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #btn-start, #btn-continue { transition: none !important; }
+  #btn-start:active, #btn-continue:active { transform: none; }
+}

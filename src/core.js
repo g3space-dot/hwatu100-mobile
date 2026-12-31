@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r347';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r347';
-import { legacyWins, keepWins } from './shrine.js?v=r347';
-import { previousGuardians } from './data/guardians.js?v=r347';
+import { displayPath, setArtSkin } from './load-art.js?v=r348';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r348';
+import { legacyWins, keepWins } from './shrine.js?v=r348';
+import { previousGuardians } from './data/guardians.js?v=r348';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r347';
-import { AudioSys } from './audio.js?v=r347';
-import { facesFromKinds } from './data/ghosts.js?v=r347';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r347';
+import { Vfx } from './vfx.js?v=r348';
+import { AudioSys } from './audio.js?v=r348';
+import { facesFromKinds } from './data/ghosts.js?v=r348';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r348';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];

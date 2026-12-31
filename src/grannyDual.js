@@ -1,6 +1,6 @@
 // 할머니 이중 코딩 한마디 + 결정론적 1줄 복기 생성기 (Muse r293 확정 8쌍 · 확률 추정치 0%)
 // 표면은 할머니의 생활어, 이면은 실제 엔진 변수 바인딩. 장문(1280) / 667 단문 이원화.
-import { PLANS, CFG, piCount } from './engine.js?v=r347';
+import { PLANS, CFG, piCount } from './engine.js?v=r348';
 
 export const GRANNY_DUAL_PAIRS = {
   gwang: {
