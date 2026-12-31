@@ -259,3 +259,15 @@ html.low-spec :is(.scroll-end-seal.pop, .dlg .x.x-end-ping) { animation: none !i
   .scroll-end-seal.pop,
   .dlg .x.x-end-ping { animation: none !important; }
 }
+
+/* Grok R25 TOP 2: 도감·백귀명부 최초 열람 1회 황동 윤광(250ms, 재진입 정적 · lowSpec/reduced 차단) */
+@keyframes first-open-sheen {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.1); }
+  100% { filter: brightness(1); }
+}
+.dlg.first-open-sheen { animation: first-open-sheen .25s ease-out 1; }
+html.low-spec .dlg.first-open-sheen { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .dlg.first-open-sheen { animation: none !important; }
+}

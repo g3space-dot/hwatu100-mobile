@@ -1,8 +1,8 @@
-import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r349';
-import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r349';
-import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r349';
-import { talismanCard } from './talisman.js?v=r349';
-import { attachGachaVfx } from './gachaFx.js?v=r349';
+import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r350';
+import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r350';
+import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r350';
+import { talismanCard } from './talisman.js?v=r350';
+import { attachGachaVfx } from './gachaFx.js?v=r350';
 
 mount('#dialogs', `<dialog class="dlg wide frame" id="dlg-shrine" aria-labelledby="sr-title">
   <header><h2 id="sr-title">부적</h2><span id="sr-count"></span><b id="sr-money" aria-live="polite"></b><button class="x" aria-label="닫기">✕</button></header>

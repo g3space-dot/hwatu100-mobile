@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r349';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic, isReducedMotion } from '../core.js?v=r349';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r349';
-import { VOICES } from '../data/voices.js?v=r349';
+import { openJournal } from './journal.js?v=r350';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic, isReducedMotion } from '../core.js?v=r350';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r350';
+import { VOICES } from '../data/voices.js?v=r350';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">
@@ -154,6 +154,15 @@ export function showSouls(id){
   text('#souls-count',(live?'이번 판 ':'대기실 ')+roster.length+'명　·　모든 밤 누적 '+(town?.hands||0)+'판');
   $('#btn-jr-souls').hidden=!(live?live.recentHands:meta.lastNight)?.length;
   grid();page();dlg.showModal();
+  if (!dlg._firstOpened) {
+    dlg._firstOpened = true;
+    if (!meta.settings.lowSpec && !isReducedMotion()) {
+      dlg.classList.add('first-open-sheen');
+      setTimeout(() => dlg.classList.remove('first-open-sheen'), 280);
+      haptic([8, 40, 8], 0);
+      audio.tack?.(2);
+    }
+  }
 }
 dlg.addEventListener('click',ev=>{
   const b=ev.target.closest('button'); if(!b || b.hasAttribute('data-close')) return;
@@ -161,8 +170,15 @@ dlg.addEventListener('click',ev=>{
   if (b.dataset.sort) {sort=b.dataset.sort;grid();page();}
   if (b.dataset.what) {category=b.dataset.what;page();}
   const n=Number(b.dataset.goTo||b.dataset.soul);
-  if (n && VOICES[n]) {focus=n;if(category!=='rivals' || !b.dataset.goTo) category='me';page();}
+  if (n && VOICES[n]) {
+    focus=n;if(category!=='rivals' || !b.dataset.goTo) category='me';page();
+    if (!meta.settings.lowSpec && !isReducedMotion()) {
+      const picked = $(`#souls-grid button[data-soul="${n}"]`);
+      if (picked) { picked.classList.remove('soul-glance'); void picked.offsetWidth; picked.classList.add('soul-glance'); setTimeout(() => picked.classList.remove('soul-glance'), 200); }
+    }
+  }
 });
+dlg.addEventListener('close', () => dlg.classList.remove('first-open-sheen'));
 whenReady(()=>{
   $('#lobby-visitor').addEventListener('click',ev=>{
     const b=ev.currentTarget;showSouls(+b.dataset.visitor);

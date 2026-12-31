@@ -1285,3 +1285,8 @@ html.low-spec #cap-row .cap-box.tap-ack { animation: none !important; }
   #bonus-pile.tap-ack,
   #cap-row .cap-box.tap-ack { animation: none !important; }
 }
+
+/* Grok R25 TOP 1: 가로 모바일 손패 선택 시각 위계(비선택 패 0.84) + 2px 황동 포커스 링 (lowSpec/reduced 안전) */
+html.is-mobile #scr-battle:not(.choosing-pair) #hand:has(.card.lit) .card:not(.lit):not(.drag) { opacity: .84; }
+#hand .card:focus-visible,
+#hud-right .hud-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

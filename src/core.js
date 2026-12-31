@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r349';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r349';
-import { legacyWins, keepWins } from './shrine.js?v=r349';
-import { previousGuardians } from './data/guardians.js?v=r349';
+import { displayPath, setArtSkin } from './load-art.js?v=r350';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r350';
+import { legacyWins, keepWins } from './shrine.js?v=r350';
+import { previousGuardians } from './data/guardians.js?v=r350';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r349';
-import { AudioSys } from './audio.js?v=r349';
-import { facesFromKinds } from './data/ghosts.js?v=r349';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r349';
+import { Vfx } from './vfx.js?v=r350';
+import { AudioSys } from './audio.js?v=r350';
+import { facesFromKinds } from './data/ghosts.js?v=r350';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r350';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -433,6 +433,24 @@ try {
     if (!document.hidden && audio.unlocked) audio.wake();
   });
 } catch {}
+// Grok R25 TOP 3: 회전/리사이즈 디바운스(120ms · 저사양 180ms) 1회 레이아웃 재스냅 + 오프라인 복구 동기화
+let _layoutSnapT = 0;
+const scheduleLayoutSnap = () => {
+  clearTimeout(_layoutSnapT);
+  const delay = meta.settings.lowSpec || isReducedMotion() ? 180 : 120;
+  _layoutSnapT = setTimeout(() => {
+    _layoutSnapT = 0;
+    resetStageScroll();
+    window.dispatchEvent(new CustomEvent('hwatu:layout-snap'));
+  }, delay);
+};
+window.addEventListener('orientationchange', scheduleLayoutSnap);
+window.addEventListener('resize', scheduleLayoutSnap);
+window.addEventListener('online', () => {
+  resetStageScroll();
+  if (!document.hidden && audio.unlocked) audio.wake();
+  if (!QA && !document.hidden) toast('연결이 복구되었습니다', 1800);
+});
 /** Grok R20 TOP 3: 긴 스크롤 다이얼로그(도감·놀이법·승부첩) 끝단 황동 인장 1회 피드백 + 닫기 ✕ 안내 */
 export function wireScrollEnd(dlg, root) {
   if (!dlg || !root || dlg._scrollEndWired) return;

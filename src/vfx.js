@@ -3,7 +3,7 @@
 // 색을 바꿔 한 장(아틀라스)에 구워 두고, 매 화면에서는 그 한 장에서 잘라 찍기만 한다.
 // 부르는 때와 인자는 _work/r4/reports/vfx.md 의 표를 본다. 여기 있는 것은 전부 장식이라 게임 진행을 기다리게 하지 않는다.
 
-import { ChainFx, bakeChain } from './vfx-chain.js?v=r349';
+import { ChainFx, bakeChain } from './vfx-chain.js?v=r350';
 
 const SRC = {
   explosion: 'assets/fx/explosion.png', flame: 'assets/fx/flame.png', soul: 'assets/fx/soul.png',
@@ -38,7 +38,7 @@ const hueOf = (c) => {
   const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16)); return b > g && b > r * 0.6 ? 'purple' : g > r * 0.45 ? 'gold' : 'red';
 };
 
-import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r349';
+import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r350';
 export class Vfx {
   rites = [];
   castFace = new Map();

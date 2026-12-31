@@ -1,33 +1,33 @@
-import { groupTitle } from '../data/relics.js?v=r349';
-import { trialNumber } from '../trials.js?v=r349';
-import { noteTable } from '../chronicle.js?v=r349';
-import { firstBill } from '../firstReceipt.js?v=r349';
-import { stealReview, piReceipt } from '../stealReview.js?v=r349';
-import { recordTalk } from '../people.js?v=r349';
+import { groupTitle } from '../data/relics.js?v=r350';
+import { trialNumber } from '../trials.js?v=r350';
+import { noteTable } from '../chronicle.js?v=r350';
+import { firstBill } from '../firstReceipt.js?v=r350';
+import { stealReview, piReceipt } from '../stealReview.js?v=r350';
+import { recordTalk } from '../people.js?v=r350';
 // 엔진 이벤트를 받아 차례로 연출하고, 패 내기와 라운드 진행을 맡는다
-import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile, isReducedMotion } from '../core.js?v=r349';
-import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js?v=r349';
-import { pickGrannyDual, shouldShowGrannyDual } from '../grannyDual.js?v=r349';
-import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js?v=r349';
-import * as V from './view.js?v=r349';
-import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js?v=r349';
-import { openResult } from '../ui/result.js?v=r349';
-import { chooseBojagi, chooseBomb } from '../ui/bomb.js?v=r349';
-import { maybeTut, tutOn, teachChain, tutForceAllow, pulseTutHole, checkSituationalTut } from '../ui/tutorial.js?v=r349';
-import { calcScore, CFG } from '../engine.js?v=r349';
-import { MONTH_NAMES } from '../data/cards.js?v=r349';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r349';
-import * as TL from '../talismans.js?v=r349';
-import { bonusFx, newTally, pilePt, landAt } from './bonusfx.js?v=r349';
-import { chainFx, foldLinks, markLinks, linkFloor, linkSeats, piOf } from './chain.js?v=r349';
-import { practiceBack } from './practice.js?v=r349';
-import { goShadow, goRelease, gutChain, gutEnd, gutDeal, foldGo, ghostGo, ghostWin, bakSlam, bakLoot, tierOf, impact, spread, goBeat, swell, drain, bonusBeat, hold as pressHold } from './gut.js?v=r349';
-import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r349';
-import { bonusCard } from '../ui/bonuscard.js?v=r349';
-import { lendCard, lendLeave, lendDone } from '../ui/lend.js?v=r349';
-import { syncYeomraP2, playYeomraP2Enter, playYeomraSal, playYeomraSalBlocked, playHalmaeRescue, playCounterSalStrike, playYeomraShatter } from './yeomraDuel.js?v=r349';
-import { syncYeomraEnemyTray, playYeomraPlay } from './yeomraCards.js?v=r349';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraCombo, playTrueYeomraHit, playTrueYeomraRealm, playTrueYeomraFinale, pulseTrueBossHit, registerTrueCallbacks } from './trueYeomra.js?v=r349';
+import { $, $$, el, fmt, stage, art, meta, saveMeta, saveRun, vfx, audio, game, busy, setBusy, spd, setSpeedBoost, applySettings, sleep, lrect, shake, flash, hitstop, toast, show, QA, isMobile, isReducedMotion } from '../core.js?v=r350';
+import { granny, nextTurn, spokeAt, hushGranny, josa, grannyOnce, pastLine, remember, sayText } from '../granny.js?v=r350';
+import { pickGrannyDual, shouldShowGrannyDual } from '../grannyDual.js?v=r350';
+import { makeCard, gEls, pendingOut, setPendingOut, buildGhostGrid, STAMP, stampGhost, updateGhosts, view, floorSlots, resetFloor, slotPos, syncFloor, layoutHand, syncHand, hoverCard, renderCaps, renderScore, renderHud, renderBattle } from './view.js?v=r350';
+import * as V from './view.js?v=r350';
+import { askFloor, whySum, rateLabel, banner, hideOverlays, openChoice, openGoStop, prepGoStop, countCascade, openPanEnd, yeomraFalls, revenantsRise, sweepGift, autoWhy, gateFlips, setFlow, finishScore, raised, lastOvertime, setReplay, replaying, fight, pop, roll, kick, still, dokWhy, warmScroll, fitText, showOracle, haptic } from './overlays.js?v=r350';
+import { openResult } from '../ui/result.js?v=r350';
+import { chooseBojagi, chooseBomb } from '../ui/bomb.js?v=r350';
+import { maybeTut, tutOn, teachChain, tutForceAllow, pulseTutHole, checkSituationalTut } from '../ui/tutorial.js?v=r350';
+import { calcScore, CFG } from '../engine.js?v=r350';
+import { MONTH_NAMES } from '../data/cards.js?v=r350';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r350';
+import * as TL from '../talismans.js?v=r350';
+import { bonusFx, newTally, pilePt, landAt } from './bonusfx.js?v=r350';
+import { chainFx, foldLinks, markLinks, linkFloor, linkSeats, piOf } from './chain.js?v=r350';
+import { practiceBack } from './practice.js?v=r350';
+import { goShadow, goRelease, gutChain, gutEnd, gutDeal, foldGo, ghostGo, ghostWin, bakSlam, bakLoot, tierOf, impact, spread, goBeat, swell, drain, bonusBeat, hold as pressHold } from './gut.js?v=r350';
+import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r350';
+import { bonusCard } from '../ui/bonuscard.js?v=r350';
+import { lendCard, lendLeave, lendDone } from '../ui/lend.js?v=r350';
+import { syncYeomraP2, playYeomraP2Enter, playYeomraSal, playYeomraSalBlocked, playHalmaeRescue, playCounterSalStrike, playYeomraShatter } from './yeomraDuel.js?v=r350';
+import { syncYeomraEnemyTray, playYeomraPlay } from './yeomraCards.js?v=r350';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraCombo, playTrueYeomraHit, playTrueYeomraRealm, playTrueYeomraFinale, pulseTrueBossHit, registerTrueCallbacks } from './trueYeomra.js?v=r350';
 
 // ───────────────────────── 도우미 ─────────────────────────
 /** 한 차례를 재생하는 동안의 기억. at: 마지막으로 패가 떨어진 자리, sc: 화면에 보이는 점수, stolen: 화면에 보이는 뜯은 피 */
@@ -1578,7 +1578,7 @@ function remark(t0) {
   if (!say) return; S.told = say[0]; S.mute = 0; granny(say[0], say[1], 3000, say[2], 0);
 }
 // ── 패 내기 ──
-import { bombOffer } from './compare.js?v=r349';
+import { bombOffer } from './compare.js?v=r350';
 export async function onPlay(uid, opt) { // opt: { take: 먹을 바닥패 }
   if (yeomraAutoBusy || (game?.yeomraP2?.stage === 'halmae' && game.yeomraP2.auto)) return;
   if (busy && game && game.pan && game.pan.phase === 'play') { if (!game.pan.hand.some((c) => c.uid === +uid)) return; queued = uid; for (const c of $$('#hand .card')) c.classList.toggle('queued', c.dataset.uid === String(uid)); audio.hover(); return; }

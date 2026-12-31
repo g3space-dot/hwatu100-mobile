@@ -83,3 +83,15 @@ html.low-spec #dlg-souls button[data-soul].badge-pulse { animation:none !importa
  background:#160912ec;color:#ffe3a4;line-height:14px;font-size:12px;
  font-weight:800;font-variant-numeric:tabular-nums;pointer-events:none;}
 #souls-grid [aria-pressed="true"] .souls-seat {background:#ffe3a4;color:#190906;}
+
+/* Grok R25 TOP 2: 백귀 명부 카드 선택 1회 유한 밝기(1.08) + lowSpec/reduced 차단 */
+@keyframes soul-glance {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.08); }
+  100% { filter: brightness(1); }
+}
+#souls-grid button.soul-glance { animation: soul-glance .18s ease-out 1; }
+html.low-spec #souls-grid button.soul-glance { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #souls-grid button.soul-glance { animation: none !important; }
+}
