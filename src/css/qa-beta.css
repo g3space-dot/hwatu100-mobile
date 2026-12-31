@@ -389,17 +389,33 @@ html.is-mobile #replay-hud {
   flex-wrap: nowrap;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  gap: 6px;
   padding: 4px 8px;
 }
 html.is-mobile #replay-hud .rp-left {
-  flex: 0 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 5px;
+}
+html.is-mobile #replay-hud .rp-info {
+  display: none;
 }
 html.is-mobile #replay-hud .rp-ctrls {
   flex-wrap: nowrap;
+  gap: 4px;
 }
 html.is-mobile #replay-hud .rp-ctrls button {
   min-height: 44px;
-  padding: 6px 12px;
+  padding: 6px 9px;
+}
+html.is-mobile #replay-hud #rp-exit {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  flex: none;
+  background: #6b141d;
+  border-color: #f2c14e;
+  box-shadow: -6px 0 10px rgba(18, 6, 10, 0.92);
 }
 #replay-hud .rp-ctrls button:hover {
   background: #471c24;

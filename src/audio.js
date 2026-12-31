@@ -751,7 +751,7 @@ export class AudioSys {
     for (const [f, d, a] of modes) { const r = Math.exp(-6.9 / (d * sr)), c = 2 * r * Math.cos(2 * Math.PI * f / sr), q = r * r, k = a * Math.sin(2 * Math.PI * f / sr); let y1 = 0, y2 = 0; for (let i = 0; i < n; i++) { const v = k * x[i] + c * y1 - q * y2; y2 = y1; y1 = v; y[i] += v; } }
     let pk = 1e-6; for (let i = 0; i < n; i++) { y[i] += dry * x[i]; pk = Math.max(pk, Math.abs(y[i])); } const fo = Math.round(sr * 0.03); for (let i = 0; i < n; i++) y[i] *= Math.min(1, (n - i) / fo) / pk; return b;
   }
-  _play(b, g, when = 0, rate = 1) { const c = this.ctx, s = c.createBufferSource(), a = c.createGain(); s.buffer = b; s.playbackRate.value = rate; a.gain.value = g; s.connect(a); a.connect(this.dst || this.sfxGain); s.start(this._t() + when); this._end(s, this._t() + when); }
+  _play(b, g, when = 0, rate = 1) { if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return; const c = this.ctx, s = c.createBufferSource(), a = c.createGain(); s.buffer = b; s.playbackRate.value = rate; a.gain.value = g; s.connect(a); a.connect(this.dst || this.sfxGain); try { s.start(this._t() + when); this._end(s, this._t() + when); } catch (_) { try { s.disconnect(); a.disconnect(); } catch {} } }
   /** 나무 문틀을 손마디로: 똑, 똑똑 (실녹음 나무 두드림 사용) */
   knock() {
     this._soon(() => [[0, 1], [0.24, 0.72], [0.375, 0.92]].forEach(([w, g]) => {
@@ -787,7 +787,8 @@ export class AudioSys {
       this._sample(k, { rate: rate * rnd(0.96, 1.05), g: g * rnd(0.92, 1.08) * 1.35, when, lp: lp && lp < 8500 ? lp : 0 });
       return;
     }
-    while (this.cards.length < 6) this.cards.push(this._bakeCard(this.cards.length)); if (this._full()) return; const c = this.ctx, t = this._t() + when, s = c.createBufferSource(), a = c.createGain(); s.buffer = this.cards[this._alt('card', 6)]; s.playbackRate.value = rate * rnd(0.965, 1.035); a.gain.value = g * rnd(0.88, 1.08) * 1.25; let o = s; if (lp && lp < 8500) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = 0.3; o.connect(f); o = f; } o.connect(a); a.connect(this.dst || this.sfxGain); s.start(t); this._end(s, t);
+    if (!this.ctx || (!this.offline && this.ctx.state !== 'running')) return;
+    while (this.cards.length < 6) this.cards.push(this._bakeCard(this.cards.length)); if (this._full()) return; const c = this.ctx, t = this._t() + when, s = c.createBufferSource(), a = c.createGain(); s.buffer = this.cards[this._alt('card', 6)]; s.playbackRate.value = rate * rnd(0.965, 1.035); a.gain.value = g * rnd(0.88, 1.08) * 1.25; let o = s; if (lp && lp < 8500) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.Q.value = 0.3; o.connect(f); o = f; } o.connect(a); a.connect(this.dst || this.sfxGain); try { s.start(t); this._end(s, t); } catch (_) { try { s.disconnect(); a.disconnect(); } catch {} }
   }
   /** 화투 한 장이 나무판에 붙는 소리를 만들어 둔다. 뻣뻣한 종이가 끝에서 끝으로 차르르 눕고(몇 번의 잔 부딪힘), 판이 낮게 한 번 눌린다. 음이 있는 울림을 넣으면 빈 나무 상자처럼 들려서, 몸통도 음 없는 잡음으로 만든다 */
   _bakeCard(q) {

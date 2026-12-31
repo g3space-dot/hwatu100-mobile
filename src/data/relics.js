@@ -3,8 +3,8 @@
 // → 수치를 고치면 설명과 실제 동작이 함께 바뀐다. 고친 뒤에는 `node _work/sim_export.mjs` 로 설계표(JSON)를 맞춘다.
 // 아이콘: assets/relics/r01.png ~ r101.png (4번은 덱 압축)
 
-import { SINMUL } from './growth.js?v=r322';
-import { DO, linkOf } from './bonus.js?v=r322';
+import { SINMUL } from './growth.js?v=r323';
+import { DO, linkOf } from './bonus.js?v=r323';
 
 const f = (n) => Number(n).toLocaleString('ko-KR');
 const pc = (r) => `${Math.round(r * 1000) / 10}%`;

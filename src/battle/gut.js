@@ -1,10 +1,10 @@
 // 굿판 연출 — 신내림 연쇄, 고의 촛불과 그림자, 백 개의 눈. 판을 붙드는 것은 백 개의 눈(결승 첫 판에 한 번)뿐이다
-import { $, $$, el, fmt, stage, art, meta, game, onGameChanged, busy, audio, vfx, spd, lrect, shake, flash, toast, isMobile } from '../core.js?v=r322';
-import { floorLanding, gEls, ghostAt, ghostImg, cardImg } from './view.js?v=r322';
-import { dokWhy } from './overlays.js?v=r322';
-import { FACE } from '../granny.js?v=r322';
-import { cardDef } from '../data/cards.js?v=r322';
-import { bonusCard } from '../ui/bonuscard.js?v=r322';
+import { $, $$, el, fmt, stage, art, meta, game, onGameChanged, busy, audio, vfx, spd, lrect, shake, flash, toast, isMobile } from '../core.js?v=r323';
+import { floorLanding, gEls, ghostAt, ghostImg, cardImg } from './view.js?v=r323';
+import { dokWhy } from './overlays.js?v=r323';
+import { FACE } from '../granny.js?v=r323';
+import { cardDef } from '../data/cards.js?v=r323';
+import { bonusCard } from '../ui/bonuscard.js?v=r323';
 
 // ── 그림 ── 아직 없는 그림은 있는 것으로 대신한다. 한 번만 찾아보고, 온 것만 have 에 담긴다
 const DIR = 'assets/gut/', have = new Map(), EYES = ['eyes01', 'eyes02', 'eyes03', 'eyes04', 'eyes05', 'eyes06', 'eyes07', 'eyes08', 'eyes_yeomra']; let looked = false, eyesLooked = false;
