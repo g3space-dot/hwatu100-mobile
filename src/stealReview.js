@@ -1,4 +1,4 @@
-import { piPoints, piCount } from './engine.js?v=r342';
+import { piPoints, piCount } from './engine.js?v=r343';
 
 const nat=n=>Number.isSafeInteger(n)&&n>=0;
 const num=n=>n.toLocaleString('ko-KR');
