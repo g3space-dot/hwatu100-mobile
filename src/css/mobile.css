@@ -1643,11 +1643,18 @@ html.is-mobile #dlg-seed :is(#btn-seed-copy, .btn)::before {
   inset: -6px -4px;
 }
 
-/* ── r276 Cycle 10: 시드 입력 가상키보드 상단 고정 + 판세/승부첩 나머지 터치 타겟 44px 보강 (Fresh QA #12 H4 · M2 & #13 H4 · M2) ── */
+/* ── r276 Cycle 10 + r334 Cycle 69: 시드 입력 가상키보드 상단 고정(항상 상단 고정해 blur 시 레이아웃 점프로 #btn-seed-go/#btn-seed-copy 첫 탭 유실 차단) ── */
+html.is-mobile #dlg-seed,
 html.is-mobile #dlg-seed:has(#seed-input:focus) {
   top: calc(6px + var(--sat, 0px));
   transform: translateX(-50%) scale(var(--dlg-scale, 1));
   transform-origin: top center;
+}
+html.is-mobile #dlg-seed[open] {
+  animation: dlgin-top .18s cubic-bezier(.2,1.25,.4,1) 1;
+}
+@keyframes dlgin-top {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-8px) scale(calc(var(--dlg-scale, 1) * .96)); }
 }
 html.is-mobile #dlg-journal #jr-lab {
   grid-template-rows: 54px auto minmax(84px, 1fr) auto minmax(62px, auto) auto auto;
@@ -1735,7 +1742,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r333-beta';
+  --hwatu-build: 'r334-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;

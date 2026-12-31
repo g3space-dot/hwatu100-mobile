@@ -1,18 +1,18 @@
-import { bonusHistoryPanel } from './bonusHistory.js?v=r333';
+import { bonusHistoryPanel } from './bonusHistory.js?v=r334';
 // 보너스패 가게(런 사이), 도감의 보너스패 칸, 새 런에 섞인 패 보여 주기
-import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic, onGameChanged } from '../core.js?v=r333';
-import { FACE } from '../granny.js?v=r333';
-import { RARITY } from '../data/relics.js?v=r333';
-import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js?v=r333';
-import { BLANK, blankSay, storyOf } from '../data/stories.js?v=r333';
-import { linksWith, linkOf, setLine, setLines, SETS, setRule } from './links.js?v=r333';
-import { bonusCard, bonusBack, blankCard } from './bonuscard.js?v=r333';
-import { attachGachaVfx } from './gachaFx.js?v=r333';
+import { $, $$, el, fmt, art, mount, game, meta, saveMeta, audio, spd, sleep, pick, stage, shake, rollNumber, haptic, isReducedMotion, onGameChanged } from '../core.js?v=r334';
+import { FACE } from '../granny.js?v=r334';
+import { RARITY } from '../data/relics.js?v=r334';
+import { BONUS, BONUS_BY_ID, WHEN } from '../data/bonus.js?v=r334';
+import { BLANK, blankSay, storyOf } from '../data/stories.js?v=r334';
+import { linksWith, linkOf, setLine, setLines, SETS, setRule } from './links.js?v=r334';
+import { bonusCard, bonusBack, blankCard } from './bonuscard.js?v=r334';
+import { attachGachaVfx } from './gachaFx.js?v=r334';
 /** 이 패의 묶음을 모은 패로 센 진척. 묶음이 없으면 null. 아직 없는 패면 사고 난 뒤로 센다 */
 const mySet = (id) => { const s = linkOf(id)?.set, l = owned(meta); return s ? setLine(s, l.includes(id) ? l : [...l, id], true) : null; };
-import { bonusOpen, book, owned, hasBonus, freshShelf, shelf, onSale, buyBonus, matesOf, myMates, isLead } from './bonusbook.js?v=r333';
-import { trialPlay, bonusStepNote } from './bonusTrial.js?v=r333';
-import { cardDef } from '../data/cards.js?v=r333';
+import { bonusOpen, book, owned, hasBonus, freshShelf, shelf, onSale, buyBonus, matesOf, myMates, isLead } from './bonusbook.js?v=r334';
+import { trialPlay, bonusStepNote } from './bonusTrial.js?v=r334';
+import { cardDef } from '../data/cards.js?v=r334';
 const LEAD_SAY = '뽑히면 매판 첫손', kindOf = (c) => (c.first ? '길잡이패' : RARITY[c.rarity].name), textOf = (c) => (c.first ? (owned(meta).some(id=>!isLead(id))?'보너스패를 불러 피와 연쇄만 얻는다. 같은 묶음이 먼저 온다.':'부를 보너스패가 없으면 손의 화투 한 장이 자동으로 나간다.') : c.text);
 
 mount('#dialogs', `
@@ -60,7 +60,7 @@ export function openBonus({ autoPick = false } = {}) {
 }
 dlg.addEventListener('close', () => { live++; audio.holdDuck?.(1); closePractice(); $('#bs-open').hidden = true; endBanner?.(); const f = after; after = null; f?.(); });
 for (const id of ['#bs-out', '#bs-x']) $(id).addEventListener('click', () => { audio.ui(); haptic(8); dlg.close(); });
-$('#bs-all').addEventListener('click', async () => { audio.ui(); haptic(8); const m = await import('./meta.js?v=r333'); m.openCodex('bonus'); });
+$('#bs-all').addEventListener('click', async () => { audio.ui(); haptic(8); const m = await import('./meta.js?v=r334'); m.openCodex('bonus'); });
 
 function greet() {
   if (owned(meta).length >= BONUS.length) say('마지막 패까지 다 모았구나.', 'laugh');
@@ -419,13 +419,13 @@ onGameChanged(() => mixEnd?.());
 /** 이번 런에 섞인 패를 펼친다. 저절로 닫히지 않고, 누르거나 키를 치면 바로 넘어간다 */
 export async function showMix(ids) {
   if (!ids.length || window.__HOLD__) return; const lead = ids.find(isLead); ids = ids.filter((id) => !isLead(id)); const n = ids.length, [size, cols] = n <= 6 ? [lead ? 112 : 132, 6] : n <= 14 ? [lead ? 88 : 104, 7] : n <= 24 ? [84, 8] : n <= 36 ? [70, 12] : [56, 15];
-  const box = el('div', '', `${lead ? `<div class="bm-lead"><div><small>이번 도전의 길잡이패</small><strong>${BONUS_BY_ID[lead].name} · ${SETS[linkOf(lead)?.set] || ''} 덱</strong><span>이 한 장만 매판 첫손 고정${linkOf(lead)?.set ? ` · ${setLine(linkOf(lead).set, game?.setCards || [lead, ...ids]).count}` : ''}</span></div></div>` : ''}${n ? `<h2>${lead ? '함께' : '이번 도전에'} 섞인 네 보너스패 <b>${n}장</b></h2>` : ''}<div class="bm-row"></div>`); if (lead) { const c = bonusCard(lead, { size: 104 }); $('.bm-lead', box).prepend(c); box.classList.add('has-lead'); run(c, [{ transform: 'scale(2.2) rotate(-12deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }); audio.gong?.(0.6); } box.id = 'bonus-mix'; const row = $('.bm-row', box); row.style.setProperty('--bw', size + 'px'); stage.appendChild(box);
+  const box = el('div', '', `${lead ? `<div class="bm-lead"><div><small>이번 도전의 길잡이패</small><strong>${BONUS_BY_ID[lead].name} · ${SETS[linkOf(lead)?.set] || ''} 덱</strong><span>이 한 장만 매판 첫손 고정${linkOf(lead)?.set ? ` · ${setLine(linkOf(lead).set, game?.setCards || [lead, ...ids]).count}` : ''}</span></div></div>` : ''}${n ? `<h2>${lead ? '함께' : '이번 도전에'} 섞인 네 보너스패 <b>${n}장</b></h2>` : ''}<div class="bm-row"></div>`); if (lead) { const c = bonusCard(lead, { size: 104 }); $('.bm-lead', box).prepend(c); box.classList.add('has-lead'); if (!isReducedMotion()) run(c, [{ transform: 'scale(2.2) rotate(-12deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.9,.3,1)' }); audio.gong?.(0.6); } box.id = 'bonus-mix'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', '이번 도전에 섞인 보너스패'); const row = $('.bm-row', box); row.style.setProperty('--bw', size + 'px'); stage.appendChild(box);
   // 묶음끼리 모아 세우고 밑에 진척을 적는다. 처음부터 붙어 있는 부적도 함께 센다
   const have = game?.setCards || [...(lead ? [lead] : []), ...ids, ...(game?.talismans || []).map((t) => t.id)], setOf = (id) => linkOf(id)?.set || '', lines = setLines(have).sort((x, y) => y.n - x.n || (y.set === setOf(lead)) - (x.set === setOf(lead))) /* 장수가 같으면 길잡이의 묶음이 먼저 */, order = [...lines.map((l) => l.set), '']; ids = ids.slice().sort((a, b) => order.indexOf(setOf(a)) - order.indexOf(setOf(b))); const homes = {};
   for (const s of order) { if (!ids.some((id) => setOf(id) === s)) continue; const g = el('div', 'bm-set'), c = el('div', 'bm-cards'), l = lines.find((x) => x.set === s); c.style.setProperty('--cols', Math.min(cols, ids.filter((id) => setOf(id) === s).length)); g.appendChild(c); if (l) g.appendChild(el('b', l === lines[0] ? 'top' : '', l.count)); homes[s] = c; row.appendChild(g); }
   if (lines[0]) box.appendChild(el('p', 'bm-goal', `${lines[0].text}<small>‘할 때마다’ 조건을 채워야 발동 · 한 차례 기준</small>`)); box.appendChild(el('p', 'bm-go', '아무 데나 누르면 시작한다'));
-  let over = false; const gate = new Promise((r) => { mixEnd = () => { over = true; r(); }; }), wait = (ms) => Promise.race([sleep(ms), gate]); box.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); mixEnd?.(); });
-  if (lead) await wait(420); const step = Math.min(80, 720 / Math.max(1, n)); ids.forEach((id, i) => { const c = bonusCard(id, { size, name: size >= 84 }); homes[setOf(id)].appendChild(c); run(c, [{ transform: 'translateY(260px) rotate(18deg) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * step, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' }); });
+  let over = false; const gate = new Promise((r) => { mixEnd = () => { over = true; r(); }; }), wait = (ms) => Promise.race([sleep(ms), gate]); box.addEventListener('pointerdown', (ev) => { ev.stopPropagation(); haptic(10); mixEnd?.(); });
+  if (lead) await wait(420); const step = Math.min(80, 720 / Math.max(1, n)); ids.forEach((id, i) => { const c = bonusCard(id, { size, name: size >= 84 }); homes[setOf(id)].appendChild(c); if (!isReducedMotion()) run(c, [{ transform: 'translateY(260px) rotate(18deg) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, delay: i * step, easing: 'cubic-bezier(.2,1.2,.4,1)', fill: 'backwards' }); });
   for (let i = 0; i < n && !over; i++) { audio.flip?.(); await wait(step); }
   await gate; audio.whoosh?.(); // 저절로 닫히지 않는다. 누르거나 키를 치면 곧바로 넘어간다
   mixEnd = null; box.remove();
