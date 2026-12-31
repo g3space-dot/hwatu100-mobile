@@ -1,4 +1,4 @@
-import { skinCardPath, normalizeSkin } from './skins.js?v=r303';
+import { skinCardPath, normalizeSkin } from './skins.js?v=r304';
 // 저장판과 도감은 원래 파일명을 쓴다. 화면에서만 이번 문서에 속한 주소를 재사용한다.
 // 서버에 묶음이 없거나 읽지 못하면 각 원본을 그대로 요청한다.
 const portraits = new Map();
@@ -14,15 +14,24 @@ export async function preparePortraits(people) {
     data=await response.json();
   }catch{return;}
   if(!data||typeof data!=='object')return;
+  const hasNativeB64 = typeof Uint8Array.fromBase64 === 'function';
+  let done = 0;
   for(const {img} of people){
     if(portraits.has(img)||typeof data[img]!=='string')continue;
     try{
-      const s=atob(data[img]);
-      if(!s.startsWith('\x89PNG\r\n\x1a\n'))continue;
-      const bytes=new Uint8Array(s.length);
-      for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+      let bytes;
+      if (hasNativeB64) {
+        bytes = Uint8Array.fromBase64(data[img]);
+      } else {
+        const s=atob(data[img]);
+        bytes=new Uint8Array(s.length);
+        for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);
+      }
+      if(bytes.length<8||bytes[0]!==0x89||bytes[1]!==0x50||bytes[2]!==0x4e||bytes[3]!==0x47||bytes[4]!==0x0d||bytes[5]!==0x0a||bytes[6]!==0x1a||bytes[7]!==0x0a)continue;
       portraits.set(img,URL.createObjectURL(new Blob([bytes],{type:'image/png'})));
     }catch{ /* 다른 얼굴은 그대로 쓴다. */ }
+    // r304: 2.45MB 99장 동기 디코딩 롱태스크(600~1000ms) 방지를 위해 12장마다 메인 스레드 양보
+    if (++done % 12 === 0 && typeof window !== 'undefined') await new Promise((r) => setTimeout(r, 0));
   }
 }
 
@@ -36,7 +45,7 @@ export async function loadArt(paths, missing, tick, portraitReady, maxConc = 6) 
   const decode = u => new Promise(done => {
     const im = new Image();
     let settled = false;
-    const fin = (ok) => { if (settled) return; settled = true; clearTimeout(t); im.onload = im.onerror = null; if (!ok) try { im.src = ''; } catch {} done(ok); };
+    const fin = (ok) => { if (settled) return; settled = true; clearTimeout(t); im.onload = im.onerror = null; if (!ok && typeof im.removeAttribute === 'function') try { im.removeAttribute('src'); } catch {} done(ok); };
     const t = setTimeout(() => fin(false), 8000);
     im.onload = () => fin(true);
     im.onerror = () => fin(false);

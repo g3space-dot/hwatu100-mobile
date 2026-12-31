@@ -3,7 +3,7 @@
 // 색을 바꿔 한 장(아틀라스)에 구워 두고, 매 화면에서는 그 한 장에서 잘라 찍기만 한다.
 // 부르는 때와 인자는 _work/r4/reports/vfx.md 의 표를 본다. 여기 있는 것은 전부 장식이라 게임 진행을 기다리게 하지 않는다.
 
-import { ChainFx, bakeChain } from './vfx-chain.js?v=r303';
+import { ChainFx, bakeChain } from './vfx-chain.js?v=r304';
 
 const SRC = {
   explosion: 'assets/fx/explosion.png', flame: 'assets/fx/flame.png', soul: 'assets/fx/soul.png',
@@ -38,7 +38,7 @@ const hueOf = (c) => {
   const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16)); return b > g && b > r * 0.6 ? 'purple' : g > r * 0.45 ? 'gold' : 'red';
 };
 
-import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r303';
+import { enqueue, drawRites, arrival, invade, gaze, textShade } from './rites.js?v=r304';
 export class Vfx {
   rites = [];
   castFace = new Map();
@@ -74,11 +74,18 @@ export class Vfx {
   // ───────────── 그림 준비 ─────────────
   _load() {
     const get = (key, src) => new Promise((res) => { const im = new Image(); im.onload = () => { if (key === 'pi' && this._piSrc !== src) return res(false); this.img[key] = im; res(true); }; im.onerror = () => res(false); im.src = src; });
-    const base = Promise.all(Object.entries(SRC).map(([k, s]) => get(k, k === 'pi' ? this._piSrc : s))).then(() => this._bake());
+    const base = Promise.all(Object.entries(SRC).map(([k, s]) => get(k, k === 'pi' ? this._piSrc : s)));
     const extra = fetch(MANIFEST).then((r) => (r.ok ? r.json() : null)).then((m) => {
       this.list = m || {}; const have = new Set((m && m.files) || []); return Promise.all(Object.entries(OPTIONAL).filter(([, f]) => have.has(f)).map(([k, f]) => get(k, 'assets/fx/' + f)));
     }).catch(() => []);
-    this.loaded = Promise.all([base, extra]).then(([, got]) => { if (got && got.some(Boolean)) this._bake(); });
+    // r304: 선택 이펙트(manifest.json)가 1.5초 안에 오면 아틀라스를 1회만 베이크(부팅 중복 베이크·롱태스크 제거)
+    const earlyBake = Promise.all([base, Promise.race([extra, new Promise((r) => setTimeout(() => r('timeout'), 1500))])]).then(([, ex]) => {
+      this._bake();
+      return ex === 'timeout';
+    });
+    this.loaded = Promise.all([earlyBake, extra]).then(([timedOut, got]) => {
+      if (timedOut && got && got.some(Boolean)) this._bake();
+    });
   }
 
   /** 기존 그림을 늘이고 번지게 하고 색을 바꿔 한 장에 모은다 (시작할 때 한두 번만 돈다) */
@@ -148,8 +155,33 @@ export class Vfx {
 
     // 화면 가장자리 열기
     { const [h, x] = mk(320, 180); const g = x.createRadialGradient(160, 84, 70, 160, 90, 200); g.addColorStop(0, 'rgba(255,40,10,0)'); g.addColorStop(0.45, 'rgba(255,40,10,.05)'); g.addColorStop(0.8, 'rgba(255,60,14,.42)'); g.addColorStop(1, 'rgba(255,110,30,.8)'); x.fillStyle = g; x.fillRect(0, 0, 320, 180); this.heatTex = h; }
-    const prev = this.tex; this.tex = atlas; if (prev && prev !== atlas) prev.close?.();
-    if (window.createImageBitmap) createImageBitmap(atlas).then((b) => { if (this.tex === atlas) this.tex = b; else b.close?.(); }).catch(() => {});
+    clearTimeout(this._piBmpT);
+    const prev = this.tex;
+    this._atlasCv = atlas;
+    this.tex = atlas;
+    if (prev && prev !== atlas) prev.close?.();
+    const gen = (this._texGen = (this._texGen || 0) + 1);
+    if (window.createImageBitmap) createImageBitmap(atlas).then((b) => { if (this._texGen === gen && this.tex === atlas) this.tex = b; else b.close?.(); }).catch(() => {});
+  }
+  /** r304: 스킨 전환 시 1024×1184 전체 재베이크 대신 뒷면 셀(48×72)만 증분 패치 (모바일 롱태스크 0ms) */
+  _patchPiBack() {
+    const pi = this.img.pi;
+    if (!pi) return;
+    if (!this._atlasCv) { if (this.img.flame && this.img.soul && this.img.explosion) this._bake(); return; }
+    const atlas = this._atlasCv, a = atlas.getContext('2d');
+    a.clearRect(...CELL.pi);
+    a.drawImage(pi, ...CELL.pi);
+    const prev = this.tex;
+    this.tex = atlas;
+    if (prev && prev !== atlas) prev.close?.();
+    const gen = (this._texGen = (this._texGen || 0) + 1);
+    clearTimeout(this._piBmpT);
+    if (window.createImageBitmap) {
+      this._piBmpT = setTimeout(() => {
+        if (this._texGen !== gen || this.tex !== atlas) return;
+        createImageBitmap(atlas).then((b) => { if (this._texGen === gen && this.tex === atlas) this.tex = b; else b.close?.(); }).catch(() => {});
+      }, 1200);
+    }
   }
 
   // ───────────── 바깥에서 부르는 것 ─────────────
@@ -185,7 +217,7 @@ export class Vfx {
     im.onload = () => {
       if (this._piSrc !== src) return;
       this.img.pi = im;
-      if (this.img.flame && this.img.soul && this.img.explosion) this._bake();
+      this._patchPiBack();
     };
     im.src = src;
   }

@@ -1,4 +1,4 @@
-import { TV } from '../data/relics.js?v=r303';
+import { TV } from '../data/relics.js?v=r304';
 
 // 그대로 나가거나 한 건만 거래한 다음의 지갑과 입장 결과. 기존 부족액은 파산 경고와 교체 검사에 쓴다.
 // 실제 도전의 부적 배열이나 구매 횟수를 건드리지 않고 leavePreview와 같은 경로로 계산한다.

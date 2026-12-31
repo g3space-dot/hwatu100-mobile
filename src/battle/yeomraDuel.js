@@ -1,10 +1,10 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic } from '../core.js?v=r303';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r303';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r303';
-import { hideOverlays } from './overlays.js?v=r303';
-import { hushGranny } from '../granny.js?v=r303';
-import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r303';
+import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile } from '../core.js?v=r304';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r304';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r304';
+import { hideOverlays } from './overlays.js?v=r304';
+import { hushGranny } from '../granny.js?v=r304';
+import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r304';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const DUEL_BG_IMG = 'assets/bg/yeomra_buckshot_25d.jpg';
@@ -483,6 +483,7 @@ function startAmbientLoop() {
   if (!ambGlyphImg) loadImg(EXPLOSION_SPRITE).then((im) => { ambGlyphImg = im; });
   if (ambActive) return;
   ambActive = true;
+  let wasQuiet = false, lastAmbDraw = 0;
   const tick = (now) => {
     if (!ambActive) return;
     const scr = $('#scr-battle');
@@ -491,7 +492,24 @@ function startAmbientLoop() {
       stopAmbientLoop();
       return;
     }
-    if (!document.hidden && !vfx.calm && !vfx.reduced) {
+    const quietFx = !!(vfx.calm || vfx.reduced || vfx.lowSpec);
+    if (quietFx) {
+      if (!wasQuiet) {
+        wasQuiet = true;
+        cv.getContext('2d').clearRect(0, 0, 1280, 720);
+        scr.style.setProperty('--yp-x', '0');
+        scr.style.setProperty('--yp-y', '0');
+      }
+      ambRaf = requestAnimationFrame(tick);
+      return;
+    }
+    wasQuiet = false;
+    if (isMobile && now - lastAmbDraw < 32) {
+      ambRaf = requestAnimationFrame(tick);
+      return;
+    }
+    lastAmbDraw = now;
+    if (!document.hidden) {
       const t = now / 1000;
       const breathX = sin(t * 0.55) * 0.08;
       const breathY = cos(t * 0.72) * 0.06;

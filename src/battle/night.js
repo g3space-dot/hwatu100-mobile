@@ -1,7 +1,7 @@
 // 밤이 깊어지는 판 — 여섯 라운드가 저녁에서 새벽 직전으로 간다. 겉모습뿐이고 판을 기다리게 하지 않는다.
 // 스스로 game.round 를 보고 바뀌므로 부르는 곳이 없다. app.js 가 싣기만 하면 된다.
 // 라운드 그림(assets/night/r1~6.jpg, veil1~6.png)은 assets/fx/manifest.json 의 night 에 있는 것만 쓴다. 없으면 battle.jpg 위에 빛과 색만으로 돈다.
-import { $, $$, el, meta, game, vfx, spd, isMobile, isIOS, onLowSpecChanged } from '../core.js?v=r303';
+import { $, $$, el, meta, game, vfx, spd, isMobile, isIOS, onLowSpecChanged } from '../core.js?v=r304';
 
 const CX = 45, CY = 22, KX = 1190 / 1920, KY = 713 / 1080; // 배경 그림의 점 → 무대 좌표
 const GRADE = 'brightness(1.22) contrast(1.04)'; // battle.css 가 배경에 거는 것과 같은 밝기
@@ -120,13 +120,13 @@ function paint(n, live) {
   if (live) for (const l of $$('.n-low', F.n)) l.animate([{ transform: `translateY(${was * WAX.drop * KY}px)` }, { transform: `translateY(${N.melt * WAX.drop * KY}px)` }], { duration: 2600 / spd(), easing: 'cubic-bezier(.4,0,.5,1)' });
 }
 const still = () => !game.pan || $('#scr-battle').classList.contains('modal') || $('#stage').classList.contains('deciding') || !!$('dialog[open]');
-let lookT = 0;
+let lookT = 0, lastSpd = 0;
 /** 0.3초마다 살핀다: 라운드가 바뀌었으면 밤을 옮기고, 촛불의 자리와 켜짐을 이펙트에 알린다 */
 function look() {
   lookT = 0; if (document.hidden) { vfx.ambient?.(null); return; }
   lookT = setTimeout(look, meta.settings.lowSpec ? 700 : 300); const scr = $('#scr-battle'); if (!game || scr.hidden) { vfx.ambient?.(null); return; }
   if (!box) { making ||= make().catch((e) => console.error('밤 배경을 만들지 못했다', e)); return; } if (!box.isConnected || !$('#gut')) return;
-  split(); warm(); const n = nightOf(game.round || 1), live = of === game && cur > 0; box.style.setProperty('--spd', spd()); if (n !== cur) { if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad || pics[n] === 'loading') return; paint(n, live); fetchNight(n + 1); } of = game; ahead(nightOf((game.round || 1) + 1));
+  split(); warm(); const n = nightOf(game.round || 1), live = of === game && cur > 0; const sp = spd(); if (sp !== lastSpd) { lastSpd = sp; box.style.setProperty('--spd', sp); } if (n !== cur) { if (pics[n] === undefined) { if (!busyLoad) { busyLoad = true; fetchNight(n).finally(() => { busyLoad = false; }); } return; } if (busyLoad || pics[n] === 'loading') return; paint(n, live); fetchNight(n + 1); } of = game; ahead(nightOf((game.round || 1) + 1));
   const quiet = vfx.calm || !!meta.settings.lowSpec, stir = meta.settings.shake !== false && !meta.settings.lowSpec; scr.classList.toggle('n-calm', quiet); scr.classList.toggle('n-still', !stir);
   if (still() || meta.settings.lowSpec) { vfx.ambient?.(null); return; }
   const N = NIGHT[n], l = $$('#gut u').filter((u) => !u.classList.contains('off')).map((u) => (u.classList.contains('wick') ? { x: CX + 257 * KX, y: CY + 742 * KY + N.melt * WAX.drop * KY, s: 190 } : { x: parseFloat(u.style.left), y: parseFloat(u.style.top) - 21 + N.melt * SMALL, s: 104 }));

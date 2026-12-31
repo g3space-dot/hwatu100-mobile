@@ -523,6 +523,14 @@ html.is-mobile.big-text #scr-result :is(#result-cause .rc-recap, #rc-next-action
   font-size: 19px;
   line-height: 22px;
 }
+/* KEI r303 L-17: 1081px 이상 터치 태블릿 + 큰 글자 모드에서도 2줄 복기(#result-cause)가 #result-mvp와 겹치지 않게 동일 축약 적용 */
+html.is-mobile.big-text #result-cause:has(#rc-next-action) {
+  top: 290px;
+  padding: 1px 10px 3px;
+}
+html.is-mobile.big-text #result-cause:has(#rc-next-action) .rc-tip {
+  display: none;
+}
 html.is-mobile.big-text #dlg-codex #codex-body small {
   font-size: 18px;
 }
@@ -1565,7 +1573,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r303-beta';
+  --hwatu-build: 'r304-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;

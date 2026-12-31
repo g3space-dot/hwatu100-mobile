@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r303';
-import { fullOpening } from '../openingOdds.js?v=r303';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r303';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r303';
-import { bossCue } from '../bossCue.js?v=r303';
-import { signature as spellStyle } from '../rites.js?v=r303';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r303';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r303';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r303';
-import { installTactics } from '../ui/tactics.js?v=r303';
-import { showSouls, renderTalk } from '../ui/people.js?v=r303';
-import { soul } from '../people.js?v=r303';
+import { groupTitle } from '../data/relics.js?v=r304';
+import { fullOpening } from '../openingOdds.js?v=r304';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r304';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r304';
+import { bossCue } from '../bossCue.js?v=r304';
+import { signature as spellStyle } from '../rites.js?v=r304';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r304';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r304';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r304';
+import { installTactics } from '../ui/tactics.js?v=r304';
+import { showSouls, renderTalk } from '../ui/people.js?v=r304';
+import { soul } from '../people.js?v=r304';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r303';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r303';
-import { onPlay } from './events.js?v=r303';
-import { finishScore } from './overlays.js?v=r303';
-import { syncGo } from './gut.js?v=r303';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r303';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r303';
-import * as REL from '../data/relics.js?v=r303';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r303';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r303';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r303';
-import { bonusCard } from '../ui/bonuscard.js?v=r303';
-import { lendBadge } from '../ui/lend.js?v=r303';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r303';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r303';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r304';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r304';
+import { onPlay } from './events.js?v=r304';
+import { finishScore } from './overlays.js?v=r304';
+import { syncGo } from './gut.js?v=r304';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r304';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r304';
+import * as REL from '../data/relics.js?v=r304';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r304';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r304';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r304';
+import { bonusCard } from '../ui/bonuscard.js?v=r304';
+import { lendBadge } from '../ui/lend.js?v=r304';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r304';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r304';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r303', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r304', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -1052,7 +1052,7 @@ function dragCard(e, uid, ev, wasLit = null) {
       if (e._spring) { e._spring.cancel(); e._spring = null; }
       const from = e.style.translate;
       e.style.translate = '';
-      if (spring && from && !vfx.calm && !vfx.reduced && !QA && e.isConnected) {
+      if (spring && from && !vfx.calm && !vfx.reduced && !vfx.lowSpec && !QA && e.isConnected) {
         const rest = getComputedStyle(e).translate;
         const to = rest && rest !== 'none' ? rest : '0px 0px';
         e._spring = e.animate([{ translate: from }, { translate: to }], { duration: 165 / spd(), easing: 'cubic-bezier(.22,1.32,.36,1)' });
@@ -2483,7 +2483,7 @@ let taliKey = '', pinned = null, grown = new Map();
 /** 줄을 걸고 1.2초 뒤부터 7초마다 부적 그림이 왼쪽부터 차례로 들썩인다. 움직이는 0.5초에만 층이 생기게 한다: 끝없는 움직임으로 걸어 두면 가만히 있는 동안에도 부적마다 그림자 판을 따로 그린다 */
 let waveT = 0;
 function taliWave(ms) {
-  clearTimeout(waveT); waveT = setTimeout(() => { if (!document.hidden && !meta.settings.lowSpec && !vfx.reduced && !$('#stage').classList.contains('counting')) $$('#talisman-bar .tali-pic').forEach((n) => n.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 3 / 7 }, { translate: '0 0' }], { duration: 490, delay: (+n.parentElement.style.getPropertyValue('--k') || 0) * 160 })); taliWave(7000); }, ms);
+  clearTimeout(waveT); waveT = setTimeout(() => { if (!document.hidden && !$('#scr-battle')?.hidden && !meta.settings.lowSpec && !vfx.reduced && !$('#stage').classList.contains('counting')) $$('#talisman-bar .tali-pic').forEach((n) => n.animate([{ translate: '0 0' }, { translate: '0 -5px', offset: 3 / 7 }, { translate: '0 0' }], { duration: 490, delay: (+n.parentElement.style.getPropertyValue('--k') || 0) * 160 })); taliWave(7000); }, ms);
 }
 /** 부적 줄을 다시 그린다. 바뀐 것이 없으면 그대로 둔다 */
 export function renderTalismans(force = false) {

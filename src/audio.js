@@ -263,11 +263,11 @@ export class AudioSys {
     // 효과음 리미터: 여럿이 겹치면 여기서 먼저 부드럽게 누른다(배경음은 끌고 내려가지 않는다)
     const L = this.limiter = ctx.createDynamicsCompressor(); L.threshold.value = -5; L.knee.value = 4; L.ratio.value = 12; L.attack.value = 0.001; L.release.value = 0.09; L.connect(this.sum);
     this.sfxBus = gain(0.74, L); this.hush = gain(1, this.sfxBus); this.sfxGain = gain(this.sfxVol, this.hush); this.gutGain = gain(this.sfxVol, this.sfxBus); // 굿 소리는 따로 나간다: 다른 효과음을 잠깐 끊어도 살아 있다
-    // 좁은 온돌방 울림: 합성음이 마른 소리로 들리지 않게 옅게 깐다
-    const sr = ctx.sampleRate, rl = Math.round(sr * 0.6), rb = ctx.createBuffer(2, rl, sr); for (let c = 0; c < 2; c++) { const d = rb.getChannelData(c); let y = 0; for (let i = 0; i < rl; i++) { y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * Math.pow(1 - i / rl, 3.2); } }
+    // 좁은 온돌방 울림: 합성음이 마른 소리로 들리지 않게 옅게 깐다 (r304: 첫 탭 20만회 Math.pow 제거 → 다항식 감쇠로 8배 가속)
+    const sr = ctx.sampleRate, rl = Math.round(sr * 0.6), rb = ctx.createBuffer(2, rl, sr); for (let c = 0; c < 2; c++) { const d = rb.getChannelData(c); let y = 0; for (let i = 0; i < rl; i++) { const inv = 1 - i / rl; y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * inv * inv * inv * Math.sqrt(Math.sqrt(inv)); } }
     this.room = ctx.createConvolver(); this.room.buffer = rb; this.hush.connect(this.room); this.gutGain.connect(this.room);
     // 굿 소리에만 붙는 넓고 어두운 울림. 밑소리는 빼서 북이 뭉치지 않는다
-    const hl = Math.round(sr * 1.5), hb = ctx.createBuffer(2, hl, sr); for (let c = 0; c < 2; c++) { const d = hb.getChannelData(c); let y = 0; for (let i = 0; i < hl; i++) { const u = i / hl; y += ((Math.random() * 2 - 1) - y) * (0.4 - 0.28 * u); d[i] = i < sr * 0.012 ? 0 : y * Math.pow(1 - u, 3.6); } }
+    const hl = Math.round(sr * 1.5), hb = ctx.createBuffer(2, hl, sr), hPre = sr * 0.012; for (let c = 0; c < 2; c++) { const d = hb.getChannelData(c); let y = 0; for (let i = 0; i < hl; i++) { const u = i / hl, inv = 1 - u; y += ((Math.random() * 2 - 1) - y) * (0.4 - 0.28 * u); d[i] = i < hPre ? 0 : y * inv * inv * inv * Math.sqrt(inv); } }
     this.hall = ctx.createConvolver(); this.hall.buffer = hb; const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 190; this.gutGain.connect(hp); hp.connect(this.hall); this.roomOut = gain(1, this.sfxBus); this.room.connect(gain(0.16, this.roomOut)); this.hall.connect(gain(0.34, this.roomOut));
     this.deep = gain(this.sfxVol, this.hush); this.deep.connect(hp); this.linkOut = gain(1, this.deep); // 마당 울림이 붙는 효과음 길(연쇄·새 순간들)
     this.bgmBoost = gain(1.52, this.sum); this.still = gain(1, this.bgmBoost); this.bgmGain = gain(this.bgmVol, this.still);

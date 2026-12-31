@@ -1,8 +1,8 @@
-import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r303';
-import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r303';
-import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r303';
-import { talismanCard } from './talisman.js?v=r303';
-import { attachGachaVfx } from './gachaFx.js?v=r303';
+import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r304';
+import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r304';
+import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r304';
+import { talismanCard } from './talisman.js?v=r304';
+import { attachGachaVfx } from './gachaFx.js?v=r304';
 
 mount('#dialogs', `<dialog class="dlg wide frame" id="dlg-shrine" aria-labelledby="sr-title">
   <header><h2 id="sr-title">부적</h2><span id="sr-count"></span><b id="sr-money" aria-live="polite"></b><button class="x" aria-label="닫기">✕</button></header>
@@ -87,7 +87,7 @@ function reveal(play) {
   if (animate) {
     main.classList.add('unfold');
     main.style.position = 'relative';
-    gachaFx = attachGachaVfx(main, { rarity: maxRarity, cx: Math.round((main.clientWidth || 1120) / 2), cy: Math.round((main.clientHeight || 466) / 2) });
+    gachaFx = attachGachaVfx(main, { rarity: maxRarity, cx: 640, cy: 360 });
     gachaFx.burst();
   }
   if (play) { audio.unlockFx?.(); if (maxRarity >= 3) audio.gong?.(1); haptic(maxRarity >= 3 ? [28, 24, 48] : 16, 2); }

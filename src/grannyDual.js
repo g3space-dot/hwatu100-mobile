@@ -1,6 +1,6 @@
 // 할머니 이중 코딩 한마디 + 결정론적 1줄 복기 생성기 (Muse r293 확정 8쌍 · 확률 추정치 0%)
 // 표면은 할머니의 생활어, 이면은 실제 엔진 변수 바인딩. 장문(1280) / 667 단문 이원화.
-import { PLANS, CFG, piCount } from './engine.js?v=r303';
+import { PLANS, CFG, piCount } from './engine.js?v=r304';
 
 export const GRANNY_DUAL_PAIRS = {
   gwang: {
@@ -122,7 +122,8 @@ function piCountOfPan(pan) {
 }
 
 function findMultiMonth(hand, shook = []) {
-  const shookSet = new Set((shook || []).map((m) => Number(m)));
+  const list = Array.isArray(shook) ? shook : [];
+  const shookSet = new Set(list.map((m) => Number(m)));
   const counts = new Map();
   let best = null;
   for (const c of hand || []) {
@@ -204,8 +205,8 @@ export function pickGrannyDual(pan, g, opts = {}) {
       overrideShort: lowDeckOnly ? `덱 ${deck}장, 나가리가 가깝다.` : null,
     });
   }
-  // KEI L-12 + Muse r298: 이미 흔든 달(pan.shook)은 제외, 4장은 폭탄 전용 문구로 분기
-  const multi = findMultiMonth(pan.hand, pan.shook);
+  // KEI L-12 + Muse r298 + KEI r303 M-2: 이미 흔든 달 목록(pan.shakeMonths)은 제외(pan.shook은 숫자!), 4장은 폭탄 전용 문구로 분기
+  const multi = findMultiMonth(pan.hand, Array.isArray(pan.shakeMonths) ? pan.shakeMonths : (Array.isArray(pan.shook) ? pan.shook : []));
   if (multi) {
     cands.push({
       id: 'shake_or_bomb',
