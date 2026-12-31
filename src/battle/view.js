@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r334';
-import { fullOpening } from '../openingOdds.js?v=r334';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r334';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r334';
-import { bossCue } from '../bossCue.js?v=r334';
-import { signature as spellStyle } from '../rites.js?v=r334';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r334';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r334';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r334';
-import { installTactics } from '../ui/tactics.js?v=r334';
-import { showSouls, renderTalk } from '../ui/people.js?v=r334';
-import { soul } from '../people.js?v=r334';
+import { groupTitle } from '../data/relics.js?v=r335';
+import { fullOpening } from '../openingOdds.js?v=r335';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r335';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r335';
+import { bossCue } from '../bossCue.js?v=r335';
+import { signature as spellStyle } from '../rites.js?v=r335';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r335';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r335';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r335';
+import { installTactics } from '../ui/tactics.js?v=r335';
+import { showSouls, renderTalk } from '../ui/people.js?v=r335';
+import { soul } from '../people.js?v=r335';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r334';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r334';
-import { onPlay } from './events.js?v=r334';
-import { finishScore } from './overlays.js?v=r334';
-import { syncGo } from './gut.js?v=r334';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r334';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r334';
-import * as REL from '../data/relics.js?v=r334';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r334';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r334';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r334';
-import { bonusCard } from '../ui/bonuscard.js?v=r334';
-import { lendBadge } from '../ui/lend.js?v=r334';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r334';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r334';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r335';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r335';
+import { onPlay } from './events.js?v=r335';
+import { finishScore } from './overlays.js?v=r335';
+import { syncGo } from './gut.js?v=r335';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r335';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r335';
+import * as REL from '../data/relics.js?v=r335';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r335';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r335';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r335';
+import { bonusCard } from '../ui/bonuscard.js?v=r335';
+import { lendBadge } from '../ui/lend.js?v=r335';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r335';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r335';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r334', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r335', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -2176,7 +2176,10 @@ const seatTip = () => { const p = game && game.pan; if (!p) return ''; const las
 const lastWager = new WeakMap();
 function renderWager() {
   const plate = $('#table-wager'), g = game, pan = g.pan;
-  const stageName = g.stake ? '저승 ' + g.stake + '단계' : g.mode === 'daily' ? '오늘의 판' : g.mode === 'endless' ? ('무한 ' + (g.loop + 1) + (isMobile ? '회' : '회차')) : '기본';
+  const stageName = g.mode === 'endless'
+    ? (g.stake ? ('무한 ' + (g.loop + 1) + '회·저승' + g.stake) : ('무한 ' + (g.loop + 1) + (isMobile ? '회' : '회차')))
+    : g.stake ? '저승 ' + g.stake + '단계' : g.mode === 'daily' ? '오늘의 판' : '기본';
+  plate?.classList.toggle('endless-loop', g.mode === 'endless' && (g.loop || 0) > 0);
   const round = Math.min(CFG.finalRound, Math.max(1, g.round));
   const panNo = g.handNo || g.stats?.pans || round;
   // 정산에 들어가며 연장 횟수가 먼저 오를 수 있으므로 개시 때 기록한 단가를 쓴다.

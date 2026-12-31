@@ -1,8 +1,8 @@
-import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r334';
-import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r334';
-import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r334';
-import { talismanCard } from './talisman.js?v=r334';
-import { attachGachaVfx } from './gachaFx.js?v=r334';
+import { $, el, mount, audio, meta, saveMeta, spd, haptic } from '../core.js?v=r335';
+import { TALISMANS, TALISMAN_BY_ID as BY, RARITY } from '../data/relics.js?v=r335';
+import { collectionCount, winPool, LABELS, collected, drawPlan, drawTalismans, preference, setPreference, tuneCost, unopened } from '../shrine.js?v=r335';
+import { talismanCard } from './talisman.js?v=r335';
+import { attachGachaVfx } from './gachaFx.js?v=r335';
 
 mount('#dialogs', `<dialog class="dlg wide frame" id="dlg-shrine" aria-labelledby="sr-title">
   <header><h2 id="sr-title">부적</h2><span id="sr-count"></span><b id="sr-money" aria-live="polite"></b><button class="x" aria-label="닫기">✕</button></header>
@@ -97,7 +97,7 @@ function reveal(play) {
     b.style.position = 'relative'; b.style.zIndex = '2';
     b.dataset.id = id; b.style.setProperty('--delay', (i * 125 / spd()) + 'ms');
     b.append(card(t), el('small', '', RARITY[t.rarity].name), el('b', '', t.name));
-    if (animate) timers.push(setTimeout(() => { audio.tack?.(i + 1); if (t.rarity >= 3) audio.seal?.(); else audio.coin?.(i * 4); }, i * 125 / spd()));
+    if (animate) timers.push(setTimeout(() => { audio.tack?.(i + 1); if (i < 3) haptic(8); b.classList.add('sr-glint'); if (t.rarity >= 3) audio.seal?.(); else audio.coin?.(i * 4); }, i * 125 / spd()));
   });
   if (animate) {
     const skip = button(foot, '한 번에 보기', () => { timers.forEach(clearTimeout); timers = []; main.classList.remove('unfold'); skip.remove(); });

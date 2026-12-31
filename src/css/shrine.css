@@ -36,6 +36,10 @@
 .sr-one .tali { --tw:154px; }
 .sr-cards.unfold .sr-card { animation:sr-open .38s var(--delay) ease-out both; }
 @keyframes sr-open { from { opacity:0; transform:translateY(25px) perspective(650px) rotateY(100deg) scale(.75) } 70% { opacity:1; transform:perspective(650px) rotateY(-12deg) scale(1.05) } to { opacity:1; transform:none } }
+@keyframes sr-glint { 0% { filter:brightness(1.24) drop-shadow(0 0 8px rgba(255,212,110,.6)); } 100% { filter:none; } }
+.sr-card.sr-glint .tali { animation:sr-glint .16s ease-out 1; }
+html.low-spec .sr-card.sr-glint .tali { animation:none !important; }
+@media (prefers-reduced-motion: reduce) { .sr-card.sr-glint .tali { animation:none !important; } }
 .sr-manage { display:grid; grid-template-columns:439px 1fr; padding:15px 17px; gap:22px; }
 .sr-left { display:flex; flex-direction:column; gap:10px; min-height:0; }
 .sr-filters { display:flex; gap:5px; }
