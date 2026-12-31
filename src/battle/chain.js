@@ -1,16 +1,16 @@
-import { HOW, linkWords } from '../link-words.js?v=r332';
+import { HOW, linkWords } from '../link-words.js?v=r333';
 // 긴 연쇄 — 주인공은 카드다. 부른 패가 번쩍이고, 불린 패가 손이나 더미에서 저절로 튀어나가 같은 그림에 철썩 붙고, 더미에서 새 패가 날아와 손에 꽂히고, 그 패가 또 나간다.
 // 이벤트 하나(link)가 고리 하나다. 불과 피는 그 뒤를 받친다. 움직임은 옮기기·키우기·투명도만 쓴다.
 // { t:'link', n, kind:'draw'|'flip'|'steal'|'charm', by:{ uid, id, src:'bonus'|'card'|'talisman' }, card, from:'hand'|'deck'|'pile', takes:[uid], how, draws:[{ card, from }], pi, score, steal:{ hits:[{ i, n }], total }, out:[i], nyang, peak:'글' }
 // { t:'linkEnd', n, pi, nyang, out, steal }
-import { $, $$, el, fmt, stage, art, vfx, audio, game, onGameChanged, meta, saveMeta, spd, lrect, shake, flash } from '../core.js?v=r332';
-import * as V from './view.js?v=r332';
-import { roll, kick, still, fitText, pyre } from './overlays.js?v=r332';
-import { gutLink, gutEnd, impact, spread, drain } from './gut.js?v=r332';
-import { bonusCard } from '../ui/bonuscard.js?v=r332';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r332';
-import { FACE } from '../granny.js?v=r332';
-import { BONUS_BY_ID, SETS } from '../data/bonus.js?v=r332';
+import { $, $$, el, fmt, stage, art, vfx, audio, game, onGameChanged, meta, saveMeta, spd, lrect, shake, flash, isReducedMotion, haptic } from '../core.js?v=r333';
+import * as V from './view.js?v=r333';
+import { roll, kick, still, fitText, pyre } from './overlays.js?v=r333';
+import { gutLink, gutEnd, impact, spread, drain } from './gut.js?v=r333';
+import { bonusCard } from '../ui/bonuscard.js?v=r333';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r333';
+import { FACE } from '../granny.js?v=r333';
+import { BONUS_BY_ID, SETS } from '../data/bonus.js?v=r333';
 
 /** 고비: 5 · 10 · 20 · 30 … 한 번 숨을 멈췄다가 더 크게 */
 export const isPeak = (n) => n === 5 || (n >= 10 && n % 10 === 0);
@@ -298,7 +298,19 @@ export function chainFx(K) {
         else if(e.lit) vfx.rite('bonus',at,{n:e.n,card:c.id,bonus:BONUS_BY_ID[c.id],from});
         else if(e.n>1&&by)vfx.rite('link',at,{n:e.n,from});
       }
-      vfx.chainLink(e.n, at, { kind: e.kind }); impact(Math.min(8, 1 + Math.ceil(e.n / 4)), c.uid, at); if (e.n >= 6) shake(e.n >= 20 && e.n % 4 === 0); }
+      vfx.chainLink(e.n, at, { kind: e.kind }); impact(Math.min(8, 1 + Math.ceil(e.n / 4)), c.uid, at); if (e.n >= 6) shake(e.n >= 20 && e.n % 4 === 0);
+      // Grok R9 TOP 2: 10 / 20 / 30고리 임계점 심장 공명(1회 유한 · lowSpec/reduced 안전)
+      if ((e.n === 10 || e.n === 20 || e.n === 30) && !l.milestones?.has(e.n)) {
+        (l.milestones ||= new Set()).add(e.n);
+        audio._beat?.(0.85);
+        haptic(isReducedMotion() ? 14 : (e.n >= 30 ? [50, 30, 80, 50, 100] : e.n >= 20 ? [40, 40, 60, 40] : [30, 50, 30]), 2);
+        const hBox = $('#hand');
+        if (hBox && !meta.settings.lowSpec && !isReducedMotion()) {
+          hBox.classList.remove('chain-pulse'); void hBox.offsetWidth; hBox.classList.add('chain-pulse');
+          setTimeout(() => hBox.classList.remove('chain-pulse'), 240);
+        }
+      }
+    }
     if (HOW[e.how] && !top) word(HOW[e.how], at, e.n); if (!e.bare) tally(e.n); aside(e); rob(e, Math.max(200, G * 0.7)); fell(e); await tail(e, t0, G, at, top);
   }
   /** 3. 붙은 패가 더미를 불러 새 패가 손에 꽂힌다. 고리의 남은 시간만큼 겹친 두 그림을 보여 준다 */

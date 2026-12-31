@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r332';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r332';
-import { legacyWins, keepWins } from './shrine.js?v=r332';
-import { previousGuardians } from './data/guardians.js?v=r332';
+import { displayPath, setArtSkin } from './load-art.js?v=r333';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r333';
+import { legacyWins, keepWins } from './shrine.js?v=r333';
+import { previousGuardians } from './data/guardians.js?v=r333';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r332';
-import { AudioSys } from './audio.js?v=r332';
-import { facesFromKinds } from './data/ghosts.js?v=r332';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r332';
+import { Vfx } from './vfx.js?v=r333';
+import { AudioSys } from './audio.js?v=r333';
+import { facesFromKinds } from './data/ghosts.js?v=r333';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r333';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -55,6 +55,18 @@ export let meta = defMeta();
 let bootRecoverMsg = '';
 {
   const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+  const clampNum = (v, def, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+  const validSave = (sv) => {
+    if (!sv) return null;
+    try {
+      const d = typeof sv === 'string' ? JSON.parse(sv) : sv;
+      if (!d || typeof d !== 'object' || Array.isArray(d) || d.over) return null;
+      if (!Array.isArray(d.ghosts) || d.ghosts.length === 0) return null;
+      if (!Number.isFinite(Number(d.nyang))) return null;
+      if (d.pan && (!Array.isArray(d.pan.hand) || !Array.isArray(d.pan.floor))) return null;
+      return typeof sv === 'string' ? sv : JSON.stringify(d);
+    } catch { return null; }
+  };
   const parseMeta = (raw) => {
     if (!raw) return null;
     const rawParsed = JSON.parse(raw);
@@ -63,6 +75,16 @@ let bootRecoverMsg = '';
     }
     const m = rawParsed, d = defMeta(), sn = obj(m.seen);
     const out = { ...d, ...m, perma: obj(m.perma), guardians: obj(m.guardians), deeds: obj(m.deeds), deedSets: obj(m.deedSets), deedStat: obj(m.deedStat), seenNew: obj(m.seenNew), tutSeen: obj(m.tutSeen), stats: { ...d.stats, ...obj(m.stats) }, seen: { ...d.seen, ...sn, cards: obj(sn.cards), relics: obj(sn.relics), jokbo: obj(sn.jokbo), kinds: obj(sn.kinds), bosses: obj(sn.bosses), specials: obj(sn.specials) }, settings: { ...d.settings, ...obj(m.settings) }, unlocked: obj(m.unlocked) };
+    out.merit = Math.floor(clampNum(out.merit, 0, 0, 1e12));
+    out.vault = Math.floor(clampNum(out.vault, 0, 0, 1e15));
+    out.bonusNyang = Math.floor(clampNum(out.bonusNyang, 0, 0, 1e15));
+    out.stakeMax = Math.floor(clampNum(out.stakeMax, 0, 0, 5));
+    out.stake = Math.floor(clampNum(out.stake, 0, 0, out.stakeMax));
+    out.settings.bgm = clampNum(out.settings.bgm, 55, 0, 100);
+    out.settings.sfx = clampNum(out.settings.sfx, 80, 0, 100);
+    out.settings.speed = clampNum(out.settings.speed, 1, 1, 2.4);
+    out.settings.cardSkin = normalizeSkin(out.settings.cardSkin) || defaultCardSkin();
+    out.save = validSave(m.save);
     if (m.town !== undefined) out.town = obj(m.town);
     if (m.fixedStats !== undefined) out.fixedStats = obj(m.fixedStats);
     out.wonTalismans = m.wonTalismans==null ? legacyWins() : obj(m.wonTalismans);

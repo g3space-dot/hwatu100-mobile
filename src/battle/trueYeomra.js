@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r332';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r332';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r332';
-import { hideOverlays, pop } from './overlays.js?v=r332';
-import { hushGranny } from '../granny.js?v=r332';
-import { ease, unit, glow, textShade } from '../rites.js?v=r332';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r333';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r333';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r333';
+import { hideOverlays, pop } from './overlays.js?v=r333';
+import { hushGranny } from '../granny.js?v=r333';
+import { ease, unit, glow, textShade } from '../rites.js?v=r333';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';
@@ -629,7 +629,11 @@ export function syncTrueYeomra() {
   scr.classList.toggle('ty-intense', intense);
   if (enteredIntense) {
     audio.gong?.(1);
-    haptic([18, 22, 28], 2);
+    audio._sample?.('trueThunder', { g: 0.72 });
+    if (!isReducedMotion()) {
+      haptic([40, 30, 80], 2);
+      fallSpeedBoost = max(fallSpeedBoost, 0.95);
+    }
     const cr = $('#ty-table-crack');
     if (cr && !isReducedMotion()) {
       cr.classList.remove('crack-shock');
@@ -678,6 +682,7 @@ export async function playTrueYeomraIntro(e = {}) {
   hushGranny();
   try {
     const c = cineCtx();
+    if (!isReducedMotion()) haptic([40, 30, 80, 40, 100], 2);
     const [bossImg] = await Promise.all([loadImg(TRUE_BOSS_IMG)]);
     setLetterbox(true);
     audio.yeomraBossReveal?.();
@@ -724,6 +729,7 @@ export async function playTrueYeomraEnter(e = {}) {
   const scr = $('#scr-battle');
   try {
     const c = cineCtx();
+    if (!isReducedMotion()) haptic([40, 30, 80, 40, 100], 2);
     const [oldBg, tableImg, bossImg, crackImg, glyphImg, ringImg] = await Promise.all([
       loadImg(OLD_BG_IMG), loadImg(TRUE_TABLE_IMG), loadImg(TRUE_BOSS_IMG),
       loadImg(TABLE_CRACK_IMG), loadImg(GLYPH_SPRITE), loadImg(RING_SPRITE),

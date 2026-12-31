@@ -1028,3 +1028,12 @@ html.low-spec #ov-gostop :is(#btn-go, #btn-stop).brass-tension { animation: none
 }
 html.low-spec :is(.tali, .item, #btn-start).seal-hit { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(.tali, .item, #btn-start).seal-hit { animation: none !important; } }
+
+/* Grok R9 TOP 2: 10/20/30고리 임계점 심장 공명(유한 1회 220ms · lowSpec/reduced 안전) */
+@keyframes hand-chain-pulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.032); }
+}
+#hand.chain-pulse { animation: hand-chain-pulse .22s ease-out 1; }
+html.low-spec #hand.chain-pulse { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #hand.chain-pulse { animation: none !important; } }

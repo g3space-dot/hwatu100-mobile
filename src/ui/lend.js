@@ -1,10 +1,10 @@
 // 할머니가 빌려주는 패 — 한 런의 첫 세 판에 센 보너스패를 한 장씩 쥐여 주고, 넷째 판에 물러난다. 세 번 제패하면 더는 돕지 않는다.
 // 부르는 쪽(events.js)은 넷만 안다: await lendCard({ n, id, uid }) · await lendLeave() · await lendDone(need) · lendBadge(n)
 // 움직임은 translate 와 opacity 뿐이다. 누르거나 글쇠를 치면 바로 끝난다. 시계로 끝나므로 어떤 때에도 판을 붙들지 않는다.
-import { $, el, stage, meta, saveMeta, spd, audio, lrect, pick, onGameChanged } from '../core.js?v=r332';
-import { FACE, hushGranny, sayText } from '../granny.js?v=r332';
-import { BONUS_BY_ID } from '../data/bonus.js?v=r332';
-import { bonusCard } from './bonuscard.js?v=r332';
+import { $, el, stage, meta, saveMeta, spd, audio, lrect, pick, onGameChanged } from '../core.js?v=r333';
+import { FACE, hushGranny, sayText } from '../granny.js?v=r333';
+import { BONUS_BY_ID } from '../data/bonus.js?v=r333';
+import { bonusCard } from './bonuscard.js?v=r333';
 
 /** 한 런에 도와주는 판의 수. 엔진이 다른 수를 알려 주면 of 로 넘긴다 */
 export const LEND_PANS = 3;
