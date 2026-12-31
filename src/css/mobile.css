@@ -211,7 +211,7 @@ html.is-mobile #lobby-plate {
 html.is-mobile #btn-mob-full {
   right: 324px;
   top: 50px;
-  height: 42px;
+  height: 52px;
   z-index: 25;
 }
 html.is-mobile #btn-mob-full::before {
@@ -1718,7 +1718,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r309-beta';
+  --hwatu-build: 'r310-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -1848,4 +1848,15 @@ html.is-mobile.big-text #dlg-seed :is(p, b, small, #seed-warn, #btn-seed-copy, #
 }
 html.is-mobile.big-text #dlg-shrine :is(#sr-have, .sr-gap, #sr-vault, header span) {
   font-size: 18px;
+}
+
+/* ── r310 Cycle 44: 도감 부적 하단 '편성 · 빈도 조절' 버튼 터치 >=40px 완결 ── */
+html.is-mobile #dlg-codex .ts-foot .btn {
+  position: relative;
+  min-height: 62px;
+}
+html.is-mobile #dlg-codex .ts-foot .btn::before {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
 }

@@ -357,9 +357,9 @@
 #stage.storming #hand {opacity:.93;}
 #stage.storming #hand .tag {visibility:hidden;}
 
-#btn-reroll {border:1px solid #a87e49;background:#3a1c11;box-shadow:inset 0 0 0 2px #21100b;padding:3px 9px;line-height:25px;font-size:17px;}
+#btn-reroll {border:0;padding:4px 14px 6px;line-height:25px;font-size:17px;}
 #btn-reroll kbd {font-size:14px;}
-#btn-reroll:hover {border-color:#ffdc91;background:#633116;}
+#btn-reroll:hover {filter:brightness(1.16);}
 #shop-pouch .lbl {padding:2px 5px;background:#241710e8;box-shadow:0 0 0 1px #765334;color:#fff0c5;font-size:14px;}
 #shop-pouch.tight .lbl{padding:1px 2px;margin:0 3px;font-size:13px;}
 #result-stat-list small {font-size:14px;line-height:16px;color:#f2dbaf;}

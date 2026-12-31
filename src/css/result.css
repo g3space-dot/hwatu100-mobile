@@ -159,6 +159,10 @@
 
 #result-menu { position: absolute; left: 50%; bottom: 11px; transform: translateX(-50%); display: flex; gap: 14px; opacity: 0; visibility: hidden; transition: opacity .25s; } #result-menu.on { opacity: 1; visibility: visible; } #scr-result:has(.rs-god) #result-menu { z-index: 21; } /* 늦게 뜨는 몸주신 창이 단추 줄은 덮지 않는다 */
 #result-menu .btn { width: 234px; min-width: 0; height: 64px; padding-top: 0; padding-bottom: 3px; } #result-menu small { margin: 0; line-height: 15px; } #result-menu.three { gap: 28px; } #scr-result.done #btn-again { animation: pulse 1.4s ease-in-out infinite; }
+#scr-result.done #btn-quick-again:not([hidden]) { animation: pulse 1.4s ease-in-out infinite; }
+#scr-result.done #result-menu:has(#btn-quick-again:not([hidden])) #btn-again { animation: none; }
+html.low-spec #scr-result.done :is(#btn-quick-again, #btn-again) { animation: none; }
+@media (prefers-reduced-motion: reduce) { #scr-result.done :is(#btn-quick-again, #btn-again) { animation: none; } }
 #scr-result.keys .btn:focus { outline: 0; transform: translateY(-2px) scale(1.04); filter: brightness(1.25) drop-shadow(0 0 8px #ffd466); } #scr-result .btn:focus { outline: 0; }
 #scr-result:not([hidden]) ~ #toast { top: 8px; }
 #stage.big-text .rc-more, #stage.big-text .rc-tip { font-size: 16px; }
