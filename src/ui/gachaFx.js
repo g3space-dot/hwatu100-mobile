@@ -1,6 +1,6 @@
 // 부적 뽑기 · 보너스패 뽑기 공용 60fps Canvas VFX (구린 CSS/PNG 회전 광선 전면 교체)
 // - 회전 무속 부적 진법(이중 금빛 룬 링) + 볼류메트릭 가산 광선 + 수렴 입자 + 개봉 충격파 & 금빛 불티
-import { vfx, meta, isMobile } from '../core.js?v=r311';
+import { vfx, meta, isMobile } from '../core.js?v=r312';
 
 const THEMES = {
   1: { rgb: [120, 198, 255], core: '#e6f6ff', spark: ['#93c5fd', '#e0f2fe', '#fcd34d'] },

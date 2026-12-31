@@ -921,6 +921,6 @@ html.low-spec #boss-edge { animation: none !important; }
 html.big-text #result-cause.compare,
 #stage.big-text #result-cause.compare,
 html.is-mobile #result-cause.compare {
-  top: 288px;
+  top: 286px;
   padding: 0 6px 2px;
 }
