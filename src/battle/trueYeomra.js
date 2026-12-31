@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r339';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r339';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r339';
-import { hideOverlays, pop } from './overlays.js?v=r339';
-import { hushGranny } from '../granny.js?v=r339';
-import { ease, unit, glow, textShade } from '../rites.js?v=r339';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r340';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r340';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r340';
+import { hideOverlays, pop } from './overlays.js?v=r340';
+import { hushGranny } from '../granny.js?v=r340';
+import { ease, unit, glow, textShade } from '../rites.js?v=r340';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';
@@ -824,11 +824,28 @@ export async function playTrueYeomraEnter(e = {}) {
 // ═══════════════════════════════════════════════════════════════
 export async function playTrueYeomraHit(e) {
   const boss = $('#ty-boss');
+  const hpBar = $('#ty-boss-hp');
   const big = !!(e.crit || e.jokboBlast);
   if (boss) boss.classList.add('hit');
+  const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+  if (hpBar && !quiet) {
+    hpBar.classList.remove('hp-hit');
+    void hpBar.offsetWidth;
+    hpBar.classList.add('hp-hit');
+    setTimeout(() => hpBar.classList.remove('hp-hit'), 300);
+  }
+  if (e.crit && !quiet) {
+    for (const ch of $$('#floor .card.ty-chained')) {
+      ch.classList.remove('chain-hit');
+      void ch.offsetWidth;
+      ch.classList.add('chain-hit');
+      setTimeout(() => ch.classList.remove('chain-hit'), 150);
+    }
+  }
   spawnClashSlash(640, 235, big);
   fallSpeedBoost = min(1.4, fallSpeedBoost + (big ? 0.65 : 0.25));
-  haptic(big ? [26, 20, 42] : [14, 16], big ? 2 : 1);
+  if (quiet) haptic(10, 1);
+  else haptic(big ? [26, 20, 42] : [14, 16], big ? 2 : 1);
   if (!meta.settings.lowSpec) vfx.ring?.(640, 235, big ? 340 : 210, 'gold');
   if (big) {
     audio.trueParryBreak?.(!!e.jokboBlast);

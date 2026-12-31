@@ -483,3 +483,42 @@ html.low-spec #scr-battle:is(.true-yeomra, .true-yeomra-fall) :is(#boss-edge, .s
   box-shadow: none !important;
   animation: none !important;
 }
+
+/* Grok R15 TOP 1: 진 염라 HP바 타격 리코일 + 황동 스윕 + 약점 사슬 펄스 (유한 1회 · lowSpec/reduced 무한 차단) */
+@keyframes ty-hp-hit {
+  0%, 100% { transform: translateX(-50%); }
+  25% { transform: translateX(calc(-50% - 1.5px)); }
+  55% { transform: translateX(calc(-50% + 1.5px)); }
+  80% { transform: translateX(calc(-50% - 1px)); }
+}
+@keyframes ty-hp-sweep {
+  0% { transform: translateX(-110%); opacity: .75; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+@keyframes ty-chain-hit {
+  0% { transform: scale(.92) rotate(var(--rot, 0deg)); }
+  55% { transform: scale(1.04) rotate(var(--rot, 0deg)); }
+  100% { transform: scale(1) rotate(var(--rot, 0deg)); }
+}
+#ty-boss-hp.hp-hit { animation: ty-hp-hit .28s cubic-bezier(.22, .61, .36, 1) 1; }
+#ty-boss-hp.hp-hit .tyhp-track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(200, 162, 72, .68), transparent);
+  animation: ty-hp-sweep .16s linear 1 forwards;
+  pointer-events: none;
+}
+#scr-battle.true-yeomra-fall #floor .card.ty-chained.chain-hit {
+  animation: ty-chain-hit .12s ease-out 1;
+}
+html.low-spec #ty-boss-hp.hp-hit,
+html.low-spec #ty-boss-hp.hp-hit .tyhp-track::after,
+html.low-spec #scr-battle.true-yeomra-fall #floor .card.ty-chained,
+html.low-spec #ty-timer.urgent #ty-timer-num { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #ty-boss-hp.hp-hit,
+  #ty-boss-hp.hp-hit .tyhp-track::after,
+  #scr-battle.true-yeomra-fall #floor .card.ty-chained,
+  #ty-timer.urgent #ty-timer-num { animation: none !important; }
+}

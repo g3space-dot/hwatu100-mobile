@@ -1,14 +1,14 @@
 // 업적 — 저장할 때마다 판을 훑어 이룬 것을 적고(meta.deeds), 화투 한 장을 뒤집어 알린다. 도감의 업적 칸도 여기서 그린다.
 // 무엇을 이뤘는지는 되도록 "지금 상태"로 가린다. 그래야 연출 도중에 새로고침해도 놓치거나 두 번 세지 않는다.
-import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r339';
-import { H } from '../battle/events.js?v=r339';
-import { piCount } from '../engine.js?v=r339';
-import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r339';
-import { collected } from '../shrine.js?v=r339';
-import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r339';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r339';
-import { door } from './boot.js?v=r339';
-import { isFixed } from './fixed.js?v=r339';
+import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r340';
+import { H } from '../battle/events.js?v=r340';
+import { piCount } from '../engine.js?v=r340';
+import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r340';
+import { collected } from '../shrine.js?v=r340';
+import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r340';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r340';
+import { door } from './boot.js?v=r340';
+import { isFixed } from './fixed.js?v=r340';
 
 setTaliInfo((id) => TALISMAN_BY_ID[id] || {});
 const stat = () => (meta.deedStat ||= {});

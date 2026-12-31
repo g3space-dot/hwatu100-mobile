@@ -1,7 +1,7 @@
 // 비교할 때마다 새 연습판에서 같은 쪽과 같은 상대의 스톱을 따로 계산한다.
 // 실제 진행의 손패, 다음에 나올 패, 백귀의 기록이나 난수는 읽지 않는다.
-import { Game, piCount, calcScore } from './engine.js?v=r339';
-import { isOf, countOf } from './talismans.js?v=r339';
+import { Game, piCount, calcScore } from './engine.js?v=r340';
+import { isOf, countOf } from './talismans.js?v=r340';
 
 // 굿당 쪽지와 승부첩은 같은 패, 같은 자리, 같은 부적 효과로 비교한다.
 export function trialScorer(game,pan){

@@ -1,10 +1,10 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, meta, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile, isReducedMotion, onLowSpecChanged } from '../core.js?v=r339';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r339';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r339';
-import { hideOverlays } from './overlays.js?v=r339';
-import { hushGranny } from '../granny.js?v=r339';
-import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r339';
+import { $, $$, art, mount, meta, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile, isReducedMotion, onLowSpecChanged } from '../core.js?v=r340';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r340';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r340';
+import { hideOverlays } from './overlays.js?v=r340';
+import { hushGranny } from '../granny.js?v=r340';
+import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r340';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const DUEL_BG_IMG = 'assets/bg/yeomra_buckshot_25d.jpg';
@@ -1405,6 +1405,12 @@ export async function playYeomraSalBlocked() {
 
   boss?.classList.add('casting');
   ward?.classList.add('flash');
+  if (ward && !meta.settings.lowSpec && !isReducedMotion()) {
+    ward.classList.remove('ward-pulse');
+    void ward.offsetWidth;
+    ward.classList.add('ward-pulse');
+    setTimeout(() => ward.classList.remove('ward-pulse'), 240);
+  }
   audio.halmaeBarrier?.();
 
   const dur = 420 / K;
@@ -1698,7 +1704,24 @@ export async function playCounterSalStrike({ power = 1, crack = 0.35, say = '' }
 
     if (u >= 0.32 && !hitDone) {
       hitDone = true;
-      haptic(power >= 2 ? [24, 18, 40] : [14, 16], power >= 2 ? 2 : 1);
+      const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+      if (quiet) haptic(14, 1);
+      else haptic(power >= 2 ? [24, 18, 40] : [14, 16], power >= 2 ? 2 : 1);
+      if (!quiet) {
+        for (const sj of $$('.ym-saja')) {
+          sj.classList.remove('saja-recoil');
+          void sj.offsetWidth;
+          sj.classList.add('saja-recoil');
+          setTimeout(() => sj.classList.remove('saja-recoil'), 200);
+        }
+        const ward = $('#halmae-ward-arc');
+        if (ward) {
+          ward.classList.remove('ward-pulse');
+          void ward.offsetWidth;
+          ward.classList.add('ward-pulse');
+          setTimeout(() => ward.classList.remove('ward-pulse'), 240);
+        }
+      }
       shake(power >= 2);
       // 3고 오토 폭주 전조 단계 상승: 부들부들 떨림 폭 확대 + 저음 지진 웅웅거림!
       overdriveLevel = min(3.4, max(1.2, overdriveLevel + 0.72));

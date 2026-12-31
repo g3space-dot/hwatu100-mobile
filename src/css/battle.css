@@ -1079,3 +1079,13 @@ html.low-spec .cap-cards .mini.cap-land { animation: none !important; }
   #floor .card.pair:active { transform: rotate(var(--rot, 0deg)); transition: none; }
   .cap-cards .mini.cap-land { animation: none !important; }
 }
+
+/* Grok R15 TOP 3: 최판관 패시브 발동 펄스 (유한 240ms · lowSpec/reduced 안전) */
+@keyframes judge-pulse {
+  0% { filter: brightness(1); }
+  45% { filter: brightness(1.24) drop-shadow(0 0 10px rgba(200, 162, 72, .68)); }
+  100% { filter: none; }
+}
+#threat.judge-pulse { animation: judge-pulse .24s cubic-bezier(.16, 1, .3, 1) 1; }
+html.low-spec #threat.judge-pulse { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #threat.judge-pulse { animation: none !important; } }

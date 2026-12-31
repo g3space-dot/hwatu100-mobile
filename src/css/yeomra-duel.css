@@ -513,3 +513,31 @@ html.low-spec #scr-battle.yeomra-p2 :is(#yeomra-boss, .ym-saja, #deck, #yeomra-e
   filter: none !important;
   will-change: auto;
 }
+
+/* Grok R15 TOP 2: 염라 2P 저승사자 안쪽 기울임 리코일 + 삼신할매 결계 황동 펄스 + 무한 피니셔 가드 (유한 1회 · lowSpec/reduced 안전) */
+@keyframes saja-recoil-l {
+  0%, 100% { rotate: 0deg; }
+  45% { rotate: 2deg; }
+}
+@keyframes saja-recoil-r {
+  0%, 100% { rotate: 0deg; }
+  45% { rotate: -2deg; }
+}
+@keyframes ward-pulse {
+  0% { opacity: .65; filter: brightness(1); }
+  45% { opacity: 1; filter: brightness(1.32); }
+  100% { opacity: 1; filter: none; }
+}
+.ym-saja.left.saja-recoil { animation: saja-recoil-l .18s ease-out 1; }
+.ym-saja.right.saja-recoil { animation: saja-recoil-r .18s ease-out 1; }
+#halmae-ward-arc.ward-pulse { animation: ward-pulse .22s cubic-bezier(.34, 1.56, .64, 1) 1; }
+html.low-spec :is(.ym-saja.saja-recoil, #halmae-ward-arc.ward-pulse, #btn-go.yeomra-finisher) {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ym-saja.saja-recoil,
+  #halmae-ward-arc.ward-pulse,
+  #btn-go.yeomra-finisher {
+    animation: none !important;
+  }
+}

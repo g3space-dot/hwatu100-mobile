@@ -1,6 +1,6 @@
 // 보스의 다음 행동. 공개 정보만 읽고 무작위 대상은 정해 두지 않는다.
-import { TV } from './data/relics.js?v=r339';
-import { sealIndex, heatStep, burning } from './trials.js?v=r339';
+import { TV } from './data/relics.js?v=r340';
+import { sealIndex, heatStep, burning } from './trials.js?v=r340';
 
 const periodic=new Set(['hideFloor','flipFloor','swapHand','burnPi','sleepTalisman']);
 const guarded=new Set([...periodic,'taxSteal','drown','faceless']);
