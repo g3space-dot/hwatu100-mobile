@@ -1,29 +1,29 @@
-import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r340';
-import { pendingAttack } from '../bossCue.js?v=r340';
-import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r340';
-import { actualPaid, missedStop } from '../stopReview.js?v=r340';
-import { goComparison } from '../goReview.js?v=r340';
-import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r340';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r341';
+import { pendingAttack } from '../bossCue.js?v=r341';
+import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r341';
+import { actualPaid, missedStop } from '../stopReview.js?v=r341';
+import { goComparison } from '../goReview.js?v=r341';
+import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r341';
 // 전투 위에 뜨는 것 — 현판, 출전/광팔이, 고·스톱, 정산 카운팅, 로또, 판 종료
-import { reelSteps,lastRise } from './reel.js?v=r340';
-import { params } from '../core.js?v=r340';
-import { rivalOdds, displayRiskP } from './odds.js?v=r340';
-import { openCredits } from '../ui/credits.js?v=r340';
-import { openJournal } from '../ui/journal.js?v=r340';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, isMobile, isReducedMotion, haptic } from '../core.js?v=r340';
+import { reelSteps,lastRise } from './reel.js?v=r341';
+import { params } from '../core.js?v=r341';
+import { rivalOdds, displayRiskP } from './odds.js?v=r341';
+import { openCredits } from '../ui/credits.js?v=r341';
+import { openJournal } from '../ui/journal.js?v=r341';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, isMobile, isReducedMotion, haptic } from '../core.js?v=r341';
 export { haptic };
-import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r340';
-import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r340';
-import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r340';
-import { openShop, shopSay } from '../ui/shop.js?v=r340';
-import { maybeTut, tutOn } from '../ui/tutorial.js?v=r340';
-import { hurtFlash, snap, afterTurn } from './events.js?v=r340';
-import { CFG, PLANS } from '../engine.js?v=r340';
-import * as REL from '../data/relics.js?v=r340';
-import { cardDef } from '../data/cards.js?v=r340';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r340';
-import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r340';
-import { buildPanRecap } from '../grannyDual.js?v=r340';
+import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r341';
+import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r341';
+import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r341';
+import { openShop, shopSay } from '../ui/shop.js?v=r341';
+import { maybeTut, tutOn } from '../ui/tutorial.js?v=r341';
+import { hurtFlash, snap, afterTurn } from './events.js?v=r341';
+import { CFG, PLANS } from '../engine.js?v=r341';
+import * as REL from '../data/relics.js?v=r341';
+import { cardDef } from '../data/cards.js?v=r341';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r341';
+import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r341';
+import { buildPanRecap } from '../grannyDual.js?v=r341';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -308,7 +308,7 @@ $('#btn-sell').addEventListener('click', (ev) => { commitChoice(ev.currentTarget
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }
 
 // ── 낱말 풀이 ── 피박·광박·고박·독박 같은 말에 점선을 긋고 뜻을 붙인다. 숫자 칸은 붙들고 굴리므로 글만 든 요소에만 쓴다
-let termify = null; import('../ui/terms.js?v=r340').then((m) => { termify = m.termify || null; }).catch(() => {});
+let termify = null; import('../ui/terms.js?v=r341').then((m) => { termify = m.termify || null; }).catch(() => {});
 const terms = (...ns) => { if (termify) for (const n of ns) n.innerHTML = termify(n.innerHTML); };
 
 // ── 고 / 스톱 ──
@@ -994,7 +994,7 @@ export async function countCascade(e) {
   if (P.fast === 1) audio.holdDuck(preDuck, tier >= 2 ? 0.02 : 0.04, true); board.classList.add('hush'); await P.wait([130, 210, 280, 360][tier]);
   board.classList.remove('hush', 'rattle'); nums.classList.add('smash'); await P.wait(120);
   stage.classList.add('landed'); fireAt({ x: br.x + 40, y: br.y + 12, w: br.w - 80, h: 60 }, { x: 500, w: 280 }, fireLevel(sc.total)); const total = $('#count-final'), product = sc.total - (sc.final || 0); board.classList.add('landed', 't' + tier); const size = [58, 72, 88, 104][tier];
-  const land = (n, last) => { total.textContent = reelFace(n); fitText(total, 500, size); kick($('#count-total'), 'slam'); setLiveScore(sc.base, sc.mult, { hot: tier >= 1, total: n }); if (last) { audio.holdDuck(1); audio.pang(tier === 0 ? 1 : 2, k); if (tier >= 2) haptic([24, 24, 48], 3); else if (tier >= 1) haptic(18, 2); if (tier >= 1) shake(tier >= 2); if (tier >= 2) flash(false); vfx.scoreFire?.(fireLevel(n)); const L = br.x + 6, X = br.x + br.w - 6, y = nr.cy; if (tier >= 1) { vfx.burst(L, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.burst(X, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.ring?.(640, y + 60, 620 + tier * 120, tier >= 2 ? 'gold' : 'red'); } if (tier >= 2) { vfx.explosion(L, y, 250 + tier * 40); setTimeout(() => vfx.explosion(X, y, 250 + tier * 40), 80 / spd()); } if (tier >= 3) setTimeout(() => { vfx.explosion(L + 40, br.y + br.h - 20, 300); vfx.explosion(X - 40, br.y + br.h - 20, 300); shake(true); }, 210 / spd()); } };
+  const land = (n, last) => { total.textContent = reelFace(n); fitText(total, 500, size); kick($('#count-total'), 'slam'); if (!meta.settings.lowSpec && !isReducedMotion()) kick(board, 'count-ring'); setLiveScore(sc.base, sc.mult, { hot: tier >= 1, total: n }); if (last) { audio.holdDuck(1); audio.pang(tier === 0 ? 1 : 2, k); if (tier >= 2) haptic([24, 24, 48], 3); else if (tier >= 1) haptic(18, 2); else haptic(10, 1); if (tier >= 1) shake(tier >= 2); if (tier >= 2) flash(false); vfx.scoreFire?.(fireLevel(n)); const L = br.x + 6, X = br.x + br.w - 6, y = nr.cy; if (tier >= 1) { vfx.burst(L, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.burst(X, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.ring?.(640, y + 60, 620 + tier * 120, tier >= 2 ? 'gold' : 'red'); } if (tier >= 2) { vfx.explosion(L, y, 250 + tier * 40); setTimeout(() => vfx.explosion(X, y, 250 + tier * 40), 80 / spd()); } if (tier >= 3) setTimeout(() => { vfx.explosion(L + 40, br.y + br.h - 20, 300); vfx.explosion(X - 40, br.y + br.h - 20, 300); shake(true); }, 210 / spd()); } };
   land(product, !finals.length);
   if (finals.length) { audio.pang(1, k++); shake(); await P.wait(260); let sum = product; for (const [i, s] of finals.entries()) { const p = fireTalisman(s.tuid, opText(s), 'pts big'); vfx.talismanFire?.(p.x, p.y, { rarity: 3, big: true }); vfx.stream('coin', p, { x: 640, y: nr.cy }, { dur: 200, size: 20, clear: false }); audio.talisman?.(k++); row(cols.pts, s); await P.wait(200); sum = Math.min(sc.total, sum + s.v); land(sum, i === finals.length - 1); await P.wait(120); } }
   $('#count-over')?.remove(); if (sc.capped) { await P.wait(180); const o = el('b', 'slam', '저승 장부가 넘쳤다'); o.id = 'count-over'; board.appendChild(o); audio.stamp(); audio.gong(2); shake(true); vfx.ring?.(640, nr.cy + 60, 420, 'red'); granny('capped', 'shock', 3600, {}, 4); await P.wait(520); }
@@ -1087,7 +1087,7 @@ export async function spinReels(wrap, reels, onStop, lv = 0) {
       else if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
       else { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); if (dead()) return; }
       n.classList.remove('spin', 'last'); n.innerHTML = ''; n.style.backgroundImage = `url('${cardImg(r.card)}')`; n.classList.add(r.hit ? 'hit' : 'miss'); if (r.hit) n.appendChild(el('span', 'rname', (GW_NAME[r.card.id] || r.card.name).replace('\n', ' '))); wrap.classList.remove('tense');
-      audio.reelStop(r.hit); if (!reduced) shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
+      audio.reelStop(r.hit); haptic(last && tense && !r.hit ? [24, 18, 36] : r.hit ? 10 : 6, last && tense && !r.hit ? 1 : 0); if (!reduced) shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
     }
   } finally { clearInterval(iv); clearInterval(beat); for (const n of nodes) { n._a?.cancel(); n.classList.remove('spin', 'last'); } wrap.classList.remove('tense'); audio.heartbeat(0); audio.holdDuck(1); }
 }
@@ -1445,7 +1445,7 @@ export async function openPanEnd(e) {
   terms($('#panend-title'), ...$$('p, .pe-row span, .pe-mini, .pe-paid .reason', body)); $('#ov-panend').hidden = false; for (const h of $$('.pe-how', body)) fitHow(h, r.score); { const w = $('.pe-why', body), x = rows.find((q) => q.why); if (w && x) fitWhy(w, x.why); } if ($('.panend-panel').offsetHeight > 668) body.classList.add('dense', 'tight', 'compact-bill'); for (const q of ['.pe-why', '.pe-mini', '.pe-how']) if ($('.panend-panel').offsetHeight > 668) $(q, body)?.remove(); body.classList.add('folded');
   if($('.pe-paid',body) && $('.panend-panel').offsetHeight>666)body.classList.add('compact-bill');
   fitShort(body, rows); /* 정보 줄 아래에 다 들어가게. 그래도 넘치면 까닭 줄을 뺀다 */ bgmBattle();
-  const P = pacer(); const ok = $('#btn-panend-ok'); let done = false; const wait = new Promise((res) => { ok.onclick = () => { ok.onclick = null; done = true; audio.ui(); if (P.fast === 1) hurryUp(); res(); }; if (QA && !window.__HOLD__) setTimeout(() => { if (!done) { done = true; res(); } }, 200); else if (window.__REPLAYING__) setTimeout(() => { if (!done && window.__REPLAYING__) ok.click(); }, Math.max(140, Math.round(620 / spd()))); });
+  const P = pacer(); const ok = $('#btn-panend-ok'); ok.classList.remove('ok-ready'); let done = false; const wait = new Promise((res) => { ok.onclick = () => { ok.onclick = null; done = true; audio.ui(); haptic(10); if (P.fast === 1) hurryUp(); res(); }; if (QA && !window.__HOLD__) setTimeout(() => { if (!done) { done = true; res(); } }, 200); else if (window.__REPLAYING__) setTimeout(() => { if (!done && window.__REPLAYING__) ok.click(); }, Math.max(140, Math.round(620 / spd()))); });
   (async () => { // 숫자가 한 줄씩 굴러 올라간다. 재촉하면 바로 끝난다
     await P.wait(200); let k = 0, tick = 0;
     const nodes=$$('.pe-row',body), notes=nodes.reduce((sum,row)=>sum+(!row.offsetParent?0:Math.abs(+$('b[data-v]',row)?.dataset.v)>=100?5:2),0);
@@ -1454,7 +1454,7 @@ export async function openPanEnd(e) {
         const pitch=Math.round(tick++*Math.min(1,16/Math.max(1,notes-1)));
         setTimeout(() => { if (!done) audio.countUp?.(pitch); }, (j * 60) / spd() / P.fast);
       } await P.wait(ms + 60); kick(n, 'land'); k++; if (n.classList.contains('gold') && n.classList.contains('hero') && !done) { if (!body.classList.contains('folded')) $('#ov-panend').classList.add('show-bak'); const st = $('.pe-stamp', body); if (st) { st.classList.add('on'); audio.seal?.(); } for (const x of [330, 950]) vfx.burst(x, 230, 12, 'coin', 24); } }
-    const bar = $('.pe-gauge i', goal); goal.classList.add('on'); if (bar) { bar.style.width = Math.min(100, (afterPig / Math.max(1, rent)) * 100) + '%'; await P.wait(420); if (!done) { if (short&&!help) audio.deny?.(); else audio.seal?.(); } }
+    const bar = $('.pe-gauge i', goal); goal.classList.add('on'); if (bar) { bar.style.width = Math.min(100, (afterPig / Math.max(1, rent)) * 100) + '%'; await P.wait(420); if (!done) { const quiet = !!(meta.settings.lowSpec || isReducedMotion()); if (short&&!help) { audio.deny?.(); haptic(14, 1); } else { audio.seal?.(); haptic(quiet ? 10 : [10, 24, 16], 1); if (!quiet) { $('.pe-gauge', goal)?.classList.add('gauge-done'); kick(ok, 'ok-ready'); } } } }
     const best = r.type === 'stop' && (g.stats.tookScore ?? g.stats.bestScore) === r.score.total && r.score.total > (meta.stats.bestTook ?? meta.stats.bestScore ?? 0); if (best && !done) { $('#panend-title').insertAdjacentHTML('beforeend', '<em>내 최고 점수!</em>'); audio.rankUp?.(); }
     P.end();
   })();
