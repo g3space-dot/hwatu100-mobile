@@ -58,11 +58,26 @@
   box-shadow: 0 0 0 1.5px rgba(255, 178, 92, .78);
   animation: sweep-breathe 1.05s ease-in-out 2;
 }
+/* r321 Grok R4 #1/#2: 바닥패 착지 마이크로 임팩트(.landing) & 고/스톱 버튼 촉각 무게감(유한 1회, 저사양/모션줄임 0%) */
+@keyframes card-slam {
+  0% { filter: brightness(1.32); }
+  50% { filter: brightness(1.1); }
+  100% { filter: none; }
+}
+#floor .card.landing { animation: card-slam .16s cubic-bezier(.15, .85, .25, 1) 1; }
+@keyframes go-weight {
+  0% { transform: scale(.94); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+html.is-mobile #ov-gostop :is(#btn-go, #btn-stop):active { animation: go-weight .2s ease-out 1; }
 html.low-spec .purse-rattle,
 html.low-spec #hand .card.tap-pulse,
+html.low-spec #floor .card.landing,
+html.low-spec #ov-gostop :is(#btn-go, #btn-stop):active,
 html.low-spec :is(#hand, #floor) .card.sweep-ready { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
-  .purse-rattle, #hand .card.tap-pulse, :is(#hand, #floor) .card.sweep-ready { animation: none !important; }
+  .purse-rattle, #hand .card.tap-pulse, #floor .card.landing, #ov-gostop :is(#btn-go, #btn-stop):active, :is(#hand, #floor) .card.sweep-ready { animation: none !important; }
 }
 
 /* ── 백귀 99칸 ── 표식마다 모양이 다르다: 위험=붉은·주황 테두리 · 스톱 임박=금 딱지 · 피박=붉은 숫자 딱지 · 도둑=혼불 */

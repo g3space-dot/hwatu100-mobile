@@ -1,6 +1,6 @@
-import { $, $$, el, art, mount, audio } from '../core.js?v=r320';
-import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js?v=r320';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r320';
+import { $, $$, el, art, mount, audio, haptic } from '../core.js?v=r321';
+import { TALISMAN_BY_ID, EDITIONS } from '../data/relics.js?v=r321';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r321';
 
 const defs={...TALISMAN_BY_ID,...SINMUL_BY_ID};
 const points=v=>v.toLocaleString('ko-KR')+'점';
@@ -103,7 +103,7 @@ export function openCredits(records,score,context,selected){
     const name=el('span');name.textContent=d.name;
     const v=el('b',delta(t)<0?'down':'');v.textContent=difference(delta(t));
     b.append(el('small','',t.pos),pic,name,v);
-    b.onclick=()=>{audio.ui();select(t);};
+    b.onclick=()=>{audio.ui();haptic(7);select(t);};
     list.appendChild(b);
   }
   select(preferred);audio.ui();dlg.showModal();size();

@@ -1,29 +1,29 @@
-import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r320';
-import { pendingAttack } from '../bossCue.js?v=r320';
-import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r320';
-import { actualPaid, missedStop } from '../stopReview.js?v=r320';
-import { goComparison } from '../goReview.js?v=r320';
-import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r320';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r321';
+import { pendingAttack } from '../bossCue.js?v=r321';
+import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r321';
+import { actualPaid, missedStop } from '../stopReview.js?v=r321';
+import { goComparison } from '../goReview.js?v=r321';
+import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r321';
 // 전투 위에 뜨는 것 — 현판, 출전/광팔이, 고·스톱, 정산 카운팅, 로또, 판 종료
-import { reelSteps,lastRise } from './reel.js?v=r320';
-import { params } from '../core.js?v=r320';
-import { rivalOdds, displayRiskP } from './odds.js?v=r320';
-import { openCredits } from '../ui/credits.js?v=r320';
-import { openJournal } from '../ui/journal.js?v=r320';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r320';
+import { reelSteps,lastRise } from './reel.js?v=r321';
+import { params } from '../core.js?v=r321';
+import { rivalOdds, displayRiskP } from './odds.js?v=r321';
+import { openCredits } from '../ui/credits.js?v=r321';
+import { openJournal } from '../ui/journal.js?v=r321';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r321';
 export { haptic };
-import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r320';
-import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r320';
-import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r320';
-import { openShop, shopSay } from '../ui/shop.js?v=r320';
-import { maybeTut, tutOn } from '../ui/tutorial.js?v=r320';
-import { hurtFlash, snap, afterTurn } from './events.js?v=r320';
-import { CFG, PLANS } from '../engine.js?v=r320';
-import * as REL from '../data/relics.js?v=r320';
-import { cardDef } from '../data/cards.js?v=r320';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r320';
-import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r320';
-import { buildPanRecap } from '../grannyDual.js?v=r320';
+import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r321';
+import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r321';
+import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r321';
+import { openShop, shopSay } from '../ui/shop.js?v=r321';
+import { maybeTut, tutOn } from '../ui/tutorial.js?v=r321';
+import { hurtFlash, snap, afterTurn } from './events.js?v=r321';
+import { CFG, PLANS } from '../engine.js?v=r321';
+import * as REL from '../data/relics.js?v=r321';
+import { cardDef } from '../data/cards.js?v=r321';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r321';
+import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r321';
+import { buildPanRecap } from '../grannyDual.js?v=r321';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -53,8 +53,8 @@ mount('#scr-battle', `
     </div>
     <p id="choice-desc"></p>
     <div class="choice-row">
-      <button class="btn btn-red huge" id="btn-fight">직접 친다<small>내 손으로 백귀들을 턴다</small></button>
-      <button class="btn btn-gold huge" id="btn-sell">광을 판다<small id="sell-sub"></small></button>
+      <button type="button" class="btn btn-red huge" id="btn-fight">직접 친다<small>내 손으로 백귀들을 턴다</small></button>
+      <button type="button" class="btn btn-gold huge" id="btn-sell">광을 판다<small id="sell-sub"></small></button>
     </div>
     <div class="keyline"><kbd>←</kbd><kbd>→</kbd> 고르기 <kbd>엔터</kbd> 결정</div>
   </div>
@@ -66,8 +66,8 @@ mount('#scr-battle', `
   <div class="gostop-wrap">
     <div class="scroll-banner"><span id="gostop-title" class="fit"></span></div>
     <div class="gostop-row">
-      <button class="btn btn-red huge" id="btn-go"><kbd>G</kbd><span class="gs-action">고!<span id="gs-projection" class="gs-kind"></span></span><span id="go-need" hidden></span><small id="go-sub"></small></button>
-      <button class="btn btn-gold huge" id="btn-stop"><kbd>S</kbd><span class="gs-action">스톱!<span id="gs-settlement" class="gs-kind"></span></span><small id="stop-sub"></small></button>
+      <button type="button" class="btn btn-red huge" id="btn-go"><kbd>G</kbd><span class="gs-action">고!<span id="gs-projection" class="gs-kind"></span></span><span id="go-need" hidden></span><small id="go-sub"></small></button>
+      <button type="button" class="btn btn-gold huge" id="btn-stop"><kbd>S</kbd><span class="gs-action">스톱!<span id="gs-settlement" class="gs-kind"></span></span><small id="stop-sub"></small></button>
     </div>
     <div id="go-ledger" class="go-ledger tex" aria-live="polite" hidden></div>
     <div id="gostop-risk" class="tex"></div><div id="gostop-rent" class="tex" hidden></div>
@@ -97,7 +97,7 @@ mount('#scr-battle', `
     <div id="panend-goal"></div>
     <button type="button" class="btn btn-iron" id="btn-pan-credits" hidden><kbd>D</kbd><span>부적 점수</span></button>
     <button type="button" class="btn btn-iron" id="btn-pan-review" hidden><kbd>D</kbd><span>고 복기</span></button>
-    <button class="btn btn-red big" id="btn-panend-ok">할머니 굿당으로 ▶<kbd>엔터</kbd></button>
+    <button type="button" class="btn btn-red big" id="btn-panend-ok">할머니 굿당으로 ▶<kbd>엔터</kbd></button>
   </div>
 </div>
 `);
@@ -289,7 +289,7 @@ $('#btn-sell').addEventListener('click', async () => { if (busy || $('#ov-choice
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }
 
 // ── 낱말 풀이 ── 피박·광박·고박·독박 같은 말에 점선을 긋고 뜻을 붙인다. 숫자 칸은 붙들고 굴리므로 글만 든 요소에만 쓴다
-let termify = null; import('../ui/terms.js?v=r320').then((m) => { termify = m.termify || null; }).catch(() => {});
+let termify = null; import('../ui/terms.js?v=r321').then((m) => { termify = m.termify || null; }).catch(() => {});
 const terms = (...ns) => { if (termify) for (const n of ns) n.innerHTML = termify(n.innerHTML); };
 
 // ── 고 / 스톱 ──
@@ -843,8 +843,8 @@ $('#gostop-risk').addEventListener('click', e=>{
   b.setAttribute('aria-pressed',String(on));b.blur();
 });
 const decide = (fn) => async () => { if (stage.classList.contains('inspect-board') || busy || $('#ov-gostop').hidden || !game || !game.pan || game.pan.phase !== 'gostop') return; if (!QA && !window.__REPLAYING__ && performance.now() - goStopOpenedAt < 320) return; stopPour(); vfx.keepOut?.('threat', null); vfx.flames.length = 0; audio.heartbeat(0); audio.holdDuck(1); bgmLayer(game.pan.go); focusBtn(null); const evs = fn(); await run(evs); afterTurn(evs); };
-$('#btn-go').addEventListener('click', decide(() => { snap(); return game.go(); })); // 고 뒤에 미뤄 둔 백귀 차례가 이어질 수 있다
-$('#btn-stop').addEventListener('click', decide(() => { snap(); return game.stop(); }));
+$('#btn-go').addEventListener('click', decide(() => { const goN = game.pan?.go || 0; haptic(goN >= 2 ? [36, 18, 56, 18, 72] : [26, 14, 42], 1); snap(); return game.go(); })); // 고 뒤에 미뤄 둔 백귀 차례가 이어질 수 있다
+$('#btn-stop').addEventListener('click', decide(() => { haptic([20, 14, 34], 1); snap(); return game.stop(); }));
 
 // ── 정산 카운팅 (타닥 → 타닥 → 팡!!) ──
 const STEP_MS = { pts: 235, plus: 215, x: 330, edition: 135 };

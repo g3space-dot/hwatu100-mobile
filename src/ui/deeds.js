@@ -1,14 +1,14 @@
 // 업적 — 저장할 때마다 판을 훑어 이룬 것을 적고(meta.deeds), 화투 한 장을 뒤집어 알린다. 도감의 업적 칸도 여기서 그린다.
 // 무엇을 이뤘는지는 되도록 "지금 상태"로 가린다. 그래야 연출 도중에 새로고침해도 놓치거나 두 번 세지 않는다.
-import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r320';
-import { H } from '../battle/events.js?v=r320';
-import { piCount } from '../engine.js?v=r320';
-import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r320';
-import { collected } from '../shrine.js?v=r320';
-import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r320';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r320';
-import { door } from './boot.js?v=r320';
-import { isFixed } from './fixed.js?v=r320';
+import { $, $$, el, fmt, mount, whenReady, onSaved, meta, saveMeta, audio, haptic, game, busy, art } from '../core.js?v=r321';
+import { H } from '../battle/events.js?v=r321';
+import { piCount } from '../engine.js?v=r321';
+import { DEEDS, DEED_BY_ID, DEED_SETS, setTaliInfo } from '../data/deeds.js?v=r321';
+import { collected } from '../shrine.js?v=r321';
+import { TALISMANS, TALISMAN_BY_ID } from '../data/relics.js?v=r321';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r321';
+import { door } from './boot.js?v=r321';
+import { isFixed } from './fixed.js?v=r321';
 
 setTaliInfo((id) => TALISMAN_BY_ID[id] || {});
 const stat = () => (meta.deedStat ||= {});
@@ -141,13 +141,13 @@ export function drawDeeds(body, isNew = () => false) {
   board.insertAdjacentHTML('beforeend', `<svg class="dthread" viewBox="0 0 788 392">${full.map((s) => { const p = s.need.map((id) => mid(id).join()).join(' '); return `<polyline class="t1" points="${p}"/><polyline class="t2" points="${p}"/>`; }).join('')}</svg>`);
   const choose = (d) => { sel = d.id; for (const n of $$('.dc', board)) { const on = n.dataset.id === d.id; n.classList.toggle('on', on); n.setAttribute('aria-pressed', String(on)); } const s = DEED_SETS.find((x) => x.need.includes(d.id)); for (const n of $$('.dc', board)) n.classList.toggle('kin', !!s && s.need.includes(n.dataset.id)); for (const n of $$('.ds', sets)) n.classList.toggle('on', !!s && n.dataset.id === s.id); drawSide(side, d); };
   for (const d of DEEDS) {
-    const [c, r] = place(d), done = !!meta.deeds?.[d.id], p = progress(d) / d.goal, near = !done && p >= 0.8, b = el('button', `dc${done ? ' done' : near ? ' near' : ''}${lit.has(d.id) ? ' lit' : ''}`); b.dataset.id = d.id; b.dataset.f = 'd' + d.id; b.setAttribute('aria-label', `${d.name}, ${done ? '이뤘다' : '아직'}`);
+    const [c, r] = place(d), done = !!meta.deeds?.[d.id], p = progress(d) / d.goal, near = !done && p >= 0.8, b = el('button', `dc${done ? ' done' : near ? ' near' : ''}${lit.has(d.id) ? ' lit' : ''}`); b.type = 'button'; b.dataset.id = d.id; b.dataset.f = 'd' + d.id; b.setAttribute('aria-label', `${d.name}, ${done ? '이뤘다' : '아직'}`);
     b.style.left = X0 + c * STEP + 'px'; b.style.top = Y0 + r * ROW + 'px'; b.innerHTML = (done || near ? `<i class="face" style="background-image:url('${art(cardDef(d.card).img)}')"></i>` : '') + (done ? '' : '<i class="back"></i>') + (lit.has(d.id) ? '<i class="ic ic-knot"></i>' : '') + (isNew(d.id) ? '<b class="newmark">새</b>' : '');
-    b.addEventListener('click', () => { audio.ui(); choose(d); }); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) choose(d); }); board.appendChild(b);
+    b.addEventListener('click', () => { audio.ui(); haptic(6); choose(d); }); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) choose(d); }); board.appendChild(b);
   }
   for (const s of DEED_SETS) {
     const n = s.need.filter((id) => meta.deeds?.[id]).length, all = n === s.need.length, b = el('button', 'ds tex' + (all ? ' full' : ''), `<div class="dsc">${s.need.map((id) => `<i style="background-image:url('${art(meta.deeds?.[id] ? cardDef(DEED_BY_ID[id].card).img : 'assets/cards/back.png')}')"></i>`).join('')}</div><div class="dst"><b>${s.name}<em>${n} / ${s.need.length}</em></b><p>${s.desc}</p><span>${all ? '받은 덤' : '덤'} <strong>${fmt(s.gift)}냥</strong></span></div>`);
-    b.dataset.id = s.id; b.dataset.f = 's' + s.id; b.addEventListener('click', () => { audio.ui(); choose(DEED_BY_ID[s.need.find((id) => !meta.deeds?.[id]) || s.need[0]]); }); sets.appendChild(b);
+    b.type = 'button'; b.dataset.id = s.id; b.dataset.f = 's' + s.id; b.addEventListener('click', () => { audio.ui(); haptic(6); choose(DEED_BY_ID[s.need.find((id) => !meta.deeds?.[id]) || s.need[0]]); }); sets.appendChild(b);
   }
   // 처음에는 다음 목표를 보여 준다: 거의 다 온 것, 없으면 가장 쉬운(덤이 적은) 것
   const p = (d) => { const v = progress(d) / d.goal; return v >= 0.8 ? v : 0; }, open = DEEDS.filter((d) => !meta.deeds?.[d.id]).sort((a, b) => p(b) - p(a) || a.gift - b.gift); choose(DEED_BY_ID[sel] || DEEDS.find((d) => isNew(d.id)) || open[0] || DEED_BY_ID.heir);

@@ -1,11 +1,11 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js?v=r320';
-import { clearPreview } from '../battle/view.js?v=r320';
-import { bombFactor, sameBombPi } from '../battle/compare.js?v=r320';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r320';
-import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r320';
+import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js?v=r321';
+import { clearPreview } from '../battle/view.js?v=r321';
+import { bombFactor, sameBombPi } from '../battle/compare.js?v=r321';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r321';
+import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r321';
 
 const BACK = 'assets/cards/back.png', GUARD = 200; // 창을 연 그 손의 누름이 단추까지 이어지지 않게 하는 틈(ms)
 let dlg = null, done = null, born = 0;
@@ -24,7 +24,7 @@ function fitBomb() {
   const cs = getComputedStyle(document.documentElement);
   const safeW = Math.max(240, vw - (parseFloat(cs.getPropertyValue('--sal')) || 0) - (parseFloat(cs.getPropertyValue('--sar')) || 0));
   const safeH = Math.max(180, vh - (parseFloat(cs.getPropertyValue('--sat')) || 0) - (parseFloat(cs.getPropertyValue('--sab')) || 0));
-  dlg.style.setProperty('--dlg-scale', Math.min(Math.max(1, scale), (safeW * 0.97) / w, (safeH * 0.97) / h));
+  dlg.style.setProperty('--dlg-scale', Math.min(Math.max(1, scale), (safeW * 0.95) / w, (safeH * 0.92) / h));
 }
 window.addEventListener('resize', fitBomb);
 window.visualViewport?.addEventListener('resize', fitBomb);
@@ -53,13 +53,16 @@ function build() {
     downReadingUid = null;
     audio.ui();
     if (b.dataset.commit) {
+      haptic(10, 1);
       const sel = $('.bm-options .bm-pick.reading', d) || $('.bm-options .bm-pick', d);
       const uid = sel?.dataset.uid;
       const f = done; done = null; d.close();
       if (uid != null) f?.(+uid);
       return;
     }
-    const f = done, v = b.dataset.pick, uid = b.dataset.uid; done = null; d.close(); if (v) f?.(v); else if (uid != null) f?.(+uid);
+    const f = done, v = b.dataset.pick, uid = b.dataset.uid;
+    haptic(v || uid != null ? 10 : 6, v || uid != null ? 1 : 0);
+    done = null; d.close(); if (v) f?.(v); else if (uid != null) f?.(+uid);
   });
   d.addEventListener('pointerover', (ev) => { if (isMobile) return; const b = ev.target.closest('.btn, .bm-pick'); if (b && !b.contains(ev.relatedTarget)) audio.hover(); });
   d.addEventListener('focusin', e => {

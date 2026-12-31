@@ -1,17 +1,17 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r320';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r320';
-import { legacyWins, keepWins } from './shrine.js?v=r320';
-import { previousGuardians } from './data/guardians.js?v=r320';
+import { displayPath, setArtSkin } from './load-art.js?v=r321';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r321';
+import { legacyWins, keepWins } from './shrine.js?v=r321';
+import { previousGuardians } from './data/guardians.js?v=r321';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r320';
-import { AudioSys } from './audio.js?v=r320';
-import { facesFromKinds } from './data/ghosts.js?v=r320';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r320';
+import { Vfx } from './vfx.js?v=r321';
+import { AudioSys } from './audio.js?v=r321';
+import { facesFromKinds } from './data/ghosts.js?v=r321';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r321';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+export const el = (tag, cls, html) => { const e = document.createElement(tag); if (tag === 'button') e.type = 'button'; if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 /** 큰 수는 만·억·조·경·해로 줄여 쓴다 (무한 백귀야행에서도 화면이 넘치지 않게) */
 const big = (v) => (Math.abs(v) >= 1e6 ? v.toExponential(1).replace('e+', '×10^') : Math.abs(v) >= 10 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(1));
 export const fmt = (n) => { n = Math.round(n * 100) / 100; const a = Math.abs(n); if (a >= 1e20) return big(n / 1e20) + '해'; if (a >= 1e16) return big(n / 1e16) + '경'; if (a >= 1e12) return big(n / 1e12) + '조'; if (a >= 1e8) return (a >= 1e9 ? Math.round(n / 1e8).toLocaleString('ko-KR') : (n / 1e8).toFixed(1)) + '억'; if (a >= 1e6) return Math.round(n / 1e4).toLocaleString('ko-KR') + '만'; return n.toLocaleString('ko-KR'); };

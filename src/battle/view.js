@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r320';
-import { fullOpening } from '../openingOdds.js?v=r320';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r320';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r320';
-import { bossCue } from '../bossCue.js?v=r320';
-import { signature as spellStyle } from '../rites.js?v=r320';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r320';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r320';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r320';
-import { installTactics } from '../ui/tactics.js?v=r320';
-import { showSouls, renderTalk } from '../ui/people.js?v=r320';
-import { soul } from '../people.js?v=r320';
+import { groupTitle } from '../data/relics.js?v=r321';
+import { fullOpening } from '../openingOdds.js?v=r321';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r321';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r321';
+import { bossCue } from '../bossCue.js?v=r321';
+import { signature as spellStyle } from '../rites.js?v=r321';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r321';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r321';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r321';
+import { installTactics } from '../ui/tactics.js?v=r321';
+import { showSouls, renderTalk } from '../ui/people.js?v=r321';
+import { soul } from '../people.js?v=r321';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r320';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r320';
-import { onPlay } from './events.js?v=r320';
-import { finishScore } from './overlays.js?v=r320';
-import { syncGo } from './gut.js?v=r320';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r320';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r320';
-import * as REL from '../data/relics.js?v=r320';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r320';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r320';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r320';
-import { bonusCard } from '../ui/bonuscard.js?v=r320';
-import { lendBadge } from '../ui/lend.js?v=r320';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r320';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r320';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r321';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r321';
+import { onPlay } from './events.js?v=r321';
+import { finishScore } from './overlays.js?v=r321';
+import { syncGo } from './gut.js?v=r321';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r321';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r321';
+import * as REL from '../data/relics.js?v=r321';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r321';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r321';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r321';
+import { bonusCard } from '../ui/bonuscard.js?v=r321';
+import { lendBadge } from '../ui/lend.js?v=r321';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r321';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r321';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r320', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r321', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -1192,13 +1192,17 @@ export function markHints() {
   const chase = on && pan.go && !game.askBlock?.() ? Math.max(0,askNeed()-ownOf(game.score())) : 0;
   const possible = q => !!(chase && q?.asks && !q.unknown && !covered(pan) && q?.sc?.own >= askNeed());
   for(const n of $$('#floor .card.opening-match'))n.classList.remove('opening-match');
-  const floorMonCnt = {};
-  if (on && Array.isArray(pan.floor)) for (const fc of pan.floor) if (fc?.month > 0) floorMonCnt[fc.month] = (floorMonCnt[fc.month] || 0) + 1;
-  const sweepMonths = new Set();
-  if (on) for (const hc of pan.hand) if (hc?.month > 0 && floorMonCnt[hc.month] >= 2) sweepMonths.add(hc.month);
+  // r321 KEI L-21 완치: 바닥 같은 달 >=2장 단순 카운트(84% 일반 match 오탐) 금지 -> 엔진 preview kind==='sweep'||'bomb' + targets만 sweep-ready
+  const sweepFloorUids = new Set();
+  if (on) {
+    for (const q of pvs.values()) {
+      if (q?.pv && (q.pv.kind === 'sweep' || q.pv.kind === 'bomb') && Array.isArray(q.pv.targets)) {
+        for (const tid of q.pv.targets) sweepFloorUids.add(tid);
+      }
+    }
+  }
   for (const fn of $$('#floor .card')) {
-    const fm = Number(fn.dataset.month || 0);
-    fn.classList.toggle('sweep-ready', on && sweepMonths.has(fm));
+    fn.classList.toggle('sweep-ready', on && sweepFloorUids.has(+fn.dataset.uid));
   }
   clearMonthPair();
   const lesson = on ? openingMatch(bq,pick?.take) : '';
@@ -1221,7 +1225,7 @@ export function markHints() {
       e.setAttribute('aria-label', `${cname.trim()} · ${actState}`);
     }
     const wrapped=isSplitBonus(q?.c?.id) && !game.bojagiTargets().length;e.classList.toggle('wrap-wait',!!wrapped);
-    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best); e.classList.toggle('sweep-ready', on && !!cardObj && sweepMonths.has(cardObj.month));
+    e.classList.toggle('ready', k === 'bonus' && !wrapped && !!q.pv.ready); e.classList.toggle('self', !!q && !!q.pv.self); e.classList.toggle('can', !!q && !q.pv.self && (k !== 'none' || calls(q)) && k !== 'unknown' && k !== 'bonus'); e.classList.toggle('dim', !!q && k === 'none' && !q.pv.self && !calls(q) && e !== best); e.classList.toggle('best', e === best); e.classList.toggle('rec-card', e === best); e.classList.toggle('sweep-ready', on && (k === 'sweep' || k === 'bomb'));
     const name = k === 'bomb' ? '폭탄!' : k === 'sweep' ? '싹쓸이' : ''; const key = name && q.c.month ? name + q.c.month : e.dataset.uid;
     if (e === best) tag = whyBest(bq, bq && bq.sc ? bq.sc.total - now : 0, gain) || null; else if (name && !seen.has(key) && !(best && bq && bq.c.month === q.c.month) && !(best && Math.abs(parseFloat(best.style.left) - parseFloat(e.style.left)) < 104)) tag = name; seen.add(key);
     if (lesson && e===best) tag=lesson;

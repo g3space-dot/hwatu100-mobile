@@ -1,13 +1,13 @@
-import { groupTitle } from '../data/relics.js?v=r320';
+import { groupTitle } from '../data/relics.js?v=r321';
 // 굿당의 큰 장면 둘 — 신줏단지(셋 중 하나 뽑기)와 합굿(부적 둘 → 신물). 규칙은 엔진(growth.js)이 정하고 여기서는 보여 주기만 한다.
-import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r320';
-import { CFG } from '../engine.js?v=r320';
-import { termify, termList, termsDone, trimTerms } from './terms.js?v=r320';
-import { talismanCard, hideTalismanTip } from './talisman.js?v=r320';
-import { attachGachaVfx } from './gachaFx.js?v=r320';
-import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r320';
-import { josa } from '../granny.js?v=r320';
-import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r320';
+import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r321';
+import { CFG } from '../engine.js?v=r321';
+import { termify, termList, termsDone, trimTerms } from './terms.js?v=r321';
+import { talismanCard, hideTalismanTip } from './talisman.js?v=r321';
+import { attachGachaVfx } from './gachaFx.js?v=r321';
+import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r321';
+import { josa } from '../granny.js?v=r321';
+import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r321';
 
 // 전설 보상 세 장은 같은 순서로 비교한다. 자세한 효과와 연계 설명은 원문을 유지한다.
 function legendSummary(c) {
@@ -47,7 +47,7 @@ function jarDetails() {
   const detailed=jar.classList.toggle('details');
   const b=$('#jar-compare');
   if (b) { b.innerHTML=detailed?'부적 비교<span class="kb-only">  D</span>':'전체 효과와 연계<span class="kb-only">  D</span>'; b.setAttribute('aria-pressed',String(detailed)); }
-  audio.ui();
+  audio.ui(); haptic(8);
 }
 mount('#scr-shop', `
 <div id="jar" class="grow" hidden><div class="gr-dark"></div><i class="gr-rays"></i><i class="gr-glow"></i><h2 id="jar-title"></h2><p id="jar-lead"></p>
@@ -80,7 +80,7 @@ const nap = (ms) => (fast ? Promise.resolve() : new Promise((r) => { const f = (
 const hurry = () => { fast = true; for (const f of wake.splice(0)) f(); };
 const play = (n, frames, ms, o = {}) => n.animate(frames, { duration: fast ? 1 : ms / spd(), fill: 'forwards', ...o });
 export function closeGrow() { run++; fast = false; wake.splice(0).forEach((f) => f()); if (growFx) { growFx.stop(); growFx = null; } jar.hidden = fus.hidden = true; $('#scr-shop').classList.remove('hush'); for (const id of ['#jar-pot', '#jar-cards', '#jar-sell', '#jar-foot', '#fuse-stage', '#fuse-text', '#fuse-foot']) $(id).innerHTML = ''; audio.holdDuck?.(1); }
-const btn = (label, cls, on) => { const b = el('button', 'btn ' + cls, label); b.addEventListener('click', (ev) => { ev.stopPropagation(); on(b); }); return b; };
+const btn = (label, cls, on) => { const b = el('button', 'btn ' + cls, label); b.type = 'button'; b.addEventListener('click', (ev) => { ev.stopPropagation(); on(b); }); return b; };
 /** 60fps Canvas 신광·팔괘 룬 진법으로 구 PNG 회전 광선(.gr-rays) 전면 교체 */
 function open(box, glow, rarity = 3) {
   $('#scr-shop').classList.add('hush');
@@ -99,7 +99,7 @@ const CRACKS = ['M96 34 L104 62 L88 84 L101 108', 'M101 108 L126 124 L120 150 M8
 const SHARDS = [['0 0,52% 0,48% 45%,0 38%', -260, -210], ['52% 0,100% 0,100% 34%,48% 45%', 270, -230], ['0 38%,48% 45%,30% 74%,0 66%', -340, 20], ['100% 34%,100% 70%,68% 72%,48% 45%', 350, 40], ['0 66%,30% 74%,46% 100%,0 100%', -230, 230], ['30% 74%,48% 45%,68% 72%,100% 70%,100% 100%,46% 100%', 220, 250]].map(([p, x, y]) => [`polygon(${p})`, x, y]);
 
 function face(c, k) {
-  const inf = hook.info(c), w = worth(c), n = el('button', `jc w${w} jk-${c.kind}`); n.dataset.j = k; n.style.left = X[k] + 'px'; n.style.setProperty('--gl', GLOW[w]);
+  const inf = hook.info(c), w = worth(c), n = el('button', `jc w${w} jk-${c.kind}`); n.type = 'button'; n.dataset.j = k; n.style.left = X[k] + 'px'; n.style.setProperty('--gl', GLOW[w]);
   const card = el('div', 'jc-card'), front = el('div', 'jc-front'), back = el('div', 'jc-back');
   if (c.kind === 'talisman') front.appendChild(talismanCard({ id: c.id, ed: c.ed }, { size: 'l', name: false })); else front.appendChild(el('div', 'jc-' + c.kind, `<i style="background-image:url('${c.kind === 'book' ? growArt(BOOK_BY_ID[c.id]) : art(inf.img, 'assets/cards/back.png')}')"></i>`));
   card.append(back, front); const mate = c.kind === 'talisman' && game.fuseHint?.(c.id);
@@ -135,7 +135,7 @@ function foot() {
 /** 고르지 않고 덮기. 되돌릴 수 없으니 한 번 되묻는다 */
 function skip(b = $('#jar-foot .btn')) {
   if (state !== 'pick') return; if (!skipSure) { skipSure = true; audio.deny(); if (b) { b.textContent = '정말 덮는다'; b.classList.replace('btn-iron', 'btn-red'); } $('#jar-foot span').textContent = `덮으면 셋 다 사라진다. ${offer?.free ? '다시 주지 않는다.' : game.usesBok({kind:'jar',id:offer?.id}) ? '복전은 돌아오지 않는다.' : '냥은 돌아오지 않는다.'}`; return; }
-  const r = game.skipJar(); if (!r.ok) { audio.deny(); return; } state = 'end'; termsDone('jar'); audio.whoosh(); saveRun(); closeGrow(); hook.done?.(null);
+  const r = game.skipJar(); if (!r.ok) { audio.deny(); return; } state = 'end'; termsDone('jar'); audio.whoosh(); haptic(8); saveRun(); closeGrow(); hook.done?.(null);
 }
 /** 앞면이 보이는 채로 세운다 (이어하기로 다시 열 때, 재촉했을 때) */
 function settle() {
@@ -193,11 +193,11 @@ async function take(k) {
 }
 function askSell(k) {
   sellFor = k; sellUid = null; const box = $('#jar-sell'); box.innerHTML = ''; jar.classList.add('selling'); box.appendChild(el('p', '', `부적 칸이 꽉 찼다. <b>${hook.info(offer.choices[k]).name}</b> 자리를 내려면 하나를 팔아라.`)); const row = el('div', 'js-row'); box.appendChild(row);
-  for (const t of game.talismans) { const p = game.sellPrice(t.uid), b = el('button', 'js'); b.dataset.uid = t.uid; b.setAttribute('aria-pressed', 'false'); b.append(talismanCard(t, { size: 'm' }), el('span', 'sell-tag' + (p < 0 ? ' bad' : ''), `${p < 0 ? '' : '+'}${fmt(p)}${game.bok!=null && p>=0?'복전':'냥'}`)); b.addEventListener('click', (ev) => { ev.stopPropagation(); sellOne(t, b); }); b.addEventListener('focus', () => aim(b)); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') { audio.hover(); aim(b); } }); row.appendChild(b); }
+  for (const t of game.talismans) { const p = game.sellPrice(t.uid), b = el('button', 'js'); b.type = 'button'; b.dataset.uid = t.uid; b.setAttribute('aria-pressed', 'false'); b.append(talismanCard(t, { size: 'm' }), el('span', 'sell-tag' + (p < 0 ? ' bad' : ''), `${p < 0 ? '' : '+'}${fmt(p)}${game.bok!=null && p>=0?'복전':'냥'}`)); b.addEventListener('click', (ev) => { ev.stopPropagation(); sellOne(t, b); }); b.addEventListener('focus', () => aim(b)); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') { audio.hover(); aim(b); } }); row.appendChild(b); }
   $('#jar-foot').innerHTML = ''; $('#jar-foot').append(el('span', 'js-name'), btn('다른 것 고르기', 'btn-iron', unsell)); aim($('.js', row));
 }
 const aim = (b) => { if (!b) return; $$('.js', jar).forEach((n) => { const on = n === b; n.classList.toggle('sel', on); n.setAttribute('aria-pressed', on ? 'true' : 'false'); }); const t = game.talismans.find((x) => String(x.uid) === b.dataset.uid); if (sellUid !== b.dataset.uid) sellUid = null; const s = $('.js-name', jar); if (t && s && !sellUid) s.innerHTML = `<b>${hook.info({ kind: 'talisman', id: t.id, ed: t.ed }).name}</b> — ${hook.info({ kind: 'talisman', id: t.id, ed: t.ed }).short}`; };
-function unsell() { sellFor = -1; jar.classList.remove('selling'); $('#jar-sell').innerHTML = ''; audio.ui(); foot(); }
+function unsell() { sellFor = -1; jar.classList.remove('selling'); $('#jar-sell').innerHTML = ''; audio.ui(); haptic(8); foot(); }
 function sellOne(t, b) {
   aim(b); if (sellUid !== b.dataset.uid) { sellUid = b.dataset.uid; audio.deny(); $('.js-name', jar).innerHTML = `<b>${hook.info({ kind: 'talisman', id: t.id }).name}</b> — 판 부적은 돌아오지 않는다. 한 번 더 누르면 판다.`; return; }
   const p = lrect(b), r = game.sellTalisman(t.uid); if (!r.ok) { audio.deny(); $('.js-name', jar).textContent = r.reason || '지금은 팔 수 없다'; return; }
@@ -213,7 +213,7 @@ export function askFuse(f) {
   const st = $('#fuse-stage'); st.innerHTML = ''; st.append(pic3(A, 'a', 330), el('b', 'fu-op', '+'), pic3(B, 'b', 560), el('b', 'fu-op eq', '▶'), pic3({ id: S.id, ed: null }, 's shade', 890));
   const left = game.nyang - f.price, a = hook.after(f.price), poor = left < 0;
   $('#fuse-text').innerHTML = `<h3>${S.name}</h3><p>${S.desc}</p><p class="gain">두 부적이 한 칸에 들어가 <b>부적 칸이 하나 빈다.</b></p><p class="cost${poor || a.left < 0 ? ' bad' : ''}">합굿 값 <b>${fmt(f.price)}냥</b> · ${poor ? `<b>${fmt(-left)}냥이 모자라다</b>` : game.isFinal ? `남는 냥 <b>${fmt(left)}냥</b>` : a.left < 0 ? `치르면 자릿세가 <b>${fmt(-a.left)}냥</b> 모자란다` : `자릿세까지 내면 <b>${fmt(a.left)}냥</b>`}</p>`;
-  const ft = $('#fuse-foot'); ft.innerHTML = ''; const go = btn('합굿을 벌인다', 'btn-gold', doFuse); go.disabled = poor; ft.append(go, btn('그만두기', 'btn-iron', () => { audio.ui(); closeGrow(); })); spot = 1; lit(); // 앞에서 누르던 엔터로 냥을 쓰지 않게 '그만두기'에 선다
+  const ft = $('#fuse-foot'); ft.innerHTML = ''; const go = btn('합굿을 벌인다', 'btn-gold', doFuse); go.disabled = poor; ft.append(go, btn('그만두기', 'btn-iron', () => { audio.ui(); haptic(8); closeGrow(); })); spot = 1; lit(); // 앞에서 누르던 엔터로 냥을 쓰지 않게 '그만두기'에 선다
 }
 const lit = () => $$('#fuse-foot .btn').forEach((b, i) => b.classList.toggle('sel', i === spot));
 async function doFuse() {

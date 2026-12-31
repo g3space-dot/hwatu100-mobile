@@ -1,17 +1,17 @@
 // 원클릭 인게임 비주얼 리플레이 플레이어 (r260/r261)
 // URL ?replay=<runId>&rkey=<adminKey> 로 진입하면 내 저장본을 건드리지 않고 테스터의 플레이를 그대로 재현한다.
-import { $, $$, el, game, setGame, setSpeedBoost, applySettings, toast, show } from './core.js?v=r320';
-import { Game } from './engine.js?v=r320';
-import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r320';
-import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r320';
-import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r320';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r320';
-import { syncTrueYeomra } from './battle/trueYeomra.js?v=r320';
-import { openShop, renderShop } from './ui/shop.js?v=r320';
-import { closeGrow } from './ui/jar.js?v=r320';
-import { openResult } from './ui/result.js?v=r320';
-import { openTitle } from './ui/title.js?v=r320';
-import { setTutStep } from './ui/tutorial.js?v=r320';
+import { $, $$, el, game, setGame, meta, setSpeedBoost, applySettings, toast, show, DEMO_SESSION } from './core.js?v=r321';
+import { Game } from './engine.js?v=r321';
+import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r321';
+import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r321';
+import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r321';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r321';
+import { syncTrueYeomra } from './battle/trueYeomra.js?v=r321';
+import { openShop, renderShop } from './ui/shop.js?v=r321';
+import { closeGrow } from './ui/jar.js?v=r321';
+import { openResult } from './ui/result.js?v=r321';
+import { openTitle } from './ui/title.js?v=r321';
+import { setTutStep } from './ui/tutorial.js?v=r321';
 
 function fmtDur(ms) {
   const s = Math.max(0, Number(ms) || 0) / 1000;
@@ -22,6 +22,19 @@ function fmtDur(ms) {
 const rawWait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let activeCtrl = null;
+let replayMetaSnapshot = null;
+
+function restoreReplayMeta() {
+  if (!replayMetaSnapshot) return;
+  try {
+    const clean = JSON.parse(replayMetaSnapshot);
+    const keepSettings = { ...(clean.settings || {}), ...(meta.settings || {}) };
+    for (const k of Object.keys(meta)) { if (!(k in clean)) delete meta[k]; }
+    Object.assign(meta, clean);
+    meta.settings = keepSettings;
+  } catch {}
+  replayMetaSnapshot = null;
+}
 
 function mountHud(replay, onCtrl) {
   $('#replay-hud')?.remove();
@@ -263,6 +276,9 @@ export async function startReplayData(replay) {
   hideOverlays();
   closeGrow();
 
+  if (!replayMetaSnapshot) {
+    try { replayMetaSnapshot = JSON.stringify(meta); } catch {}
+  }
   window.__DEMO_NO_SAVE__ = true;
   window.__REPLAYING__ = true;
   $('#beta-fb-btn')?.setAttribute('hidden', '');
@@ -295,9 +311,10 @@ export async function startReplayData(replay) {
     hideOverlays();
     closeGrow();
     $('#replay-hud')?.remove();
+    restoreReplayMeta(); // r321: 리플레이 중 오염된 인메모리 meta(도감/업적/통계)도 원복 후 저장 잠금 해제
     setGame(null); // C1: 반드시 플래그 해제 전에 테스터 Game을 제거해 로컬 프로필/저장 오염 차단
     window.__REPLAYING__ = false;
-    window.__DEMO_NO_SAVE__ = false;
+    window.__DEMO_NO_SAVE__ = DEMO_SESSION;
     setSpeedBoost(1);
     applySettings();
     $('#beta-fb-btn')?.removeAttribute('hidden');
@@ -400,6 +417,9 @@ export async function startReplayData(replay) {
 }
 
 export async function startReplayFromUrl({ runId, rkey, endpoint }) {
+  if (!replayMetaSnapshot) {
+    try { replayMetaSnapshot = JSON.stringify(meta); } catch {}
+  }
   window.__DEMO_NO_SAVE__ = true;
   window.__REPLAYING__ = true;
   if (window.__TEST_REPLAY_DATA__) {
