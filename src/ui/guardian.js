@@ -1,15 +1,15 @@
 // 몸주신 고르기 — 런을 시작하기 전에 여섯 신 가운데 하나를 모신다. 저승 단계도 여기서 고른다
-import { $, $$, el, mount, meta, saveMeta, audio, spd, art, haptic } from '../core.js?v=r319';
-import { talismanCard } from './talisman.js?v=r319';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r319';
-import { Game, dailySeed, CFG, stakeInfo, initialNyang } from '../engine.js?v=r319';
-import { FINALISTS } from '../data/ghosts.js?v=r319';
-import { GOALS, trialNumber } from '../trials.js?v=r319';
-import { portraitPath } from '../data/ghosts.js?v=r319';
-import { veil } from './veil.js?v=r319';
+import { $, $$, el, mount, meta, saveMeta, audio, spd, art, haptic } from '../core.js?v=r320';
+import { talismanCard } from './talisman.js?v=r320';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r320';
+import { Game, dailySeed, CFG, stakeInfo, initialNyang } from '../engine.js?v=r320';
+import { FINALISTS } from '../data/ghosts.js?v=r320';
+import { GOALS, trialNumber } from '../trials.js?v=r320';
+import { portraitPath } from '../data/ghosts.js?v=r320';
+import { veil } from './veil.js?v=r320';
 
-import { GUARDIANS as LIST, guardianOpen as openFn } from '../data/guardians.js?v=r319';
-import { preference, collected } from '../shrine.js?v=r319';
+import { GUARDIANS as LIST, guardianOpen as openFn } from '../data/guardians.js?v=r320';
+import { preference, collected } from '../shrine.js?v=r320';
 
 const SAY = { halmi: '네 숨을 붙여 준 게 나다. 그냥 치거라.', sansin: '광 하나는 내가 밝혀 주마.', yongwang: '한 번 물살을 타면 피가 쏟아진다.', dokkaebi: '판이 바뀌면 또 한 발 장전이다!', bari: '저승에서 건진 복을 두 배로 돌려주마.', pangwan: '고를 부르거라. 저들의 스톱은 기각한다.' };
 const STAND_IN = { halmi: 'assets/granny/g1.png', sansin: portraitPath(14), yongwang: portraitPath(7), dokkaebi: 'assets/ghosts/boss_dokkaebi.png', bari: portraitPath(13), pangwan: 'assets/ghosts/boss_reaper.png' };
@@ -55,9 +55,9 @@ mount('#stage', `
   <div id="gd-info" class="frame"></div>
   <div id="gd-row">
     <div id="gd-keep"></div>
-    <div id="gd-stake"><button class="btn btn-iron" id="gd-less" aria-label="한 단계 낮춘다">◀</button><span id="gd-stake-text" class="plate"></span><button class="btn btn-iron" id="gd-more" aria-label="한 단계 높인다">▶</button></div>
+    <div id="gd-stake"><button type="button" class="btn btn-iron" id="gd-less" aria-label="한 단계 낮춘다">◀</button><span id="gd-stake-text" class="plate"></span><button type="button" class="btn btn-iron" id="gd-more" aria-label="한 단계 높인다">▶</button></div>
   </div>
-  <nav id="gd-menu"><button class="btn btn-iron" id="gd-back">돌아가기</button><button class="btn btn-red big" id="gd-go"></button><span id="gd-keys"><kbd>←</kbd><kbd>→</kbd> 몸주신<br><kbd>↑</kbd><kbd>↓</kbd> 저승 <kbd>엔터</kbd> 입장</span></nav>
+  <nav id="gd-menu"><button type="button" class="btn btn-iron" id="gd-back">돌아가기</button><button type="button" class="btn btn-red big" id="gd-go"></button><span id="gd-keys"><kbd>←</kbd><kbd>→</kbd> 몸주신<br><kbd>↑</kbd><kbd>↓</kbd> 저승 <kbd>엔터</kbd> 입장</span></nav>
 </section>
 `);
 
@@ -76,7 +76,7 @@ export function pickGuardian({ keep = true } = {}) {
   draw(); return new Promise((r) => { done = r; });
 }
 function card(g, i) {
-  const open = isOpen(g), o = i - (LIST.length - 1) / 2, c = el('button', `gd-card frame${open ? '' : ' shut'}`); c.dataset.id = g.id; c.style.setProperty('--o', o); c.style.setProperty('--a', Math.abs(o)); c.style.setProperty('--i', i);
+  const open = isOpen(g), o = i - (LIST.length - 1) / 2, c = el('button', `gd-card frame${open ? '' : ' shut'}`); c.type = 'button'; c.dataset.id = g.id; c.style.setProperty('--o', o); c.style.setProperty('--a', Math.abs(o)); c.style.setProperty('--i', i);
   c.appendChild(guardianPic(g, !open)); c.appendChild(el('span', 'gd-name', open ? g.name : '잠겨 있다'));
   const rec = meta.guardians?.[g.id];
   c.appendChild(el('span', 'gd-sub', !open ? g.unlockText : rec?.wins ? `<i class="ic ic-crown"></i>제패 ${rec.wins}회${rec.stake > 0 ? ` · 저승 ${rec.stake}` : ''}` : rec?.runs ? `함께한 밤 ${rec.runs}번` : '아직 모신 적 없다'));
@@ -112,7 +112,7 @@ export function showGuardian(g, title) {
   $('#gd-info').innerHTML = `${headHtml(g)}<div class="gd-deals">${dealHtml(g)}</div>`; light(640, true); audio.seal?.(); $('#gd-go').disabled = false; $('#gd-go').textContent = `${withJosa(g.name)} 입장 ▶`;
   return new Promise((r) => { done = r; timer = setTimeout(() => close(true), 7000 / spd()); });
 }
-$('#gd-go').addEventListener('click', go); $('#gd-back').addEventListener('click', () => { audio.ui(); close(null); });
+$('#gd-go').addEventListener('click', go); $('#gd-back').addEventListener('click', () => { audio.ui(); haptic(8); close(null); });
 $('#gd-less').addEventListener('click', () => stake(-1)); $('#gd-more').addEventListener('click', () => stake(1));
 window.addEventListener('keydown', (ev) => {
   if (!picking()) return; const k = ev.code; ev.stopImmediatePropagation(); if (!/^(Arrow\w+|Enter|NumpadEnter|Space|Escape)$/.test(k)) return;

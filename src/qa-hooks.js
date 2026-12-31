@@ -1,14 +1,15 @@
 // 검증용 손잡이 (window.__HWATU__) — 게임 진행에는 쓰지 않는다
-import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r319';
-import { hideOverlays, openGoStop } from './battle/overlays.js?v=r319';
-import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r319';
-import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r319';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r319';
-import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r319';
-import { openResult } from './ui/result.js?v=r319';
-import { openShop } from './ui/shop.js?v=r319';
-import { openTitle, startRun } from './ui/title.js?v=r319';
-import { Game, botPickCard } from './engine.js?v=r319';
+import { $, $$, QA, params, meta, vfx, audio, game, setGame, busy, setBusy, show, spd } from './core.js?v=r320';
+import { hideOverlays, openGoStop } from './battle/overlays.js?v=r320';
+import { H, onPlay, bgmBattle, bgmLayer } from './battle/events.js?v=r320';
+import { buildGhostGrid, resetFloor, renderBattle } from './battle/view.js?v=r320';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r320';
+import { syncTrueYeomra, playTrueYeomraIntro, playTrueYeomraEnter, playTrueYeomraRealm, playTrueYeomraFinale, promptTrueYeomraResume } from './battle/trueYeomra.js?v=r320';
+import { openResult } from './ui/result.js?v=r320';
+import { openShop } from './ui/shop.js?v=r320';
+import { openTitle, startRun } from './ui/title.js?v=r320';
+import { Game, botPickCard } from './engine.js?v=r320';
+import { recordStop } from './stopReview.js?v=r320';
 
 /** 선로딩이 끝나면 app.js 가 켠다 */
 export const boot = { ready: false };
@@ -145,7 +146,29 @@ if (QA) window.__HWATU__ = {
       return { mode, bok: g.bok, nyang: g.nyang, talismans: g.talismans.length, items: g.shop.items.map((x) => x.id) };
     }
     if (mode === 'defeat' || mode === 'defeatcmp') {
-      const g = new Game({ seed: mode === 'defeatcmp' ? 'defeat-compare-demo' : 'defeat-teaser-demo', wins: 0 });
+      if (mode === 'defeatcmp') {
+        // Dots r318 P1: 100% real engine arithmetic & symmetric round label via recordStop -> stopBudget
+        const g = new Game({ seed: 'defeat-compare-demo', wins: 1, stake: 1 });
+        g.round = 1; // startRound increments to round 2
+        g.nyang = 50000;
+        g.startRound();
+        g.nyang = 6000; // pre-decision wallet (6,000) -> 6,000 + 18,500 - 20,000 = 4,500
+        g.addTalisman('redbrush', null, 4);
+        g.addTalisman('obanggi', null, 4);
+        g.addTalisman('heartdrum', null, 3);
+        g.pan.cap.gwang = [g._inst('c01_1'), g._inst('c03_1'), g._inst('c08_1')];
+        recordStop(g, { sum: 18500 });
+        g.pan.go = 1;
+        g.pan.result = { type: 'ghostStop', ghost: 0, name: g.ghosts[0]?.name || '구미호', score: 9, pay: 18000, had: 6000, dokbak: true, pibak: false, lines: [{ kind: 'gwang', name: '삼광', pts: 3 }] };
+        g.nyang = 0;
+        g.round = g.pan.stopEntry.round;
+        g.pan.phase = 'ended';
+        g.over = { win: false, round: g.round, rank: 46, reason: '자릿세 부족', cause: { type: 'rent', need: g.pan.stopEntry.rent, had: 0 } };
+        setGame(g);
+        openResult();
+        return { mode, over: g.over, stopEntry: g.pan.stopEntry, hunt: g.hunt };
+      }
+      const g = new Game({ seed: 'defeat-teaser-demo', wins: 0 });
       g.round = 2;
       if (g.hunt) g.hunt.cash = 120000;
       g.nyang = 0;
@@ -156,16 +179,8 @@ if (QA) window.__HWATU__ = {
       g.pan.cap.gwang = [g._inst('c01_1'), g._inst('c03_1'), g._inst('c08_1')];
       g.pan.go = 1;
       g.pan.result = { type: 'ghostStop', ghost: 0, name: g.ghosts[0]?.name || '구미호', score: 9, pay: 18000, had: 6000, dokbak: true, pibak: false, lines: [{ kind: 'gwang', name: '삼광', pts: 3 }] };
-      if (mode === 'defeatcmp') {
-        g.pan.stopSum = 9500;
-        g.pan.stopEntry = { go: 1, sum: 9500, round: 3, rent: 8000, after: 4500, short: 0, lottery: false, help: 0, revived: false, boss: false, panNo: 3 };
-        g.round = 3;
-        g.pan.phase = 'ended';
-        g.over = { win: false, round: 3, rank: 46, reason: '자릿세 부족', cause: { type: 'rent', need: 8000, had: 0 } };
-      } else {
-        g.pan.phase = 'ended';
-        g.over = { win: false, round: 2, rank: 42, reason: '파산', cause: { type: 'ghostStop', name: g.pan.result.name, score: 9, pay: 18000, had: 6000, dokbak: true, go: 1 } };
-      }
+      g.pan.phase = 'ended';
+      g.over = { win: false, round: 2, rank: 42, reason: '파산', cause: { type: 'ghostStop', name: g.pan.result.name, score: 9, pay: 18000, had: 6000, dokbak: true, go: 1 } };
       setGame(g);
       openResult();
       return { mode, over: g.over, hunt: g.hunt };

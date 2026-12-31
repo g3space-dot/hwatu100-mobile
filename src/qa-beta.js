@@ -1,11 +1,11 @@
 // 베타 전용 실시간 웹 QA 로그 수집기 + 상시 플로팅 피드백 버튼 & 자동 스크린샷 캡처 (r255)
 // 정식 출시 시 아래 BETA_QA 를 false 로 바꾸면 플로팅 버튼·피드백 UI가 즉시 완전히 꺼집니다.
-import { game, meta, isMobile, activeCardSkin, QA, params, toast } from './core.js?v=r319';
-import { Game } from './engine.js?v=r319';
-import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js?v=r319';
+import { game, meta, isMobile, activeCardSkin, QA, isDemoNoSave, params, toast } from './core.js?v=r320';
+import { Game } from './engine.js?v=r320';
+import { attachReplayRecorder, flushReplay, getActiveRunId } from './qa-replay.js?v=r320';
 
 export const BETA_QA = true;
-export const RELEASE_TAG = 'r319-beta';
+export const RELEASE_TAG = 'r320-beta';
 if (typeof window !== 'undefined') window.__HWATU_RELEASE_TAG__ = RELEASE_TAG;
 export const QA_ENDPOINT = 'https://hwatu100-qa.rizogames.workers.dev';
 
@@ -95,6 +95,7 @@ function shouldSendAuto() {
 }
 
 function enqueue(path, payload) {
+  if (isDemoNoSave()) return;
   try {
     const q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     q.push({ path, payload, ts: Date.now() });
@@ -120,7 +121,7 @@ async function postJson(path, payload, { queueOnFail = true } = {}) {
 }
 
 async function flushQueue() {
-  if (!shouldSendAuto() || navigator.onLine === false) return;
+  if (isDemoNoSave() || !shouldSendAuto() || navigator.onLine === false) return;
   let q;
   try { q = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return; }
   if (!Array.isArray(q) || !q.length) return;
@@ -348,7 +349,7 @@ function installFloatingFeedback() {
     if (!frozen || sendBtn.disabled) return;
     const note = noteEl.value.trim();
     const author = authorEl.value.trim() || '익명 테스터';
-    try { if (authorEl.value.trim()) localStorage.setItem(AUTHOR_KEY, authorEl.value.trim()); } catch {}
+    try { if (!isDemoNoSave() && authorEl.value.trim()) localStorage.setItem(AUTHOR_KEY, authorEl.value.trim()); } catch {}
     sendBtn.disabled = true;
     sendBtn.textContent = '전송 중...';
     statusEl.textContent = '';
@@ -413,7 +414,7 @@ function installFloatingFeedback() {
     drag = null;
     if (wasMoved) {
       const r = btn.getBoundingClientRect();
-      try { localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch {}
+      try { if (!isDemoNoSave()) localStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch {}
       return;
     }
     openFeedback();

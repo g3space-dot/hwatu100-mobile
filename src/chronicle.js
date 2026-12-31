@@ -1,10 +1,10 @@
-import {startLedger,watchBonus,finishLedger} from './bonusHistory.js?v=r319';
+import {startLedger,watchBonus,finishLedger} from './bonusHistory.js?v=r320';
 // 한 판이 끝날 때 복기할 공개 사실만 기록한다. 난수·덱·미래의 패·판정에는 접근하지 않는다.
-import { soul } from './people.js?v=r319';
-import { actualPaid, matchesEntry } from './stopReview.js?v=r319';
-import { stealReview, snapPi } from './stealReview.js?v=r319';
-import { capturePairs, directHaul } from './captureReview.js?v=r319';
-import { recordSeats } from './seatReview.js?v=r319';
+import { soul } from './people.js?v=r320';
+import { actualPaid, matchesEntry } from './stopReview.js?v=r320';
+import { stealReview, snapPi } from './stealReview.js?v=r320';
+import { capturePairs, directHaul } from './captureReview.js?v=r320';
+import { recordSeats } from './seatReview.js?v=r320';
 const whole=x=>Number.isSafeInteger(x)&&x>0?x:0;
 const cuts=(s,n=40)=>typeof s==='string'?s.slice(0,n):'';
 const snap=(g,i)=>{ const a=g.ghosts[i]; return a ? {i, name:cuts(a.name),portrait:cuts(a.portrait,100),face:a.face,soul:g.town?soul(a):null} : null; };

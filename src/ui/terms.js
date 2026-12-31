@@ -5,11 +5,11 @@
 //   explain(쪽지, n)   이미 띄운 쪽지의 설명(.tt-desc)에 밑줄을 긋고 아래에 뜻을 펼친다
 //   noted(글, n)       밑줄과 풀이를 한 번에
 //   termsIn(글)        글에 나온 용어의 이름
-import { $, $$, el, stage, meta, saveMeta, game } from '../core.js?v=r319';
-import { CFG } from '../engine.js?v=r319';
-import { CHAIN } from '../data/bonus.js?v=r319';
-import * as RD from '../data/relics.js?v=r319';
-import { BOSSES } from '../data/ghosts.js?v=r319';
+import { $, $$, el, stage, meta, saveMeta, game } from '../core.js?v=r320';
+import { CFG } from '../engine.js?v=r320';
+import { CHAIN } from '../data/bonus.js?v=r320';
+import * as RD from '../data/relics.js?v=r320';
+import { BOSSES } from '../data/ghosts.js?v=r320';
 
 /** 지금 치는 판의 피박 기준. 판 밖이면 첫 판의 기준만 안다 */
 const pibakNow = () => { const p = game?.pan; return p && p.phase !== 'ended' && !p.result && game.piBakLine ? game.piBakLine() : 0; };

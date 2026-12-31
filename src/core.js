@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r319';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r319';
-import { legacyWins, keepWins } from './shrine.js?v=r319';
-import { previousGuardians } from './data/guardians.js?v=r319';
+import { displayPath, setArtSkin } from './load-art.js?v=r320';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r320';
+import { legacyWins, keepWins } from './shrine.js?v=r320';
+import { previousGuardians } from './data/guardians.js?v=r320';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r319';
-import { AudioSys } from './audio.js?v=r319';
-import { facesFromKinds } from './data/ghosts.js?v=r319';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r319';
+import { Vfx } from './vfx.js?v=r320';
+import { AudioSys } from './audio.js?v=r320';
+import { facesFromKinds } from './data/ghosts.js?v=r320';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r320';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,7 +23,9 @@ export function walletText(n) {
 }
 export const params = new URLSearchParams(location.search);
 export const QA = params.get('qa') === '1';
-if (QA && params.get('yeomra')) window.__DEMO_NO_SAVE__ = true;
+export const DEMO_SESSION = !!(QA && params.get('yeomra'));
+if (DEMO_SESSION) window.__DEMO_NO_SAVE__ = true;
+export const isDemoNoSave = () => DEMO_SESSION || !!window.__DEMO_NO_SAVE__;
 export const isMobile = params.get('mobile') === '1' || (!!window.matchMedia?.('(pointer: coarse)').matches && (navigator.maxTouchPoints > 0 || window.innerWidth <= 1024));
 export const isIOS = params.get('ios') === '1' || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 document.documentElement.classList.toggle('is-mobile', isMobile);
@@ -75,7 +77,7 @@ let bootRecoverMsg = '';
     }
   } catch (e) {
     // 손상 원본 보관 후 직전 정상 백업(_bak)으로 자동 복구 시도
-    try { if (raw && !window.__DEMO_NO_SAVE__) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
+    try { if (raw && !isDemoNoSave()) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
     try {
       const bak = localStorage.getItem(META_BAK_KEY);
       const recovered = parseMeta(bak);
@@ -86,11 +88,25 @@ let bootRecoverMsg = '';
 }
 // 백귀 도감이 16종에서 99명으로 바뀌었다. 옛 종 k 는 새 번호 k+1 이다. 기본값에 faces 를 넣으면 옛 기록이 옮겨지지 않는다
 if (!meta.seen.faces) { meta.seen.faces = facesFromKinds(meta.seen.kinds); const o = meta.seenNew?.ghosts; if (o && typeof o === 'object') meta.seenNew.ghosts = Object.fromEntries(Object.keys(o).map((k) => [+k + 1, 1])); }
+const _demoCleanMeta = DEMO_SESSION ? JSON.stringify(meta) : null;
+export function restoreDemoMeta() {
+  if (!DEMO_SESSION || !_demoCleanMeta) return false;
+  try {
+    const clean = JSON.parse(_demoCleanMeta);
+    const keepSettings = { ...(clean.settings || {}), ...(meta.settings || {}) };
+    for (const k of Object.keys(meta)) { if (!(k in clean)) delete meta[k]; }
+    Object.assign(meta, clean);
+    meta.settings = keepSettings;
+    meta.tutorialDone = true;
+    window.__DEMO_NO_SAVE__ = true;
+    return true;
+  } catch { return false; }
+}
 const savers = []; /** 저장할 때마다 부른다 (업적 판정이 쓴다) */
 export const onSaved = (fn) => { savers.push(fn); };
 let saveWarned = false;
 export const saveMeta = () => {
-  if (window.__HOLD__ || window.__DEMO_NO_SAVE__) return true;
+  if (window.__HOLD__ || isDemoNoSave()) return true;
   keepWins(meta, game);
   let ok = false;
   try {
@@ -111,7 +127,7 @@ export const saveMeta = () => {
   for (const f of savers) f();
   return ok;
 };
-export const saveRun = () => { if (window.__DEMO_NO_SAVE__) return; meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
+export const saveRun = () => { if (isDemoNoSave()) return; meta.save = game && !game.over ? game.serialize() : null; saveMeta(); };
 export function flushBootRecover() {
   if (!bootRecoverMsg) return;
   const msg = bootRecoverMsg;
@@ -149,6 +165,8 @@ const skinListeners = [];
 export const onSkinChanged = (fn) => { skinListeners.push(fn); };
 const lowSpecListeners = [];
 export const onLowSpecChanged = (fn) => { lowSpecListeners.push(fn); };
+const bigTextListeners = [];
+export const onBigTextChanged = (fn) => { bigTextListeners.push(fn); };
 const LOWSPEC_DISMISS_KEY = 'hwatu100_lowspec_dismiss';
 let _lowspecAutoUntil = 0;
 /** 프레임 저하 지속 감지 시 비차단 저사양 모드 자동 제안 바 (r259) */
@@ -196,7 +214,7 @@ export function suggestLowSpec(fps = 0, { force = false } = {}) {
 }
 vfx.onLowFps = (fps) => suggestLowSpec(fps);
 if (QA) window.__QA_SUGGEST_LOWSPEC__ = (fps = 18) => suggestLowSpec(fps, { force: true });
-let _lastSkin = null, _lastLow = null;
+let _lastSkin = null, _lastLow = null, _lastBig = null;
 /** 설정값을 실제 장치에 반영한다. 설정 화면이 값을 바꾼 뒤 부른다 */
 export function applySettings() {
   const s = meta.settings;
@@ -208,10 +226,11 @@ export function applySettings() {
   document.documentElement.style.setProperty('--card-back', `url("${backHref}")`);
   vfx.setPiBack?.(backPath);
   const low = !!s.lowSpec;
+  const big = !!s.bigText;
   document.documentElement.classList.toggle('low-spec', low);
   vfx.setLowSpec?.(low, isMobile, isIOS);
   if (low) { vfx.setEmbers?.(0); $('#lowspec-bar')?.remove(); }
-  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('no-flash', !s.flash); stage.classList.toggle('big-text', !!s.bigText); document.documentElement.classList.toggle('big-text', !!s.bigText);
+  audio.setVolumes(s.bgm / 100, s.sfx / 100); vfx.speed = spd(); vfx.calm = !s.flash || low; stage.classList.toggle('no-flash', !s.flash); stage.classList.toggle('big-text', big); document.documentElement.classList.toggle('big-text', big);
   const spBtn = $('#btn-battle-speed');
   if (spBtn) {
     const v = +s.speed || 1;
@@ -219,6 +238,7 @@ export function applySettings() {
     spBtn.classList.toggle('fast', v > 1.1);
   }
   if (low !== _lastLow) { _lastLow = low; for (const fn of lowSpecListeners) fn(low); }
+  if (big !== _lastBig) { _lastBig = big; for (const fn of bigTextListeners) fn(big); }
   if (skin !== _lastSkin) { _lastSkin = skin; for (const fn of skinListeners) fn(skin); }
 }
 applySettings();

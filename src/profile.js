@@ -4,8 +4,10 @@
 const BOOT = null;
 
 const API = '/__profile', qa = new URLSearchParams(location.search).get('qa') === '1';
+const demoUrl = qa && !!new URLSearchParams(location.search).get('yeomra');
+const isDemoNoSave = () => demoUrl || (typeof window !== 'undefined' && !!window.__DEMO_NO_SAVE__);
 /** 파일 저장을 쓰는가. ?qa=1 화면은 qa 프로필에서만 쓴다 (진짜 기록을 건드리지 않게) */
-const on = !!BOOT && location.hostname === '127.0.0.1' && (BOOT.name === 'qa' || !qa);
+const on = !!BOOT && location.hostname === '127.0.0.1' && (BOOT.name === 'qa' || !qa) && !demoUrl;
 const me = Math.random().toString(36).slice(2) + Date.now().toString(36); // 이 창의 이름표
 let gen = BOOT?.gen, rev = BOOT?.rev, seq = 0, prev = ''; // gen 은 전체 초기화마다, rev 는 파일에 적을 때마다 바뀐다
 let KEY = '', last = null, queued = null, sending = false, timer = 0, fails = 0, resetting = false, stale = false, toldAt = -1e9;
@@ -34,6 +36,7 @@ export function readMeta(key) {
 
 /** 기록을 적는다. localStorage 는 바로, 파일은 뒤따라 */
 export function writeMeta(key, raw) {
+  if (isDemoNoSave()) return;
   if (!on) { try { localStorage.setItem(key, raw); } catch (e) { /* 저장 불가 환경 */ } return; }
   if (resetting || raw === last) return;
   const tag = readTag(); if (tag?.name === BOOT.name && (tag.gen !== gen || tag.rev > rev)) stale = true;
@@ -64,6 +67,7 @@ if (on) window.addEventListener('pagehide', () => { if (queued && !resetting && 
 
 /** 모든 기록을 지운다. 실패하면 던지고 아무것도 지우지 않는다. 다시 열 주소를 돌려준다 (빈 글자면 새로 고침) */
 export async function resetMeta(key) {
+  if (isDemoNoSave()) return '';
   if (!on) { try { localStorage.removeItem(key); } catch (e) { /* 저장 불가 환경 */ } return ''; }
   resetting = true;
   try {

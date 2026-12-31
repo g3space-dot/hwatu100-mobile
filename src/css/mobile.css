@@ -1728,7 +1728,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r319-beta';
+  --hwatu-build: 'r320-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -2049,4 +2049,20 @@ html.is-mobile #dlg-codex .bh-main .bh-try::before {
 html.is-mobile #dlg-codex .bh-main .bh-row {
   min-height: 76px;
   height: auto;
+}
+
+/* ── r320 Cycle 54: 굿당 확인 창(#dlg-month/#dlg-burn/#dlg-broke/#dlg-short) 하단 CTA 모바일 터치 >=40px 완결 ── */
+html.is-mobile :is(#dlg-burn, #dlg-broke, #dlg-short) .dlg-row {
+  gap: 14px;
+}
+html.is-mobile :is(#dlg-burn, #dlg-broke, #dlg-short) .dlg-row .btn,
+html.is-mobile #dlg-month #month-side > .btn {
+  position: relative;
+  min-height: 64px;
+}
+html.is-mobile :is(#dlg-burn, #dlg-broke, #dlg-short) .dlg-row .btn::before,
+html.is-mobile #dlg-month #month-side > .btn::before {
+  content: '';
+  position: absolute;
+  inset: -12px -4px;
 }
