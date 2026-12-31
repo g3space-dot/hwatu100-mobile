@@ -1,6 +1,6 @@
 // 굿당에서 진열 부적과 비법을 지난 패로 비교한다. 배치 시험은 trialPlaces에 남겨 둔다.
-import { trialScorer } from './trial.js?v=r328';
-import { isOf } from './talismans.js?v=r328';
+import { trialScorer } from './trial.js?v=r329';
+import { isOf } from './talismans.js?v=r329';
 
 // 엔진의 실제 sellTalisman·buy에서 쓰는 영역만 분리한다. 패, 백귀, 난수는 건드리지 않는다.
 // 부적의 성장, 피 환산, 진열 가격, 지갑, 통계, 새 부적 번호는 반드시 사본 안에서만 바뀐다.

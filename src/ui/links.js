@@ -1,7 +1,7 @@
 // 이어짐: 무엇이 일어나면(take) 무엇을 일으키는가(give)를 견주어 보너스패와 부적이 서로 부르는지 가린다. 화면을 모르는 순수한 규칙이라 시험이 바로 부른다.
 // 정본은 데이터의 link 칸이다: { set: 묶음, take: [낱말], give: [낱말] }. 그 칸이 없는 보너스패만 when 과 do 에서 읽는다. 칸이 없는 부적은 지어내지 않고 말하지 않는다
-import * as D from '../data/bonus.js?v=r328';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r328';
+import * as D from '../data/bonus.js?v=r329';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r329';
 
 const { BONUS_BY_ID } = D;
 const ga = (s) => { const c = s.charCodeAt(s.length - 1) - 0xac00; return s + (c >= 0 && c < 11172 && c % 28 ? '이' : '가'); }; // granny.js 의 josa 는 화면을 부르므로 여기서 따로 붙인다

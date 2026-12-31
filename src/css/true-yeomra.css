@@ -463,8 +463,22 @@ html.low-spec #ty-table-crack.crack-shock { animation: none !important; filter: 
   color: #fff2d6; text-shadow: 0 2px 0 #000;
   z-index: 20; pointer-events: none; opacity: 0;
 }
-/* Fresh QA #9 C4: 저사양 모드 진염라 3D 터널·전경 캔버스·중첩 필터 경량화 */
+/* Fresh QA #9 C4 + Cycle 64: 비활성 일반 라운드 GPU 레이어 해제 + 모바일/저사양 1280×720 이중 drop-shadow 경량화 */
+#scr-battle:not(.true-yeomra-fall) :is(#ty-tunnel-3d, #ty-boss-wrap, #ty-table-layer, #ty-table-crack, #ty-fg-canvas, #ty-boss-hp, #ty-timer) {
+  display: none !important;
+}
+html.is-mobile #scr-battle.true-yeomra-fall #ty-table-layer {
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .86));
+}
+html.is-mobile #scr-battle.true-yeomra-fall #ty-boss {
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .92)) contrast(1.06);
+}
 html.low-spec #ty-fg-canvas { display: none !important; }
 html.low-spec #ty-tunnel-3d .ty-wall { animation: none !important; will-change: auto; }
+html.low-spec #ty-tunnel-3d .ty-t3d-stage,
+html.low-spec #ty-boss-wrap,
+html.low-spec #ty-table-layer { will-change: auto; }
 html.low-spec #ty-boss,
+html.low-spec #ty-table-layer,
 html.low-spec #ty-table-crack { animation: none !important; filter: none !important; }
+html.low-spec #ty-table-crack { mix-blend-mode: normal !important; }

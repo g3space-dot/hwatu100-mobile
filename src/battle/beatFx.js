@@ -3,7 +3,7 @@
 // - 진 염라대왕(V11): 지옥 심홍·업화 (초반 미궁 정적엔 잔불 → 드롭 폭발 시 전면 점화)
 // - 히든 보스(V8 메탈): 번개 보라·크림슨 록 플레임
 
-import { $, audio, game, vfx, meta, isMobile, isReducedMotion, onLowSpecChanged, onGameChanged } from '../core.js?v=r328';
+import { $, audio, game, vfx, meta, isMobile, isReducedMotion, onLowSpecChanged, onGameChanged } from '../core.js?v=r329';
 
 const W = 1280, H = 720;
 const FLAME_SRC = 'assets/fx/flame.png';
@@ -58,7 +58,7 @@ const CORNER_FLAMES = [
 ];
 
 let cv = null, ctx = null, raf = 0, running = false, lastDraw = 0;
-let smoothBass = 0, smoothKick = 0, activeAlpha = 0, t = 0;
+let smoothBass = 0, smoothKick = 0, activeAlpha = 0, t = 0, prevBeat = -1;
 let flameSheet = null;
 const flameSheets = {};
 const edgeStrips = {};
@@ -269,7 +269,11 @@ function tick(now) {
     spawnEmbers(1, pal, smoothBass * 0.5);
   }
 
-  battle?.style.setProperty('--boss-beat', (smoothKick * 0.7 + smoothBass * 0.3).toFixed(3));
+  const beatVal = smoothKick * 0.7 + smoothBass * 0.3;
+  if ((!isMobile || game?.yeomraP2) && Math.abs(beatVal - prevBeat) >= 0.03) {
+    prevBeat = beatVal;
+    battle?.style.setProperty('--boss-beat', beatVal.toFixed(3));
+  }
 
   const sc = cv.width / W;
   ctx.setTransform(1, 0, 0, 1, 0, 0);

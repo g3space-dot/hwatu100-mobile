@@ -484,3 +484,32 @@
   pointer-events: none;
   z-index: 40 !important;
 }
+
+/* Cycle 64: 비활성 일반 라운드에서 염라 2P 보스 레이어 GPU/drop-shadow 완전 해제 + 모바일/저사양 경량화 */
+#scr-battle:not(.yeomra-p2) :is(#yeomra-amb, #yeomra-arena, #yeomra-rule-badge, #halmae-ward-arc) {
+  display: none !important;
+}
+html.is-mobile #scr-battle.yeomra-p2::before,
+html.is-mobile #scr-battle.yeomra-p2 #yeomra-arena {
+  will-change: auto;
+}
+html.is-mobile #scr-battle.yeomra-p2 #yeomra-boss {
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .92)) contrast(1.06);
+}
+html.is-mobile #scr-battle.yeomra-p2 .ym-saja {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .88));
+}
+html.is-mobile #scr-battle.yeomra-p2 #deck {
+  filter: none;
+}
+html.is-mobile #scr-battle.yeomra-p2 #hand .card:not(.lit):not(.focus):not(.drag) {
+  filter: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .82);
+}
+html.low-spec #scr-battle.yeomra-p2 #yeomra-amb {
+  display: none !important;
+}
+html.low-spec #scr-battle.yeomra-p2 :is(#yeomra-boss, .ym-saja, #deck, #yeomra-enemy-tray, #hand .card:not(.lit):not(.focus):not(.drag)) {
+  filter: none !important;
+  will-change: auto;
+}

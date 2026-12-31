@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r328';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r328';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r328';
-import { hideOverlays, pop } from './overlays.js?v=r328';
-import { hushGranny } from '../granny.js?v=r328';
-import { ease, unit, glow, textShade } from '../rites.js?v=r328';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r329';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r329';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r329';
+import { hideOverlays, pop } from './overlays.js?v=r329';
+import { hushGranny } from '../granny.js?v=r329';
+import { ease, unit, glow, textShade } from '../rites.js?v=r329';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';
@@ -34,7 +34,7 @@ mount('#scr-battle', `
 </div>
 <div id="ty-table-layer" aria-hidden="true"></div>
 <div id="ty-table-crack" aria-hidden="true"></div>
-<canvas id="ty-fg-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+<canvas id="ty-fg-canvas" width="${isMobile ? 640 : 1280}" height="${isMobile ? 360 : 720}" aria-hidden="true"></canvas>
 
 <div id="ty-boss-hp" aria-hidden="true">
   <div class="tyhp-head">
@@ -357,8 +357,11 @@ function ensureFxAssets() {
 function isIntense() { return !!(game?.trueYeomraP2?.intense || (game?.trueYeomraP2?.bossHp ?? 100) <= 45); }
 
 function renderSpriteFg(c, dt, speed, t) {
-  c.clearRect(0, 0, 1280, 720);
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.clearRect(0, 0, c.canvas.width, c.canvas.height);
   if (!fxAssets) return;
+  const sc = c.canvas.width / 1280;
+  c.setTransform(sc, 0, 0, sc, 0, 0);
   const intense = isIntense();
 
   c.save();
@@ -495,16 +498,21 @@ function syncTrueCardMarks() {
 
 function clearFallFx(scr) {
   const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
-  if (fgCtx) fgCtx.clearRect(0, 0, 1280, 720);
+  if (fgCtx) { fgCtx.setTransform(1, 0, 0, 1, 0, 0); fgCtx.clearRect(0, 0, fgCtx.canvas.width, fgCtx.canvas.height); }
   HIT_BURSTS.length = 0;
-  if (scr) {
-    scr.style.setProperty('--ty-px', '0');
-    scr.style.setProperty('--ty-py', '0');
-    scr.style.setProperty('--ty-bx', '0px');
-    scr.style.setProperty('--ty-by', '0px');
-    scr.style.setProperty('--ty-rot', '0deg');
-    scr.style.setProperty('--ty-roll', '0deg');
+  const tun = $('#ty-tunnel-3d');
+  if (tun) {
+    tun.style.setProperty('--ty-roll', '0deg');
   }
+  for (const el of [scr, $('#ty-table-layer'), $('#ty-table-crack'), $('#table'), $('#hand')]) {
+    if (!el) continue;
+    el.style.setProperty('--ty-px', '0');
+    el.style.setProperty('--ty-py', '0');
+    el.style.setProperty('--ty-bx', '0px');
+    el.style.setProperty('--ty-by', '0px');
+    el.style.setProperty('--ty-rot', '0deg');
+  }
+  if (scr) scr.style.setProperty('--ty-roll', '0deg');
 }
 
 function startFallLoop() {
@@ -513,7 +521,10 @@ function startFallLoop() {
   ensureFxAssets();
   bindInputs();
   fallLastTs = performance.now();
-  let lastWindAt = 0, lastWindSpd = -1, lastDepthAt = 0, lastChainSig = '', wasQuiet = false;
+  let lastWindAt = 0, lastWindSpd = -1, lastDepthAt = 0, lastFxDraw = 0, lastChainSig = '', wasQuiet = false;
+  const tunEl = $('#ty-tunnel-3d');
+  const bobEls = [$('#ty-table-layer'), $('#ty-table-crack'), $('#table'), $('#hand')].filter(Boolean);
+  const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
 
   const tick = (now) => {
     const scr = $('#scr-battle');
@@ -557,9 +568,11 @@ function startFallLoop() {
     const quietFx = !!(vfx.calm || vfx.reduced || vfx.lowSpec);
     if (quietFx && !wasQuiet) clearFallFx(scr);
     wasQuiet = quietFx;
-    if (!quietFx) {
-      tunnelScrollPx = (tunnelScrollPx + dt * 920 * fallSpeedCur) % 1024;
-      scr.style.setProperty('--ty-scroll', `${tunnelScrollPx.toFixed(1)}px`);
+    if (!quietFx && (!isMobile || now - lastFxDraw >= 32)) {
+      const fxDt = lastFxDraw ? min(0.06, max(0.008, (now - lastFxDraw) / 1000)) : dt;
+      lastFxDraw = now;
+      tunnelScrollPx = (tunnelScrollPx + fxDt * 920 * fallSpeedCur) % 1024;
+      if (tunEl) tunEl.style.setProperty('--ty-scroll', `${tunnelScrollPx.toFixed(1)}px`);
 
       ptrX += (ptrTX - ptrX) * 0.1;
       ptrY += (ptrTY - ptrY) * 0.1;
@@ -569,15 +582,17 @@ function startFallLoop() {
       const by = (cos(t * 3.9) * 3.0 + sin(t * 8.6) * 1.1) * amp * (intense ? 1.32 : 1);
       const rot = (sin(t * 3.1) * (intense ? 0.72 : 0.34)) * amp;
       const roll = intense ? sin(t * 1.65) * 2.6 : 0;
-      scr.style.setProperty('--ty-px', ptrX.toFixed(4));
-      scr.style.setProperty('--ty-py', ptrY.toFixed(4));
-      scr.style.setProperty('--ty-bx', `${bx.toFixed(2)}px`);
-      scr.style.setProperty('--ty-by', `${by.toFixed(2)}px`);
-      scr.style.setProperty('--ty-rot', `${rot.toFixed(3)}deg`);
-      scr.style.setProperty('--ty-roll', `${roll.toFixed(2)}deg`);
+      if (tunEl) tunEl.style.setProperty('--ty-roll', `${roll.toFixed(2)}deg`);
+      const sPx = ptrX.toFixed(4), sPy = ptrY.toFixed(4), sBx = `${bx.toFixed(2)}px`, sBy = `${by.toFixed(2)}px`, sRot = `${rot.toFixed(3)}deg`;
+      for (const el of bobEls) {
+        el.style.setProperty('--ty-px', sPx);
+        el.style.setProperty('--ty-py', sPy);
+        el.style.setProperty('--ty-bx', sBx);
+        el.style.setProperty('--ty-by', sBy);
+        el.style.setProperty('--ty-rot', sRot);
+      }
 
-      const fgCtx = $('#ty-fg-canvas')?.getContext('2d');
-      if (fgCtx) renderSpriteFg(fgCtx, dt, fallSpeedCur, t);
+      if (fgCtx) renderSpriteFg(fgCtx, fxDt, fallSpeedCur, t);
     }
 
     updateTurnTimer(dt);

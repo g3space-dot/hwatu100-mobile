@@ -1,10 +1,10 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, meta, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile, isReducedMotion } from '../core.js?v=r328';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r328';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r328';
-import { hideOverlays } from './overlays.js?v=r328';
-import { hushGranny } from '../granny.js?v=r328';
-import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r328';
+import { $, $$, art, mount, meta, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile, isReducedMotion, onLowSpecChanged } from '../core.js?v=r329';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r329';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r329';
+import { hideOverlays } from './overlays.js?v=r329';
+import { hushGranny } from '../granny.js?v=r329';
+import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r329';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const DUEL_BG_IMG = 'assets/bg/yeomra_buckshot_25d.jpg';
@@ -26,7 +26,7 @@ const COMET_RED = 'assets/fx/comet_red.png';
 const COMET_GOLD = 'assets/fx/comet_gold.png';
 
 mount('#scr-battle', `
-<canvas id="yeomra-amb" width="1280" height="720" aria-hidden="true"></canvas>
+<canvas id="yeomra-amb" width="${isMobile ? 640 : 1280}" height="${isMobile ? 360 : 720}" aria-hidden="true"></canvas>
 <div id="yeomra-arena" aria-hidden="true">
   <img id="ym-saja-left" class="ym-saja left" src="${SAJA_LEFT_IMG}" alt="">
   <img id="ym-saja-right" class="ym-saja right" src="${SAJA_RIGHT_IMG}" alt="">
@@ -487,7 +487,7 @@ function stopAmbientLoop() {
   overdriveLevel = 0;
   if (ambRaf) { cancelAnimationFrame(ambRaf); ambRaf = 0; }
   const cv = $('#yeomra-amb');
-  if (cv) cv.getContext('2d').clearRect(0, 0, 1280, 720);
+  if (cv) { const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); }
   const scr = $('#scr-battle');
   if (scr) {
     scr.classList.remove('yeomra-overdrive');
@@ -496,6 +496,10 @@ function stopAmbientLoop() {
     scr.style.setProperty('--y-tremble', '4px');
   }
 }
+
+onLowSpecChanged((low) => {
+  if (!low && $('#scr-battle')?.classList.contains('yeomra-p2') && !$('#scr-battle').hidden) startAmbientLoop();
+});
 
 function startAmbientLoop() {
   ensureParallaxInput();
@@ -517,11 +521,12 @@ function startAmbientLoop() {
     if (quietFx) {
       if (!wasQuiet) {
         wasQuiet = true;
-        cv.getContext('2d').clearRect(0, 0, 1280, 720);
+        const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
         scr.style.setProperty('--yp-x', '0');
         scr.style.setProperty('--yp-y', '0');
       }
-      ambRaf = requestAnimationFrame(tick);
+      ambActive = false;
+      ambRaf = 0;
       return;
     }
     wasQuiet = false;
@@ -532,17 +537,22 @@ function startAmbientLoop() {
     lastAmbDraw = now;
     if (!document.hidden) {
       const t = now / 1000;
-      const breathX = sin(t * 0.55) * 0.08;
-      const breathY = cos(t * 0.72) * 0.06;
-      ptrCurX += ((ptrTargetX + breathX) - ptrCurX) * 0.08;
-      ptrCurY += ((ptrTargetY + breathY) - ptrCurY) * 0.08;
-      scr.style.setProperty('--yp-x', ptrCurX.toFixed(4));
-      scr.style.setProperty('--yp-y', ptrCurY.toFixed(4));
+      if (!isMobile) {
+        const breathX = sin(t * 0.55) * 0.08;
+        const breathY = cos(t * 0.72) * 0.06;
+        ptrCurX += ((ptrTargetX + breathX) - ptrCurX) * 0.08;
+        ptrCurY += ((ptrTargetY + breathY) - ptrCurY) * 0.08;
+        scr.style.setProperty('--yp-x', ptrCurX.toFixed(4));
+        scr.style.setProperty('--yp-y', ptrCurY.toFixed(4));
+      }
 
       const c = cv.getContext('2d');
       const isHalmae = scr.classList.contains('yeomra-halmae');
       const isOverdrive = scr.classList.contains('yeomra-overdrive');
-      c.clearRect(0, 0, 1280, 720);
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.clearRect(0, 0, cv.width, cv.height);
+      const ambSc = cv.width / 1280;
+      c.setTransform(ambSc, 0, 0, ambSc, 0, 0);
 
       drawPixelChasmFire(c, ambFlameImg, t, isOverdrive ? 1.02 : (isHalmae ? 0.65 : 0.88), { halmae: isHalmae && !isOverdrive, erupt: isOverdrive ? min(0.6, 0.18 + overdriveLevel * 0.12) : 0 });
 
