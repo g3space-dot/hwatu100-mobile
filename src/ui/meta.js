@@ -1,41 +1,41 @@
-import { groupTitle } from '../data/relics.js?v=r302';
-import { openShrine } from './shrine.js?v=r302';
-import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r302';
+import { groupTitle } from '../data/relics.js?v=r303';
+import { openShrine } from './shrine.js?v=r303';
+import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r303';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r302';
-import { CARD_SKINS } from '../skins.js?v=r302';
-import { resetMeta } from '../profile.js?v=r302';
-import { markHints } from '../battle/view.js?v=r302';
-import { hideOverlays, spinReels } from '../battle/overlays.js?v=r302';
-import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r302';
-import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r302';
-import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r302';
-import { isYeomraAutoBusy } from '../battle/events.js?v=r302';
-import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r302';
-import { openResult } from './result.js?v=r302';
-import { spatial, wayOf, setOf } from './shop.js?v=r302';
-import { talismanCard } from './talisman.js?v=r302';
-import { guardianPic, isOpen } from './guardian.js?v=r302';
-import { veil } from './veil.js?v=r302';
-import { asked, rested } from './again.js?v=r302';
-import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r302';
-import { drawBonus, bonusCount } from './bonus.js?v=r302';
-import { bonusCard } from './bonuscard.js?v=r302';
-import { BOSS_RUMOR } from '../data/stories.js?v=r302';
-import { BONUS } from '../data/bonus.js?v=r302';
-import { RELEASE_TAG } from '../qa-beta.js?v=r302';
-import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r302';
-import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r302';
-import { CHAIN } from '../data/bonus.js?v=r302';
-import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r302';
-import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r302';
-import { GOALS, trialNumber } from '../trials.js?v=r302';
-import { SINMUL, BOOKS } from '../data/growth.js?v=r302';
-import { bookLevel } from '../growth.js?v=r302';
-import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r302';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r303';
+import { CARD_SKINS } from '../skins.js?v=r303';
+import { resetMeta } from '../profile.js?v=r303';
+import { markHints } from '../battle/view.js?v=r303';
+import { hideOverlays, spinReels } from '../battle/overlays.js?v=r303';
+import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r303';
+import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r303';
+import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r303';
+import { isYeomraAutoBusy } from '../battle/events.js?v=r303';
+import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r303';
+import { openResult } from './result.js?v=r303';
+import { spatial, wayOf, setOf } from './shop.js?v=r303';
+import { talismanCard } from './talisman.js?v=r303';
+import { guardianPic, isOpen } from './guardian.js?v=r303';
+import { veil } from './veil.js?v=r303';
+import { asked, rested } from './again.js?v=r303';
+import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r303';
+import { drawBonus, bonusCount } from './bonus.js?v=r303';
+import { bonusCard } from './bonuscard.js?v=r303';
+import { BOSS_RUMOR } from '../data/stories.js?v=r303';
+import { BONUS } from '../data/bonus.js?v=r303';
+import { RELEASE_TAG } from '../qa-beta.js?v=r303';
+import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r303';
+import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r303';
+import { CHAIN } from '../data/bonus.js?v=r303';
+import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r303';
+import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r303';
+import { GOALS, trialNumber } from '../trials.js?v=r303';
+import { SINMUL, BOOKS } from '../data/growth.js?v=r303';
+import { bookLevel } from '../growth.js?v=r303';
+import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r303';
 export { termify };
-import * as RD from '../data/relics.js?v=r302';
-import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r302';
+import * as RD from '../data/relics.js?v=r303';
+import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r303';
 
 mount('#dialogs', `
 <dialog id="dlg-codex" tabindex="-1" class="dlg frame wide" aria-labelledby="codex-title">
@@ -261,7 +261,7 @@ function seeTab(tab) { const f = freshIn(tab); const s = (stamps[tab] ||= new Se
 export const codexNew = () => Object.keys(FOUND).reduce((n, t) => n + freshIn(t).length, 0);
 // 몸주신은 엔진의 data/guardians.js 가 있을 때만 탭이 생긴다
 let GODS = [];
-import('../data/guardians.js?v=r302').then((m) => {
+import('../data/guardians.js?v=r303').then((m) => {
   GODS = Array.isArray(m.GUARDIANS) ? m.GUARDIANS : Object.values(m.GUARDIANS || {}); if (!GODS.length) return;
   count.gods = () => [GODS.filter((g) => isOpen(g)).length, GODS.length]; TABS.splice(TABS.length - 1, 0, ['gods', '몸주신']); baseline('gods'); if ($('#dlg-codex').open && $('#unbox').hidden) openCodex(codexTab);
 }).catch(() => { /* 아직 없다 */ });

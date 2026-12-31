@@ -768,28 +768,28 @@ html.low-spec #scr-battle.late-tension::after { animation: none; }
   text-shadow: 0 1px 0 #000;
 }
 #result-cause:has(.rc-recap) {
-  top: 288px;
+  top: 285px;
   padding: 0 8px 1px;
 }
 #result-cause:has(.rc-recap) .rc-main {
-  font-size: 17px;
-  line-height: 21px;
+  font-size: 16.5px;
+  line-height: 20px;
 }
 #result-cause:has(.rc-recap) .rc-more,
 #result-cause:has(.rc-recap) .rc-more:has(br) {
   font-size: 13px;
-  line-height: 15.5px;
+  line-height: 15px;
 }
 #result-cause:has(.rc-recap) .rc-tip,
 #result-cause:has(.rc-recap) .rc-more:has(br) + .rc-tip {
   margin-top: 1px;
   font-size: 13px;
-  line-height: 15px;
+  line-height: 14.5px;
 }
 #result-cause:has(.rc-recap) .rc-tip img,
 #result-cause:has(.rc-recap) .rc-more:has(br) + .rc-tip > img {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 #result-cause .rc-recap {
   margin: 1px 0 0;
@@ -818,25 +818,25 @@ html.big-text #result-cause:has(#rc-next-action) .rc-tip,
 #stage.big-text #result-cause:has(#rc-next-action) .rc-tip {
   display: none;
 }
-@media (max-width: 960px) {
+@media (max-width: 1080px) {
   html.is-mobile #result-cause:has(#rc-next-action) {
-    top: 298px;
-    padding: 2px 10px 4px;
+    top: 290px;
+    padding: 1px 10px 3px;
   }
   html.is-mobile #result-cause:has(#rc-next-action) .rc-tip {
     display: none;
   }
   html.is-mobile #result-cause:has(#rc-next-action) .rc-recap {
-    margin: 4px 0 1px;
-    padding: 3px 6px 1px;
+    margin: 2px 0 0;
+    padding: 2px 6px 0;
     font-size: 19px;
-    line-height: 22px;
+    line-height: 21px;
   }
   html.is-mobile #result-cause:has(#rc-next-action) #rc-next-action {
-    margin: 2px 0 0;
+    margin: 1px 0 0;
     padding: 0 6px;
-    font-size: 18px;
-    line-height: 22px;
+    font-size: 19px;
+    line-height: 21px;
   }
 }
 #gostop-risk .gs-sample-note {

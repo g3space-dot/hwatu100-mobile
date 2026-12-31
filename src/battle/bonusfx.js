@@ -1,13 +1,13 @@
 // 보너스패 능력의 연출. 패마다 만들지 않고 행동 부품(data/bonus.js 의 DO)마다 하나씩 둔다. 패가 100종이 되어도 이 표만으로 돈다.
 // events.js 가 엔진 이벤트(bonusDraw · bonusMult · toss …)를 부품 이름으로 바꿔 부른다. e.by 는 그 일을 부른 보너스나 부적이다. 새 행동은 PARTS 에 한 줄, events.js 에 한 줄이면 된다
-import { $, $$, el, fmt, stage, art, vfx, audio, game, meta, spd, lrect, shake, flash } from '../core.js?v=r302';
-import { DO, BONUS_BY_ID } from '../data/bonus.js?v=r302';
-import { stealReview } from '../stealReview.js?v=r302';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r302';
-import { gEls, view, heldPi, talismanPt, renderCaps, renderScore, updateGhosts, setLiveScore } from './view.js?v=r302';
-import { pop, roll, kick, still } from './overlays.js?v=r302';
-import { bonusCard } from '../ui/bonuscard.js?v=r302';
-import { tierOf, drain } from './gut.js?v=r302';
+import { $, $$, el, fmt, stage, art, vfx, audio, game, meta, spd, lrect, shake, flash } from '../core.js?v=r303';
+import { DO, BONUS_BY_ID } from '../data/bonus.js?v=r303';
+import { stealReview } from '../stealReview.js?v=r303';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r303';
+import { gEls, view, heldPi, talismanPt, renderCaps, renderScore, updateGhosts, setLiveScore } from './view.js?v=r303';
+import { pop, roll, kick, still } from './overlays.js?v=r303';
+import { bonusCard } from '../ui/bonuscard.js?v=r303';
+import { tierOf, drain } from './gut.js?v=r303';
 
 const TYPE = { gwang: '광', yeol: '열끗', tti: '띠', pi: '피' };
 /** 내 보너스 더미의 자리. 아직 없으면 손패의 오른쪽 곁 */

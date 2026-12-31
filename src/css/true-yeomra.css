@@ -304,7 +304,7 @@
 }
 #tyhp-fill {
   position: absolute; inset: 0;
-  background: linear-gradient(90deg, #8e0e0c 0%, #e02c18 65%, #ff822e 100%);
+  background: linear-gradient(90deg, #7a0a08 0%, #c41d12 65%, #d62814 100%);
   transform-origin: left center; transition: transform .18s ease-out;
 }
 #tyhp-goal {
@@ -327,13 +327,13 @@
 #ty-realm-flash strong {
   display: block;
   font-family: HwatuBrush, var(--head), serif;
-  font-size: 56px; font-weight: 900; color: #fff4d2;
-  text-shadow: 0 4px 12px #000, 0 0 28px rgba(235, 64, 18, .95);
+  font-size: 56px; font-weight: 900; color: #ffffff;
+  text-shadow: 0 4px 12px #000, 0 2px 4px #000, 0 0 28px rgba(210, 44, 16, .95);
 }
 #ty-realm-flash span {
   display: block; margin-top: 4px;
-  font-size: 16px; font-weight: 900; color: #ffe4a8;
-  text-shadow: 0 2px 6px #000;
+  font-size: 16px; font-weight: 900; color: #ffffff;
+  text-shadow: 0 2px 6px #000, 0 0 8px #000;
 }
 
 /* 6) 무박스 다이에제틱 3초 도화선 타이머 (상단 중앙 배치 · 모바일 손패 .lit 겹침 0px) */

@@ -1,6 +1,6 @@
 // 할머니 이중 코딩 한마디 + 결정론적 1줄 복기 생성기 (Muse r293 확정 8쌍 · 확률 추정치 0%)
 // 표면은 할머니의 생활어, 이면은 실제 엔진 변수 바인딩. 장문(1280) / 667 단문 이원화.
-import { PLANS, CFG, piCount } from './engine.js?v=r302';
+import { PLANS, CFG, piCount } from './engine.js?v=r303';
 
 export const GRANNY_DUAL_PAIRS = {
   gwang: {
@@ -20,7 +20,7 @@ export const GRANNY_DUAL_PAIRS = {
   pibak: {
     id: 'pibak',
     long: '피를 그렇게 흘리고도 앉아 있느냐. 껍데기 값은 비싸단다.',
-    short: '피박이면 두 배다.',
+    short: '상대 피박, 두 배다.',
     recap: '피 {pi_mine}:{pi_opp}, 피박 {pibak}로 배수 ×{mult}.',
     face: 'laugh',
   },
@@ -121,14 +121,17 @@ function piCountOfPan(pan) {
   return piCount(safePan);
 }
 
-function hasThreeSameMonth(hand) {
+function findMultiMonth(hand, shook = []) {
+  const shookSet = new Set((shook || []).map((m) => Number(m)));
   const counts = new Map();
+  let best = null;
   for (const c of hand || []) {
-    if (!c || !c.month) continue;
-    counts.set(c.month, (counts.get(c.month) || 0) + 1);
-    if (counts.get(c.month) >= 3) return true;
+    if (!c || !c.month || shookSet.has(Number(c.month))) continue;
+    const n = (counts.get(c.month) || 0) + 1;
+    counts.set(c.month, n);
+    if (n >= 3 && (!best || n > best.count)) best = { month: c.month, count: n };
   }
-  return false;
+  return best;
 }
 
 function findDanState(cap) {
@@ -201,9 +204,15 @@ export function pickGrannyDual(pan, g, opts = {}) {
       overrideShort: lowDeckOnly ? `덱 ${deck}장, 나가리가 가깝다.` : null,
     });
   }
-  // KEI L-12: 이미 흔들기·폭탄 완료 후가 아니라 현재 손에 같은 달 3장을 들고 있을 때만 안내
-  if (hasThreeSameMonth(pan.hand)) {
-    cands.push({ id: 'shake_or_bomb', vars: {} });
+  // KEI L-12 + Muse r298: 이미 흔든 달(pan.shook)은 제외, 4장은 폭탄 전용 문구로 분기
+  const multi = findMultiMonth(pan.hand, pan.shook);
+  if (multi) {
+    cands.push({
+      id: 'shake_or_bomb',
+      vars: { count: multi.count },
+      overrideLong: multi.count >= 4 ? '같은 달이 네 장… 폭탄이면 판이 뒤집힌다.' : null,
+      overrideShort: multi.count >= 4 ? '같은 달 4장, 폭탄 기회다.' : null,
+    });
   }
   if (piMine >= 10 && piOpp < oppPibakThr) cands.push({ id: 'pibak', vars: { pi_mine: piMine, pi_opp: piOpp } });
   if (gwang >= 3) cands.push({ id: 'gwang', vars: { gwang } });

@@ -1,7 +1,7 @@
 // 선물을 고르기 전에 보는 한 수. 도전과 분리한 연습판에서 실제 손패 처리 경로를 쓴다.
 // 비교를 위해 같은 시드로 손패를 받고, 그중 한 장은 지정한 보너스패로 대신한다.
-import { Game, piCount, cardPiValue } from '../engine.js?v=r302';
-import { BONUS_BY_ID, CHAIN } from '../data/bonus.js?v=r302';
+import { Game, piCount, cardPiValue } from '../engine.js?v=r303';
+import { BONUS_BY_ID, CHAIN } from '../data/bonus.js?v=r303';
 
 export function trialDeal(id, collection = [], example = 0, afterGo = false) {
   const b = BONUS_BY_ID[id];
