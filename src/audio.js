@@ -106,7 +106,7 @@ export class AudioSys {
     if (!keepStuck) { this._clockStuck = 0; this.onAudioStuck?.(false); }
     if (this.master && !this.silent && (this._wasSleeping || this.master.gain.value < 0.88)) {
       this._wasSleeping = false;
-      this._ramp(this.master.gain, 0.92, 0.25);
+      this._ramp(this.master.gain, 0.92, 0.22);
     }
     const e = this.cur;
     if (e && (e._needsRestart || !e.nodes || e.nodes.length === 0) && e.loopBuf) {
@@ -263,7 +263,7 @@ export class AudioSys {
     this.safety.curve = cv; this.safety.connect(this.master); this.sum = gain(0.25, this.safety);
     // 효과음 리미터: 여럿이 겹치면 여기서 먼저 부드럽게 누른다(배경음은 끌고 내려가지 않는다)
     const L = this.limiter = ctx.createDynamicsCompressor(); L.threshold.value = -5; L.knee.value = 4; L.ratio.value = 12; L.attack.value = 0.001; L.release.value = 0.09; L.connect(this.sum);
-    this.sfxBus = gain(0.74, L); this.hush = gain(1, this.sfxBus); this.sfxGain = gain(this.sfxVol, this.hush); this.gutGain = gain(this.sfxVol, this.sfxBus); // 굿 소리는 따로 나간다: 다른 효과음을 잠깐 끊어도 살아 있다
+    this.sfxBus = gain(0.74, L); this.hush = gain(1, this.sfxBus); this.hitDuck = gain(1, this.hush); this.sfxGain = gain(this.sfxVol, this.hitDuck); this.gutGain = gain(this.sfxVol, this.sfxBus); // 굿 소리는 따로 나간다: 다른 효과음을 잠깐 끊어도 살아 있다
     // 좁은 온돌방 울림: 합성음이 마른 소리로 들리지 않게 옅게 깐다 (r304: 첫 탭 20만회 Math.pow 제거 → 다항식 감쇠로 8배 가속)
     const sr = ctx.sampleRate, rl = Math.round(sr * 0.6), rb = ctx.createBuffer(2, rl, sr); for (let c = 0; c < 2; c++) { const d = rb.getChannelData(c); let y = 0; for (let i = 0; i < rl; i++) { const inv = 1 - i / rl; y += ((Math.random() * 2 - 1) - y) * 0.35; d[i] = y * inv * inv * inv * Math.sqrt(Math.sqrt(inv)); } }
     this.room = ctx.createConvolver(); this.room.buffer = rb; this.hush.connect(this.room); this.gutGain.connect(this.room);
@@ -790,9 +790,39 @@ export class AudioSys {
     });
   }
   // ── 효과음: 패 ──
+  /** Grok R22 TOP 3: 180ms 이내 연속 타격 시 귀 피로 방지 유한 덕킹(0.72 → 120ms 복귀, 저사양 시 생략) */
+  _rapidDuck() {
+    const now = this._ms(), gap = now - (this._lastHitAt || 0);
+    this._lastHitAt = now;
+    if (gap > 180 || gap <= 0 || !this.hitDuck || !this.ctx || this.offline) return;
+    if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('low-spec')) return;
+    try {
+      const g = this.hitDuck.gain, t = this.ctx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(0.72, t);
+      g.linearRampToValueAtTime(1, t + 0.12);
+    } catch {}
+  }
+  /** Grok R22 TOP 3: 10연쇄+ 임계점 80ms 서브베이스 타격(저사양·무음 시 자동 생략) */
+  chainSubHit() {
+    if (!this._ok() || this.silent || this.muted || this.offline || !this.ctx) return;
+    if (typeof document !== 'undefined' && document.documentElement?.classList?.contains('low-spec')) return;
+    try {
+      const c = this.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(64, t);
+      o.frequency.exponentialRampToValueAtTime(42, t + 0.08);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.linearRampToValueAtTime(0.36, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      o.connect(g); g.connect(this.sfxGain);
+      o.start(t); o.stop(t + 0.085);
+      o.onended = () => { try { o.disconnect(); g.disconnect(); } catch {} };
+    } catch {}
+  }
   /** 화투 패를 담요에 내려치는 "착!" — power 0~1 */
   slap(power = 0.6) {
-    if (!this._ok()) return; const p = Math.max(0.15, Math.min(1, power)), run = this._running(), hot = run ? Math.min(1, Math.max(0, this.run.n - 8) / 14) : 0; /* 빨라지면 센 박만 앞에 세운다 */ this.lastSlap = this._ms(); this._card((0.42 + 0.62 * p) * (run ? Math.min(1, Math.max(0.3, (this._ms() - (this.run.t ?? -1e9)) * this._spd() / 420)) : 1) * (run ? (p < 0.45 ? 0.45 - 0.25 * hot : 1.15 * (1 - hot * [0, 0.5, 0.2, 0.42][this.run.beat % 4])) : 1), 0, 0.95 - 0.13 * p, 3000 + 6000 * p);
+    if (!this._ok()) return; this._rapidDuck(); const p = Math.max(0.15, Math.min(1, power)), run = this._running(), hot = run ? Math.min(1, Math.max(0, this.run.n - 8) / 14) : 0; /* 빨라지면 센 박만 앞에 세운다 */ this.lastSlap = this._ms(); this._card((0.42 + 0.62 * p) * (run ? Math.min(1, Math.max(0.3, (this._ms() - (this.run.t ?? -1e9)) * this._spd() / 420)) : 1) * (run ? (p < 0.45 ? 0.45 - 0.25 * hot : 1.15 * (1 - hot * [0, 0.5, 0.2, 0.42][this.run.beat % 4])) : 1), 0, 0.95 - 0.13 * p, 3000 + 6000 * p);
     if (p > 0.8 && !run) this._card(0.5, rnd(0.012, 0.02), 0.74, 1400); // 세게 치면 판이 한 번 더 눌린다
   }
   /** 두꺼운 화투 한 장 짝! 달라붙는 실녹음 타격(slap1~4 4개 테이크 순환) */
@@ -824,7 +854,7 @@ export class AudioSys {
     this._card(match ? 0.75 : 0.45, 0.03, 1.08 * v);
   }
   whoosh() { if (!this._ok()) return; const v = rnd(0.92, 1.12); if (!this._sample('cineWhoosh', { off: 0.85, rate: 1.25 * v, g: 0.85, at: 0.02, cut: 0.48, hp: 200 })) this._sample('slide', { rate: 1.25 * v, g: 0.72 }); }
-  tack(k = 0) { if (!this._ok() || this._busy('tack', 24)) return; if (this._running()) { if (this.run.n < 16) this._card(rnd(0.14, 0.2), 0, 1.25); return; } const PENT = [0, 2, 5, 7, 9, 12, 14, 17]; const semi = PENT[Math.min(Math.max(0, k | 0), 7)]; const r = Math.min(1.85, Math.pow(2, semi / 12)) * rnd(0.991, 1.009); this._card(0.32, 0, Math.min(1.42, 1.02 + semi * 0.022) * rnd(0.985, 1.015)); this._sample('tok', { rate: r, g: 0.46, cut: 0.09 }); }
+  tack(k = 0) { if (!this._ok() || this._busy('tack', 24)) return; this._rapidDuck(); if (this._running()) { if (this.run.n < 16) this._card(rnd(0.14, 0.2), 0, 1.25); return; } const PENT = [0, 2, 5, 7, 9, 12, 14, 17]; const semi = PENT[Math.min(Math.max(0, k | 0), 7)]; const r = Math.min(1.85, Math.pow(2, semi / 12)) * rnd(0.991, 1.009); this._card(0.32, 0, Math.min(1.42, 1.02 + semi * 0.022) * rnd(0.985, 1.015)); this._sample('tok', { rate: r, g: 0.46, cut: 0.09 }); }
   take() { if (!this._ok()) return; const v = rnd(0.92, 1.08); this._sample('slide', { rate: 1.05 * v, g: 0.72 }); this._card(0.55, 0.045, 0.96 * v); this._sample('deok', { rate: 1.08 * v, g: 0.42, when: 0.05 }); } // 실녹음으로 쓸어 담아 착 내려놓는다
   /** 족보 완성 — 장구·대북·꽹과리 + 따뜻한 가야금 5도 울림 (빠른 5음 뿅뿅 아르페지오 제거) */
   jokbo() { if (!this._ok()) return; this._sample('daebuk', { rate: 0.88, g: 0.62, cut: 0.4 }); this._sample('janggu', { rate: 1.02, g: 0.56, cut: 0.25 }); this._sample('kkwaeng', { rate: 0.88, g: 0.28, lp: 3400, cut: 0.28, when: 0.02 }); this._gaya(294, { g: 0.44, dur: 0.55, when: 0.01 }); this._gaya(440, { g: 0.42, dur: 0.65, when: 0.11 }); }

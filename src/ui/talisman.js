@@ -1,14 +1,14 @@
-import { collected } from '../shrine.js?v=r346';
-import { groupTitle } from '../data/relics.js?v=r346';
+import { collected } from '../shrine.js?v=r347';
+import { groupTitle } from '../data/relics.js?v=r347';
 // 부적 카드 한 장 — 전투의 부적 줄, 굿당, 도감, 정산이 함께 쓰는 부품. 총괄만 고친다.
 // 부적 = 등급 종이 + 그림 + 변형 겹침. 그림이 아직 없으면 대신 그림으로 바꾼다.
-import { $, el, fmt, stage, lrect, art, missing, meta, game } from '../core.js?v=r346';
-import { TALISMANS, TALISMAN_BY_ID as TB, RARITY, EDITIONS } from '../data/relics.js?v=r346';
-import { SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r346';
-import { explain, trimTerms } from './terms.js?v=r346';
-import { millFood } from '../talismans.js?v=r346';
-import { echoState, echoMove } from '../echoGuide.js?v=r346';
-import { TV, equippedDesc } from '../data/relics.js?v=r346';
+import { $, el, fmt, stage, lrect, art, missing, meta, game } from '../core.js?v=r347';
+import { TALISMANS, TALISMAN_BY_ID as TB, RARITY, EDITIONS } from '../data/relics.js?v=r347';
+import { SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r347';
+import { explain, trimTerms } from './terms.js?v=r347';
+import { millFood } from '../talismans.js?v=r347';
+import { echoState, echoMove } from '../echoGuide.js?v=r347';
+import { TV, equippedDesc } from '../data/relics.js?v=r347';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB };
 

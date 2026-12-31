@@ -297,6 +297,7 @@ html.is-mobile #btn-quick-again::before { content: ''; position: absolute; inset
 }
 html.low-spec #scr-result.done #btn-quick-again:not([hidden]) { animation: none !important; }
 html.low-spec :is(#btn-quick-again.rematch-hook, #btn-again.rematch-hook, #btn-quick-again.marathon-on::after) { animation: none !important; }
+html.low-spec #btn-quick-again.marathon-on::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #scr-result.done #btn-quick-again:not([hidden]),
   #btn-quick-again.rematch-hook,

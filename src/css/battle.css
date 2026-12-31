@@ -1136,3 +1136,56 @@ html.low-spec :is(#month-read.open, #month-read.peek, .gcell.revenant:not(.out) 
     animation: none !important;
   }
 }
+
+/* Grok R22 TOP 1 & TOP 2: 초인플레이션 숫자 폭 고정·tabular-nums·클라이맥스 팝 + 백귀 그리드 3px 상단 위협 바·고박 적동 테두리 (lowSpec/reduced 안전) */
+@keyframes climax-score-pop {
+  0% { transform: scale(1); filter: none; }
+  45% { transform: scale(1.18); filter: brightness(1.16) drop-shadow(0 0 10px rgba(200, 162, 72, .82)); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes threat-bar-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+#score-num, #hud-nyang, #score-base, #score-mult {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#score-num { display: inline-block; max-width: 158px; overflow: hidden; text-overflow: ellipsis; }
+#score-num[data-len="xxl"] { font-size: 19px; }
+#score-num.climax-pop, #link-num.climax-pop {
+  animation: climax-score-pop .18s cubic-bezier(.2, .8, .2, 1) 1;
+}
+.gcell.warn:not(.out) { border-top: 3px solid #e62e24; }
+.gcell.warn:not(.out)::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: #e62e24;
+  pointer-events: none;
+  animation: threat-bar-in .2s ease-out 1;
+}
+#scr-battle .gcell.goer:not(.out) {
+  border-color: #c96838;
+  transition: border-color .16s ease-out;
+}
+html.low-spec #score-num.climax-pop,
+html.low-spec #link-num.climax-pop,
+html.low-spec .gcell.warn:not(.out)::after,
+html.low-spec .few .gcell:not(.out)::after,
+html.low-spec #scr-battle.dg .gcell.d0:not(.out)::after,
+html.low-spec #talisman-bar::after,
+html.low-spec #talisman-bar .tali.empty::after,
+html.low-spec #hand .card.best::after,
+html.low-spec .sk.on u::after,
+html.low-spec #scr-battle.go3 .candle-heat::before { animation: none !important; }
+html.low-spec #scr-battle .gcell.goer:not(.out) { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #score-num.climax-pop,
+  #link-num.climax-pop,
+  .gcell.warn:not(.out)::after { animation: none !important; }
+  #scr-battle .gcell.goer:not(.out) { transition: none !important; }
+}

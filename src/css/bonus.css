@@ -243,6 +243,7 @@ button.bt-tile { color: inherit; background: none; border: none; padding: 0; fon
 
 /* Grok R18 추가 점검: 보너스패 1300px 회전 광선(.bo-rays)·글로우·할인 흔들림 lowSpec/reduced-motion 차단 */
 html.low-spec :is(.bs-slot.r3 .bs-card::before, .bo-rays, .tc.sale .bcard, .bm-go) { animation: none !important; }
+html.low-spec .bs-slot.r3 .bs-card::before { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .bs-slot.r3 .bs-card::before,
   .bo-rays,

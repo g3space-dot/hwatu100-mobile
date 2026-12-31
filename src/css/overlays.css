@@ -810,6 +810,8 @@ html.low-spec :is(.tut-hole::after, .tut-box.pop, .catch-set .catch-card) { anim
 #ov-gate.gate-impact p {
   animation: slam .22s cubic-bezier(.2, 1.4, .4, 1) 1, gate-impact-rim .22s ease-out 1;
 }
+html.low-spec .btn.kfocus::before,
+html.low-spec .tut-hole::after { animation: none !important; }
 html.low-spec :is(#banner.fx-special-hit, #ov-gate i, #ov-gate.slam u, #ov-gate.flip u, #ov-gate.say p, #ov-gate.gate-impact p) {
   animation: none !important;
 }

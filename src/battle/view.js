@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r346';
-import { fullOpening } from '../openingOdds.js?v=r346';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r346';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r346';
-import { bossCue } from '../bossCue.js?v=r346';
-import { signature as spellStyle } from '../rites.js?v=r346';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r346';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r346';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r346';
-import { installTactics } from '../ui/tactics.js?v=r346';
-import { showSouls, renderTalk } from '../ui/people.js?v=r346';
-import { soul } from '../people.js?v=r346';
+import { groupTitle } from '../data/relics.js?v=r347';
+import { fullOpening } from '../openingOdds.js?v=r347';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r347';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r347';
+import { bossCue } from '../bossCue.js?v=r347';
+import { signature as spellStyle } from '../rites.js?v=r347';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r347';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r347';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r347';
+import { installTactics } from '../ui/tactics.js?v=r347';
+import { showSouls, renderTalk } from '../ui/people.js?v=r347';
+import { soul } from '../people.js?v=r347';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r346';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r346';
-import { onPlay } from './events.js?v=r346';
-import { finishScore } from './overlays.js?v=r346';
-import { syncGo } from './gut.js?v=r346';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r346';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r346';
-import * as REL from '../data/relics.js?v=r346';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r346';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r346';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r346';
-import { bonusCard } from '../ui/bonuscard.js?v=r346';
-import { lendBadge } from '../ui/lend.js?v=r346';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r346';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r346';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r347';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r347';
+import { onPlay } from './events.js?v=r347';
+import { finishScore } from './overlays.js?v=r347';
+import { syncGo } from './gut.js?v=r347';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r347';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r347';
+import * as REL from '../data/relics.js?v=r347';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r347';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r347';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r347';
+import { bonusCard } from '../ui/bonuscard.js?v=r347';
+import { lendBadge } from '../ui/lend.js?v=r347';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r347';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r347';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r346', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r347', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -1873,7 +1873,7 @@ for (const t of Object.keys(CAP)) tipOn($('#cap-' + t), () => capNote(t));
 // ───────────────────────── 점수판 ─────────────────────────
 let lastScore = null;
 /** 칸에 맞게 글자 크기를 줄인다 */
-const fitNum = (node, text) => { if (node.textContent !== text) node.textContent = text; const z = text.length > 9 ? 'xl' : text.length > 6 ? 'l' : ''; if (node.dataset.len !== z) node.dataset.len = z; };
+const fitNum = (node, text) => { if (node.textContent !== text) node.textContent = text; const z = text.length > 12 ? 'xxl' : text.length > 9 ? 'xl' : text.length > 6 ? 'l' : ''; if (node.dataset.len !== z) node.dataset.len = z; };
 function paintScore(base, mult, total, about = false) { fitNum($('#score-base'), fmt(base)); fitNum($('#score-mult'), fmt(mult)); fitNum($('#score-num'), (about ? '약 ' : '') + fmt(total)); }
 /** 해골 셋: 스스로 파산시킨 백귀가 늘면 하나씩 눈에 불이 붙고 강탈이 세진다 */
 function renderSkulls() { const n = game?.skull?.n || 0; $$('#skulls .sk').forEach((e, k) => e.classList.toggle('on', k < n)); }
