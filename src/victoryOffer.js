@@ -1,4 +1,4 @@
-import { TALISMAN_BY_ID, TALISMANS, EDITIONS } from './data/relics.js?v=r317';
+import { TALISMAN_BY_ID, TALISMANS, EDITIONS } from './data/relics.js?v=r318';
 
 const victoryCount = TALISMANS.filter(t => !t.unlock).length;
 const money = (n, unit) => n.toLocaleString('ko-KR') + unit;

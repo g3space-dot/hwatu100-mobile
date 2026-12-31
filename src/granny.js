@@ -1,7 +1,7 @@
 // 할머니 무당 — 표정과 말풍선. 같은 상황에서 같은 말을 연달아 하지 않는다.
-import { $, fmt, el, meta, saveMeta } from './core.js?v=r317';
-import { LINES } from './data/lines.js?v=r317';
-import { TALISMAN_BY_ID } from './data/relics.js?v=r317';
+import { $, fmt, el, meta, saveMeta } from './core.js?v=r318';
+import { LINES } from './data/lines.js?v=r318';
+import { TALISMAN_BY_ID } from './data/relics.js?v=r318';
 
 export const FACE = { calm: 'assets/granny/g1.png', laugh: 'assets/granny/g2.png', angry: 'assets/granny/g3.png', shock: 'assets/granny/g4.png', smile: 'assets/granny/g5.png' };
 /** 받침에 맞춰 조사를 붙인다. josa('구미호', '이') → '구미호가' */
