@@ -1,6 +1,6 @@
 // 승리한 판에만 붙는다. 정산과 보상은 기존 결과 화면 한 곳에서 처리한다.
-import { ease, unit, seed, signature, seal, wheel, rays, glow, embers, textShade, gaze } from './rites.js?v=r306';
-import { vfx, audio, haptic } from './core.js?v=r306';
+import { ease, unit, seed, signature, seal, wheel, rays, glow, embers, textShade, gaze } from './rites.js?v=r307';
+import { vfx, audio, haptic } from './core.js?v=r307';
 
 const tales = [
   ['명부에서 사라진 이름', '염라가 붓을 놓자, 닭이 울었다.', '“거 봐라. 네 이름 쓸 자리는 없댔지.”'],

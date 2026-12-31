@@ -1,29 +1,29 @@
-import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r306';
-import { pendingAttack } from '../bossCue.js?v=r306';
-import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r306';
-import { actualPaid, missedStop } from '../stopReview.js?v=r306';
-import { goComparison } from '../goReview.js?v=r306';
-import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r306';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r307';
+import { pendingAttack } from '../bossCue.js?v=r307';
+import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r307';
+import { actualPaid, missedStop } from '../stopReview.js?v=r307';
+import { goComparison } from '../goReview.js?v=r307';
+import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r307';
 // 전투 위에 뜨는 것 — 현판, 출전/광팔이, 고·스톱, 정산 카운팅, 로또, 판 종료
-import { reelSteps,lastRise } from './reel.js?v=r306';
-import { params } from '../core.js?v=r306';
-import { rivalOdds, displayRiskP } from './odds.js?v=r306';
-import { openCredits } from '../ui/credits.js?v=r306';
-import { openJournal } from '../ui/journal.js?v=r306';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r306';
+import { reelSteps,lastRise } from './reel.js?v=r307';
+import { params } from '../core.js?v=r307';
+import { rivalOdds, displayRiskP } from './odds.js?v=r307';
+import { openCredits } from '../ui/credits.js?v=r307';
+import { openJournal } from '../ui/journal.js?v=r307';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, haptic } from '../core.js?v=r307';
 export { haptic };
-import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r306';
-import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r306';
-import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r306';
-import { openShop, shopSay } from '../ui/shop.js?v=r306';
-import { maybeTut, tutOn } from '../ui/tutorial.js?v=r306';
-import { hurtFlash, snap, afterTurn } from './events.js?v=r306';
-import { CFG, PLANS } from '../engine.js?v=r306';
-import * as REL from '../data/relics.js?v=r306';
-import { cardDef } from '../data/cards.js?v=r306';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r306';
-import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r306';
-import { buildPanRecap } from '../grannyDual.js?v=r306';
+import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r307';
+import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r307';
+import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r307';
+import { openShop, shopSay } from '../ui/shop.js?v=r307';
+import { maybeTut, tutOn } from '../ui/tutorial.js?v=r307';
+import { hurtFlash, snap, afterTurn } from './events.js?v=r307';
+import { CFG, PLANS } from '../engine.js?v=r307';
+import * as REL from '../data/relics.js?v=r307';
+import { cardDef } from '../data/cards.js?v=r307';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r307';
+import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r307';
+import { buildPanRecap } from '../grannyDual.js?v=r307';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -289,7 +289,7 @@ $('#btn-sell').addEventListener('click', async () => { if (busy || $('#ov-choice
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }
 
 // ── 낱말 풀이 ── 피박·광박·고박·독박 같은 말에 점선을 긋고 뜻을 붙인다. 숫자 칸은 붙들고 굴리므로 글만 든 요소에만 쓴다
-let termify = null; import('../ui/terms.js?v=r306').then((m) => { termify = m.termify || null; }).catch(() => {});
+let termify = null; import('../ui/terms.js?v=r307').then((m) => { termify = m.termify || null; }).catch(() => {});
 const terms = (...ns) => { if (termify) for (const n of ns) n.innerHTML = termify(n.innerHTML); };
 
 // ── 고 / 스톱 ──

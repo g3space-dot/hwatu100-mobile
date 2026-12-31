@@ -95,6 +95,10 @@ html.is-mobile #beta-fb-btn {
     opacity: 0.42;
   }
 }
+/* SUSU r305 #1: 모달 창이 열린 동안 타이틀 베타 피드백 단추가 창 내부 글·카드를 가리지 않도록 숨김 */
+html.is-mobile body:has(dialog[open]:not(#beta-fb-dlg)) #beta-fb-btn {
+  visibility: hidden;
+}
 html.is-mobile body:has(:is(#scr-battle, #scr-result):not([hidden])) #beta-fb-btn {
   opacity: 0.45;
 }

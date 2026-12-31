@@ -1,32 +1,32 @@
-import { groupTitle } from '../data/relics.js?v=r306';
-import { victoryOffer } from '../victoryOffer.js?v=r306';
-import { trialNumber } from '../trials.js?v=r306';
+import { groupTitle } from '../data/relics.js?v=r307';
+import { victoryOffer } from '../victoryOffer.js?v=r307';
+import { trialNumber } from '../trials.js?v=r307';
 // 할머니 굿당 상점 — 진열대, 내 부적 줄, 덱 손질
-import { openJournal } from './journal.js?v=r306';
-import { trialSwap } from '../trial.js?v=r306';
-import { compareOffers } from '../offer.js?v=r306';
-import { shopBudget, rerollBudget } from './shopBudget.js?v=r306';
-import { rentPlan } from './rentGuide.js?v=r306';
-import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r306';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r306';
-import { LINES } from '../data/lines.js?v=r306';
-import { FACE, onceLine, josa } from '../granny.js?v=r306';
-import { shouldShowGrannyDual } from '../grannyDual.js?v=r306';
-import { nextRound } from '../battle/events.js?v=r306';
-import { maybeTut, finishShopLesson } from './tutorial.js?v=r306';
-import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r306';
-import { CFG, calcScore } from '../engine.js?v=r306';
-import * as TX from '../talismans.js?v=r306';
-import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r306';
-import * as RD from '../data/relics.js?v=r306';
-import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r306';
-import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r306';
-import { bookLevel, jarPool } from '../growth.js?v=r306';
-import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r306';
-import { linkOf, linksWith, setWith, setSay as sayStep } from './links.js?v=r306';
-import { asked, rested } from './again.js?v=r306';
-import { bonusOpen } from './bonusbook.js?v=r306';
-import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r306';
+import { openJournal } from './journal.js?v=r307';
+import { trialSwap } from '../trial.js?v=r307';
+import { compareOffers } from '../offer.js?v=r307';
+import { shopBudget, rerollBudget } from './shopBudget.js?v=r307';
+import { rentPlan } from './rentGuide.js?v=r307';
+import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r307';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r307';
+import { LINES } from '../data/lines.js?v=r307';
+import { FACE, onceLine, josa } from '../granny.js?v=r307';
+import { shouldShowGrannyDual } from '../grannyDual.js?v=r307';
+import { nextRound } from '../battle/events.js?v=r307';
+import { maybeTut, finishShopLesson } from './tutorial.js?v=r307';
+import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r307';
+import { CFG, calcScore } from '../engine.js?v=r307';
+import * as TX from '../talismans.js?v=r307';
+import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r307';
+import * as RD from '../data/relics.js?v=r307';
+import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r307';
+import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r307';
+import { bookLevel, jarPool } from '../growth.js?v=r307';
+import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r307';
+import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r307';
+import { asked, rested } from './again.js?v=r307';
+import { bonusOpen } from './bonusbook.js?v=r307';
+import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r307';
 
 /** 비법을 n번 배웠을 때 붙는 값 */
 const bookUp = (id, n) => `${fmt(GV.book[id].pts * n)}점 · 배수 +${fmt(GV.book[id].plus * n)}`;
@@ -313,6 +313,55 @@ export function samhapOfferInfo(it, g = game, idx = -1, exchangeOpt = null) {
 export function isSamhapOffer(it, g = game, idx = -1, exchangeOpt = null) {
   return samhapOfferInfo(it, g, idx, exchangeOpt).ready;
 }
+/** r307 Dots 100/100 SSOT: 교체 판매(sellUid 제거) 후 보너스패를 보존한 실제 연쇄 묶음 목록 */
+export function postSwapBuild(g = game, sellUid = null) {
+  const base = g?.setCards ? g.setCards.slice() : [...(g?.talismans || []).map((t) => t.id), ...(g?.bonusDeck || []).map((b) => b?.id || b)];
+  if (sellUid == null) return base;
+  const outT = (g?.talismans || []).find((t) => t.uid === sellUid);
+  if (!outT) return base;
+  const pos = base.indexOf(outT.id);
+  if (pos >= 0) base.splice(pos, 1);
+  return base;
+}
+/** r307 Dots 100/100 SSOT: 가득 찬 칸 교체 시 합법 교체 후보별 연쇄 묶음 장수·반복 한도·시너지 파트너 변동 예측 (실제 교체 전 대비 순증 up 판정) */
+export function exchangeChainInfo(it, g = game, idx = -1, exchangeOpt = null) {
+  if (!it || it.sold || (it.kind !== 'talisman' && it.kind !== 'relic')) return null;
+  const owned = g?.talismans || [];
+  const cap = typeof g?.slots === 'number' ? g.slots : (typeof g?.maxTalismans === 'number' ? g.maxTalismans : (g?.stake === 5 ? 4 : 5));
+  if (it.id === 'soulbond' || !owned.length || owned.length < cap) return null;
+  const viableUids = viableSwapUids(it, g, idx, exchangeOpt);
+  if (!viableUids.length) {
+    return { empty: true, viableCount: 0, outcomes: [], name: null, setKey: null, beforeN: 0, beforeTimes: 0, minN: 0, maxN: 0, minTimes: 0, maxTimes: 0, upAny: false, upAll: false, varies: false, retainedLinks: [], conditionalLinks: [] };
+  }
+  const beforeBuild = postSwapBuild(g, null);
+  const setKey0 = linkOf(it.id)?.set || null;
+  const beforeN = setKey0 ? beforeBuild.filter((o) => linkOf(o)?.set === setKey0).length : 0;
+  const beforeTimes = setKey0 ? setTimes(beforeN) : 0;
+  const outcomes = viableUids.map((uid) => {
+    const pb = postSwapBuild(g, uid);
+    const rawSet = setWith(it.id, pb);
+    const set = rawSet ? { ...rawSet, beforeN, beforeTimes, up: rawSet.times > beforeTimes } : null;
+    return { uid, set, links: linksWith(it.id, pb) };
+  });
+  const sets = outcomes.map((o) => o.set).filter(Boolean);
+  const name = sets[0]?.name || null;
+  const setKey = sets[0]?.set || null;
+  const minN = sets.length ? Math.min(...sets.map((s) => s.n)) : 0;
+  const maxN = sets.length ? Math.max(...sets.map((s) => s.n)) : 0;
+  const minTimes = sets.length ? Math.min(...sets.map((s) => s.times)) : 0;
+  const maxTimes = sets.length ? Math.max(...sets.map((s) => s.times)) : 0;
+  const upAny = sets.some((s) => s.up);
+  const upAll = sets.length > 0 && sets.every((s) => s.up);
+  const varies = minN !== maxN || minTimes !== maxTimes || upAny !== upAll;
+  const seenMap = new Map();
+  for (const o of outcomes) for (const l of o.links) if (!seenMap.has(l.id)) seenMap.set(l.id, l);
+  const retainedLinks = [], conditionalLinks = [];
+  for (const [lid, link] of seenMap.entries()) {
+    if (outcomes.every((o) => o.links.some((l) => l.id === lid))) retainedLinks.push(link);
+    else conditionalLinks.push(link);
+  }
+  return { empty: false, viableCount: viableUids.length, outcomes, name, setKey, beforeN, beforeTimes, minN, maxN, minTimes, maxTimes, upAny, upAll, varies, retainedLinks, conditionalLinks };
+}
 /** Muse r293 §3 TOP 1: 한국어 말맛 + 실규칙 수치 이중 코딩 할머니 한마디 (장·단문 이원화, 0ms 비차단) */
 export function grannyDualTip(g = game, narrow = typeof window !== 'undefined' && window.innerWidth < 760) {
   if (!g || !g.shop) return '';
@@ -429,7 +478,7 @@ function itemNode(it, i) {
     + (isT(it) ? `<span class="igroup">${groupTag}</span>` : free ? '<span class="igroup ifree">칸 필요 없음</span>' : '')
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>${samhapBadge}</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : (it.pityHit && !it.sold) ? '<span class="iheir ipity"><b>천장 확정!</b></span>' : '')
-    + `<span class="irare"><b>${inf.rarityName}${it.pityHit && !it.sold ? '<em class="pity-flag"> · 천장</em>' : ''}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
+    + `<span class="irare"><b>${inf.rarityName}${it.pityHit && !it.sold ? '<em class="pity-flag"> · 천장</em>' : ''}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt, i)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
     + (!it.sold ? `<span class="ipin${it.pinned ? ' on' : ''}" aria-hidden="true"><b>${it.pinned ? '고정됨' : (isMobile ? '리롤 고정' : '고정')}</b></span>` : '')
     + (it.sold ? '<span class="isold">팔림</span>' : isPoor ? '<span class="ipoor-tag" aria-hidden="true">잔액 부족</span>' : !trade && aft && balance(it) >= due(it) && worsensRent(it,aft) ? rentBadge(it,aft) : '');
   if (earned && !$('.iheir', b)) {
@@ -445,10 +494,15 @@ function itemNode(it, i) {
     setKeys(false);
     const pinEl = $('.ipin', b);
     let nearPin = !!ev.target.closest?.('.ipin');
-    // SUSU H3: 선택된 카드에서 .ipin 근접 오탭(화면 기준 14px 이내)은 오구매 대신 고정 토글로 처리
+    // KEI L-18 / Duet L13: Chromium 터치 보정(touch-adjustment)이 카드 정중앙 탭을 상단 .ipin으로 끌어당긴 오판정 차단
+    if (nearPin && isMobile && pinEl && ev.clientX && ev.clientY) {
+      const pr = pinEl.getBoundingClientRect();
+      if (pr.width > 0 && (ev.clientY > pr.bottom + 10 || ev.clientX < pr.left - 12)) nearPin = false;
+    }
+    // SUSU H3: 선택된 카드에서 .ipin 근접 오탭(화면 기준 10px 이내)은 오구매 대신 고정 토글로 처리
     if (!nearPin && isMobile && touchPick === i && pinEl && ev.clientX && ev.clientY) {
       const pr = pinEl.getBoundingClientRect();
-      if (pr.width > 0 && ev.clientX >= pr.left - 18 && ev.clientX <= pr.right + 12 && ev.clientY >= pr.top - 14 && ev.clientY <= pr.bottom + 14) nearPin = true;
+      if (pr.width > 0 && ev.clientX >= pr.left - 10 && ev.clientX <= pr.right + 12 && ev.clientY >= pr.top - 14 && ev.clientY <= pr.bottom + 8) nearPin = true;
     }
     if (nearPin) {
       if (it.sold || swap != null || growUp() || rolling) return;
@@ -482,8 +536,32 @@ const build = () => game.setCards || [...held().map((t) => t.id), ...(game.bonus
 const linksOf = (id) => linksWith(id, build());
 /** 묶음의 뜻을 아직 모르는가. 서로 다른 물건에서 세 번 볼 때까지는 풀어서 적고, 그 뒤로는 짧게 적는다 */
 let setFor = null; const newSet = (id) => { const n = meta.seen.setTold | 0; if (n >= 3 && setFor !== id) return false; if (setFor !== id) { setFor = id; meta.seen.setTold = n + 1; } return true; };
-/** 쪽지에 적는 묶음과 서로 맞는 것. 한 줄 까닭을 접으면 둘, 펴면 넷까지. 묶음을 익힌 뒤에는, 첫 장이면 탭으로 펼 때만 보인다 */
-function linkText(id) {
+/** 쪽지에 적는 묶음과 서로 맞는 것. 한 줄 까닭을 접으면 둘, 펴면 넷까지. 가득 찬 칸 교체 시 합법 교체 후보별 변동 범위를 표시한다 */
+function linkText(id, it = null, idx = -1) {
+  const ex = it ? exchangeChainInfo(it, game, idx) : null;
+  if (ex) {
+    if (ex.empty) return '';
+    const n = more ? 4 : 2;
+    const nTxt = ex.minN === ex.maxN ? `${ex.minN}장` : `${ex.minN}~${ex.maxN}장`;
+    const tTxt = ex.minTimes === ex.maxTimes ? `${ex.minTimes}회` : `${ex.minTimes}~${ex.maxTimes}회`;
+    let set = '';
+    if (ex.name) {
+      if (ex.varies) {
+        set = `<span class="tl-set">${ex.name} ${nTxt} · <b>반복 최대 ${tTxt}</b> (교체 선택에 따라)</span>`;
+      } else if (ex.upAll) {
+        set = `<span class="tl-set">${ex.name} ${nTxt} 편성 · <b>반복은 차례당 최대 ${tTxt}</b></span>`;
+      } else if (ex.minN >= 2 || more) {
+        set = `<span class="tl-set">${ex.name} 묶음 ${nTxt}${ex.minTimes > 1 ? ` · <b>반복 최대 ${tTxt}</b>` : ''}</span>`;
+      }
+    }
+    const allL = [...ex.retainedLinks.map((x) => ({ ...x, cond: false })), ...ex.conditionalLinks.map((x) => ({ ...x, cond: true }))];
+    if (!set && !allL.length) return '';
+    const linkHead = allL.length
+      ? (ex.conditionalLinks.length ? `<b>유지 시 ${allL.length}장과 맞는다</b>` : `<b>내 것 ${allL.length}장과 맞는다</b>`)
+      : '';
+    const fmtWhy = (x) => `<span class="tl">${x.why}${x.cond ? ' (유지 시)' : ''}</span>`;
+    return `<div class="tp-kin tp-link">${set}${allL.length ? `${linkHead}${fmtWhy(allL[0])}` : ''}${allL.length > 1 ? `<span class="tl-more">${allL.slice(1, n).map(fmtWhy).join('')}${allL.length > n ? `<span class="tl">그 밖에 ${allL.length - n}장</span>` : ''}</span>` : ''}</div>`;
+  }
   const l = linksOf(id), s = setWith(id, build()), n = more ? 4 : 2; if (!l.length && !s) return '';
   const set = !s ? '' : held().some(t=>t.id===id)
     ? `<span class="tl-set">${s.name} 묶음 · <b>현재 ${s.n}${s.next?'/'+s.next[0]:'장'}</b>${s.next?` · ${s.next[0]}장 시 반복 최대 ${s.next[1]}회`:''}</span>`
@@ -491,8 +569,28 @@ function linkText(id) {
   if (!set && !l.length) return ''; return `<div class="tp-kin tp-link">${set}${l.length ? `<b>내 것 ${l.length}장과 맞는다</b><span class="tl">${l[0].why}</span>` : ''}${l.length > 1 ? `<span class="tl-more">${l.slice(1, n).map((x) => `<span class="tl">${x.why}</span>`).join('')}${l.length > n ? `<span class="tl">그 밖에 ${l.length - n}장</span>` : ''}</span>` : ''}</div>`;
 }
 /** 물건에 붙는 딱지. 이 한 장으로 묶음이 고비를 넘으면 그것을 먼저 알린다 */
-function marks(it, wt) { const l = [wt ? `<em class="iworth">지난 판 x${wt.x < 10 ? Number(wt.x.toFixed(1)) : fmt(Math.round(wt.x))}</em>` : '', isT(it) && !it.sold ? linkChip(it.id, !!wt) : ''].filter(Boolean); return l.length ? `<span class="imark"><b>${l.join('')}</b></span>` : ''; } // 그림을 덮지 않게 효과 글과 값 사이에 둔다
-function linkChip(id, low) { const n = linksOf(id).length, s = setWith(id, build()); return s?.up ? `<em class="ilink up">${low ? '' : `묶음 ${s.n}장 · `}반복 최대 ${s.times}회</em>` : n ? `<em class="ilink">${low ? `${n}장 맞음` : `내 것 ${n}장과 맞음`}</em>` : ''; }
+function marks(it, wt, idx = -1) { const l = [wt ? `<em class="iworth">지난 판 x${wt.x < 10 ? Number(wt.x.toFixed(1)) : fmt(Math.round(wt.x))}</em>` : '', isT(it) && !it.sold ? linkChip(it, !!wt, idx) : ''].filter(Boolean); return l.length ? `<span class="imark"><b>${l.join('')}</b></span>` : ''; } // 그림을 덮지 않게 효과 글과 값 사이에 둔다
+function linkChip(itOrId, low, idx = -1) {
+  const it = typeof itOrId === 'string' ? null : itOrId;
+  const id = typeof itOrId === 'string' ? itOrId : itOrId.id;
+  const ex = it ? exchangeChainInfo(it, game, idx) : null;
+  if (ex) {
+    if (ex.empty) return '';
+    if (ex.upAny) {
+      const nTxt = ex.minN === ex.maxN ? `${ex.minN}장` : `${ex.minN}~${ex.maxN}장`;
+      const tTxt = ex.minTimes === ex.maxTimes ? `${ex.minTimes}회` : `${ex.minTimes}~${ex.maxTimes}회`;
+      return `<em class="ilink up">${low ? '' : `묶음 ${nTxt} · `}반복 최대 ${tTxt}</em>`;
+    }
+    const minL = Math.min(...ex.outcomes.map((o) => o.links.length));
+    const maxL = Math.max(...ex.outcomes.map((o) => o.links.length));
+    if (maxL > 0) {
+      const cTxt = minL === maxL ? `${minL}장` : `${minL}~${maxL}장`;
+      return `<em class="ilink">${low ? `${cTxt} 맞음` : `내 것 ${cTxt}과 맞음`}</em>`;
+    }
+    return '';
+  }
+  const n = linksOf(id).length, s = setWith(id, build()); return s?.up ? `<em class="ilink up">${low ? '' : `묶음 ${s.n}장 · `}반복 최대 ${s.times}회</em>` : n ? `<em class="ilink">${low ? `${n}장 맞음` : `내 것 ${n}장과 맞음`}</em>` : '';
+}
 /** 실제 판 종료와 같은 조건으로 소모될 부적을 표시한다. */
 function preyMap() {
   const list = held(), out = new Map();
@@ -1182,7 +1280,7 @@ function itemTip(node, i) {
   const footBar = isMobile
     ? `<div class="tt-foot">${pinBtn}${extra ? moreKey() : ''}</div>`
     : `${extra ? moreKey() : ''}${pinBtn}`;
-  boxTip(node, `<div class="tt-head r${inf.rarity || 0}"><b>${inf.name}</b><em>${inf.rarityName}</em></div><div class="tt-desc">${ruleLines(termify(inf.desc))}</div>${nextJar(it)}${inf.ed ? `<div class="tt-ed ed-${inf.ed}"><b>${inf.edName}</b> ${it.ed==='holo'&&it.id==='monomania'?'곱한 뒤 +4 · 3배일 때 4장 미만 7배, 4장 10배, 6장 16배':inf.edDesc}</div>` : ''}${pityLine}${samhapLine}${setLine}${isT(it) ? linkText(it.id) : ''}${pair ? `<div class="tp-kin tp-pair">${pair}</div>` : ''}${more ? extra : ''}${worthLine(it)}${bookHistory(it)}`
+  boxTip(node, `<div class="tt-head r${inf.rarity || 0}"><b>${inf.name}</b><em>${inf.rarityName}</em></div><div class="tt-desc">${ruleLines(termify(inf.desc))}</div>${nextJar(it)}${inf.ed ? `<div class="tt-ed ed-${inf.ed}"><b>${inf.edName}</b> ${it.ed==='holo'&&it.id==='monomania'?'곱한 뒤 +4 · 3배일 때 4장 미만 7배, 4장 10배, 6장 16배':inf.edDesc}</div>` : ''}${pityLine}${samhapLine}${setLine}${isT(it) ? linkText(it.id, it, i) : ''}${pair ? `<div class="tp-kin tp-pair">${pair}</div>` : ''}${more ? extra : ''}${worthLine(it)}${bookHistory(it)}`
 
     + (full ? '<div class="tp-full">새 부적 → 바꿀 부적 → 팔고 산다</div>' : '')
     + (trade ? '<div class="tp-money '+(trade.can?'bok-info':'bad')+'">'+trade.funds+trade.hint+(trade.can&&loss?'<br>'+loss:'')+'</div>' : bok(it) ? (balance(it)<due(it)?`<div class="tp-money bad">${shortFunds(it)}</div>`:`<div class="tp-money bok-info">사고 나면 <b>${fmt(balance(it)-due(it))}복전</b>${riskText}</div>`) : balance(it) < due(it) ? `<div class="tp-money bad">${fmt(it.price - game.nyang)}냥이 모자라 못 산다</div>` : `<div class="tp-money">${compare}</div>`) + footBar, true);
@@ -1320,7 +1418,7 @@ window.addEventListener('keydown', (ev) => {
   const node = nodeOf(cur); const uid = node && node.dataset.uid;
   if (dir) { audio.hover(); select(spatial(navNodes(), node && navNodes().includes(node) ? node : null, dir)); }
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
-  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r306').then((m) => m.openSettings()); }
+  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r307').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
@@ -1356,6 +1454,10 @@ function openAct(t, confirm = false) {
       const grp=TALISMAN_BY_ID[it.id]?.group;
       const postCnt=grp?(game.talismans||[]).filter((x)=>x.uid!==t.uid&&TALISMAN_BY_ID[x.id]?.group===grp).length+1:0;
       if(grp&&postCnt>=2)lines.push('교체 후 '+groupTitle(grp)+' <b>'+postCnt+'장</b>');
+      const rawPostSet=setWith(it.id,postSwapBuild(game,t.uid));
+      const beforeSetN=rawPostSet?postSwapBuild(game,null).filter((o)=>linkOf(o)?.set===rawPostSet.set).length:0;
+      const postUp=!!rawPostSet&&rawPostSet.times>setTimes(beforeSetN);
+      if(rawPostSet&&rawPostSet.n>=2)lines.push('교체 후 묶음 '+rawPostSet.name+' <b>'+rawPostSet.n+'장'+(rawPostSet.n===beforeSetN?' 유지':'')+' · 반복 최대 '+rawPostSet.times+'회</b>'+(postUp?' <b class="g">(증폭!)</b>':rawPostSet.next?' ('+rawPostSet.next[0]+'장 시 '+rawPostSet.next[1]+'회)':''));
       const exactTarget=samhapTargetAfter(it,game,t.uid);
       if(exactTarget)lines.push('<b class="g">삼합 주사(×1.5배) 각성: '+(TALISMAN_BY_ID[exactTarget.id]?.name||itemInfo(it).name)+' 승급 확정!</b>');
       else if(isSamhapOffer(it,game,swap))lines.push('<b class="r">이 부적을 팔면 삼합 주사 각성이 발동하지 않는다.</b>');
