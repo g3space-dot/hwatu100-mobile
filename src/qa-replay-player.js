@@ -1,17 +1,17 @@
 // 원클릭 인게임 비주얼 리플레이 플레이어 (r260/r261)
 // URL ?replay=<runId>&rkey=<adminKey> 로 진입하면 내 저장본을 건드리지 않고 테스터의 플레이를 그대로 재현한다.
-import { $, $$, el, game, setGame, setSpeedBoost, applySettings, toast, show } from './core.js?v=r310';
-import { Game } from './engine.js?v=r310';
-import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r310';
-import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r310';
-import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r310';
-import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r310';
-import { syncTrueYeomra } from './battle/trueYeomra.js?v=r310';
-import { openShop, renderShop } from './ui/shop.js?v=r310';
-import { closeGrow } from './ui/jar.js?v=r310';
-import { openResult } from './ui/result.js?v=r310';
-import { openTitle } from './ui/title.js?v=r310';
-import { setTutStep } from './ui/tutorial.js?v=r310';
+import { $, $$, el, game, setGame, setSpeedBoost, applySettings, toast, show } from './core.js?v=r311';
+import { Game } from './engine.js?v=r311';
+import { resetFloor, buildGhostGrid, renderBattle } from './battle/view.js?v=r311';
+import { run, snap, afterTurn, nextRound, bgmBattle, bgmLayer } from './battle/events.js?v=r311';
+import { hideOverlays, openChoice, openGoStop, hurryUp } from './battle/overlays.js?v=r311';
+import { syncYeomraP2 } from './battle/yeomraDuel.js?v=r311';
+import { syncTrueYeomra } from './battle/trueYeomra.js?v=r311';
+import { openShop, renderShop } from './ui/shop.js?v=r311';
+import { closeGrow } from './ui/jar.js?v=r311';
+import { openResult } from './ui/result.js?v=r311';
+import { openTitle } from './ui/title.js?v=r311';
+import { setTutStep } from './ui/tutorial.js?v=r311';
 
 function fmtDur(ms) {
   const s = Math.max(0, Number(ms) || 0) / 1000;

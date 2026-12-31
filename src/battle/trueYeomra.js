@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic } from '../core.js?v=r310';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r310';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r310';
-import { hideOverlays, pop } from './overlays.js?v=r310';
-import { hushGranny } from '../granny.js?v=r310';
-import { ease, unit, glow, textShade } from '../rites.js?v=r310';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic } from '../core.js?v=r311';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r311';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r311';
+import { hideOverlays, pop } from './overlays.js?v=r311';
+import { hushGranny } from '../granny.js?v=r311';
+import { ease, unit, glow, textShade } from '../rites.js?v=r311';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';

@@ -900,3 +900,27 @@ html.low-spec #boss-edge { animation: none !important; }
 
 /* Grok R2 TOP 1: 일반 짝 맞추기 간결 칠기 마이크로 팝 */
 .float-num.match-pop { font-size: 24px; color: #ffe594; text-shadow: 0 2px 0 #3a0b04, 0 0 10px rgba(255,180,50,.65); pointer-events: none; }
+
+/* KEI r307 L-19: 비교형 자릿세 패배(#result-cause.compare) 전 10해상도 보통·큰글자 #result-build(458px) 겹침 0px 보장 */
+#result-cause.compare {
+  top: 294px;
+  padding: 0 6px 2px;
+}
+#result-cause.compare .rc-main {
+  font-size: 18px;
+  line-height: 22px;
+}
+#result-cause.compare .rc-choice > div {
+  padding: 1px 5px;
+  font-size: 14.5px;
+  line-height: 17px;
+}
+#result-cause.compare .rc-recap {
+  display: none;
+}
+html.big-text #result-cause.compare,
+#stage.big-text #result-cause.compare,
+html.is-mobile #result-cause.compare {
+  top: 288px;
+  padding: 0 6px 2px;
+}
