@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r336';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r336';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r336';
-import { VOICES } from '../data/voices.js?v=r336';
+import { openJournal } from './journal.js?v=r337';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r337';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r337';
+import { VOICES } from '../data/voices.js?v=r337';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">

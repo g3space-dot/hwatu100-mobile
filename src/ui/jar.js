@@ -1,13 +1,13 @@
-import { groupTitle } from '../data/relics.js?v=r336';
+import { groupTitle } from '../data/relics.js?v=r337';
 // 굿당의 큰 장면 둘 — 신줏단지(셋 중 하나 뽑기)와 합굿(부적 둘 → 신물). 규칙은 엔진(growth.js)이 정하고 여기서는 보여 주기만 한다.
-import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r336';
-import { CFG } from '../engine.js?v=r336';
-import { termify, termList, termsDone, trimTerms } from './terms.js?v=r336';
-import { talismanCard, hideTalismanTip } from './talisman.js?v=r336';
-import { attachGachaVfx } from './gachaFx.js?v=r336';
-import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r336';
-import { josa } from '../granny.js?v=r336';
-import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r336';
+import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r337';
+import { CFG } from '../engine.js?v=r337';
+import { termify, termList, termsDone, trimTerms } from './terms.js?v=r337';
+import { talismanCard, hideTalismanTip } from './talisman.js?v=r337';
+import { attachGachaVfx } from './gachaFx.js?v=r337';
+import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r337';
+import { josa } from '../granny.js?v=r337';
+import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r337';
 
 // 전설 보상 세 장은 같은 순서로 비교한다. 자세한 효과와 연계 설명은 원문을 유지한다.
 function legendSummary(c) {
@@ -186,8 +186,8 @@ export async function openJar(from = null) {
 async function take(k) {
   if (state !== 'pick' || performance.now() < ready || !offer?.choices[k]) return; mark(k); const c = offer.choices[k], at = lrect($('.jc-card', $(`[data-j="${k}"]`, jar))), level = c.kind === 'book' ? 1 + (game.books?.[c.id] || 0) : 0; const r = game.pickJar(k);
   if (!r.ok) { audio.deny(); if (r.needSlot) askSell(k); else { const s = $('#jar-foot span'); if (s) { s.textContent = r.reason; s.className = 'bad'; } } return; }
-  state = 'end'; termsDone('jar'); const my = run; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; jar.classList.remove('pick'); saveRun(); hook.took?.(c); audio.buy(); haptic(16, 1);
-  $$('.jc', jar).forEach((n, i) => { if (i === k) { n.classList.add('mine'); return; } n.classList.remove('sel'); vfx.talismanFire?.(X[i], CY + 30, { rarity: 1, h: 190 }); play(n, [{ filter: 'none', opacity: 1 }, { filter: 'brightness(2.4) sepia(1)', opacity: 0.9, offset: 0.3 }, { filter: 'brightness(0)', opacity: 0, transform: 'translateY(40px) scale(.9)' }], 460); });
+  state = 'end'; termsDone('jar'); const my = run; $('#jar-sell').innerHTML = ''; $('#jar-foot').innerHTML = ''; jar.classList.remove('pick'); saveRun(); hook.took?.(c); audio.buy(); haptic([18, 40, 22], 1);
+  $$('.jc', jar).forEach((n, i) => { if (i === k) { n.classList.add('mine', 'jar-seal'); return; } n.classList.remove('sel'); vfx.talismanFire?.(X[i], CY + 30, { rarity: 1, h: 190 }); play(n, [{ filter: 'none', opacity: 1 }, { filter: 'brightness(2.4) sepia(1)', opacity: 0.9, offset: 0.3 }, { filter: 'brightness(0)', opacity: 0, transform: 'translateY(40px) scale(.9)' }], 460); });
   if (c.kind === 'book') { audio.rankUp?.(); const s = el('div', 'jc-lv', `<b>${level}단</b><i>▶</i><strong>${level + 1}단</strong>`); $(`[data-j="${k}"]`, jar).appendChild(s); vfx.ring?.(X[k], CY, 260, 'gold'); await nap(900); } else await nap(480);
   if (!live(my)) return; closeGrow(); hook.done?.(c, at, r.samhap || null);
 }
