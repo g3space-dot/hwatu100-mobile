@@ -1341,3 +1341,15 @@
 #bonus-pile em {display:none!important;}
 /* r231 A안: 평소 마우스 플레이 시 손패 위 1~0 키캡 숨김 (? 자판 열 때만 노출, 단축키 입력 자체는 항상 작동) */
 #scr-battle:has(#key-hint.fold) #hand .no {display:none!important;}
+
+/* Grok R13 TOP 1 & TOP 3: 승부첩 탭/카드 칠기 전환 + 판세 열기 페이드 (유한 1회, lowSpec/reduced 안전) */
+@keyframes jr-tab-pop { 0% { transform: translateY(2px) scale(.98); } 55% { transform: none; box-shadow: 0 0 6px rgba(255, 212, 110, .45); } 100% { transform: none; box-shadow: none; } }
+#dlg-journal header nav button.jr-tab-pop { animation: jr-tab-pop .16s cubic-bezier(.2, .8, .2, 1) 1; }
+@keyframes jr-card-flip { 0% { transform: scale(.98); filter: brightness(1.18); } 100% { transform: none; filter: none; } }
+#dlg-journal button.jr-card-flip { animation: jr-card-flip .16s ease-out 1; }
+@keyframes tac-in { 0% { opacity: 0; } 100% { opacity: 1; } }
+#dlg-tactics[open] { animation: tac-in .16s cubic-bezier(.2, .7, .2, 1) 1; }
+html.low-spec :is(#dlg-journal header nav button.jr-tab-pop, #dlg-journal button.jr-card-flip, #dlg-tactics[open]) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(#dlg-journal header nav button.jr-tab-pop, #dlg-journal button.jr-card-flip, #dlg-tactics[open]) { animation: none !important; }
+}

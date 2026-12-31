@@ -1,24 +1,24 @@
-import { groupTitle } from '../data/relics.js?v=r337';
-import { $, $$, el, game, meta, audio, art, fmt, mount, saveRun, toast, show, scale, isMobile } from '../core.js?v=r337';
-import { entryLines, matchesEntry } from '../stopReview.js?v=r337';
-import { goComparison } from '../goReview.js?v=r337';
-import { stealLine, piReceipt, piTrail } from '../stealReview.js?v=r337';
-import { readPairs } from '../captureReview.js?v=r337';
-import { arrivalLine } from '../seatReview.js?v=r337';
-import { fullOpening } from '../openingOdds.js?v=r337';
-import { choiceMoney } from '../trials.js?v=r337';
-import { tryTactics, trialPlaces, trialScorer } from '../trial.js?v=r337';
-import { openCredits } from './credits.js?v=r337';
-import { TALISMAN_BY_ID, TV, EDITIONS } from '../data/relics.js?v=r337';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r337';
-import { cardDef } from '../data/cards.js?v=r337';
-import { BONUS_BY_ID } from '../data/bonus.js?v=r337';
-import { GHOSTS, BOSSES } from '../data/ghosts.js?v=r337';
-import { millFood } from '../talismans.js?v=r337';
-import { hideTalismanTip, positionGuide } from './talisman.js?v=r337';
+import { groupTitle } from '../data/relics.js?v=r338';
+import { $, $$, el, game, meta, audio, art, fmt, mount, saveRun, toast, show, scale, isMobile, haptic, isReducedMotion } from '../core.js?v=r338';
+import { entryLines, matchesEntry } from '../stopReview.js?v=r338';
+import { goComparison } from '../goReview.js?v=r338';
+import { stealLine, piReceipt, piTrail } from '../stealReview.js?v=r338';
+import { readPairs } from '../captureReview.js?v=r338';
+import { arrivalLine } from '../seatReview.js?v=r338';
+import { fullOpening } from '../openingOdds.js?v=r338';
+import { choiceMoney } from '../trials.js?v=r338';
+import { tryTactics, trialPlaces, trialScorer } from '../trial.js?v=r338';
+import { openCredits } from './credits.js?v=r338';
+import { TALISMAN_BY_ID, TV, EDITIONS } from '../data/relics.js?v=r338';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r338';
+import { cardDef } from '../data/cards.js?v=r338';
+import { BONUS_BY_ID } from '../data/bonus.js?v=r338';
+import { GHOSTS, BOSSES } from '../data/ghosts.js?v=r338';
+import { millFood } from '../talismans.js?v=r338';
+import { hideTalismanTip, positionGuide } from './talisman.js?v=r338';
 
-import { nameOf } from '../people.js?v=r337';
-import { linkWords } from '../link-words.js?v=r337';
+import { nameOf } from '../people.js?v=r338';
+import { linkWords } from '../link-words.js?v=r338';
 const T={...TALISMAN_BY_ID,...SINMUL_BY_ID};
 const clean=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=x=>Number.isFinite(x)?x:0;
@@ -590,14 +590,15 @@ dlg.addEventListener('click',ev=>{
     if(bill){detail.paired=$('#jr-pair',main)?.getAttribute('aria-pressed')==='true';detail.bySeat=$('#jr-sort',main)?.getAttribute('aria-pressed')==='true';detail.query=$('#jr-query',main)?.value||'';}
     dlg.close();dlg.dispatchEvent(new CustomEvent('journal-soul',{detail}));return;
   }
-  if(hand!=null){pick=+hand;audio.flip?.();detail();return;}
+  if(hand!=null){pick=+hand;audio.flip?.();haptic(8);detail();if(!meta.settings.lowSpec&&!isReducedMotion()){b.classList.add('jr-card-flip');setTimeout(()=>b.classList.remove('jr-card-flip'),190);}return;}
   if(b.dataset.roundLog!=null){
-    pick=+b.dataset.roundLog;mode='log';audio.flip?.();render();
+    pick=+b.dataset.roundLog;mode='log';audio.flip?.();haptic(8);render();
     const target=$('[data-hand="'+pick+'"]',main);
     target?.focus({preventScroll:true});target?.scrollIntoView({block:'nearest'});return;
   }
   if(jr==='mix'||jr==='log'||jr==='deals'){
-    const places=!!$('#jr-places',main);mode=jr;audio.flip?.();render();
+    const places=!!$('#jr-places',main);mode=jr;audio.flip?.();haptic(8);render();
+    if(!meta.settings.lowSpec&&!isReducedMotion()){b.classList.add('jr-tab-pop');setTimeout(()=>b.classList.remove('jr-tab-pop'),180);}
     if(places&&mode==='mix')$('[data-jr="places"]',main)?.focus({preventScroll:true});
     return;
   }

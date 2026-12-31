@@ -1,11 +1,11 @@
 // 판세 보기. 손패와 공개된 바닥패, 이미 계산된 확률만 읽는다.
-import { $, mount, game, meta, busy, audio, fmt, isMobile } from '../core.js?v=r337';
-import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r337';
-import { cardDef } from '../data/cards.js?v=r337';
-import { covered, movesFor, measure } from '../battle/compare.js?v=r337';
-import { recent, recollection, rivalry } from './recollection.js?v=r337';
-import { josa } from '../granny.js?v=r337';
-import { oddsTxt } from '../battle/odds.js?v=r337';
+import { $, mount, game, meta, busy, audio, fmt, isMobile, haptic } from '../core.js?v=r338';
+import { soul, historyOf, nature, answer, moodText, nameOf, tieText } from '../people.js?v=r338';
+import { cardDef } from '../data/cards.js?v=r338';
+import { covered, movesFor, measure } from '../battle/compare.js?v=r338';
+import { recent, recollection, rivalry } from './recollection.js?v=r338';
+import { josa } from '../granny.js?v=r338';
+import { oddsTxt } from '../battle/odds.js?v=r338';
 
 const safe = v => String(v ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const kind = c => ({pi:c.piValue>1?'쌍피':'피',tti:'띠',yeol:'열끗',gwang:'광'}[c.type] || '패');
@@ -274,12 +274,12 @@ export function installTactics(view) {
   }
   hands.addEventListener('click',()=>{
     if(!dlg.open||pan!==game.pan)return;
-    if(hands.getAttribute('aria-pressed')==='true'){display(beforeHands);audio.flip?.();}
+    if(hands.getAttribute('aria-pressed')==='true'){display(beforeHands);audio.flip?.();haptic(8);}
     else seeHands(null);
   });
   voices.addEventListener('click',()=>{
     if(!dlg.open||!game.town||pan!==game.pan)return;
-    display(voices.getAttribute('aria-pressed')!=='true');audio.flip?.();
+    display(voices.getAttribute('aria-pressed')!=='true');audio.flip?.();haptic(8);
   });
   const memory=$('#tac-memory');
   let remembering=null;
@@ -532,7 +532,7 @@ export function installTactics(view) {
     swapView(false);
     $('#tac-picks').innerHTML=picks.length?picks.map(choice).join('')+otherPair():
       '<p>'+(meta.settings.hint&&covered(pan)?'가린 패가 있어 견제할 손패와 두 수 비교는 잠시 쉽니다.':meta.settings.hint?'백귀 얼굴이 붙은 바닥패 중 내 일반 손패와 짝이 맞는 패가 없습니다.':'설정에서 힌트를 켜면 짝이 맞는 손패를 찾을 수 있습니다.')+'</p>';
-    dlg.showModal();fit();audio.ui();
+    dlg.showModal();fit();audio.ui();haptic(8);
     ($('button[data-pick]',dlg)||close).focus({preventScroll:true,focusVisible:true});
   }
   function fit(){

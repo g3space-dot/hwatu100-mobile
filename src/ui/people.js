@@ -1,7 +1,7 @@
-import { openJournal } from './journal.js?v=r337';
-import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic } from '../core.js?v=r337';
-import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r337';
-import { VOICES } from '../data/voices.js?v=r337';
+import { openJournal } from './journal.js?v=r338';
+import { $, $$, mount, whenReady, game, busy, meta, audio, fmt, haptic, isReducedMotion } from '../core.js?v=r338';
+import { answer, soul, nature, mind, moodText, historyOf, nameOf, portraitOf, tieText, describe } from '../people.js?v=r338';
+import { VOICES } from '../data/voices.js?v=r338';
 
 mount('#dialogs', `
 <dialog class="dlg wide frame" id="dlg-souls" aria-labelledby="souls-title">
@@ -103,9 +103,14 @@ function page(){
   const n=focus, a=row(n), k=nature(n), g=seat(n), thought=mind(town,n), fromDoor=visitorFocus===n, s=fromDoor?thought:a.said||thought;
   const faceEl = $('#souls-face');
   faceEl.src=face(n);
-  if (!meta.settings.lowSpec && meta.settings.shake) {
+  if (!meta.settings.lowSpec && !isReducedMotion() && meta.settings.shake) {
     faceEl.classList.remove('gaze'); void faceEl.offsetWidth; faceEl.classList.add('gaze');
     setTimeout(() => faceEl.classList.remove('gaze'), 240);
+    const activeCell = $(`#souls-grid button[data-soul="${n}"]`);
+    if (activeCell) {
+      activeCell.classList.remove('badge-pulse'); void activeCell.offsetWidth; activeCell.classList.add('badge-pulse');
+      setTimeout(() => activeCell.classList.remove('badge-pulse'), 160);
+    }
   }
   const filed=returnTo?.id===n && category==='me'?returnTo:null;
   text('#souls-name',seatName(n)+label(n));
