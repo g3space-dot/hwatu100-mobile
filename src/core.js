@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r305';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r305';
-import { legacyWins, keepWins } from './shrine.js?v=r305';
-import { previousGuardians } from './data/guardians.js?v=r305';
+import { displayPath, setArtSkin } from './load-art.js?v=r306';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r306';
+import { legacyWins, keepWins } from './shrine.js?v=r306';
+import { previousGuardians } from './data/guardians.js?v=r306';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r305';
-import { AudioSys } from './audio.js?v=r305';
-import { facesFromKinds } from './data/ghosts.js?v=r305';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r305';
+import { Vfx } from './vfx.js?v=r306';
+import { AudioSys } from './audio.js?v=r306';
+import { facesFromKinds } from './data/ghosts.js?v=r306';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r306';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -75,7 +75,7 @@ let bootRecoverMsg = '';
     }
   } catch (e) {
     // 손상 원본 보관 후 직전 정상 백업(_bak)으로 자동 복구 시도
-    try { if (raw) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
+    try { if (raw && !window.__DEMO_NO_SAVE__) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
     try {
       const bak = localStorage.getItem(META_BAK_KEY);
       const recovered = parseMeta(bak);

@@ -1,41 +1,41 @@
-import { groupTitle } from '../data/relics.js?v=r305';
-import { openShrine } from './shrine.js?v=r305';
-import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r305';
+import { groupTitle } from '../data/relics.js?v=r306';
+import { openShrine } from './shrine.js?v=r306';
+import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r306';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r305';
-import { CARD_SKINS } from '../skins.js?v=r305';
-import { resetMeta } from '../profile.js?v=r305';
-import { markHints } from '../battle/view.js?v=r305';
-import { hideOverlays, spinReels } from '../battle/overlays.js?v=r305';
-import { syncYeomraP2 } from '../battle/yeomraDuel.js?v=r305';
-import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r305';
-import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r305';
-import { isYeomraAutoBusy } from '../battle/events.js?v=r305';
-import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r305';
-import { openResult } from './result.js?v=r305';
-import { spatial, wayOf, setOf } from './shop.js?v=r305';
-import { talismanCard } from './talisman.js?v=r305';
-import { guardianPic, isOpen } from './guardian.js?v=r305';
-import { veil } from './veil.js?v=r305';
-import { asked, rested } from './again.js?v=r305';
-import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r305';
-import { drawBonus, bonusCount } from './bonus.js?v=r305';
-import { bonusCard } from './bonuscard.js?v=r305';
-import { BOSS_RUMOR } from '../data/stories.js?v=r305';
-import { BONUS } from '../data/bonus.js?v=r305';
-import { RELEASE_TAG } from '../qa-beta.js?v=r305';
-import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r305';
-import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r305';
-import { CHAIN } from '../data/bonus.js?v=r305';
-import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r305';
-import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r305';
-import { GOALS, trialNumber } from '../trials.js?v=r305';
-import { SINMUL, BOOKS } from '../data/growth.js?v=r305';
-import { bookLevel } from '../growth.js?v=r305';
-import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r305';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin } from '../core.js?v=r306';
+import { CARD_SKINS } from '../skins.js?v=r306';
+import { resetMeta } from '../profile.js?v=r306';
+import { markHints } from '../battle/view.js?v=r306';
+import { hideOverlays, spinReels } from '../battle/overlays.js?v=r306';
+import { syncYeomraP2, cancelYeomraConfirm } from '../battle/yeomraDuel.js?v=r306';
+import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r306';
+import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r306';
+import { isYeomraAutoBusy } from '../battle/events.js?v=r306';
+import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r306';
+import { openResult } from './result.js?v=r306';
+import { spatial, wayOf, setOf } from './shop.js?v=r306';
+import { talismanCard } from './talisman.js?v=r306';
+import { guardianPic, isOpen } from './guardian.js?v=r306';
+import { veil } from './veil.js?v=r306';
+import { asked, rested } from './again.js?v=r306';
+import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r306';
+import { drawBonus, bonusCount } from './bonus.js?v=r306';
+import { bonusCard } from './bonuscard.js?v=r306';
+import { BOSS_RUMOR } from '../data/stories.js?v=r306';
+import { BONUS } from '../data/bonus.js?v=r306';
+import { RELEASE_TAG } from '../qa-beta.js?v=r306';
+import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r306';
+import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r306';
+import { CHAIN } from '../data/bonus.js?v=r306';
+import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r306';
+import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r306';
+import { GOALS, trialNumber } from '../trials.js?v=r306';
+import { SINMUL, BOOKS } from '../data/growth.js?v=r306';
+import { bookLevel } from '../growth.js?v=r306';
+import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r306';
 export { termify };
-import * as RD from '../data/relics.js?v=r305';
-import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r305';
+import * as RD from '../data/relics.js?v=r306';
+import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r306';
 
 mount('#dialogs', `
 <dialog id="dlg-codex" tabindex="-1" class="dlg frame wide" aria-labelledby="codex-title">
@@ -261,7 +261,7 @@ function seeTab(tab) { const f = freshIn(tab); const s = (stamps[tab] ||= new Se
 export const codexNew = () => Object.keys(FOUND).reduce((n, t) => n + freshIn(t).length, 0);
 // 몸주신은 엔진의 data/guardians.js 가 있을 때만 탭이 생긴다
 let GODS = [];
-import('../data/guardians.js?v=r305').then((m) => {
+import('../data/guardians.js?v=r306').then((m) => {
   GODS = Array.isArray(m.GUARDIANS) ? m.GUARDIANS : Object.values(m.GUARDIANS || {}); if (!GODS.length) return;
   count.gods = () => [GODS.filter((g) => isOpen(g)).length, GODS.length]; TABS.splice(TABS.length - 1, 0, ['gods', '몸주신']); baseline('gods'); if ($('#dlg-codex').open && $('#unbox').hidden) openCodex(codexTab);
 }).catch(() => { /* 아직 없다 */ });
@@ -502,7 +502,7 @@ $('#btn-reset-ok').addEventListener('click', async () => {
   try { home = await resetMeta(META_KEY); } catch (e) { window.__HOLD__ = held; o.disabled = false; audio.deny(); $('#reset-text').innerHTML = '<b class="r">지우지 못했다.</b> 기록은 그대로 있다. 잠시 뒤 다시 눌러 다오.'; return; }
   if (home) location.replace(home); else location.reload();
 });
-$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy || isYeomraAutoBusy()) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); cancelTrueConfirm(); hideOverlays(); $('#scr-battle')?.classList.remove('fever-on'); syncYeomraP2(); syncTrueYeomra(); syncYeomraEnemyTray(); audio.heat?.(0); vfx.heat?.(0); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
+$('#btn-giveup').addEventListener('click', () => { const b = $('#btn-giveup'); if (!game || game.over || busy || isYeomraAutoBusy()) { audio.deny(); return; } if (!b.dataset.sure) { b.dataset.sure = '1'; asked(b); b.textContent = '정말 판을 엎는다'; audio.deny(); return; } if (!rested(b)) return; $('#dlg-settings').close(); game._gameOver(false, '판을 엎고 나갔다', []); cancelTrueConfirm(); cancelYeomraConfirm(); hideOverlays(); $('#scr-battle')?.classList.remove('fever-on'); syncYeomraP2(); syncTrueYeomra(); syncYeomraEnemyTray(); audio.heat?.(0); vfx.heat?.(0); audio.heartbeat(0); audio.holdDuck(1); openResult(); });
 // 백귀 도감: 자판으로 굴린다. 맨 위에서 위로, 맨 아래에서 아래로 누르면 늘 하던 대로 다른 단추로 간다
 $('#codex-body').addEventListener('keydown', (ev) => {
   const b = ev.currentTarget, by = { ArrowDown: 244, ArrowUp: -244, PageDown: 488, PageUp: -488, Home: -1e5, End: 1e5 }[ev.code]; if (ev.target !== b || !by) return;

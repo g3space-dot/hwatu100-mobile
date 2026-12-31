@@ -1,32 +1,32 @@
-import { groupTitle } from '../data/relics.js?v=r305';
-import { victoryOffer } from '../victoryOffer.js?v=r305';
-import { trialNumber } from '../trials.js?v=r305';
+import { groupTitle } from '../data/relics.js?v=r306';
+import { victoryOffer } from '../victoryOffer.js?v=r306';
+import { trialNumber } from '../trials.js?v=r306';
 // 할머니 굿당 상점 — 진열대, 내 부적 줄, 덱 손질
-import { openJournal } from './journal.js?v=r305';
-import { trialSwap } from '../trial.js?v=r305';
-import { compareOffers } from '../offer.js?v=r305';
-import { shopBudget, rerollBudget } from './shopBudget.js?v=r305';
-import { rentPlan } from './rentGuide.js?v=r305';
-import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r305';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r305';
-import { LINES } from '../data/lines.js?v=r305';
-import { FACE, onceLine, josa } from '../granny.js?v=r305';
-import { shouldShowGrannyDual } from '../grannyDual.js?v=r305';
-import { nextRound } from '../battle/events.js?v=r305';
-import { maybeTut, finishShopLesson } from './tutorial.js?v=r305';
-import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r305';
-import { CFG, calcScore } from '../engine.js?v=r305';
-import * as TX from '../talismans.js?v=r305';
-import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r305';
-import * as RD from '../data/relics.js?v=r305';
-import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r305';
-import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r305';
-import { bookLevel, jarPool } from '../growth.js?v=r305';
-import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r305';
-import { linkOf, linksWith, setWith, setSay as sayStep } from './links.js?v=r305';
-import { asked, rested } from './again.js?v=r305';
-import { bonusOpen } from './bonusbook.js?v=r305';
-import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r305';
+import { openJournal } from './journal.js?v=r306';
+import { trialSwap } from '../trial.js?v=r306';
+import { compareOffers } from '../offer.js?v=r306';
+import { shopBudget, rerollBudget } from './shopBudget.js?v=r306';
+import { rentPlan } from './rentGuide.js?v=r306';
+import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r306';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, haptic, QA, onSkinChanged } from '../core.js?v=r306';
+import { LINES } from '../data/lines.js?v=r306';
+import { FACE, onceLine, josa } from '../granny.js?v=r306';
+import { shouldShowGrannyDual } from '../grannyDual.js?v=r306';
+import { nextRound } from '../battle/events.js?v=r306';
+import { maybeTut, finishShopLesson } from './tutorial.js?v=r306';
+import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r306';
+import { CFG, calcScore } from '../engine.js?v=r306';
+import * as TX from '../talismans.js?v=r306';
+import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r306';
+import * as RD from '../data/relics.js?v=r306';
+import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r306';
+import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r306';
+import { bookLevel, jarPool } from '../growth.js?v=r306';
+import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r306';
+import { linkOf, linksWith, setWith, setSay as sayStep } from './links.js?v=r306';
+import { asked, rested } from './again.js?v=r306';
+import { bonusOpen } from './bonusbook.js?v=r306';
+import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r306';
 
 /** 비법을 n번 배웠을 때 붙는 값 */
 const bookUp = (id, n) => `${fmt(GV.book[id].pts * n)}점 · 배수 +${fmt(GV.book[id].plus * n)}`;
@@ -206,7 +206,7 @@ export function shopSay(key, face = 'calm', m = null) {
   const all = LINES[key] || SAY[key] || [key], ok = m == null ? all.filter((t) => !t.includes('{m}')) : all;
   $('#shop-say-text').textContent = `"${pick(ok.length ? ok : all).replace('{m}', fmt(m || 0))}"`; $('#shop-say .say-face').src = FACE[face] || FACE.calm;
 }
-/** r305 Dots 100/100 SSOT: 구매(또는 교체 판매) 직후 엔진 _checkSamhap()이 실제로 주사 각성시킬 대상 부적을 순수 계산 */
+/** r305/r306 Dots 100/100 SSOT: 구매(또는 교체 판매) 직후 엔진 _checkSamhap()이 실제로 주사 각성시킬 대상 부적을 순수 계산 */
 export function samhapTargetAfter(it, g = game, sellUid = null) {
   if (!it || it.sold || (it.kind !== 'talisman' && it.kind !== 'relic')) return null;
   const grp = TALISMAN_BY_ID[it.id]?.group;
@@ -218,9 +218,51 @@ export function samhapTargetAfter(it, g = game, sellUid = null) {
     .filter((x) => !x.ed)
     .sort((a, b) => (TALISMAN_BY_ID[b.id]?.price || 0) - (TALISMAN_BY_ID[a.id]?.price || 0))[0] || null;
 }
-/** r305 Dots 100/100 SSOT: 직접 구매·가득 찬 칸 교체(동갈래/타갈래 모두 포함)·잔액 부족·소유 중복·완료 여부를 엔진 _checkSamhap과 1:1 동치 판정 */
+function viableSwapUids(it, g = game, idx = -1, exchangeOpt = null) {
+  const owned = g?.talismans || [];
+  const cap = typeof g?.slots === 'number' ? g.slots : (typeof g?.maxTalismans === 'number' ? g.maxTalismans : (g?.stake === 5 ? 4 : 5));
+  const ex = exchangeOpt || (idx >= 0 && g === game ? study.exchanges?.[idx] : null);
+  if (ex && Array.isArray(ex.viable)) return ex.viable.map((v) => v.uid);
+  const price = it.free ? 0 : (it.price || 0);
+  const usesBok = g?.usesBok ? g.usesBok(it) : g?.bok != null;
+  const hasBal = usesBok ? Number.isFinite(g?.bok) : Number.isFinite(g?.nyang);
+  const curBal = usesBok ? (g?.bok ?? 0) : (g?.nyang ?? 0);
+  return owned.filter((t) => {
+    if (t.id === 'soulbond') {
+      const otherSb = owned.some((x) => x.uid !== t.uid && x.id === 'soulbond');
+      const nextCap = g?._slotsWith ? g._slotsWith(otherSb) : (cap - 1);
+      if (owned.length > nextCap) return false;
+    }
+    const sp = g?.sellPrice ? g.sellPrice(t.uid) : 0;
+    if (sp < 0 && Number.isFinite(g?.nyang) && g.nyang + sp < 0) return false;
+    if (price > 0 && hasBal) {
+      const gainToSame = usesBok ? (sp >= 0 ? sp : 0) : sp;
+      if (curBal + gainToSame < price) return false;
+    }
+    return true;
+  }).map((t) => t.uid);
+}
+/** r306 Dots 100/100 SSOT: 가득 찬 칸 교체 시 합법 교체 후보별 거래 후 갈래 수 범위 { min, max } */
+export function exchangeGroupRange(it, g = game, idx = -1, exchangeOpt = null) {
+  if (!it || it.sold || (it.kind !== 'talisman' && it.kind !== 'relic')) return null;
+  const grp = TALISMAN_BY_ID[it.id]?.group;
+  if (!grp) return null;
+  const owned = g?.talismans || [];
+  const cap = typeof g?.slots === 'number' ? g.slots : (typeof g?.maxTalismans === 'number' ? g.maxTalismans : (g?.stake === 5 ? 4 : 5));
+  if (it.id === 'soulbond' || !owned.length || owned.length < cap) return null;
+  const uids = viableSwapUids(it, g, idx, exchangeOpt);
+  const basis = uids.length ? uids : owned.map((t) => t.uid);
+  let min = Infinity, max = 0;
+  for (const uid of basis) {
+    const cnt = owned.filter((t) => t.uid !== uid && TALISMAN_BY_ID[t.id]?.group === grp).length + 1;
+    if (cnt < min) min = cnt;
+    if (cnt > max) max = cnt;
+  }
+  return Number.isFinite(min) ? { min, max, viableCount: uids.length } : null;
+}
+/** r306 Dots 100/100 SSOT: 직접 구매·가득 찬 칸 교체(동갈래/타갈래 · 대상 변동성 · 교체 후 갈래 수)를 엔진 _checkSamhap과 1:1 동치 판정 */
 export function samhapOfferInfo(it, g = game, idx = -1, exchangeOpt = null) {
-  const NO = { ready: false, conditional: false, target: null, qualifyingUids: [], totalViable: 0, matesCount: 0 };
+  const NO = { ready: false, conditional: false, targetVaries: false, target: null, targets: [], outcomes: [], minPostCount: 0, maxPostCount: 0, qualifyingUids: [], totalViable: 0, matesCount: 0 };
   if (!it || it.sold || (it.kind !== 'talisman' && it.kind !== 'relic')) return NO;
   const grp = TALISMAN_BY_ID[it.id]?.group;
   if (!grp || g?.samhapDone?.[grp]) return NO;
@@ -238,42 +280,31 @@ export function samhapOfferInfo(it, g = game, idx = -1, exchangeOpt = null) {
     if (price > 0 && hasBal && curBal < price) return NO;
     const target = samhapTargetAfter(it, g, null);
     if (!target) return NO;
-    return { ready: true, conditional: false, target, qualifyingUids: [], totalViable: 0, matesCount };
+    const postCount = matesCount + 1;
+    return { ready: true, conditional: false, targetVaries: false, target, targets: [target.id], outcomes: [{ uid: null, postCount, target }], minPostCount: postCount, maxPostCount: postCount, qualifyingUids: [], totalViable: 0, matesCount };
   }
 
-  const ex = exchangeOpt || (idx >= 0 && g === game ? study.exchanges?.[idx] : null);
-  let viableUids = [];
-  if (ex && Array.isArray(ex.viable)) {
-    viableUids = ex.viable.map((v) => v.uid);
-  } else {
-    viableUids = owned.filter((t) => {
-      if (t.id === 'soulbond') {
-        const otherSb = owned.some((x) => x.uid !== t.uid && x.id === 'soulbond');
-        const nextCap = g?._slotsWith ? g._slotsWith(otherSb) : (cap - 1);
-        if (owned.length > nextCap) return false;
-      }
-      const sp = g?.sellPrice ? g.sellPrice(t.uid) : 0;
-      if (sp < 0 && Number.isFinite(g?.nyang) && g.nyang + sp < 0) return false;
-      if (price > 0 && hasBal) {
-        const gainToSame = usesBok ? (sp >= 0 ? sp : 0) : sp;
-        if (curBal + gainToSame < price) return false;
-      }
-      return true;
-    }).map((t) => t.uid);
-  }
+  const viableUids = viableSwapUids(it, g, idx, exchangeOpt);
   if (!viableUids.length) return NO;
-  const qualifying = [];
-  for (const uid of viableUids) {
-    const tgt = samhapTargetAfter(it, g, uid);
-    if (tgt) qualifying.push({ uid, target: tgt });
-  }
+  const outcomes = viableUids.map((uid) => ({
+    uid,
+    postCount: owned.filter((t) => t.uid !== uid && TALISMAN_BY_ID[t.id]?.group === grp).length + 1,
+    target: samhapTargetAfter(it, g, uid),
+  }));
+  const qualifying = outcomes.filter((o) => o.target);
   if (!qualifying.length) return NO;
-  const topUid = (idx >= 0 && g === game) ? study.offers?.[idx]?.out?.uid : null;
-  const preferred = (topUid != null && qualifying.find((q) => q.uid === topUid)) || qualifying[0];
+  const distinctTargets = [...new Set(qualifying.map((q) => q.target.id))];
+  const targetVaries = distinctTargets.length > 1;
+  const postCounts = outcomes.map((o) => o.postCount);
   return {
     ready: true,
     conditional: qualifying.length < viableUids.length,
-    target: preferred.target,
+    targetVaries,
+    target: targetVaries ? null : qualifying[0].target,
+    targets: distinctTargets,
+    outcomes,
+    minPostCount: Math.min(...postCounts),
+    maxPostCount: Math.max(...postCounts),
     qualifyingUids: qualifying.map((q) => q.uid),
     totalViable: viableUids.length,
     matesCount,
@@ -387,9 +418,15 @@ function itemNode(it, i) {
   const full = it.heirloom && bok(it) && isT(it) ? game.charmPrice(TALISMAN_BY_ID[it.id].price) : 0;
   const paper = `assets/talismans/paper_${r}.png`;
   const samhapBadge = samhapInfo.conditional ? '삼합 조건부 · 주사 각성' : (mates.length === 2 ? '삼합 2/3 · 주사 각성!' : '삼합 · 주사 각성!');
+  const exRange = exchange ? exchangeGroupRange(it, game, i) : null;
+  const groupTag = !isT(it) ? '' : mates.length
+    ? (exRange
+        ? `<i class="ic ic-knot"></i>${groupTitle(inf.group)} ${exRange.min === exRange.max ? (exRange.min === mates.length ? `${exRange.min}장 유지` : (si && exRange.min <= si.n ? `${exRange.min}/${si.n}` : `${exRange.min}장`)) : `${exRange.min}~${exRange.max}장`}`
+        : `<i class="ic ic-knot"></i>${groupTitle(inf.group)} ${way?.n && mates.length < way.n ? `${mates.length + 1}/${way.n}` : si ? `${it.ed ? '' : '부적 '}${si.have > si.n ? `${si.have}장` : `${si.have}/${si.n}`}` : `${it.ed ? '' : '부적 '}${mates.length + 1}장째`}`)
+    : groupTitle(inf.group);
   b.innerHTML = `<i class="iframe"></i><i class="iglow"></i>${r && !missing.has(paper) ? `<i class="ipaper" style="background-image:url('${paper}')"></i>` : ''}<i class="ipic" style="background-image:url('${img}')"></i>`
     + (it.ed ? `<i class="ised"${missing.has(`assets/talismans/ed_${it.ed}.png`) ? '' : ` style="background-image:url('assets/talismans/ed_${it.ed}.png')"`}></i><i class="ised-shine"></i>` : '')
-    + (isT(it) ? `<span class="igroup">${mates.length ? `<i class="ic ic-knot"></i>${groupTitle(inf.group)} ${way?.n && mates.length < way.n ? `${mates.length + 1}/${way.n}` : si ? `${it.ed ? '' : '부적 '}${si.have > si.n ? `${si.have}장` : `${si.have}/${si.n}`}` : `${it.ed ? '' : '부적 '}${mates.length + 1}장째`}` : groupTitle(inf.group)}</span>` : free ? '<span class="igroup ifree">칸 필요 없음</span>' : '')
+    + (isT(it) ? `<span class="igroup">${groupTag}</span>` : free ? '<span class="igroup ifree">칸 필요 없음</span>' : '')
     + (it.ed ? `<span class="ied">${inf.edName}</span>` : '')
     + (it.heirloom ? `<span class="iheir"><b>${full > it.price ? '맡긴 부적 · 반값' : '맡긴 부적'}</b></span>` : samhapReady ? `<span class="iheir isamhap"><b>${samhapBadge}</b></span>` : mate ? '<span class="iheir imate"><b>합굿 짝</b></span>' : setWin ? `<span class="iheir isetwin"><b>${groupTitle(inf.group)} 세트 완성!</b></span>` : (it.pityHit && !it.sold) ? '<span class="iheir ipity"><b>천장 확정!</b></span>' : '')
     + `<span class="irare"><b>${inf.rarityName}${it.pityHit && !it.sold ? '<em class="pity-flag"> · 천장</em>' : ''}${exchange?'<em class="swap-flag"> · '+(trade?.label||'교체')+'</em>':''}</b></span><span class="iname"><b>${inf.name}</b></span><span class="ishort"><b>${displayEffect(it,inf)}</b></span>${marks(it, wt)}<span class="iprice ${bok(it)?'price-bok':''}"><b><i class="ic ${bok(it)?'ic-pouch':'ic-coin'}"></i>${full > it.price ? `<s>${fmt(full)}</s> → ` : ''}${it.free ? '거저' : `${fmt(it.price)}${unit(it)}`}</b></span>`
@@ -1121,16 +1158,22 @@ function itemTip(node, i) {
   const novice = !meta.stats.runs, pair0 = isT(it) ? mateLine(it.id) : '', pair = pair0.startsWith('<b>') || (more && !novice) ? pair0 : ''; // 첫 런에는 지금 가진 것과 이어지는 말만 한다. 합굿 짝은 가지고 있을 때, 갈래의 길은 다음 런부터
   const setLine = !set || ((!more || novice) && (!mates.length || (set.on && !full3))) ? '' : `<div class="tp-kin${full3 ? ' tp-set' : ''}"><i class="ic ic-knot"></i><b>${full3 ? `사면 ${groupTitle(set.group)} 부적 ${num(set.n)}이 모인다` : set.on ? `${groupTitle(set.group)} 부적 ${num(set.n)}이 이미 모였다` : mates.length ? `${groupTitle(set.group)} 부적 ${set.have}/${set.n} · ${num(set.n)}이 모이면` : `${groupTitle(set.group)} 부적 ${num(set.n)}을 모으면`}</b>${set.on && !full3 && !more ? '' : `<br><span class="wdesc" data-short="${set.short}">${more ? termify(set.desc) : set.short}</span>`}</div>`;
   const sInfo = samhapOfferInfo(it, game, i);
+  const exRangeTip = full ? exchangeGroupRange(it, game, i) : null;
+  const targetNames = (sInfo.targets || []).map((id) => TALISMAN_BY_ID[id]?.name || id).join(' · ');
+  const qualNames = sInfo.qualifyingUids.map((uid) => TALISMAN_BY_ID[held().find((x) => x.uid === uid)?.id]?.name).filter(Boolean).slice(0, 3).join('·');
   const samhapLine = sInfo.ready
     ? (sInfo.conditional
-        ? `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>교체 선택 시 삼합 주사(×1.5배) 무료 각성!</b><br>${sInfo.qualifyingUids.map((uid) => TALISMAN_BY_ID[held().find((x) => x.uid === uid)?.id]?.name).filter(Boolean).slice(0, 3).join('·')} 교체 시 ${TALISMAN_BY_ID[sInfo.target?.id]?.name || inf.name} 승급</div>`
-        : `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>삼합 ${mates.length === 2 ? '2/3 · ' : ''}구매 시 주사(×1.5배) 무료 각성!</b><br>${TALISMAN_BY_ID[sInfo.target?.id]?.name || inf.name} 승급 예정</div>`)
+        ? `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>교체 선택 시 삼합 주사(×1.5배) 무료 각성!</b><br>${sInfo.targetVaries ? `교체에 따라 각성 부적 변경 (${targetNames})` : `${qualNames} 교체 시 ${TALISMAN_BY_ID[sInfo.target?.id]?.name || inf.name} 승급`}</div>`
+        : sInfo.targetVaries
+          ? `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>삼합 · 교체 시 주사(×1.5배) 무료 각성!</b><br>교체에 따라 각성 부적 변경 (${targetNames})</div>`
+          : `<div class="tp-kin tp-samhap"><i class="ic ic-knot"></i><b>삼합 ${mates.length === 2 ? '2/3 · ' : ''}구매 시 주사(×1.5배) 무료 각성!</b><br>${TALISMAN_BY_ID[sInfo.target?.id]?.name || inf.name} 승급 예정</div>`)
     : '';
   const pityLine = it.pityHit && !it.sold ? '<div class="tp-kin tp-pity"><b>4리롤 천장 확정!</b> 희귀 이상 부적이 보장되어 내려앉았다.</div>' : '';
-  const extra = termList([inf.desc, !mates.length ? '' : set ? '갈래.' : `${mates.length + 1}장째.`, pair ? '합굿. 신물.' : '', it.kind === 'book' ? '비법 단.' : ''].reverse().join(' '), lines()) + (place ? `<div class="tp-place">${place}</div>` : '')
+  const postRangeLbl = exRangeTip ? (exRangeTip.min === exRangeTip.max ? `교체 후 ${exRangeTip.min}장` : `교체 후 ${exRangeTip.min}~${exRangeTip.max}장`) : `${mates.length + 1}장째`;
+  const extra = termList([inf.desc, !mates.length ? '' : set ? '갈래.' : `${postRangeLbl}.`, pair ? '합굿. 신물.' : '', it.kind === 'book' ? '비법 단.' : ''].reverse().join(' '), lines()) + (place ? `<div class="tp-place">${place}</div>` : '')
     + (it.heirloom ? `<div class="tp-kin">${bok(it) ? '첫 굿당에서 맡긴 한 장만 반값 · 홀수는 내림, 최소 1복전' : '할머니가 맡아 둔 부적이다.'}</div>` : '') + (it.base && it.price > it.base ? `<div class="tp-kin">제값 <b>${fmt(it.base)}${unit(it)}</b></div>` : '')
     + (it.kind === 'book' ? `<div class="tp-kin">배우면 <b>+${bookUp(it.id, bookLevel(game, it.id))}</b> (${bookLevel(game, it.id) + 1}단)</div>` : '')
-    + (mates.length && !(novice && set) ? `<div class="tp-kin tp-mates"><i class="ic ic-knot"></i><b>${set ? '함께 모은 것:' : `${groupTitle(inf.group)} ${mates.length + 1}장째`}</b> ${set ? '' : '· 지금 붙인 것: '} ${mates.map((t) => TALISMAN_BY_ID[t.id].name).join(', ')}</div>` : '')
+    + (mates.length && !(novice && set) ? `<div class="tp-kin tp-mates"><i class="ic ic-knot"></i><b>${set ? '함께 모은 것:' : `${groupTitle(inf.group)} ${postRangeLbl}`}</b> ${set ? '' : '· 지금 붙인 것: '} ${mates.map((t) => TALISMAN_BY_ID[t.id].name).join(', ')}</div>` : '')
     + (novice ? '' : wayLine(it, inf, mates, !!set));
   // 먼저 효과와 지난 판 견주기, 자릿세 뒤 남는 냥만 보인다. 나머지는 탭으로 편다
   const pinBtn = isMobile
@@ -1277,7 +1320,7 @@ window.addEventListener('keydown', (ev) => {
   const node = nodeOf(cur); const uid = node && node.dataset.uid;
   if (dir) { audio.hover(); select(spatial(navNodes(), node && navNodes().includes(node) ? node : null, dir)); }
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
-  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r305').then((m) => m.openSettings()); }
+  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r306').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
@@ -1309,7 +1352,14 @@ function openAct(t, confirm = false) {
       '<b>'+itemInfo(it).name+'</b> 사기 <b class="r">'+price+'</b>'
     ];
     if(plan.ok&&TX.isOf(t,'thread'))lines.push('<b class="r">팔면 이 부적의 파산 부활이 사라진다.</b>');
-    if(plan.ok&&isSamhapOffer(it,game,swap)&&!samhapTargetAfter(it,game,t.uid))lines.push('<b class="r">이 부적을 팔면 삼합 주사 각성이 발동하지 않는다.</b>');
+    if(plan.ok&&isT(it)){
+      const grp=TALISMAN_BY_ID[it.id]?.group;
+      const postCnt=grp?(game.talismans||[]).filter((x)=>x.uid!==t.uid&&TALISMAN_BY_ID[x.id]?.group===grp).length+1:0;
+      if(grp&&postCnt>=2)lines.push('교체 후 '+groupTitle(grp)+' <b>'+postCnt+'장</b>');
+      const exactTarget=samhapTargetAfter(it,game,t.uid);
+      if(exactTarget)lines.push('<b class="g">삼합 주사(×1.5배) 각성: '+(TALISMAN_BY_ID[exactTarget.id]?.name||itemInfo(it).name)+' 승급 확정!</b>');
+      else if(isSamhapOffer(it,game,swap))lines.push('<b class="r">이 부적을 팔면 삼합 주사 각성이 발동하지 않는다.</b>');
+    }
     if(!plan.ok){
       const short=due(it)-balance(it)-(sellUnit(p)===unit(it)?p:0);
       lines.push('<b class="r">'+(short>0?fmt(short)+unit(it)+'이 모자라다':plan.reason)+'</b>','교체할 수 없어 팔지 않는다.');

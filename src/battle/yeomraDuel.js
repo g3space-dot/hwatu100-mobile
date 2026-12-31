@@ -1,10 +1,10 @@
 // 1차 염라대왕 2페이즈 · 보스전 삼신할매 가호 초상 + 폭죽 0% 주술 소용돌이/업화 SFX + 3고 오토 부들부들 폭주 전조 + 정품 픽셀 오색 불꽃 승화 (r213)
-import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile } from '../core.js?v=r305';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r305';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r305';
-import { hideOverlays } from './overlays.js?v=r305';
-import { hushGranny } from '../granny.js?v=r305';
-import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r305';
+import { $, $$, art, mount, audio, vfx, game, spd, setSpeedBoost, applySettings, sleep, lrect, shake, haptic, isMobile } from '../core.js?v=r306';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r306';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, cardImg } from './view.js?v=r306';
+import { hideOverlays } from './overlays.js?v=r306';
+import { hushGranny } from '../granny.js?v=r306';
+import { ease, unit, seed, rays, glow, gaze, textShade } from '../rites.js?v=r306';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const DUEL_BG_IMG = 'assets/bg/yeomra_buckshot_25d.jpg';
@@ -125,8 +125,14 @@ function ensureParallaxInput() {
   }, { passive: true });
 }
 
+let closeYeomraConfirm = null;
+export function cancelYeomraConfirm() {
+  if (closeYeomraConfirm) closeYeomraConfirm({ silent: true });
+}
+
 /** 등장 대사 출력 후 플레이어가 [확인] 클릭 또는 엔터/스페이스로 다음 단계를 시작하게 대기 */
 function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인', theme = 'red' } = {}) {
+  if (closeYeomraConfirm) closeYeomraConfirm({ silent: true });
   const box = $('#yc-confirm');
   const btn = $('#yc-confirm-btn');
   if (!box || !btn) return Promise.resolve();
@@ -136,7 +142,10 @@ function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인',
   $('#ycc-stamp').textContent = stamp || '閻';
   const subEl = $('#ycc-sub');
   if (subEl) { subEl.textContent = sub; subEl.hidden = !sub; }
-  btn.innerHTML = `${btnLabel} <kbd>엔터</kbd>`;
+  btn.innerHTML = isMobile ? btnLabel : `${btnLabel} <kbd>엔터</kbd>`;
+  const handEl = $('#hand');
+  const prevInert = !!handEl?.inert;
+  if (handEl) handEl.inert = true;
   $('#yeomra-cine')?.setAttribute('aria-hidden', 'false');
   box.hidden = false;
   btn.focus({ preventScroll: true });
@@ -144,24 +153,35 @@ function waitYeomraConfirm({ text, sub = '', stamp = '閻', btnLabel = '확인',
   return new Promise((resolve) => {
     const born = performance.now();
     let done = false;
-    const finish = () => {
+    const finish = ({ silent = false } = {}) => {
       if (done) return;
       done = true;
+      if (closeYeomraConfirm === finish) closeYeomraConfirm = null;
       btn.blur?.();
       box.hidden = true;
+      box.dataset.closedAt = String(performance.now());
+      if (handEl) handEl.inert = prevInert;
       $('#yeomra-cine')?.setAttribute('aria-hidden', 'true');
       btn.removeEventListener('click', onClick);
       window.removeEventListener('keydown', onKey, true);
-      audio.ui?.();
-      audio.slap?.(0.75);
+      if (!silent) {
+        audio.ui?.();
+        audio.slap?.(0.75);
+      }
       resolve();
     };
+    closeYeomraConfirm = finish;
     const onClick = (ev) => {
       if (ev.isTrusted && performance.now() - born < 280) return;
       ev.stopPropagation();
       finish();
     };
     const onKey = (ev) => {
+      if (/^(Digit|Numpad)\d$/.test(ev.code) || ev.code === 'ArrowLeft' || ev.code === 'ArrowRight' || ev.code === 'KeyK') {
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        return;
+      }
       if (ev.code === 'Enter' || ev.code === 'NumpadEnter' || ev.code === 'Space') {
         ev.preventDefault();
         ev.stopImmediatePropagation();

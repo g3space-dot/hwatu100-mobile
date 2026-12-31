@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r305';
-import { fullOpening } from '../openingOdds.js?v=r305';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r305';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r305';
-import { bossCue } from '../bossCue.js?v=r305';
-import { signature as spellStyle } from '../rites.js?v=r305';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r305';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r305';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r305';
-import { installTactics } from '../ui/tactics.js?v=r305';
-import { showSouls, renderTalk } from '../ui/people.js?v=r305';
-import { soul } from '../people.js?v=r305';
+import { groupTitle } from '../data/relics.js?v=r306';
+import { fullOpening } from '../openingOdds.js?v=r306';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r306';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r306';
+import { bossCue } from '../bossCue.js?v=r306';
+import { signature as spellStyle } from '../rites.js?v=r306';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r306';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r306';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r306';
+import { installTactics } from '../ui/tactics.js?v=r306';
+import { showSouls, renderTalk } from '../ui/people.js?v=r306';
+import { soul } from '../people.js?v=r306';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r305';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r305';
-import { onPlay } from './events.js?v=r305';
-import { finishScore } from './overlays.js?v=r305';
-import { syncGo } from './gut.js?v=r305';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r305';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r305';
-import * as REL from '../data/relics.js?v=r305';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r305';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r305';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r305';
-import { bonusCard } from '../ui/bonuscard.js?v=r305';
-import { lendBadge } from '../ui/lend.js?v=r305';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r305';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r305';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r306';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r306';
+import { onPlay } from './events.js?v=r306';
+import { finishScore } from './overlays.js?v=r306';
+import { syncGo } from './gut.js?v=r306';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r306';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r306';
+import * as REL from '../data/relics.js?v=r306';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r306';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r306';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r306';
+import { bonusCard } from '../ui/bonuscard.js?v=r306';
+import { lendBadge } from '../ui/lend.js?v=r306';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r306';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r306';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r305', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r306', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -948,7 +948,7 @@ function setLit(u) {
 }
 function light(u) { if (PK.ask || press != null || u === litU) return; if (u == null) { setLit(null); const L = lockedCard(); if (L != null) setFocus(L); linger(); return; } if (u === focusU) holdU = u; setFocus(null); setLit(u); hoverCard(u, cardEl(u)); }
 /** 끝 패는 들리고 내려오는 동안 제자리를 비운다. 그 밑에 전투 바탕만 있으면 손패 상자 밖이어도 손패로 친다 (창·단추 위는 아니다) */
-const onHand = (ev, x, y) => { const t = ev.target, tyBox = $('#ty-confirm'); if (!t.closest || $('#hand')?.inert || (tyBox && (!tyBox.hidden || (Number(tyBox.dataset.closedAt || 0) > 0 && performance.now() - Number(tyBox.dataset.closedAt) < 250)))) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
+const onHand = (ev, x, y) => { const t = ev.target, tyBox = $('#ty-confirm'), ycBox = $('#yc-confirm'); const gateClosedRecently = (b) => b && (!b.hidden || (Number(b.dataset.closedAt || 0) > 0 && performance.now() - Number(b.dataset.closedAt) < 250)); if (!t.closest || $('#hand')?.inert || gateClosedRecently(tyBox) || gateClosedRecently(ycBox)) return false; if (lockedCard() != null) return !t.closest('button') && handAt(x, y) != null; if (t.closest('#hand')) return true; return y > HY && (t.matches('#stage, #scr-battle') || !!t.closest('#cap-row, #score-plate, #table')) && !t.closest('button') && !$('#stage.deciding') && !$('#scr-battle').classList.contains('modal') && !!(game && game.pan && game.pan.phase === 'play') && handAt(x, y) != null; };
 window.addEventListener('pointermove', (ev) => { if (!ev.isTrusted || press != null) return; const [x, y] = stageXY(ev); if (samePt(x, y)) return; if (holdU != null && !raised(holdU, x, y)) holdU = null; if (!onHand(ev, x, y)) { ptr.on = false; light(null); return; } ptr.on = true; ptr.x = x; ptr.y = y; light(handAt(x, y)); lean(x, y); }, true); // 패가 움직여서 생긴 신호(커서는 그대로)는 받지 않는다
 document.documentElement.addEventListener('pointerleave', (ev) => { if (ev.pointerType !== 'touch' && press == null) { ptr.on = false; holdU = null; light(null); } });
 /** 누른 순간에 낼 패를 정한다. 터치 기기에서는 첫 탭으로 패를 들어 미리보고, 같은 패를 한 번 더 탭하거나 위로 끌어 낸다 */

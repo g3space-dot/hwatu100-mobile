@@ -1411,9 +1411,20 @@ html.is-mobile #dlg-souls #souls-grid {
   min-height: 0;
   max-height: none;
 }
-html.is-mobile #dlg-souls :is(#souls-sort button, #souls-nav button, #btn-jr-souls) {
+html.is-mobile #dlg-souls :is(#souls-sort button, #btn-jr-souls) {
   min-height: 44px;
   font-size: 15px;
+}
+html.is-mobile #dlg-souls #souls-nav button {
+  position: relative;
+  min-height: 68px;
+  height: 68px;
+  font-size: 16px;
+}
+html.is-mobile #dlg-souls #souls-nav button::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
 }
 html.is-mobile #dlg-souls #souls-foot {
   height: auto;
@@ -1421,8 +1432,24 @@ html.is-mobile #dlg-souls #souls-foot {
   flex: none;
 }
 html.is-mobile #dlg-souls #souls-foot button {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  width: 56px;
+  height: 68px;
+}
+html.is-mobile #dlg-souls #souls-foot button::before {
+  content: '';
+  position: absolute;
+  inset: -6px -2px;
+}
+html.is-mobile #dlg-reset .btn {
+  position: relative;
+  min-height: 76px;
+  height: 76px;
+}
+html.is-mobile #dlg-reset .btn::before {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
 }
 html.is-mobile #dlg-souls #souls-notes {
   flex: 1;
@@ -1520,14 +1547,22 @@ html.is-mobile #btn-tut-off {
   padding: 8px 12px;
   font-size: 15px;
 }
+html.is-mobile #guardian #gd-row {
+  z-index: 6;
+}
 html.is-mobile #guardian #gd-less,
 html.is-mobile #guardian #gd-more {
   position: relative;
   min-width: 74px;
   min-height: 74px;
+  height: 74px;
 }
 html.is-mobile #guardian #gd-less::before,
-html.is-mobile #guardian #gd-more::before,
+html.is-mobile #guardian #gd-more::before {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
+}
 html.is-mobile #guardian #gd-back::before,
 html.is-mobile #guardian #gd-go::before {
   content: '';
@@ -1645,7 +1680,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r305-beta';
+  --hwatu-build: 'r306-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
