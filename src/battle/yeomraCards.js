@@ -1,5 +1,5 @@
 // 1:1 염라대왕전(1차 염라 2페이즈 · 진 염라대왕 2페이즈 공용) — 염라 손패 · 자기 차례 패 투하 · 획득패(광·열끗·띠·피) 트레이
-import { $, el, fmt, mount, audio, vfx, game, spd, sleep, lrect, art } from '../core.js?v=r341';
+import { $, el, fmt, mount, audio, vfx, game, spd, sleep, lrect, art } from '../core.js?v=r342';
 
 let mounted = false;
 

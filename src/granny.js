@@ -1,7 +1,7 @@
 // 할머니 무당 — 표정과 말풍선. 같은 상황에서 같은 말을 연달아 하지 않는다.
-import { $, fmt, el, meta, saveMeta } from './core.js?v=r341';
-import { LINES } from './data/lines.js?v=r341';
-import { TALISMAN_BY_ID } from './data/relics.js?v=r341';
+import { $, fmt, el, meta, saveMeta, isReducedMotion, haptic } from './core.js?v=r342';
+import { LINES } from './data/lines.js?v=r342';
+import { TALISMAN_BY_ID } from './data/relics.js?v=r342';
 
 export const FACE = { calm: 'assets/granny/g1.png', laugh: 'assets/granny/g2.png', angry: 'assets/granny/g3.png', shock: 'assets/granny/g4.png', smile: 'assets/granny/g5.png' };
 /** 받침에 맞춰 조사를 붙인다. josa('구미호', '이') → '구미호가' */
@@ -44,9 +44,11 @@ export function granny(key, face = 'calm', hold = 2600, vars = {}, rank = 1) {
 }
 /** 이미 고른 글을 말풍선에 띄운다 */
 export function sayText(line, face = 'calm', hold = 2600, rank = 1, dual = false) {
-  const b = $('#granny-bubble'); if (!b) return; lastAt = performance.now(); lastRank = rank; const t = $('#granny-text'); $('.say-face', b).src = FACE[face] || FACE.calm; b.classList.add('on');
-  b.classList.remove('talk', 'dual-in'); void getComputedStyle(b).animationName; b.classList.add('talk');
-  if (dual && meta.settings?.flash !== false && !meta.settings?.lowSpec) b.classList.add('dual-in');
+  const b = $('#granny-bubble'); if (!b) return; lastAt = performance.now(); lastRank = rank; const t = $('#granny-text'); const faceEl = $('.say-face', b); const nextSrc = FACE[face] || FACE.calm; const faceChanged = faceEl && !faceEl.src.endsWith(nextSrc); if (faceEl) faceEl.src = nextSrc; b.classList.add('on');
+  const quiet = !!(meta.settings?.lowSpec || isReducedMotion());
+  b.classList.remove('talk', 'dual-in'); void getComputedStyle(b).animationName; if (!quiet) b.classList.add('talk');
+  if (faceEl && faceChanged && !quiet) { faceEl.classList.remove('face-pop'); void faceEl.offsetWidth; faceEl.classList.add('face-pop'); }
+  if (dual && meta.settings?.flash !== false && !quiet) { b.classList.add('dual-in'); haptic(6); }
   // 글자가 또박또박 나온다. 자리는 처음부터 잡아 두어 말풍선이 출렁이지 않는다
   clearInterval(typeT); t.textContent = ''; const on = el('span'), off = el('span', 'unsaid', line); t.append(on, off); let k = 0;
   const step = () => { k = Math.min(line.length, k + 2); on.textContent = line.slice(0, k); off.textContent = line.slice(k); if (k >= line.length) clearInterval(typeT); };

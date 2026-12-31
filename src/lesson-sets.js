@@ -1,7 +1,7 @@
 // 모은 패와 화투 정본으로만 진행도를 구한다. 바닥의 가린 패나 덱 순서는 필요 없다.
-import { PLANS } from './engine.js?v=r341';
-import { TV, TALISMAN_BY_ID } from './data/relics.js?v=r341';
-import { cardDef } from './data/cards.js?v=r341';
+import { PLANS } from './engine.js?v=r342';
+import { TV, TALISMAN_BY_ID } from './data/relics.js?v=r342';
+import { cardDef } from './data/cards.js?v=r342';
 
 const groups={godori:'incense',hong:'knot',cheong:'indigo',cho:'mourning'};
 export function setNeed(game,key) {

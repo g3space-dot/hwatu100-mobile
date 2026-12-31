@@ -241,7 +241,7 @@
 #tut.tut-force .tut-dark { pointer-events: auto; }
 .tut-dark { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(8,2,10,.62), rgba(3,0,5,.8)); animation: tutdark .22s ease-out 1; } @keyframes tutdark { from { opacity: 0; } }
 .tut-hole { position: absolute; border-radius: 10px; }
-.tut-hole::after { content: ''; position: absolute; inset: -5px; border-radius: 13px; box-shadow: 0 0 0 3px var(--gold), 0 0 22px 4px rgba(255,205,90,.75); animation: tutpulse .8s ease-in-out infinite alternate; }
+.tut-hole::after { content: ''; position: absolute; inset: -5px; border-radius: 13px; box-shadow: 0 0 0 3px var(--gold), 0 0 22px 4px rgba(200, 162, 72, .75); animation: tutpulse .42s ease-in-out 2 alternate; }
 /* 고·스톱과 위험 칸 사이는 좁다. 이미 목표보다 5px 넓은 구멍 안쪽으로 금테를 둔다. */
 .call-rings .tut-hole:nth-child(-n+3)::after {inset:2px;border-radius:8px;box-shadow:0 0 0 2px var(--gold),0 0 10px 1px rgba(255,205,90,.55);}
 @keyframes tutpulse { from { opacity: .55; } to { opacity: 1; } }
@@ -772,4 +772,19 @@ html.low-spec :is(#count-board.rattle, #count-board.rage, #count-board.count-rin
   #btn-panend-ok.ok-ready {
     animation: none !important;
   }
+}
+
+/* Grok R17 TOP 1: 첫 판 족보 3장 스태거 등장 + 튜토리얼 스포트라이트 lowSpec/reduced-motion 무해화 */
+@keyframes catch-in {
+  0% { opacity: 0; transform: translateX(-8px); }
+  100% { opacity: 1; transform: none; }
+}
+.catch-set .catch-card {
+  animation: catch-in .22s cubic-bezier(.16, 1, .3, 1) calc(var(--ci, 0) * 90ms) 1 both;
+}
+html.low-spec :is(.tut-hole::after, .tut-box.pop, .catch-set .catch-card) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .tut-hole::after,
+  .tut-box.pop,
+  .catch-set .catch-card { animation: none !important; }
 }

@@ -1,18 +1,18 @@
 // 첫 판 길잡이 — 어둠에 구멍을 내어 지금 볼 곳, 누를 곳만 밝힌다. 글은 한 번에 한 줄
-import { trialNumber } from '../trials.js?v=r341';
-import * as V from '../battle/view.js?v=r341';
-import { $, $$, el, QA, params, mount, meta, saveMeta, audio, haptic, game, busy, lrect, fmt, art } from '../core.js?v=r341';
-import { firstSet } from '../lesson-sets.js?v=r341';
-import { firstPoints, pointText } from '../firstReceipt.js?v=r341';
-import { readPairs } from '../captureReview.js?v=r341';
-import { FACE, josa } from '../granny.js?v=r341';
-import { onPlay } from '../battle/events.js?v=r341';
-import { gEls } from '../battle/view.js?v=r341';
-import { publicTable } from '../battle/compare.js?v=r341';
-import { CFG, botPickCard } from '../engine.js?v=r341';
-import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r341';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r341';
-import { MONTH_NAMES, cardDef } from '../data/cards.js?v=r341';
+import { trialNumber } from '../trials.js?v=r342';
+import * as V from '../battle/view.js?v=r342';
+import { $, $$, el, QA, params, mount, meta, saveMeta, audio, haptic, isReducedMotion, game, busy, lrect, fmt, art } from '../core.js?v=r342';
+import { firstSet } from '../lesson-sets.js?v=r342';
+import { firstPoints, pointText } from '../firstReceipt.js?v=r342';
+import { readPairs } from '../captureReview.js?v=r342';
+import { FACE, josa } from '../granny.js?v=r342';
+import { onPlay } from '../battle/events.js?v=r342';
+import { gEls } from '../battle/view.js?v=r342';
+import { publicTable } from '../battle/compare.js?v=r342';
+import { CFG, botPickCard } from '../engine.js?v=r342';
+import { BONUS_BY_ID, isSplitBonus } from '../data/bonus.js?v=r342';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r342';
+import { MONTH_NAMES, cardDef } from '../data/cards.js?v=r342';
 
 mount('#tut', `
   <div class="tut-dark"></div><div class="tut-rings"></div>
@@ -367,7 +367,10 @@ function open(key, st) {
   $('#btn-tut-help').hidden = !st.help && !st.page; $('#btn-tut-off').hidden = !!st.help;
   showCapturedPair(key);
   $('#tut-text').innerHTML = callText ?? (typeof st.text === 'function' ? st.text() : st.text); $('#btn-tut-ok').hidden = !!st.act; $('#tut .say-face').src = FACE.calm; $('#tut').classList.toggle('tut-force', !!st.act); $('#tut').hidden = false; place();
-  const b = $('.tut-box'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); audio.reveal ? audio.reveal() : audio.ui();
+  if (!meta.settings.lowSpec && !isReducedMotion()) {
+    $$('.catch-set .catch-card').forEach((card, idx) => card.style.setProperty('--ci', String(idx)));
+  }
+  const b = $('.tut-box'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); audio.reveal ? audio.reveal() : audio.ui(); haptic(8);
 }
 let onClose = null; function close() { cur = null; $('#tut').classList.remove('tut-force'); $('#tut').hidden = true; const f = onClose; onClose = null; if (f) f(); }
 function watch() {
@@ -457,7 +460,7 @@ export function finishShopLesson(){
 }
 // 고나 스톱을 누르는 순간 그 말풍선을 닫는다. 살피는 박자(watch)를 기다리면 느린 PC 에서는 누른 뒤에도 남는다
 window.addEventListener('click', (ev) => { if (cur && cur.key === 'gostop' && ev.target.closest?.('#btn-go, #btn-stop:not(:disabled)')) close(); }, true);
-function help() { const page = cur?.st.page || 0; audio.ui(); haptic(7); close(); import('./meta.js?v=r341').then((m) => m.openHelp && m.openHelp(page)); }
+function help() { const page = cur?.st.page || 0; audio.ui(); haptic(7); close(); import('./meta.js?v=r342').then((m) => m.openHelp && m.openHelp(page)); }
 $('#btn-tut-help').addEventListener('click', help);
 $('#btn-tut-off').addEventListener('click', () => { audio.ui(); haptic(7); meta.tutorialDone = true; (meta.tutSeen ||= {}).off = 1; tutStep = 99; tutQ.length = 0; saveMeta(); close(); calmBoard(); });
 // 비춘 구멍의 모서리(기운 패의 그림 밖)를 눌러도 그 패가 나간다. 전투 화면이 먼저 받게 한 박자 늦춘다. 그쪽이 냈으면 busy 라 여기서는 아무것도 하지 않는다
