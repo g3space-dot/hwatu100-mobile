@@ -1728,7 +1728,7 @@ html.is-mobile #dlg-codex .bh-main .bh-try {
 
 /* ── r301 Cycle 35: CSS 빌드 마커 + 6대 화면(보너스패·영구강화·승부첩·출석점괘·굿당) 터치·큰글자 마감 ── */
 :root {
-  --hwatu-build: 'r318-beta';
+  --hwatu-build: 'r319-beta';
 }
 html.is-mobile #dlg-bonus .bs-info {
   height: 180px;
@@ -2016,4 +2016,37 @@ html.is-mobile #dlg-bonus #bs-all::before {
   content: '';
   position: absolute;
   inset: -12px -4px;
+}
+
+/* ── r319 Cycle 53: #dlg-codex 보너스패 연계 기록(.bh-main) 모바일 터치 >=40px 완결 ── */
+html.is-mobile #dlg-codex .cx-bonus .tx-filter .bh-open {
+  position: relative;
+  height: 52px;
+}
+html.is-mobile #dlg-codex .cx-bonus .tx-filter .bh-open::before {
+  content: '';
+  position: absolute;
+  inset: -14px -2px;
+}
+html.is-mobile #dlg-codex .bh-main :is(.bh-all, .bh-toolbar button) {
+  position: relative;
+  height: 50px;
+}
+html.is-mobile #dlg-codex .bh-main :is(.bh-all, .bh-toolbar button)::before {
+  content: '';
+  position: absolute;
+  inset: -15px -2px;
+}
+html.is-mobile #dlg-codex .bh-main .bh-try {
+  position: relative;
+  height: 48px;
+}
+html.is-mobile #dlg-codex .bh-main .bh-try::before {
+  content: '';
+  position: absolute;
+  inset: -16px -4px;
+}
+html.is-mobile #dlg-codex .bh-main .bh-row {
+  min-height: 76px;
+  height: auto;
 }

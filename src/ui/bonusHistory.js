@@ -1,8 +1,8 @@
-import { $, el, audio, meta, fmt } from '../core.js?v=r318';
-import { SETS } from '../data/bonus.js?v=r318';
-import { cardRecordRows } from '../bonusHistory.js?v=r318';
-import { bonusCard } from './bonuscard.js?v=r318';
-import { owned } from './bonusbook.js?v=r318';
+import { $, el, audio, meta, fmt, haptic } from '../core.js?v=r319';
+import { SETS } from '../data/bonus.js?v=r319';
+import { cardRecordRows } from '../bonusHistory.js?v=r319';
+import { bonusCard } from './bonuscard.js?v=r319';
+import { owned } from './bonusbook.js?v=r319';
 
 const count=x=>x.toLocaleString('ko-KR');
 const signed=r=>r.met>0;
@@ -54,7 +54,7 @@ export function bonusHistoryPanel(body,initial,back,tryCard) {
     h.append(bonusCard(b.id,{size:72}),el('div','', '<small>'+SETS[b.set]+' 묶음</small><h3>'+b.name+'</h3><b>'+count(row.used)+'판 사용</b>'));
     const test=el('button','bh-try','이 패로 연습');
     test.type='button';
-    test.addEventListener('click',()=>{audio.ui();study(row,test);});
+    test.addEventListener('click',()=>{audio.ui();haptic(8);study(row,test);});
     h.lastElementChild.appendChild(test);
     const context=!row.dealt?'아직 편성 기록이 없다. 기록을 시작한 뒤 마친 판부터 센다.':
       b.first?'편성한 '+count(row.dealt)+'판 모두 첫손':
@@ -83,7 +83,7 @@ export function bonusHistoryPanel(body,initial,back,tryCard) {
       button.setAttribute('aria-label',row.c.name+' 편성 '+row.dealt+'판, 첫손 '+row.first+'판, 부름만 '+row.called+'판, 기본만 '+row.plain+'판, 조건 충족 '+row.met+'판');
       list.appendChild(button);
       if(!picked||active===row.c.id)picked={row,button};
-      button.addEventListener('click',()=>{audio.ui();show(row,button);});
+      button.addEventListener('click',()=>{audio.ui();haptic(8);show(row,button);});
       button.addEventListener('focus',()=>{if(active!==row.c.id)show(row,button);});
     }
     if(picked){
@@ -99,8 +99,8 @@ export function bonusHistoryPanel(body,initial,back,tryCard) {
       if(focus)$('.bh-all',panel).focus({preventScroll:true});
     }
   }
-  for(const n of all)n.addEventListener('click',()=>{audio.ui();paint(n.dataset.scope);});
-  $('.bh-all',panel).addEventListener('click',()=>{audio.ui();dlg?.removeEventListener('cancel', onDlgCancel);back(active);});
+  for(const n of all)n.addEventListener('click',()=>{audio.ui();haptic(8);paint(n.dataset.scope);});
+  $('.bh-all',panel).addEventListener('click',()=>{audio.ui();haptic(8);dlg?.removeEventListener('cancel', onDlgCancel);back(active);});
   list.addEventListener('keydown',e=>{
     if(!e.target.matches('.bh-row')||!['ArrowUp','ArrowDown'].includes(e.key))return;
     e.preventDefault();e.stopPropagation();

@@ -1,11 +1,11 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js?v=r318';
-import { clearPreview } from '../battle/view.js?v=r318';
-import { bombFactor, sameBombPi } from '../battle/compare.js?v=r318';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r318';
-import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r318';
+import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js?v=r319';
+import { clearPreview } from '../battle/view.js?v=r319';
+import { bombFactor, sameBombPi } from '../battle/compare.js?v=r319';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r319';
+import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r319';
 
 const BACK = 'assets/cards/back.png', GUARD = 200; // 창을 연 그 손의 누름이 단추까지 이어지지 않게 하는 틈(ms)
 let dlg = null, done = null, born = 0;
