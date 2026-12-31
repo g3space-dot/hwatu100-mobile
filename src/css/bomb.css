@@ -67,3 +67,17 @@
   .bm-decide {gap:8px;}
   .bm-decide span {text-align:center;}
 }
+
+/* Grok R14 TOP 1: 폭탄/보자기 2탭 확정 브라스 임팩트 (유한 120ms · lowSpec/reduced 안전) */
+@keyframes bm-hit {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.06) rotate(-1deg); filter: brightness(1.32); box-shadow: 0 0 0 3px rgba(212,175,55,.75), 0 0 22px 6px rgba(255,180,40,.45); }
+  100% { transform: scale(1); filter: brightness(1.06); }
+}
+.bomb-dlg :is(.btn, .bm-pick).bm-hit {
+  animation: bm-hit .12s ease-out 1;
+}
+html.low-spec .bomb-dlg :is(.btn, .bm-pick).bm-hit { animation: none !important; filter: brightness(1.12); }
+@media (prefers-reduced-motion: reduce) {
+  .bomb-dlg :is(.btn, .bm-pick).bm-hit { animation: none !important; filter: brightness(1.12); }
+}

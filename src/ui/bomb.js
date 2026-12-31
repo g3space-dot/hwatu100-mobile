@@ -1,14 +1,14 @@
 // 폭탄 고르기 — 폭탄감을 낼 때 폭탄으로 낼지 한 장만 낼지 묻는 창, 할머니의 보자기를 쓸 바닥패를 고르는 창.
 // 부르는 쪽은 둘만 안다: chooseBomb(card, targets, accept) · chooseBojagi(card, targets, accept)
 // 묻기만 한다. 판은 읽기만 하고, 취소하면 accept 를 부르지 않는다. 창이 닫힌 뒤에 accept 가 한 번 불린다.
-import { $, $$, el, stage, game, audio, art, scale, isMobile, haptic } from '../core.js?v=r338';
-import { clearPreview } from '../battle/view.js?v=r338';
-import { bombFactor, sameBombPi } from '../battle/compare.js?v=r338';
-import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r338';
-import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r338';
+import { $, $$, el, stage, game, audio, art, scale, isMobile, isReducedMotion, meta, QA, haptic } from '../core.js?v=r339';
+import { clearPreview } from '../battle/view.js?v=r339';
+import { bombFactor, sameBombPi } from '../battle/compare.js?v=r339';
+import { cardDef, MONTH_NAMES } from '../data/cards.js?v=r339';
+import { captureOnly, splitOptions, openBomb } from '../bombStudy.js?v=r339';
 
 const BACK = 'assets/cards/back.png', GUARD = 200; // 창을 연 그 손의 누름이 단추까지 이어지지 않게 하는 틈(ms)
-let dlg = null, done = null, born = 0;
+let dlg = null, done = null, born = 0, committing = false;
 
 /** 가려진 패와 얼굴 없는 패는 정체를 흘리지 않는다 */
 const veiled = (c) => !!(c.hidden || c.faceless);
@@ -51,18 +51,41 @@ function build() {
       return;
     }
     downReadingUid = null;
+    if (committing) return;
     audio.ui();
+    const finishPick = (targetBtn, cb, arg, heavy) => {
+      if (heavy) {
+        audio.gong?.(0.7);
+        haptic([24, 18, 42], 2);
+      } else {
+        haptic(arg != null ? 10 : 6, arg != null ? 1 : 0);
+      }
+      if (heavy && targetBtn && !QA && !window.__REPLAYING__ && !meta.settings.lowSpec && !isReducedMotion()) {
+        committing = true;
+        targetBtn.classList.add('bm-hit');
+        setTimeout(() => {
+          committing = false;
+          if (!d.open) return;
+          d.close();
+          if (arg !== undefined) cb?.(arg);
+        }, 90);
+        return;
+      }
+      d.close();
+      if (arg !== undefined) cb?.(arg);
+    };
     if (b.dataset.commit) {
-      haptic(10, 1);
       const sel = $('.bm-options .bm-pick.reading', d) || $('.bm-options .bm-pick', d);
       const uid = sel?.dataset.uid;
-      const f = done; done = null; d.close();
-      if (uid != null) f?.(+uid);
+      const f = done; done = null;
+      finishPick(b, f, uid != null ? +uid : undefined, true);
       return;
     }
     const f = done, v = b.dataset.pick, uid = b.dataset.uid;
-    haptic(v || uid != null ? 10 : 6, v || uid != null ? 1 : 0);
-    done = null; d.close(); if (v) f?.(v); else if (uid != null) f?.(+uid);
+    done = null;
+    if (v) finishPick(b, f, v, v === 'bomb');
+    else if (uid != null) finishPick(b, f, +uid, true);
+    else finishPick(b, f, undefined, false);
   });
   d.addEventListener('pointerover', (ev) => { if (isMobile) return; const b = ev.target.closest('.btn, .bm-pick'); if (b && !b.contains(ev.relatedTarget)) audio.hover(); });
   d.addEventListener('focusin', e => {
@@ -76,12 +99,12 @@ function build() {
   });
   d.addEventListener('keydown',readByKey);
   d.addEventListener('keydown', (ev) => { if (ev.repeat && ['Enter', 'NumpadEnter', 'Space'].includes(ev.code)) ev.preventDefault(); }); // 패를 내며 누르고 있던 엔터로는 고르지 않는다
-  d.addEventListener('close', () => { stage.classList.remove('bomb-modal-open'); if (!d.open) done = null; }); // 닫힘 알림은 늦게 온다. 그새 다시 열렸으면 새 물음을 지우지 않는다
+  d.addEventListener('close', () => { committing = false; stage.classList.remove('bomb-modal-open'); if (!d.open) done = null; }); // 닫힘 알림은 늦게 온다. 그새 다시 열렸으면 새 물음을 지우지 않는다
   $('#dialogs').appendChild(d); return d;
 }
 
 function open(title, html, accept) {
-  dlg ||= build(); if (dlg.open) return; done = accept; born = performance.now();
+  dlg ||= build(); if (dlg.open) return; committing = false; done = accept; born = performance.now();
   $('#bomb-title', dlg).textContent = title; $('#bomb-body', dlg).innerHTML = html;
   if (window.event?.type === 'keydown') window.event.preventDefault(); // 창을 연 엔터가 첫 단추까지 누르지 않게 한다
   audio.ui(); clearPreview(); stage.classList.add('bomb-modal-open'); dlg.showModal(); fitBomb(); ($('[data-first]', dlg) || $$('button', dlg).pop()).focus({ focusVisible: true });

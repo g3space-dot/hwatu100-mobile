@@ -721,3 +721,17 @@
 .big-text .pe-first-charm p {font-size:17px;}
 .pe-first-charm .btn {font-size:17px;width:234px;height:46px;min-width:0;margin:6px 0 0;padding:0 8px 4px;color:#ffdd93;}
 .pe-first-charm .btn kbd {position:static;margin-left:10px;}
+
+/* Grok R14 TOP 3: 출전/광팔이 인장 낙인 (.choice-stamp, 유한 180ms · lowSpec/reduced 안전) */
+@keyframes choice-stamp {
+  0% { transform: scale(1.08); }
+  55% { transform: scale(.96); box-shadow: 0 4px 0 #8a6a2a, 0 0 12px rgba(200, 162, 72, .58); }
+  100% { transform: scale(1); }
+}
+#ov-choice .choice-row .btn.choice-stamp {
+  animation: choice-stamp .18s ease-in-out 1;
+}
+html.low-spec #ov-choice .choice-row .btn.choice-stamp { animation: none !important; filter: brightness(1.1); }
+@media (prefers-reduced-motion: reduce) {
+  #ov-choice .choice-row .btn.choice-stamp { animation: none !important; filter: brightness(1.1); }
+}

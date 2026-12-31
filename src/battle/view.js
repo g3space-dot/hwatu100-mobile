@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r338';
-import { fullOpening } from '../openingOdds.js?v=r338';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r338';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r338';
-import { bossCue } from '../bossCue.js?v=r338';
-import { signature as spellStyle } from '../rites.js?v=r338';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r338';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r338';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r338';
-import { installTactics } from '../ui/tactics.js?v=r338';
-import { showSouls, renderTalk } from '../ui/people.js?v=r338';
-import { soul } from '../people.js?v=r338';
+import { groupTitle } from '../data/relics.js?v=r339';
+import { fullOpening } from '../openingOdds.js?v=r339';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r339';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r339';
+import { bossCue } from '../bossCue.js?v=r339';
+import { signature as spellStyle } from '../rites.js?v=r339';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r339';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r339';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r339';
+import { installTactics } from '../ui/tactics.js?v=r339';
+import { showSouls, renderTalk } from '../ui/people.js?v=r339';
+import { soul } from '../people.js?v=r339';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r338';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r338';
-import { onPlay } from './events.js?v=r338';
-import { finishScore } from './overlays.js?v=r338';
-import { syncGo } from './gut.js?v=r338';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r338';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r338';
-import * as REL from '../data/relics.js?v=r338';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r338';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r338';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r338';
-import { bonusCard } from '../ui/bonuscard.js?v=r338';
-import { lendBadge } from '../ui/lend.js?v=r338';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r338';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r338';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r339';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r339';
+import { onPlay } from './events.js?v=r339';
+import { finishScore } from './overlays.js?v=r339';
+import { syncGo } from './gut.js?v=r339';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r339';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r339';
+import * as REL from '../data/relics.js?v=r339';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r339';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r339';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r339';
+import { bonusCard } from '../ui/bonuscard.js?v=r339';
+import { lendBadge } from '../ui/lend.js?v=r339';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r339';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r339';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -176,7 +176,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r338', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r339', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -1815,8 +1815,10 @@ export function renderCaps() {
     if (t === 'pi') head.classList.toggle('rage', n >= 50);
     const wrap = box.querySelector('.cap-cards'); const imgs = arr.slice(t === 'pi' && two ? -4 : -9).map(cardImg), own = imgs.length;
     if (t === 'pi' && pan.stolenPi > 0) for (let k = 0; k < Math.min(6, Math.ceil(pan.stolenPi / 9)); k++) imgs.push(art('assets/cards/back.png'));
-    const half = t === 'pi' && two, key = half + imgs.join(); if (wrap._k === key && wrap.children.length === imgs.length) continue; wrap._k = key; wrap.innerHTML = '';
-    const step = imgs.length > 1 ? Math.min(17, 78 / (imgs.length - 1)) : 0; imgs.forEach((src, k) => { const m = el('div', 'mini'); m.style.backgroundImage = `url('${src}')`; m.style.left = (half ? (k < own ? k * Math.min(7, 20 / Math.max(1, own - 1)) : 54 + (k - own) * 4.6) : k * step) + 'px'; if (half && k >= own) m.classList.add('robbed'); wrap.appendChild(m); });
+    const half = t === 'pi' && two, key = half + imgs.join(); if (wrap._k === key && wrap.children.length === imgs.length) continue; const prevLen = wrap._n || 0; wrap._k = key; wrap._n = imgs.length; wrap.innerHTML = '';
+    const animateLand = imgs.length > prevLen && !meta.settings.lowSpec && !isReducedMotion();
+    const landFrom = Math.max(prevLen, imgs.length - 3);
+    const step = imgs.length > 1 ? Math.min(17, 78 / (imgs.length - 1)) : 0; imgs.forEach((src, k) => { const m = el('div', 'mini'); m.style.backgroundImage = `url('${src}')`; m.style.left = (half ? (k < own ? k * Math.min(7, 20 / Math.max(1, own - 1)) : 54 + (k - own) * 4.6) : k * step) + 'px'; if (half && k >= own) m.classList.add('robbed'); if (animateLand && k >= landFrom) { m.classList.add('cap-land'); m.style.setProperty('--land-d', `${(k - landFrom) * 35}ms`); } wrap.appendChild(m); });
   }
 }
 /** 먹은 패 칸에 손을 올리면: 족보까지 얼마나 남았나 */

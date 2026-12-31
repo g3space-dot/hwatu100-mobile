@@ -1059,3 +1059,23 @@ html.low-spec #round-plate .rp-boss.boss-cast-telegraph { animation: none !impor
 #round-plate.loop-ascend { animation: loop-ascend .28s cubic-bezier(.4, 0, .2, 1) 1; }
 html.low-spec :is(#hud #table-wager, #round-plate).loop-ascend { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { :is(#hud #table-wager, #round-plate).loop-ascend { animation: none !important; } }
+
+/* Grok R14 TOP 2: 바닥 짝 선택 리프트 + 먹은패 수납 착지 바운스 (유한 160ms · lowSpec/reduced 안전) */
+#floor .card.pair:active {
+  transform: translateY(-6px) scale(1.06) rotate(var(--rot, 0deg));
+  transition: transform .09s ease-out;
+}
+@keyframes cap-land {
+  0% { transform: translateY(-14px) scale(.92); opacity: .72; }
+  60% { transform: translateY(2px) scale(1.05); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.cap-cards .mini.cap-land {
+  animation: cap-land .16s cubic-bezier(.2, .8, .3, 1.2) var(--land-d, 0ms) 1 both;
+}
+html.low-spec #floor .card.pair:active { transform: rotate(var(--rot, 0deg)); transition: none; }
+html.low-spec .cap-cards .mini.cap-land { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #floor .card.pair:active { transform: rotate(var(--rot, 0deg)); transition: none; }
+  .cap-cards .mini.cap-land { animation: none !important; }
+}
