@@ -73,31 +73,27 @@
   left: 50%; top: 42%;
   transform-style: preserve-3d;
   backface-visibility: visible;
-  will-change: background-position;
+  will-change: transform;
 }
 .ty-w-left {
   width: 3600px; height: 920px;
   background: url('../../assets/bg/yeomra_tunnel_wall.jpg') 0 0 / 1024px 920px repeat-x;
-  background-position-x: calc(var(--ty-scroll) * -1);
-  transform: translate(-50%, -50%) translateX(-440px) translateZ(-1360px) rotateY(90deg);
+  transform: translate(-50%, -50%) translateX(-440px) translateZ(calc(-1360px + var(--ty-scroll, 0px))) rotateY(90deg);
 }
 .ty-w-right {
   width: 3600px; height: 920px;
   background: url('../../assets/bg/yeomra_tunnel_wall.jpg') 0 0 / 1024px 920px repeat-x;
-  background-position-x: var(--ty-scroll);
-  transform: translate(-50%, -50%) translateX(440px) translateZ(-1360px) rotateY(-90deg);
+  transform: translate(-50%, -50%) translateX(440px) translateZ(calc(-1360px + var(--ty-scroll, 0px))) rotateY(-90deg);
 }
 .ty-w-top {
   width: 920px; height: 3600px;
   background: url('../../assets/bg/yeomra_tunnel_roof.jpg') 0 0 / 920px 1024px repeat-y;
-  background-position-y: calc(var(--ty-scroll) * -1);
-  transform: translate(-50%, -50%) translateY(-410px) translateZ(-1360px) rotateX(-90deg);
+  transform: translate(-50%, -50%) translateY(-410px) translateZ(calc(-1360px + var(--ty-scroll, 0px))) rotateX(-90deg);
 }
 .ty-w-bot {
   width: 920px; height: 3600px;
   background: url('../../assets/bg/yeomra_tunnel_roof.jpg') 0 0 / 920px 1024px repeat-y;
-  background-position-y: var(--ty-scroll);
-  transform: translate(-50%, -50%) translateY(410px) translateZ(-1360px) rotateX(90deg);
+  transform: translate(-50%, -50%) translateY(410px) translateZ(calc(-1360px + var(--ty-scroll, 0px))) rotateX(90deg);
 }
 
 /* 깊이 심연 안개 + 용광로 코어 글로우 (45% 심연 가속 시 용암 심연만 묵직하게 짙어짐 · 사각 소실점 경계를 원형 용암 코어로 완전 융합) */
@@ -482,3 +478,8 @@ html.low-spec #ty-boss,
 html.low-spec #ty-table-layer,
 html.low-spec #ty-table-crack { animation: none !important; filter: none !important; }
 html.low-spec #ty-table-crack { mix-blend-mode: normal !important; }
+html.low-spec #scr-battle:is(.true-yeomra, .true-yeomra-fall) :is(#boss-edge, .sal-charge) {
+  filter: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}

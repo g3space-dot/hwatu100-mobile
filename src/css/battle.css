@@ -948,6 +948,29 @@ html.low-spec #boss-edge { animation: none !important; }
 /* Grok R2 TOP 1: 일반 짝 맞추기 간결 칠기 마이크로 팝 */
 .float-num.match-pop { font-size: 24px; color: #ffe594; text-shadow: 0 2px 0 #3a0b04, 0 0 10px rgba(255,180,50,.65); pointer-events: none; }
 
+/* Grok R7 TOP 2 & TOP 3: 족보 완성 유한 황동 실 스윕 + 긴 세션 점수판 미세 호흡 */
+.yaku-thread {
+  position: absolute; left: 16px; right: 16px; top: 44px; height: 2px;
+  pointer-events: none; z-index: 4;
+  background: linear-gradient(90deg, transparent, #d4af37 20%, #ffe9a3 50%, #d4af37 80%, transparent);
+  transform-origin: left center;
+  animation: kin-sweep .28s ease-out 1 both;
+}
+@keyframes kin-sweep {
+  0% { transform: scaleX(0); opacity: .9; }
+  70% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+html.low-spec .yaku-thread { display: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .yaku-thread { display: none !important; animation: none !important; } }
+@keyframes score-breath {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1px); }
+}
+#score-num.session-breath { display: inline-block; animation: score-breath .9s ease-in-out 1; }
+html.low-spec #score-num.session-breath { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #score-num.session-breath { animation: none !important; } }
+
 /* KEI r307 L-19: 비교형 자릿세 패배(#result-cause.compare) 전 10해상도 보통·큰글자 #result-build(458px) 겹침 0px 보장 */
 #result-cause.compare {
   top: 294px;

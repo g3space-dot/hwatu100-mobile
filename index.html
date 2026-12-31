@@ -11,33 +11,33 @@
 <link rel="icon" type="image/png" href="assets/icons/i05.png">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 <title>할머니의 비밀 화투방: 100인 백귀야행 고스톱</title>
-<link rel="stylesheet" href="src/css/base.css?v=r329">
+<link rel="stylesheet" href="src/css/base.css?v=r330">
 <link rel="preload" href="assets/ghosts99.json" as="fetch" crossorigin="anonymous">
-<link rel="modulepreload" href="src/app.js?v=r329">
-<link rel="modulepreload" href="src/core.js?v=r329">
-<link rel="modulepreload" href="src/engine.js?v=r329">
-<link rel="modulepreload" href="src/battle/view.js?v=r329">
-<link rel="modulepreload" href="src/ui/title.js?v=r329">
-<link rel="stylesheet" href="src/css/boot.css?v=r329">
-<link rel="stylesheet" href="src/css/talisman.css?v=r329">
-<link rel="stylesheet" href="src/css/battle.css?v=r329">
-<link rel="stylesheet" href="src/css/overlays.css?v=r329">
-<link rel="stylesheet" href="src/css/title.css?v=r329">
-<link rel="stylesheet" href="src/css/shop.css?v=r329">
-<link rel="stylesheet" href="src/css/result.css?v=r329">
-<link rel="stylesheet" href="src/css/dialogs.css?v=r329">
-<link rel="stylesheet" href="src/css/bonus.css?v=r329">
-<link rel="stylesheet" href="src/css/gut.css?v=r329">
-<link rel="stylesheet" href="src/css/lend.css?v=r329">
-<link rel="stylesheet" href="src/css/night.css?v=r329">
-<link rel="stylesheet" href="src/css/people.css?v=r329">
-<link rel="stylesheet" href="src/css/bomb.css?v=r329">
-<link rel="stylesheet" href="src/css/journal.css?v=r329">
-<link rel="stylesheet" href="src/css/shrine.css?v=r329">
-<link rel="stylesheet" href="src/css/yeomra-duel.css?v=r329">
-<link rel="stylesheet" href="src/css/true-yeomra.css?v=r329">
-<link rel="stylesheet" href="src/css/mobile.css?v=r329">
-<link rel="stylesheet" href="src/css/qa-beta.css?v=r329">
+<link rel="modulepreload" href="src/app.js?v=r330">
+<link rel="modulepreload" href="src/core.js?v=r330">
+<link rel="modulepreload" href="src/engine.js?v=r330">
+<link rel="modulepreload" href="src/battle/view.js?v=r330">
+<link rel="modulepreload" href="src/ui/title.js?v=r330">
+<link rel="stylesheet" href="src/css/boot.css?v=r330">
+<link rel="stylesheet" href="src/css/talisman.css?v=r330">
+<link rel="stylesheet" href="src/css/battle.css?v=r330">
+<link rel="stylesheet" href="src/css/overlays.css?v=r330">
+<link rel="stylesheet" href="src/css/title.css?v=r330">
+<link rel="stylesheet" href="src/css/shop.css?v=r330">
+<link rel="stylesheet" href="src/css/result.css?v=r330">
+<link rel="stylesheet" href="src/css/dialogs.css?v=r330">
+<link rel="stylesheet" href="src/css/bonus.css?v=r330">
+<link rel="stylesheet" href="src/css/gut.css?v=r330">
+<link rel="stylesheet" href="src/css/lend.css?v=r330">
+<link rel="stylesheet" href="src/css/night.css?v=r330">
+<link rel="stylesheet" href="src/css/people.css?v=r330">
+<link rel="stylesheet" href="src/css/bomb.css?v=r330">
+<link rel="stylesheet" href="src/css/journal.css?v=r330">
+<link rel="stylesheet" href="src/css/shrine.css?v=r330">
+<link rel="stylesheet" href="src/css/yeomra-duel.css?v=r330">
+<link rel="stylesheet" href="src/css/true-yeomra.css?v=r330">
+<link rel="stylesheet" href="src/css/mobile.css?v=r330">
+<link rel="stylesheet" href="src/css/qa-beta.css?v=r330">
 </head>
 <body>
 <!-- 빈 껍데기만 둔다. 각 화면의 내용은 그 화면 모듈이 넣는다 (src/ui, src/battle) -->
@@ -76,7 +76,7 @@
 </div>
 <script>
 (function () {
-  var BUILD = 'r329-beta';
+  var BUILD = 'r330-beta';
   window.__HWATU_BUILD__ = BUILD;
   var retried = false, shown = false, fatal = false, reloading = false;
   function fitEarly() {
@@ -193,7 +193,7 @@
         if (window.__hwatuBootOk || window.__hwatuBootStarted || shown || fatal) return;
         var s = document.createElement('script');
         s.type = 'module';
-        s.src = 'src/app.js?v=r329&boot=1&t=' + Date.now();
+        s.src = 'src/app.js?v=r330&boot=1&t=' + Date.now();
         s.onerror = window.__hwatuBootFail;
         document.body.appendChild(s);
       }, 300);
@@ -211,6 +211,6 @@
   setTimeout(function () { if (!window.__hwatuBootOk || fatal) showRecover(); }, 15000);
 })();
 </script>
-<script type="module" src="src/app.js?v=r329" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>
+<script type="module" src="src/app.js?v=r330" onerror="window.__hwatuBootFail && window.__hwatuBootFail()"></script>
 </body>
 </html>

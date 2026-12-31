@@ -172,6 +172,18 @@ html.low-spec #scr-result.lose #result-stamp.on { animation: none !important; fi
 #scr-result.done #result-menu:has(#btn-quick-again:not([hidden])) #btn-again { animation: none; }
 html.low-spec #scr-result.done :is(#btn-quick-again, #btn-again) { animation: none; }
 @media (prefers-reduced-motion: reduce) { #scr-result.done :is(#btn-quick-again, #btn-again) { animation: none; } }
+@keyframes again-invite {
+  0% { filter: brightness(1); transform: scale(1); }
+  35% { filter: brightness(1.18) contrast(1.06); transform: scale(1.045); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+#scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).invite {
+  animation: again-invite 1.15s cubic-bezier(.2, .85, .3, 1) 1 !important;
+}
+html.low-spec #scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).invite { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).invite { animation: none !important; }
+}
 #scr-result.keys .btn:focus { outline: 0; transform: translateY(-2px) scale(1.04); filter: brightness(1.25) drop-shadow(0 0 8px #ffd466); } #scr-result .btn:focus { outline: 0; }
 #scr-result:not([hidden]) ~ #toast { top: 8px; }
 #stage.big-text .rc-more, #stage.big-text .rc-tip { font-size: 16px; }

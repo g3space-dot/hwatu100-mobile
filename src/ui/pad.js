@@ -1,6 +1,6 @@
 // 게임패드. 모든 화면이 이미 자판으로 돌아가므로, 단추를 자판 신호로 바꿔 넣고 화면의 자판 표시도 단추 이름으로 바꾼다.
-import { $, $$, meta, audio, game, stage, setRumble } from '../core.js?v=r329';
-import { door } from './boot.js?v=r329';
+import { $, $$, meta, audio, game, stage, setRumble } from '../core.js?v=r330';
+import { door } from './boot.js?v=r330';
 
 const KEY = { Enter: 'Enter', Escape: 'Escape', Space: ' ', Tab: 'Tab', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown' };
 const at = (id) => !$('#' + id)?.hidden && !$('dialog[open]');

@@ -1,31 +1,31 @@
-import { groupTitle } from '../data/relics.js?v=r329';
-import { fullOpening } from '../openingOdds.js?v=r329';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r329';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r329';
-import { bossCue } from '../bossCue.js?v=r329';
-import { signature as spellStyle } from '../rites.js?v=r329';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r329';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r329';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r329';
-import { installTactics } from '../ui/tactics.js?v=r329';
-import { showSouls, renderTalk } from '../ui/people.js?v=r329';
-import { soul } from '../people.js?v=r329';
+import { groupTitle } from '../data/relics.js?v=r330';
+import { fullOpening } from '../openingOdds.js?v=r330';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r330';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r330';
+import { bossCue } from '../bossCue.js?v=r330';
+import { signature as spellStyle } from '../rites.js?v=r330';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r330';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r330';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r330';
+import { installTactics } from '../ui/tactics.js?v=r330';
+import { showSouls, renderTalk } from '../ui/people.js?v=r330';
+import { soul } from '../people.js?v=r330';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r329';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r329';
-import { onPlay } from './events.js?v=r329';
-import { finishScore } from './overlays.js?v=r329';
-import { syncGo } from './gut.js?v=r329';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r329';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r329';
-import * as REL from '../data/relics.js?v=r329';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r329';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r329';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r329';
-import { bonusCard } from '../ui/bonuscard.js?v=r329';
-import { lendBadge } from '../ui/lend.js?v=r329';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r329';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r329';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r330';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r330';
+import { onPlay } from './events.js?v=r330';
+import { finishScore } from './overlays.js?v=r330';
+import { syncGo } from './gut.js?v=r330';
+import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r330';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r330';
+import * as REL from '../data/relics.js?v=r330';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r330';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r330';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r330';
+import { bonusCard } from '../ui/bonuscard.js?v=r330';
+import { lendBadge } from '../ui/lend.js?v=r330';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r330';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r330';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
@@ -174,7 +174,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r329', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r330', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -2041,18 +2041,38 @@ function showPreview(q) {
   if (lastScore && q.sc.own != null) { const w = $('#stop-why'), more = q.sc.own > lastScore.own, bar = more ? stopBar(q.sc, lastScore.own) : stopBar(lastScore); if (bar) { w.classList.add('bar'); putBar(w, bar); } else say(w, more ? (game.askBlock && game.askBlock() ? stopWhy(q.sc) : `내면 ${fmt(q.sc.own)}/${fmt(askNeed())}`) : stopWhy(lastScore)); }
 }
 /** 점수판의 점 × 배 를 바꾸고 튕긴다 (정산 카운팅과 실시간 표시가 함께 쓴다). total 을 주면 최종 더하기까지 넣은 값으로 보인다 */
+let _yakuScoreCount = 0;
 export function setLiveScore(base, mult, { rolling = false, hot = false, total = null, own = null } = {}) { // own: 연쇄의 고리마다 '내 점수' 눈금도 함께 찬다
   if (own != null && $('#stage').classList.contains('linking')) { const w = $('#stop-why'), bar = stopBar({ own }); if (bar) { w.classList.add('bar'); w.hidden = false; putBar(w, bar); pour(w, own); } }
   const sum = total ?? Math.floor(Math.round(base * mult * 100) / 100); const sp = $('#score-plate'); const was = [$('#score-base').textContent, $('#score-mult').textContent]; if (sp.classList.contains('down')) txt($('#score-go'), goText()); sp.classList.remove('pre', 'up', 'down'); $('#score-label').textContent = '판 점수'; paintScore(base, mult, sum);
   sp.classList.toggle('hot', hot);
   if (rolling) return; // 배수가 돌아가는 동안은 숫자만 동기화하고 멈출 때 한 번 타격을 준다.
+  let changed = false;
   for (const [k,q] of ['#score-base','#score-mult'].entries()) {
     const label = $(q);
-    if (was[k] !== label.textContent) pulse(label.parentElement,[
-      {transform:'none'}, {transform:'scale(1.24) rotate(-2deg)',filter:'brightness(1.7)',offset:.35},{transform:'none'}
-    ],260,'cubic-bezier(.2,1.5,.4,1)');
+    if (was[k] !== label.textContent) {
+      changed = true;
+      pulse(label.parentElement,[
+        {transform:'none'}, {transform:'scale(1.24) rotate(-2deg)',filter:'brightness(1.7)',offset:.35},{transform:'none'}
+      ],260,'cubic-bezier(.2,1.5,.4,1)');
+    }
   }
   pulse(sp,[{transform:'scale(1)'},{transform:'scale(1.14) rotate(-2deg)',offset:.4},{transform:'scale(1)'}],300);
+  if (changed && sum >= 3 && !isReducedMotion()) {
+    const prev = $('.yaku-thread', sp); if (prev) prev.remove();
+    const th = el('div', 'yaku-thread');
+    sp.appendChild(th);
+    setTimeout(() => th.remove(), 300);
+    if ((++_yakuScoreCount % 4 === 0 || game?.bossActive || game?.yeomraP2 || game?.trueYeomraP2)) {
+      const sn = $('#score-num');
+      if (sn && !sn.classList.contains('score-tick')) {
+        sn.classList.remove('session-breath');
+        void sn.offsetWidth;
+        sn.classList.add('session-breath');
+        setTimeout(() => sn.classList.remove('session-breath'), 940);
+      }
+    }
+  }
   vfx.scoreFire?.(fireLevel(sum));
 }
 
