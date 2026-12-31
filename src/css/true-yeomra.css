@@ -203,6 +203,16 @@
   opacity: .68;
   animation: ty-crack-pulse 1.5s ease-in-out infinite;
 }
+#scr-battle.true-yeomra-fall #ty-table-crack.crack-shock {
+  animation: ty-crack-shock .32s cubic-bezier(.2, .9, .3, 1) 1 !important;
+}
+@keyframes ty-crack-shock {
+  0% { opacity: .35; filter: brightness(1); }
+  42% { opacity: 1; filter: brightness(1.65) drop-shadow(0 0 18px rgba(255, 194, 86, .88)); }
+  100% { opacity: .68; filter: brightness(1); }
+}
+html.low-spec #ty-table-crack.crack-shock { animation: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce) { #ty-table-crack.crack-shock { animation: none !important; filter: none !important; } }
 @keyframes ty-crack-pulse {
   0%, 100% { opacity: .52; filter: brightness(1); }
   50%      { opacity: .78; filter: brightness(1.24); }

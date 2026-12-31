@@ -1,7 +1,7 @@
 // 공개된 패 자체가 만드는 족보만 따진다. 뒤집기·강탈·연계는 다음에 일어난다.
-import { calcScore } from './engine.js?v=r327';
-import { CARD_BY_ID } from './data/cards.js?v=r327';
-import { isSplitBonus } from './data/bonus.js?v=r327';
+import { calcScore } from './engine.js?v=r328';
+import { CARD_BY_ID } from './data/cards.js?v=r328';
+import { isSplitBonus } from './data/bonus.js?v=r328';
 
 const known=c=>c&&!c.hidden&&!c.faceless&&Object.hasOwn(CARD_BY_ID,c.id)&&CARD_BY_ID[c.id].month===c.month;
 const lines=sc=>new Map(sc.lines.filter(x=>!x.relic).map(x=>[x.key,x]));

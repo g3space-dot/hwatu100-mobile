@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r327';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r327';
-import { legacyWins, keepWins } from './shrine.js?v=r327';
-import { previousGuardians } from './data/guardians.js?v=r327';
+import { displayPath, setArtSkin } from './load-art.js?v=r328';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r328';
+import { legacyWins, keepWins } from './shrine.js?v=r328';
+import { previousGuardians } from './data/guardians.js?v=r328';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r327';
-import { AudioSys } from './audio.js?v=r327';
-import { facesFromKinds } from './data/ghosts.js?v=r327';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r327';
+import { Vfx } from './vfx.js?v=r328';
+import { AudioSys } from './audio.js?v=r328';
+import { facesFromKinds } from './data/ghosts.js?v=r328';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r328';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -265,7 +265,8 @@ if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype?.sho
         this.addEventListener('close', () => {
           const opener = _dlgReturnFocus.get(this);
           _dlgReturnFocus.delete(this);
-          if (!isMobile && opener && opener.isConnected && !opener.hidden && opener.offsetParent !== null && !document.querySelector('dialog[open]')) {
+          const topOpen = [...document.querySelectorAll('dialog[open]')].pop();
+          if (!isMobile && opener && opener.isConnected && !opener.hidden && opener.offsetParent !== null && (!topOpen || topOpen.contains(opener))) {
             try { opener.focus({ preventScroll: true }); } catch {}
           }
         });

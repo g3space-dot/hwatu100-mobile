@@ -1,11 +1,11 @@
 // 2차 진(眞) 염라대왕 & 히든보스 공통 무간 추락 최종전 (r223 · 3단 변신 완전 철거 · 단일 정본 흑암 민속 지옥 추락 결전)
 // 구린 반복 대사 0% · 유치한 3단 변신 0% · 100% 단일 체력바 · 45% 심연 가속(2.5초+화투판 균열) · 히든은 메탈 BGM만 분기!
-import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile } from '../core.js?v=r327';
-import { syncYeomraEnemyTray } from './yeomraCards.js?v=r327';
-import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r327';
-import { hideOverlays, pop } from './overlays.js?v=r327';
-import { hushGranny } from '../granny.js?v=r327';
-import { ease, unit, glow, textShade } from '../rites.js?v=r327';
+import { $, $$, mount, meta, audio, vfx, game, busy, spd, sleep, shake, hitstop, haptic, isMobile, isReducedMotion } from '../core.js?v=r328';
+import { syncYeomraEnemyTray } from './yeomraCards.js?v=r328';
+import { gEls, renderBattle, syncHand, syncFloor, renderHud, renderScore, resetFloor, bestPick } from './view.js?v=r328';
+import { hideOverlays, pop } from './overlays.js?v=r328';
+import { hushGranny } from '../granny.js?v=r328';
+import { ease, unit, glow, textShade } from '../rites.js?v=r328';
 
 const OLD_BG_IMG = 'assets/bg/battle.jpg';
 const TRUE_TABLE_IMG = 'assets/bg/yeomra_true_table.png';
@@ -599,16 +599,30 @@ function stopFallLoop() {
   $('#ty-timer')?.classList.remove('active', 'urgent');
 }
 
+let _wasIntense = false;
 export function syncTrueYeomra() {
   const scr = $('#scr-battle');
   if (!scr) return;
   const ty = game?.trueYeomraP2;
   const active = !!(game && ty && !game.over && ty.stage !== 'defeated');
   const intense = active && !!(ty.intense || (ty.bossHp ?? 100) <= Math.ceil((ty.bossMaxHp || 100) * 0.45));
+  const enteredIntense = active && intense && !_wasIntense;
+  _wasIntense = active && intense;
   scr.classList.toggle('true-yeomra-fall', active);
   $('#ty-boss-hp')?.setAttribute('aria-hidden', String(!active));
   $('#ty-timer')?.setAttribute('aria-hidden', String(!active));
   scr.classList.toggle('ty-intense', intense);
+  if (enteredIntense) {
+    audio.gong?.(1);
+    haptic([18, 22, 28], 2);
+    const cr = $('#ty-table-crack');
+    if (cr && !isReducedMotion()) {
+      cr.classList.remove('crack-shock');
+      void cr.offsetWidth;
+      cr.classList.add('crack-shock');
+      setTimeout(() => cr.classList.remove('crack-shock'), 360);
+    }
+  }
 
   if (active) {
     const toastEl = $('#toast'); if (toastEl) toastEl.hidden = true;

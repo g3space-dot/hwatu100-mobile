@@ -20,6 +20,14 @@
 #title-logo .l1 { display: block; font-size: 31px; letter-spacing: -.02em; }
 #title-logo .l2 { display: block; font-size: 38px; letter-spacing: -.055em; }
 @keyframes logoglow { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+#title-logo.door-sheen { animation: door-sheen .52s cubic-bezier(.2, 1.15, .4, 1) 1; }
+@keyframes door-sheen {
+  0% { filter: brightness(1); transform: scale(1); }
+  40% { filter: brightness(1.36) drop-shadow(0 0 22px rgba(255, 206, 98, .88)); transform: scale(1.03); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+html.low-spec #title-logo.door-sheen { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { #title-logo.door-sheen { animation: none !important; } }
 #lobby-plate { position: absolute; left: 50%; top: 226px; transform: translateX(-50%); white-space: nowrap; font-size: 16px; padding: 4px 22px; }
 #title-status { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); gap: 18px; padding: 2px 16px; font-size: 15px; white-space: nowrap; } #title-status .ic { width: 22px; height: 22px; vertical-align: -5px; }
 #btn-skin-quick { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; } #btn-skin-quick:hover b { color: #fff4c8; text-decoration: underline; }

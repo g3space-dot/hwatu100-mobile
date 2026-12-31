@@ -137,6 +137,23 @@ html.low-spec .item .iheir.isamhap, html.low-spec .item .iheir.ipity { animation
 #shop-mine .tali[data-k]:hover, #shop-mine .tali.open { transform: translateY(-5px) scale(1.1); z-index: 4; }
 #shop-mine .tali.kinlit { animation: kinlit .8s ease-in-out infinite; z-index: 3; }
 @keyframes kinlit { 0%, 100% { transform: translateY(-2px); filter: brightness(1.1) drop-shadow(0 0 5px rgba(255,200,80,.8)); } 50% { transform: translateY(-7px); filter: brightness(1.35) drop-shadow(0 0 12px rgba(255,200,80,1)); } }
+.kin-thread {
+  position: absolute;
+  height: 3px;
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 36;
+  background: linear-gradient(90deg, rgba(255,214,104,.2), rgba(255,232,148,.96) 50%, rgba(255,192,72,.35));
+  box-shadow: 0 0 10px rgba(255, 206, 86, .85);
+  animation: kin-thread-draw .4s cubic-bezier(.2, .9, .3, 1) 1 both;
+}
+@keyframes kin-thread-draw {
+  0% { opacity: 0; scale: 0.08 1; }
+  38% { opacity: .96; scale: 1 1; }
+  100% { opacity: 0; scale: 1 1; }
+}
+html.low-spec .kin-thread { display: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .kin-thread { display: none !important; animation: none !important; } }
 #shop-mine.swap .tali[data-k] { animation: swapwob 1s ease-in-out infinite; cursor: pointer; } #shop-mine.swap .tali[data-k]:nth-child(2n) { animation-delay: -.5s; }
 @keyframes swapwob { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
 #shop-mine .tali.drag { cursor: grabbing; transition: none; z-index: 20; filter: brightness(1.2) drop-shadow(0 14px 10px rgba(0,0,0,.7)); }
