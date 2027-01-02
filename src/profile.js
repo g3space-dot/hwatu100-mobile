@@ -35,15 +35,17 @@ export function readMeta(key) {
   mark(false); return last;
 }
 
-/** 기록을 적는다. localStorage 는 바로, 파일은 뒤따라 */
+/** 기록을 적는다. localStorage 는 바로, 파일은 뒤따라. 실패 시 false 반환 (Duet M-1) */
 export function writeMeta(key, raw) {
   if (isDemoNoSave()) return;
-  if (!on) { try { localStorage.setItem(key, raw); } catch (e) { /* 저장 불가 환경 */ } return; }
-  if (resetting || raw === last) return;
+  if (!on) { try { localStorage.setItem(key, raw); } catch (e) { tell('저장 공간이 부족해 기록이 저장되지 않을 수 있습니다.'); return false; } return true; }
+  if (resetting || raw === last) return true;
   const tag = readTag(); if (tag?.name === BOOT.name && (tag.gen !== gen || tag.rev > rev)) stale = true;
-  if (stale) { tellStale(); return; }
-  try { localStorage.setItem(key, raw); } catch (e) { /* 파일에는 적는다 */ }
+  if (stale) { tellStale(); return false; }
+  let ok = true;
+  try { localStorage.setItem(key, raw); } catch (e) { ok = false; /* 파일에는 적는다 */ }
   push(raw);
+  return ok;
 }
 const tellStale = () => tell('다른 창에서 기록이 바뀌었다. 이 창은 더 적지 않으니 새로 고쳐 다오');
 function push(raw) { last = raw; seq++; queued = { raw, seq }; mark(true); if (!timer) pump(); }

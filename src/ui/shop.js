@@ -1,32 +1,34 @@
-import { groupTitle } from '../data/relics.js?v=r350';
-import { victoryOffer } from '../victoryOffer.js?v=r350';
-import { trialNumber } from '../trials.js?v=r350';
+import { groupTitle } from '../data/relics.js?v=r351';
+import { victoryOffer } from '../victoryOffer.js?v=r351';
+import { trialNumber } from '../trials.js?v=r351';
 // 할머니 굿당 상점 — 진열대, 내 부적 줄, 덱 손질
-import { openJournal } from './journal.js?v=r350';
-import { trialSwap } from '../trial.js?v=r350';
-import { compareOffers } from '../offer.js?v=r350';
-import { shopBudget, rerollBudget } from './shopBudget.js?v=r350';
-import { rentPlan } from './rentGuide.js?v=r350';
-import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r350';
-import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, isReducedMotion, haptic, QA, onSkinChanged, onBigTextChanged } from '../core.js?v=r350';
-import { LINES } from '../data/lines.js?v=r350';
-import { FACE, onceLine, josa } from '../granny.js?v=r350';
-import { shouldShowGrannyDual } from '../grannyDual.js?v=r350';
-import { nextRound } from '../battle/events.js?v=r350';
-import { maybeTut, finishShopLesson } from './tutorial.js?v=r350';
-import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r350';
-import { CFG, calcScore } from '../engine.js?v=r350';
-import * as TX from '../talismans.js?v=r350';
-import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r350';
-import * as RD from '../data/relics.js?v=r350';
-import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r350';
-import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r350';
-import { bookLevel, jarPool } from '../growth.js?v=r350';
-import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r350';
-import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r350';
-import { asked, rested } from './again.js?v=r350';
-import { bonusOpen } from './bonusbook.js?v=r350';
-import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r350';
+import { openJournal } from './journal.js?v=r351';
+import { trialSwap } from '../trial.js?v=r351';
+import { compareOffers } from '../offer.js?v=r351';
+import { shopBudget, rerollBudget } from './shopBudget.js?v=r351';
+import { rentPlan } from './rentGuide.js?v=r351';
+import { missedStop, entryLines, actualPaid } from '../stopReview.js?v=r351';
+import { $, $$, el, fmt, mount, scale, meta, saveRun, vfx, audio, game, busy, spd, sleep, lrect, show, shake, flash, floatNum, pick, art, missing, isMobile, isReducedMotion, haptic, QA, params, onSkinChanged, onBigTextChanged } from '../core.js?v=r351';
+import { pickGate } from './gate.js?v=r351';
+import { auraEffects } from '../data/gates.js?v=r351';
+import { LINES } from '../data/lines.js?v=r351';
+import { FACE, onceLine, josa } from '../granny.js?v=r351';
+import { shouldShowGrannyDual } from '../grannyDual.js?v=r351';
+import { nextRound } from '../battle/events.js?v=r351';
+import { maybeTut, finishShopLesson } from './tutorial.js?v=r351';
+import { talismanCard, talismanSlot, talismanGrowth, showTalismanTip, hideTalismanTip, ruleLines } from './talisman.js?v=r351';
+import { CFG, calcScore } from '../engine.js?v=r351';
+import * as TX from '../talismans.js?v=r351';
+import { MONTH_NAMES, CARDS, SPECIAL_BY_ID } from '../data/cards.js?v=r351';
+import * as RD from '../data/relics.js?v=r351';
+import { TALISMAN_BY_ID as TB, RELIC_BY_ID, RARITY, EDITIONS, TV } from '../data/relics.js?v=r351';
+import { GV, BOOKS, BOOK_BY_ID, JARS, SINMUL_BY_ID } from '../data/growth.js?v=r351';
+import { bookLevel, jarPool } from '../growth.js?v=r351';
+import { mateLine, openJar, askFuse, growUp, closeGrow, setGrow, growArt } from './jar.js?v=r351';
+import { linkOf, linksWith, setWith, setTimes, setSay as sayStep } from './links.js?v=r351';
+import { asked, rested } from './again.js?v=r351';
+import { bonusOpen } from './bonusbook.js?v=r351';
+import { termify, termList, termsIn, explain, termsDone, trimTerms } from './terms.js?v=r351';
 
 /** 비법을 n번 배웠을 때 붙는 값 */
 const bookUp = (id, n) => `${fmt(GV.book[id].pts * n)}점 · 배수 +${fmt(GV.book[id].plus * n)}`;
@@ -38,6 +40,7 @@ mount('#scr-shop', `
   <span><i class="ic ic-bell"></i>할머니 굿당</span><span class="dot">·</span>
   <span><i class="ic ic-coin"></i>보유 <b id="shop-nyang">0</b>냥</span><span class="dot">·</span>
   <span id="shop-funds" title="부적·비법·단지는 복전 정가입니다. 요괴패와 덱 손질에는 냥을 씁니다. 이번 게임이 끝나면 사라집니다."><i class="ic ic-pouch"></i> <b id="shop-bok">0</b>복전</span>
+  <button type="button" id="shop-pact" class="shop-pact-pill" data-k="pact" hidden></button>
   <button class="link-btn" id="btn-reroll" data-k="reroll"><kbd>R</kbd> 리롤 (<span id="reroll-say"><b id="reroll-cost">500</b>냥</span>)</button>
 </header>
 <button type="button" class="btn btn-iron" id="btn-jr-shop" data-k="journal">승부첩 · 부적 배치</button>
@@ -1172,19 +1175,46 @@ export function renderShop() {
     !game.shop.items.some(it=>it.kind==='talisman'&&TALISMAN_BY_ID[it.id]&&!it.sold&&!held().some(t=>t.id===it.id));
   studyShop();
   const grid = $('#shop-grid'); grid.innerHTML = ''; game.shop.items.forEach((it, i) => grid.appendChild(itemNode(it, i)));
-  // Grok R21 TOP 3: 3장 이상 진열 시 삼합·갈래 세트 완성 가능 카드 1회 유한 황동 펄스 + 진입 최초 1회 클릭음
+  // Grok R21 TOP 3 + KEI r350 L-1: 진열 세대(shopGen) 최초 1회만 삼합·갈래 세트 완성 가능 카드 펄스 & 클릭음
   const liveCount = game.shop.items.filter((it) => !it.sold).length;
-  if (liveCount >= 3) {
+  if (liveCount >= 3 && _synChimedGen !== shopGen) {
     const synCards = $$('.item.samhap-ready, .item.setwin', grid);
     if (synCards.length) {
+      _synChimedGen = shopGen;
       if (!meta.settings.lowSpec && !isReducedMotion()) {
         for (const c of synCards) c.classList.add('syn-pulse');
       }
-      if (_synChimedGen !== shopGen) { _synChimedGen = shopGen; audio.tack?.(6); }
+      audio.tack?.(6);
     }
   }
   for (const q of $$('.iname, .ishort, .imark, .iprice', grid)) squeeze(q);
+  renderPactSeal();
   renderMine(); renderPouch(); renderBoss(); renderFuse(); renderRent(); renderUp(); mark();
+}
+/** 굿당 상단 서약·귀기·소지 제단 잔향 인장 표시 + 호버/클릭 툴팁 */
+function renderPactSeal() {
+  const pill = $('#shop-pact');
+  if (!pill) return;
+  const tb = game.taboo || null;
+  const p = game.pact && game.pact.id !== 'none' ? game.pact : null;
+  const aura = game.ghostAura | 0;
+  const echo = game.altarEcho || 0;
+  if (!tb && !p && !aura && !echo) { pill.hidden = true; pill._tip = null; return; }
+  pill.hidden = false;
+  const shortParts = [];
+  if (tb) shortParts.push(`금기·${tb.name.replace(/\s*의\s*밤$/, '')}`);
+  if (p) shortParts.push(p.name.replace(/\s*의\s*대?서약$/, ''));
+  if (aura > 0) shortParts.push(`귀기${aura}`);
+  if (echo > 0) shortParts.push(`+${echo}배`);
+  pill.textContent = shortParts.join(' · ');
+  pill.classList.toggle('grand', !!(tb || p?.grand));
+  const tipLines = [];
+  if (tb) tipLines.push(`<b>금기의 밤 · ${tb.name}</b> — ${tb.rule} (${tb.bonus})`);
+  if (p) tipLines.push(`<b>${p.name}</b> — 축복: ${p.bless} / 대가: ${p.cost}`);
+  if (aura > 0) { const ae = auraEffects(aura); tipLines.push(`<b>${ae.label}</b> — ${ae.desc}`); }
+  if (echo > 0) tipLines.push(`<b>소지의 제단 잔향</b> — 영구 배수 +${echo} (소지 ${game.altarUsed | 0}/2회)`);
+  pill._tip = [tb ? `금기의 밤 · ${tb.name}` : p ? `활성 서약 · ${p.name}` : '귀기 · 제단 잔향', tipLines.join('<br>'), true];
+  pill.title = tipLines.map((s) => s.replace(/<[^>]+>/g, '')).join(' | ');
 }
 /** 굿당을 떠나면 열려 있던 창과 장면을 모두 접는다. 어떤 길로 나가든 통하도록 화면이 숨는 것을 지켜본다 */
 function shopJournal(tryFirst){
@@ -1424,7 +1454,7 @@ function describe(node) {
   if (k === 'i') { itemTip(node, +v); previewRent(game.shop.items[+v]); return; }
   if(k==='t'&&swap==null&&$('#shop-next-info').dataset.preview)renderRent();
   if (k === 't') { const t = findT(v); if (t) { const tip = showTalismanTip(node, t, { sell: game.sellPrice ? game.sellPrice(t.uid) : null }), has = termsIn($('.tt-desc', tip).innerHTML).length; const lc = lastCreditNote(t); if (lc) tip.insertAdjacentHTML('beforeend', lc); if (more) explain(tip, lines()); if (swap != null) previewRent(game.shop.items[swap], t.uid); else shiftNote($('#tali-tip'), t); preyTip(t); tip.insertAdjacentHTML('beforeend', linkText(t.id)); if (has) { tip.insertAdjacentHTML('beforeend', moreKey()); if (isMobile) $('.tt-more', tip)?.addEventListener('click', (ev) => { ev.stopPropagation(); more = !more; audio.ui(); describe(node); }); } placeMineGuide(tip); } return; }
-  renderRent(); if (node._tip) boxTip(node, `<div class="tt-head"><b>${node._tip[0]}</b></div><div class="tt-desc">${termify(node._tip[1])}</div>${termList(node._tip[1], lines())}`);
+  renderRent(); if (node._tip) boxTip(node, `<div class="tt-head"><b>${node._tip[0]}</b></div><div class="tt-desc">${node._tip[2] ? node._tip[1] : termify(node._tip[1])}</div>${node._tip[2] ? '' : termList(node._tip[1], lines())}`);
   if(k==='reroll')previewReroll(node);
 }
 
@@ -1486,7 +1516,7 @@ window.addEventListener('keydown', (ev) => {
   const node = nodeOf(cur); const uid = node && node.dataset.uid;
   if (dir) { audio.hover(); select(spatial(navNodes(), node && navNodes().includes(node) ? node : null, dir)); }
   else if (enter) { if (!node) return; if (cur[0] === 'i') buyItem(+cur.slice(2)); else if (uid) openAct(findT(uid)); else if (c === 'Space' && node.id === 'btn-shop-next') { audio.deny(); tell('들어가려면 <b>엔터</b>를 눌러라'); } else node.click(); }
-  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r350').then((m) => m.openSettings()); }
+  else if (c === 'Escape') { if (swap != null) endSwap(); else import('./meta.js?v=r351').then((m) => m.openSettings()); }
   else if (/^Digit/.test(c)) { const i = +c.slice(5) - 1; const n = nodeOf('i:' + i); if (n && !n.classList.contains('sold')) { select(n); buyItem(i); } }
   else if (c === 'KeyR') doReroll(true); else if (c === 'KeyN') $('#btn-shop-next').click();
   else if (c === 'KeyP' && cur[0] === 'i') doTogglePin(+cur.slice(2));
@@ -1933,13 +1963,17 @@ async function doReroll(fromKey = false) {
 $('#btn-reroll').addEventListener('click', () => doReroll(false));
 onBigTextChanged(() => { if (!$('#scr-shop')?.hidden && game?.shop) renderShop(); });
 $('#shop-next-info').addEventListener('click', (ev) => { ev.stopPropagation(); clearTouchPick(); if ($('#shop-tip')?.dataset?.for === 'rent') hideTip(); else { describe($('#shop-next-info')); if ($('#shop-tip')) $('#shop-tip').dataset.for = 'rent'; } });
+$('#shop-pact')?.addEventListener('click', (ev) => { ev.stopPropagation(); clearTouchPick(); if ($('#shop-tip')?.dataset?.for === 'pact') hideTip(); else { describe($('#shop-pact')); if ($('#shop-tip')) $('#shop-tip').dataset.for = 'pact'; } });
 $('#btn-shop-next').addEventListener('click', async () => {
   if (busy || growUp()) return; if (swap != null) endSwap(); closeAct(); const b = $('#btn-shop-next');
   if (shortBy() > 0 && !game.has('thread')) { audio.deny(); shopSay('poor', 'angry'); if (!(await askBroke())) return; }
   // 맷돌이 귀한 부적을 노리고 있으면 한 번 붙잡는다
   const eaten = [...preyMap().keys()].map(findT).find((t) => TALISMAN_BY_ID[t.id].rarity >= 3 || t.ed || talismanGrowth(t));
   if (eaten && b.dataset.prey !== String(eaten.uid)) { b.dataset.prey = eaten.uid; audio.deny(); shopSay('prey','angry'); tell(talismanGrowth(preyMap().get(eaten.uid))+' · 계속하려면 한 번 더 누르세요.',true); return; }
-  delete b.dataset.prey; termsDone('shop'); leaveShop(); for (const d of $$('dialog[open]')) d.close(); audio.ui(); await nextRound();
+  delete b.dataset.prey; termsDone('shop'); leaveShop(); for (const d of $$('dialog[open]')) d.close(); audio.ui();
+  const wantGate = !game.tutorial && !game.isFinal && game.round >= 1 && game.round < CFG.finalRound && (game.mode === 'daily' || game._fairChallenge || ((meta.stats.runs | 0) >= 1 && !QA) || params.get('w3') === '1');
+  if (wantGate) { await pickGate(game); saveRun(); }
+  await nextRound();
 });
 
 // ───────────────────────── 덱 손질 창 ─────────────────────────

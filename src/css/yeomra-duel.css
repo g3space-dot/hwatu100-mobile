@@ -233,7 +233,7 @@
   animation: y-boss-breathe 3.6s ease-in-out infinite;
 }
 #scr-battle.yeomra-p2.yeomra-overdrive #yeomra-boss {
-  animation: y-boss-overdrive-tremble .11s linear infinite !important;
+  animation: y-boss-overdrive-tremble .11s linear infinite;
   filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .98)) drop-shadow(0 0 26px rgba(255, 168, 56, .78)) brightness(1.12) contrast(1.12);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -361,6 +361,7 @@
 #yeomra-rule-badge span {
   display: block; margin-top: 3px; font-size: 12px; line-height: 1.38;
   color: var(--paper); text-shadow: 0 1px 0 #000;
+  word-break: keep-all;
 }
 
 /* 삼신할매 황금 실타래 결계 (손패 위) */
@@ -502,7 +503,7 @@ html.is-mobile #scr-battle.yeomra-p2 .ym-saja {
 html.is-mobile #scr-battle.yeomra-p2 #deck {
   filter: none;
 }
-html.is-mobile #scr-battle.yeomra-p2 #hand .card:not(.lit):not(.focus):not(.drag) {
+html.is-mobile #scr-battle.yeomra-p2 #hand:not(:has(.card.lit)) .card:not(.lit):not(.focus):not(.drag) {
   filter: none;
   box-shadow: 0 4px 8px rgba(0, 0, 0, .82);
 }

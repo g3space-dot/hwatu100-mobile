@@ -1,8 +1,8 @@
 // 부적 효과 — 점수에 끼어드는 부적은 여기(SCORE)에, 룰을 바꾸는 부적은 engine.js 가 countOf()/game.cnt() 로 읽는다.
 // 수치는 전부 data/relics.js 의 TV 에 있다. (DOM 없음 · 브라우저/Node 공용)
-import { TALISMAN_BY_ID, TV as V, EDITIONS, SV } from './data/relics.js?v=r350';
-import { partsOf } from './data/growth.js?v=r350';
-import { SINMUL_SCORE } from './growth.js?v=r350';
+import { TALISMAN_BY_ID, TV as V, EDITIONS, SV } from './data/relics.js?v=r351';
+import { partsOf } from './data/growth.js?v=r351';
+import { SINMUL_SCORE } from './growth.js?v=r351';
 
 /** 메아리 부적이 베끼지 못하는 부적: 금기 부적, 쓰면 사라지는 부적, 메아리 자신 */
 export const NO_ECHO = new Set(['echo', 'thread', 'ghostgate', 'persimmon', ...Object.values(TALISMAN_BY_ID).filter((x) => x.rarity === 4).map((x) => x.id)]);
@@ -168,7 +168,7 @@ export function growthLabel(t, list = null) {
 /** 점수판에서 왼쪽에 두면 좋은 부적(+점·+배)과 오른쪽에 두면 좋은 부적(×배) — 봇과 자동 정렬용 */
 const PLUS = new Set(['goldtoad', 'feather', 'bugeo', 'samjae', 'gourd', 'thread', 'gambler', 'bloodwind', 'yeomdice', 'census', 'raincoat', 'birdcage', 'chrysanwine', 'bat', 'heartdrum', 'gravekeeper', 'compound', 'thorn', 'janggu', 'fireback', 'persimmon', 'millstone', 'yut', 's_ilwol', 's_samjok', 's_chiu', 's_hwasu', 's_saengsa']);
 export function orderWeight(t) {
-  if (t.ed === 'jusa') return 3;
+  if (t.ed === 'jusa' || t.ed === 'geum' || t.ed === 'pichil') return 3;
   if (PLUS.has(t.id) || t.ed === 'holo') return 0;
   if (SCORE[t.id] && !['fullmoon', 'loom', 'antler', 'foxbead', 'overflow', 'hellabacus'].includes(t.id)) return 2;
   return 1;

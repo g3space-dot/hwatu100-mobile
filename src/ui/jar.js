@@ -1,13 +1,13 @@
-import { groupTitle } from '../data/relics.js?v=r350';
+import { groupTitle } from '../data/relics.js?v=r351';
 // 굿당의 큰 장면 둘 — 신줏단지(셋 중 하나 뽑기)와 합굿(부적 둘 → 신물). 규칙은 엔진(growth.js)이 정하고 여기서는 보여 주기만 한다.
-import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, haptic } from '../core.js?v=r350';
-import { CFG } from '../engine.js?v=r350';
-import { termify, termList, termsDone, trimTerms } from './terms.js?v=r350';
-import { talismanCard, hideTalismanTip } from './talisman.js?v=r350';
-import { attachGachaVfx } from './gachaFx.js?v=r350';
-import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r350';
-import { josa } from '../granny.js?v=r350';
-import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r350';
+import { $, $$, el, fmt, mount, saveRun, vfx, audio, game, spd, lrect, shake, flash, floatNum, missing, art, meta, isMobile, isReducedMotion, haptic } from '../core.js?v=r351';
+import { CFG } from '../engine.js?v=r351';
+import { termify, termList, termsDone, trimTerms } from './terms.js?v=r351';
+import { talismanCard, hideTalismanTip } from './talisman.js?v=r351';
+import { attachGachaVfx } from './gachaFx.js?v=r351';
+import { BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r351';
+import { josa } from '../granny.js?v=r351';
+import { TALISMAN_BY_ID as TB, TV } from '../data/relics.js?v=r351';
 
 // 전설 보상 세 장은 같은 순서로 비교한다. 자세한 효과와 연계 설명은 원문을 유지한다.
 function legendSummary(c) {
@@ -137,10 +137,17 @@ function skip(b = $('#jar-foot .btn')) {
   if (state !== 'pick') return; if (!skipSure) { skipSure = true; audio.deny(); if (b) { b.textContent = '정말 덮는다'; b.classList.replace('btn-iron', 'btn-red'); } $('#jar-foot span').textContent = `덮으면 셋 다 사라진다. ${offer?.free ? '다시 주지 않는다.' : game.usesBok({kind:'jar',id:offer?.id}) ? '복전은 돌아오지 않는다.' : '냥은 돌아오지 않는다.'}`; return; }
   const r = game.skipJar(); if (!r.ok) { audio.deny(); return; } state = 'end'; termsDone('jar'); audio.whoosh(); haptic(8); saveRun(); closeGrow(); hook.done?.(null);
 }
-/** 앞면이 보이는 채로 세운다 (이어하기로 다시 열 때, 재촉했을 때) */
+/** 앞면이 보이는 채로 세운다 (이어하기로 다시 열 때, 재촉했을 때) — Grok R26 TOP 1: 220ms 오탭 가드 + 황동 스냅-락 */
 function settle() {
-  $('#jar-pot').innerHTML = ''; jar.classList.add('open', 'shown'); for (const n of $$('.jc', jar)) { n.getAnimations({ subtree: true }).forEach((a) => a.cancel()); n.classList.add('up', 'done'); }
-  state = 'pick'; ready = performance.now() + 260; foot(); jar.classList.add('pick'); if (!isMobile && sel < 0 && !fast) mark(Math.min(1,offer.choices.length - 1));
+  const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+  $('#jar-pot').innerHTML = ''; jar.classList.add('open', 'shown', 'jar-arming');
+  for (const n of $$('.jc', jar)) {
+    n.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    n.classList.add('up', 'done', quiet ? 'brass-pulse' : 'snap-lock');
+    setTimeout(() => n.classList.remove('snap-lock', 'brass-pulse'), 180);
+  }
+  state = 'pick'; ready = performance.now() + 260; setTimeout(() => jar.classList.remove('jar-arming'), 220);
+  foot(); jar.classList.add('pick'); if (!isMobile && sel < 0 && !fast) mark(Math.min(1,offer.choices.length - 1));
 }
 /** 단지를 연다. from: 진열대에서 단지가 있던 자리. 없으면 이미 깨진 채로 보인다 */
 export async function openJar(from = null) {
@@ -175,8 +182,9 @@ export async function openJar(from = null) {
   const order = offer.choices.map((c, k) => k).sort((a, b) => worth(offer.choices[a]) - worth(offer.choices[b]) || a - b);
   for (const [i, k] of order.entries()) {
     if (!live(my)) return; const w = worth(offer.choices[k]), n = cards[k], c = $('.jc-card', n);
-    if (w >= 3 && !fast) { n.classList.add('tease'); audio.tack?.(12); play(c, [0, -3, 3, -4, 4, -3, 3, 0].map((r) => ({ transform: `rotate(${r}deg) scale(1.06)` })), 520); await nap(540); if (!live(my)) return; n.classList.remove('tease'); }
-    n.classList.add('done'); if (fast) continue; play(c, [{ transform: 'rotateY(180deg) scale(1.06)' }, { transform: 'rotateY(-14deg) scale(1.16)', offset: 0.7 }, { transform: 'none' }], 300, { fill: 'none' }); audio.flip(w >= 3); await nap(150); if (!live(my)) return;
+    if (w >= 3 && !fast) { n.classList.add('tease', 'brass-pulse'); audio.tack?.(12); haptic(6, 0); play(c, [0, -3, 3, -4, 4, -3, 3, 0].map((r) => ({ transform: `rotate(${r}deg) scale(1.06)` })), 520); await nap(540); if (!live(my)) return; n.classList.remove('tease', 'brass-pulse'); }
+    const quietFlip = !!(meta.settings.lowSpec || isReducedMotion());
+    n.classList.add('done', quietFlip ? 'brass-pulse' : 'snap-lock'); setTimeout(() => n.classList.remove('snap-lock', 'brass-pulse'), 180); if (fast) continue; play(c, [{ transform: 'rotateY(180deg) scale(1.06)' }, { transform: 'rotateY(-14deg) scale(1.16)', offset: 0.7 }, { transform: 'none' }], 300, { fill: 'none' }); audio.flip(w >= 3); if (w >= 3) { audio.tack?.(6); haptic(12, 1); } await nap(150); if (!live(my)) return;
     vfx.ring?.(X[k], CY, 150 + w * 50, HUE[w]); if (w >= 3) { audio.jackpot(); flash(w === 4); shake(true); vfx.burst(X[k], CY, 24, 'coin', 22); vfx.talismanFire?.(X[k], CY, { rarity: Math.min(w, 4), big: true, h: 210 }); } else audio.pang?.(0.5, i * 3);
     await nap(w >= 3 ? 520 : 210);
   }

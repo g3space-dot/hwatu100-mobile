@@ -1,38 +1,42 @@
-import { groupTitle } from '../data/relics.js?v=r350';
-import { trialNumber } from '../trials.js?v=r350';
-import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r350';
+import { groupTitle } from '../data/relics.js?v=r351';
+import { trialNumber } from '../trials.js?v=r351';
+import { missedStop, actualPaid, stopReminder, entryLines } from '../stopReview.js?v=r351';
 // 정산 화면 — 결과가 하나씩 터지고, 시주함이 차고, 다음에 풀 부적이 "한 판만 더"를 부른다
-import { openJournal } from './journal.js?v=r350';
-import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile, isReducedMotion } from '../core.js?v=r350';
-import { ghostImg } from '../battle/view.js?v=r350';
-import { playDawn } from '../dawn.js?v=r350';
-import { portraitPath, BOSSES } from '../data/ghosts.js?v=r350';
-import { FACE } from '../granny.js?v=r350';
-import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r350';
-import { openCredits } from './credits.js?v=r350';
-import { openTitle, startRun, enter, moveFocus, copyText } from './title.js?v=r350';
-import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r350';
-import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r350';
-import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r350';
-import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r350';
-import { attachGachaVfx } from './gachaFx.js?v=r350';
-import { blankCard } from './bonuscard.js?v=r350';
-import { BLANK } from '../data/stories.js?v=r350';
-import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r350';
-import { H } from '../battle/events.js?v=r350';
-import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r350';
-import { SINMUL_BY_ID } from '../data/growth.js?v=r350';
-import { DEED_BY_ID } from '../data/deeds.js?v=r350';
-import { cardDef } from '../data/cards.js?v=r350';
-import { newDeeds } from './deeds.js?v=r350';
-import { isFixed, fixedWhy } from './fixed.js?v=r350';
-import { setLines } from './links.js?v=r350';
-import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r350';
+import { openJournal } from './journal.js?v=r351';
+import { $, $$, el, fmt, mount, art, whenReady, meta, saveMeta, vfx, audio, game, show, spd, toast, lrect, flash, shake, stage, haptic, QA, isMobile, isReducedMotion } from '../core.js?v=r351';
+import { ghostImg } from '../battle/view.js?v=r351';
+import { playDawn } from '../dawn.js?v=r351';
+import { portraitPath, BOSSES } from '../data/ghosts.js?v=r351';
+import { FACE } from '../granny.js?v=r351';
+import { talismanCard, showTalismanTip, hideTalismanTip } from './talisman.js?v=r351';
+import { openCredits } from './credits.js?v=r351';
+import { openTitle, startRun, startChallenge, startTaboo, enter, moveFocus, copyText } from './title.js?v=r351';
+import { guardians, guardianOf, isOpen, guardianPic, dealHtml, picking } from './guardian.js?v=r351';
+import { openPerma, canAffordPerma, openPermaAsync } from './meta.js?v=r351';
+import { openBonus, bonusBtn, bonusFirst } from './bonus.js?v=r351';
+import { bonusOpen, onSale, freshShelf } from './bonusbook.js?v=r351';
+import { attachGachaVfx } from './gachaFx.js?v=r351';
+import { blankCard } from './bonuscard.js?v=r351';
+import { BLANK } from '../data/stories.js?v=r351';
+import { dailySeed, CFG, PLANS, gwangPoints } from '../engine.js?v=r351';
+import { H } from '../battle/events.js?v=r351';
+import { TALISMANS, TALISMAN_BY_ID as TB } from '../data/relics.js?v=r351';
+import { SINMUL_BY_ID } from '../data/growth.js?v=r351';
+import { DEED_BY_ID } from '../data/deeds.js?v=r351';
+import { cardDef } from '../data/cards.js?v=r351';
+import { newDeeds } from './deeds.js?v=r351';
+import { isFixed, fixedWhy } from './fixed.js?v=r351';
+import { setLines } from './links.js?v=r351';
+import { buildPanRecap, buildNextAction } from '../grannyDual.js?v=r351';
+import { RULE_VER, safePosInt, shamanTitle, buildScrollRecord, insertScrollAlbum, OVERKILL_TIERS } from '../overkill.js?v=r351';
+import { openScrollCard } from './scrollCard.js?v=r351';
+import { awardRunSeals, SEAL_DEFS, sealsOf, sealSummary } from '../seals.js?v=r351';
+import { TABOOS, tabooClearedCount, isTabooOpen } from '../data/taboo.js?v=r351';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB }; // 신물도 부적 줄에 선다
 
-import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r350';
-import { openShrine, openShrineAsync } from './shrine.js?v=r350';
+import { collected, collectionCount, winPool, unopened, DRAW_COST } from '../shrine.js?v=r351';
+import { openShrine, openShrineAsync } from './shrine.js?v=r351';
 mount('#scr-result', `
 <div id="result-grid" aria-hidden="true"></div>
 <div id="result-crest"></div><div id="result-ribbon"></div>
@@ -54,6 +58,7 @@ mount('#scr-result', `
   <div class="rs-goal"><div id="rs-text"></div><div id="rs-why" hidden></div><div class="rs-bar"><i id="rs-fill"></i></div></div>
   <button class="btn btn-gold" id="btn-unlock">부적 뽑기</button>
   <button class="btn btn-iron" id="btn-wish">편성 · 빈도</button>
+  <button type="button" class="btn btn-gold" id="btn-scroll-card">빌드 족자</button>
 </div>
 <nav id="result-menu">
   <button class="btn btn-gold big" id="btn-quick-again" hidden>바로 한 판 더<small>같은 몸주신 · 즉시 시작</small></button>
@@ -147,6 +152,12 @@ for (const id of ['btn-unlock', 'btn-wish', 'rs-card']) {
   });
 }
 
+let _lastScrollRec = null;
+$('#btn-scroll-card').addEventListener('click', () => {
+  if (window.__REPLAYING__) { toast('리플레이 중에는 하단 종료 단추로 나가 주세요', 2000); return; }
+  audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip();
+  openScrollCard(_lastScrollRec, { tab: 'card' });
+});
 // ───────────────────────── 진 이유와 한마디 ─────────────────────────
 /** 이 런에서 백귀에게 가장 크게 뜯긴 일 (엔진의 stats.losses). 무한은 이번 회차 것만 본다 */
 const worstLoss = (s) => (s.stats.losses || []).filter((x) => (x.loop | 0) === (s.loop | 0) && x.lost > 0).sort((a, b) => b.lost - a.lost)[0] || null;
@@ -246,8 +257,8 @@ function lossStory(s) {
       face:'calm'
     };
   }
-  if (c.type === 'dawn' && r.type === 'ghostStop') return { main: `마지막 연장에서 ${josa(r.name, '이', '가')} <b>${fmt(r.score)}점</b>으로 먼저 났다`, more: `첫닭이 울었다 · 남은 백귀 ${fmt(game.aliveCount)}명 · 주머니에 ${fmt(s.nyang)}냥`, pics: linePics(r, (r.lines || []).slice().sort((a, b) => b.pts - a.pts)[0]), tip: `연장은 ${CFG.overtimeMax}차까지다. 결승은 첫 판부터 크게 모아 한 번에 털어라.`, face: 'calm' };
-  if (c.type === 'dawn') return { main: `첫닭이 울었다. 백귀 <b>${fmt(game.aliveCount)}명</b>이 남았다`, more: `연장 ${CFG.overtimeMax}차까지 결판을 내지 못했다 · 주머니에 ${fmt(s.nyang)}냥`, tip: '결승은 냥이 아니라 머릿수다. 남은 백귀를 모두 파산시켜야 이긴다. 큰 점수로 한 번에 털어라.', face: 'calm' };
+  if (c.type === 'dawn' && r.type === 'ghostStop') return { main: `마지막 연장에서 ${josa(r.name, '이', '가')} <b>${fmt(r.score)}점</b>으로 먼저 났다`, more: `첫닭이 울었다 · 남은 백귀 ${fmt(game.aliveCount)}명 · 주머니에 ${fmt(s.nyang)}냥`, pics: linePics(r, (r.lines || []).slice().sort((a, b) => b.pts - a.pts)[0]), tip: `연장은 ${game.overtimeMax ?? CFG.overtimeMax}차까지다. 결승은 첫 판부터 크게 모아 한 번에 털어라.`, face: 'calm' };
+  if (c.type === 'dawn') return { main: `첫닭이 울었다. 백귀 <b>${fmt(game.aliveCount)}명</b>이 남았다`, more: `연장 ${game.overtimeMax ?? CFG.overtimeMax}차까지 결판을 내지 못했다 · 주머니에 ${fmt(s.nyang)}냥`, tip: '결승은 냥이 아니라 머릿수다. 남은 백귀를 모두 파산시켜야 이긴다. 큰 점수로 한 번에 털어라.', face: 'calm' };
   if (c.type === 'giveup' || /엎고/.test(s.reason)) return { main: `${rn}에서 판을 엎고 나갔다`, more: `주머니에 ${fmt(s.nyang)}냥이 남아 있었다`, tip: '일어선 자리는 아직 따뜻하다. 다시 앉거라.', face: 'calm' };
   if (c.type === 'ghostStop' || r.type === 'ghostStop') {
     const n = c.name || r.name, sc = c.score ?? r.score, pay = c.pay ?? r.pay, dok = c.dokbak ?? r.dokbak, pib = c.pibak ?? r.pibak, go = c.go ?? (game.pan ? game.pan.go : 0);
@@ -257,7 +268,7 @@ function lossStory(s) {
     const more = [won, my != null ? `내 족보 ${fmt(my)}점` : mine > 0 ? `이번 판 점수 ${fmt(mine)}점` : ''].filter(Boolean).join(' · '), gx = c.goX ?? r.goX ?? 1, owe = [`물어낼 ${fmt(pay)}냥${gx > 1 ? ` (백귀 ${gg}고, ${gx}배)` : ''}`, c.had != null ? `가진 ${fmt(c.had)}냥` : ''].filter(Boolean).join(' · ');
     const why = (dok && pib ? ' <em>독박에 피박</em>' : dok ? ' <em>독박</em>' : pib ? ' <em>피박</em>' : '') + (game.pan?.dbl > 1 && !dok && !pib ? ` <em>나가리 ${game.pan.dbl}배 판</em>` : ''), key = breakable(r, lines);
     const had = c.had ?? r.had, w = worstLoss(s), past = !dok && w && had != null && w.lost > had && w.lost >= pay - had && w.round !== game.round;
-    const q=missedStop(game.pan), end=game.isFinal && game.overtime >= CFG.overtimeMax;
+    const q=missedStop(game.pan), end=game.isFinal && game.overtime >= (game.overtimeMax ?? CFG.overtimeMax);
     const late=!past && outpaced();
     const tip = end && game.finalGoal ? '10판 기한 안에 수금 목표를 채우거나 전원 파산시켜야 해.'
       : end ? '마지막 연장에서는 남은 백귀를 모두 파산시켜야 해.'
@@ -365,12 +376,75 @@ function hottest(g) {
 
 // ───────────────────────── 메타 반영 (한 런에 딱 한 번) ─────────────────────────
 const settled = new WeakMap();
+let sessionRuns = 0;
 function settle(g, s) {
   if (settled.has(g)) return settled.get(g);
   // 정한 판의 기록은 따로 적는다. 업적과 몸주신이 meta.stats 를 읽어 열리므로, 섞이면 나중에 타이틀에서라도 열린다
   const fixed = isFixed(g), st = s.stats, won = topScore(st).v, m = fixed ? (meta.fixedStats = { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, ...meta.fixedStats }) : meta.stats, vault = fixed ? 0 : Math.max(0, Math.floor(s.vault || 0)); const daily = g.mode === 'daily', d = dailySeed(); const dOld = meta.stats.dailyBest && meta.stats.dailyBest.date === d ? meta.stats.dailyBest : null;
-  const r = { fixed, merit: fixed ? 0 : s.merit, vault, before: meta.vault || 0, first: m.runs === 0, old: { score: m.bestTook ?? m.bestScore, steal: m.maxSteal, chain: m.bestChain | 0, loop: m.bestLoop, daily: dOld ? dOld.score : 0 }, dailyTry: dOld ? (dOld.tries || 1) + 1 : 1, stake: 0, mvp: bestTalisman(s) };
+  const r = { fixed, merit: fixed ? 0 : s.merit, vault, before: meta.vault || 0, first: m.runs === 0, old: { score: m.bestTook ?? m.bestScore, steal: m.maxSteal, chain: m.bestChain | 0, loop: m.bestLoop, daily: dOld ? dOld.score : 0 }, dailyTry: dOld ? (dOld.tries || 1) + 1 : 1, stake: 0, mvp: bestTalisman(s), winStreak: meta.stats.winStreak | 0, bestWinStreak: meta.stats.bestWinStreak | 0, avenged: '', scrollRec: null };
   const shut = guardians().filter((x) => !isOpen(x)), pr = g.pan && g.pan.result; r.bust = Math.max(st.bestBust || 0, pr && pr.type === 'stop' ? pr.bankrupt | 0 : 0);
+  if (!fixed) sessionRuns++;
+  // 연속 승리 스트릭 & 백귀 원한 설욕전 (Duet M-3 최저 단계 추적 · Duet M-4 1판 자살 파밍 차단 · Duet L-5 무한 모드 분리 · 금기의 밤 분리)
+  if (g.mode === 'normal' && !fixed && !g.taboo) {
+    if (s.win) {
+      const prevWs = meta.stats.winStreak | 0;
+      meta.stats.winStreak = prevWs + 1;
+      meta.stats.bestWinStreak = Math.max(meta.stats.bestWinStreak | 0, meta.stats.winStreak);
+      meta.stats.winStreakMinStake = prevWs === 0 ? (g.stake | 0) : Math.min(meta.stats.winStreakMinStake | 0, g.stake | 0);
+      if (g._nemesisTarget?.name) {
+        g.stats.nemesisAvenged = g._nemesisTarget.name;
+        r.avenged = g._nemesisTarget.name;
+        r.merit += 80 + ((g.altarUsed | 0) > 0 ? 50 : 0);
+        meta.nemesis = null;
+      }
+    } else {
+      meta.stats.winStreak = 0;
+      meta.stats.winStreakMinStake = 0;
+      const c = s.cause || {}, panR = g.pan?.result || {};
+      const deepEnough = (g.round | 0) >= 2 || (g.handNo | 0) >= 2;
+      const foeName = deepEnough && !/엎고/.test(s.reason || '')
+        ? (c.name || (panR.type === 'ghostStop' ? panR.name : '') || (g.boss?.name && g.isFinal ? g.boss.name : '') || (c.type === 'rent' ? '자릿세의 벽' : c.type === 'dawn' ? '첫닭의 새벽' : ''))
+        : '';
+      const foeBossId = foeName && g.boss?.name === foeName ? g.boss.id : null;
+      // Muse M-3: 기존 원한 보스가 대기 중일 때 비-보스 패배로 덮어쓰지 않음
+      if (foeName && (foeBossId || !meta.nemesis?.bossId)) {
+        meta.nemesis = { name: foeName, bossId: foeBossId, round: g.round | 0, stake: g.stake | 0, seed: String(g.seed || '') };
+      }
+    }
+  }
+  r.winStreak = meta.stats.winStreak | 0;
+  r.bestWinStreak = meta.stats.bestWinStreak | 0;
+  r.streakTitle = shamanTitle(r.winStreak, r.bestWinStreak);
+  // Wave 6 / 6d / 6f (KEI W6e L-1 + Duet W6e L-1, L-2): 시드·재도전 무관 실제 해금 검사, 고정 시드 공덕 0, 첫 제패 보상(120) paid 분리 보존
+  if (g.taboo && s.win) {
+    const fixedSeed = !!g._fixedTabooSeed;
+    const canRecord = isTabooOpen(g.taboo, meta, false);
+    if (canRecord) {
+      meta.tabooWins = meta.tabooWins && typeof meta.tabooWins === 'object' ? meta.tabooWins : {};
+      const prevT = meta.tabooWins[g.taboo.id];
+      const firstClear = !(prevT?.wins > 0);
+      const paidBefore = prevT?.paid ?? (prevT?.wins > 0); // 옛 기록은 받은 것으로 간주
+      const firstPay = !fixedSeed && !paidBefore;
+      const pans = g.stats?.pans | 0;
+      meta.tabooWins[g.taboo.id] = {
+        wins: (prevT?.wins | 0) + 1,
+        bestScore: Math.max(prevT?.bestScore || 0, won || 0),
+        bestPans: prevT?.bestPans ? Math.min(prevT.bestPans, pans || prevT.bestPans) : pans,
+        paid: paidBefore || !fixedSeed,
+        ts: Date.now(),
+      };
+      r.tabooClear = { id: g.taboo.id, name: g.taboo.name, firstClear, total: tabooClearedCount(meta) };
+      if (!fixedSeed) r.merit += firstPay ? 120 : 40;
+    }
+  }
+  // Grok W4 L-1: 서약별 로컬 승률·최고점수 누적 텔레메트리 (출시 후 밸런스 관측 근거, 일반 모드 전용)
+  if (g.mode === 'normal' && !fixed && !g.taboo && g.pact?.id) {
+    meta.pactStats = meta.pactStats && typeof meta.pactStats === 'object' ? meta.pactStats : {};
+    const ps = (meta.pactStats[g.pact.id] ||= { runs: 0, wins: 0, bestScore: 0 });
+    ps.runs = (ps.runs | 0) + 1;
+    if (s.win) ps.wins = (ps.wins | 0) + 1;
+    ps.bestScore = Math.max(ps.bestScore || 0, won || 0);
+  }
   meta.vault = r.before + vault; meta.merit += r.merit; m.runs++; if (s.win) m.wins++;
   if (s.win && !fixed && !daily && g.stake >= (meta.stakeMax | 0) && (meta.stakeMax | 0) < 5) {
     meta.stakeMax = (meta.stakeMax | 0) + 1;
@@ -387,6 +461,9 @@ function settle(g, s) {
   if (daily) { const up = !dOld || dOld.score < won; meta.stats.dailyBest = { date: d, score: up ? won : dOld.score, win: s.win || !!(dOld && dOld.win), rank: Math.min(s.rank, dOld && dOld.rank ? dOld.rank : 100), tries: r.dailyTry }; }
   r.rec = daily ? won > r.old.daily : won > r.old.score; r.recSteal = st.maxSteal > r.old.steal; r.recChain = r.old.chain > 0 && (st.bestChain | 0) > r.old.chain; r.recLoop = g.mode === 'endless' && s.loop > r.old.loop;
   if(g.over)meta.lastNight=(g.recentHands||[]).slice(-40);
+  r.newSeals = s.win && !fixed ? awardRunSeals(meta, g, s) : [];
+  r.scrollRec = buildScrollRecord(g, s, meta, r);
+  if (!window.__REPLAYING__) meta.scrollAlbum = insertScrollAlbum(meta.scrollAlbum, r.scrollRec, 12);
   meta.save = null; saveMeta(); settled.set(g, r);
   r.deeds = newDeeds().map((id) => DEED_BY_ID[id]).filter(Boolean); r.gained = meta.vault - r.before; return r; // 업적의 냥까지 더해진 뒤에 시주함을 읽는다
 }
@@ -430,6 +507,7 @@ const RIB = { own: { cx: 640, y: 264, r: 1290 }, art: { cx: 640, y: 262, r: 1290
 let autoPopCancelled = false;
 export function openResult() {
   const s = game.summary(), g = game, win = s.win, st = s.stats, m = settle(g, s), scr = $('#scr-result'), endless = g.mode === 'endless', daily = g.mode === 'daily';
+  _lastScrollRec = m.scrollRec || buildScrollRecord(g, s, meta, m);
   autoPopCancelled = false;
   const my = ++seq; skipResult(); wake = []; show('scr-result'); hideTalismanTip(); $$('.rs-open, .rs-keep, .rs-cloth', scr).forEach((x) => x.remove()); $('#result-blank').hidden = true;
   $('#btn-jr-end').hidden=!g.recentHands?.length;
@@ -521,6 +599,24 @@ export function openResult() {
   else { recHtml = closeCall(g, s, m, daily); near = !!recHtml; }
   if (m.stake) { near = false; recHtml = `<b>저승 ${m.stake}단계가 열렸다!</b>` + (m.rec ? ` ${fmt(won)}점 새 기록` : ''); }
   if (m.fresh.length) { near = false; const k = m.fresh.length, n = k > 2 ? `${k}명이` : josa(m.fresh.map((x) => x.name).join(', '), '이', '가'); recHtml = m.stake ? `<b>저승 ${m.stake}단계</b>와 새 몸주신 <b>${n}</b> 열렸다!` : `새 몸주신 <b>${n}</b> 찾아왔다!`; /* 이름은 뒤이어 뜨는 창이 하나씩 알린다 */ }
+  if (!recHtml && win && m.avenged) { recHtml = `<b>원한 설욕!!</b> ${josa(m.avenged, '을', '를')} 꺾고 +${(g.altarUsed | 0) > 0 ? 130 : 80} 공덕 획득`; }
+  else if (!recHtml && win && m.tabooClear) { recHtml = `<b>금기의 밤 「${m.tabooClear.name}」 ${m.tabooClear.firstClear ? '최초 제패!!' : '제패!'}</b> (${m.tabooClear.total}/${TABOOS.length})`; }
+  else if (!recHtml && win && m.newSeals?.length) { recHtml = `<b>부적 각인 +${m.newSeals.length}개</b> 새겨짐! (도감 · 부적에서 확인)`; }
+  else if (!recHtml && win && m.winStreak >= 2 && m.streakTitle?.title) { recHtml = `<b>${m.winStreak}연승 · 「${m.streakTitle.title}」</b> 연승 행진 중!`; }
+  else if (!recHtml && (st.bestOverkillTier | 0) >= 3) { const okT = OVERKILL_TIERS[Math.min(4, st.bestOverkillTier | 0)]; recHtml = `<b>${st.bestOverkillPct}% ${okT.label}</b> 최고 달성!`; }
+  else if (!recHtml && !m.fixed && (g.talismans || []).length) {
+    // Muse M-4: 500칸 각인첩 다음 목표 1개 구체 제시
+    const targetT = (g.talismans || []).find((t) => TB[t.id] && sealsOf(meta, t.id).length < SEAL_DEFS.length);
+    if (targetT) {
+      const ownedSet = new Set(sealsOf(meta, targetT.id));
+      const nextS = SEAL_DEFS.find((s) => !ownedSet.has(s.id));
+      const sSum = sealSummary(meta);
+      if (nextS) {
+        recHtml = `다음 각인 목표 · <b>${TB[targetT.id].name}</b> [${nextS.name}] 도장 (${sSum.earned}/${sSum.total})`;
+        near = true;
+      }
+    }
+  }
   if (!win && !daily && !m.fixed) {
     const teaserHtml = g.stake > 0
       ? `다음 목표 · <b>저승 ${g.stake}단계</b> 제패 도전`
@@ -532,6 +628,12 @@ export function openResult() {
                 : '다음 목표 · <b>염라대왕</b> 격파 도전';
             })()
           : '');
+    if (!recHtml && !win && !daily && !m.fixed && meta.nemesis?.name) {
+      recHtml = meta.nemesis.bossId
+        ? `원한 각인 · 다음 일반 판에 <b>${meta.nemesis.name}</b> 반드시 출현!`
+        : `원한 각인 · 다음 일반 판에서 <b>${meta.nemesis.name}</b>의 빚을 갚아라!`;
+      near = true;
+    }
     if (!recHtml) {
       const canDrawMore = unopened(meta).length > 0;
       const vaultNow = Math.floor(meta.vault || 0);
@@ -551,6 +653,12 @@ export function openResult() {
         near = true;
       }
     }
+  }
+  const scBtn = $('#btn-scroll-card');
+  if (scBtn) {
+    const hotScroll = !!(m.rec || (st.bestOverkillTier | 0) >= 3 || m.avenged || (win && m.winStreak >= 2) || m.newSeals?.length);
+    scBtn.classList.toggle('scroll-hot', hotScroll);
+    scBtn.innerHTML = hotScroll ? '빌드 족자<i class="sc-new">공유</i>' : '빌드 족자';
   }
   rec.innerHTML = recHtml; rec.hidden = !recHtml; rec.classList.toggle('near', near); scr.classList.toggle('has-rec', !!recHtml);
 
@@ -600,10 +708,16 @@ export function openResult() {
   if (qaBtn) {
     qaBtn.hidden = !canQuick;
     qaBtn.classList.toggle('marathon-on', canQuick && (meta.stats.runs | 0) >= 5);
+    qaBtn.dataset.sessionRuns = String(sessionRuns);
     if (canQuick) {
       const gName = guardianOf(g.guardian).name;
-      qaBtn.innerHTML = `바로 한 판 더 ▶<small>${g.stake ? `${g.stake}단계 · ` : ''}${gName}</small>`;
-      qaBtn.title = `같은 설정(${gName})으로 즉시 새 판 시작`;
+      const sesTag = sessionRuns >= 2 ? ` · ${sessionRuns}연속` : '';
+      qaBtn.innerHTML = g.taboo
+        ? `바로 한 판 더 ▶<small>금기 · ${g.taboo.name}</small>`
+        : `바로 한 판 더 ▶<small>${g.stake ? `${g.stake}단계 · ` : ''}${gName}${sesTag}</small>`;
+      qaBtn.title = g.taboo
+        ? `금기의 밤 「${g.taboo.name}」 즉시 재도전`
+        : `같은 설정(${gName})으로 즉시 새 판 시작${sessionRuns >= 2 ? ` (이번 세션 ${sessionRuns}연속 도전)` : ''}`;
     }
   }
   $('#btn-again').innerHTML = m.stake
@@ -642,6 +756,20 @@ export function openResult() {
     pop($('#result-title')); await wait(win ? 820 : 320); if (!live()) return;
     if (win) { pop($('#result-flag')); if (!fast) { audio.seal?.(); if (!isReducedMotion()) haptic([24, 24, 42], 2); } } else { pop($('#result-stamp')); audio.stamp(); if (!fast && !isReducedMotion()) haptic(18, 2); shake(); pop(cause); }
     pop($('#result-menu')); menuShownAt = performance.now(); pop($('#btn-copy'));
+    // KEI r350 M-1: 280ms 재도전 훅(.rematch-hook) 먼저 완전 재생 → 640ms 패배 초대(.invite) 순차 분리 (충돌 0%)
+    setTimeout(() => {
+      if (!live()) return;
+      const primary = $('#btn-quick-again:not([hidden])') || $('#btn-again');
+      if (!primary) return;
+      const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+      if (!fast) { haptic(12, 1); if (!win) audio.gong?.(0.35); }
+      if (!quiet) {
+        primary.classList.remove('invite', 'rematch-hook');
+        void primary.offsetWidth;
+        primary.classList.add('rematch-hook');
+        setTimeout(() => primary.classList.remove('rematch-hook'), 320);
+      }
+    }, 280);
     if (!win && !isReducedMotion()) {
       setTimeout(() => {
         if (!live()) return;
@@ -652,22 +780,8 @@ export function openResult() {
         primary.classList.add('invite');
         haptic(14);
         setTimeout(() => primary.classList.remove('invite'), 1200);
-      }, 220);
+      }, 640);
     }
-    // Grok R21 TOP 1: 정산 직후 재도전 훅 (280ms 후 1회 유한 스케일·황동 윤광 + 햅틱 12 + 마라톤 5판+ "한 판 더" 인장)
-    setTimeout(() => {
-      if (!live()) return;
-      const primary = $('#btn-quick-again:not([hidden])') || $('#btn-again');
-      if (!primary) return;
-      const quiet = !!(meta.settings.lowSpec || isReducedMotion());
-      if (!fast) { haptic(12, 1); if (!win) audio.gong?.(0.35); }
-      if (!quiet) {
-        primary.classList.remove('rematch-hook');
-        void primary.offsetWidth;
-        primary.classList.add('rematch-hook');
-        setTimeout(() => primary.classList.remove('rematch-hook'), 320);
-      }
-    }, 280);
     await wait(win ? 420 : 420);
     pop($('#result-stats'));
     const rollMs = win ? 480 : 240;
@@ -858,12 +972,31 @@ $('#btn-jr-end').addEventListener('click',()=>openJournal());
 $('#btn-copy').addEventListener('click', copyResult);
 const leave = (fn) => () => { audio.ui(); seq++; skipResult(); hideTalismanTip(); fn(); };
 /** 고르지 않고 곧바로. 같은 몸주신, 같은 저승 단계, 새 패 */
-let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { if (window.__REPLAYING__) return; haptic(14); startRun(game?.mode || 'normal',null,game); });
+let openedAt = 0, menuShownAt = Infinity; const quick = leave(() => { if (window.__REPLAYING__) return; haptic(14); if (game?.taboo) { startTaboo(game.taboo); return; } startRun(game?.mode || 'normal',null,game); });
 const replayBlocked = () => { if (!window.__REPLAYING__) return false; toast('리플레이 중에는 하단 종료 단추로 나가 주세요', 2000); return true; };
 const resultGuarded = () => !QA && !window.__REPLAYING__ && performance.now() - menuShownAt < 280;
 $('#btn-quick-again').addEventListener('click', () => { if (replayBlocked() || resultGuarded()) return; quick(); });
-$('#btn-again').addEventListener('click', async () => { if (replayBlocked() || resultGuarded()) return; haptic(12); if (game && game.mode === 'daily') { quick(); return; } audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
-$('#btn-same-seed').addEventListener('click', () => { if (replayBlocked()) return; leave(() => startRun(game.mode, game.seed, game))(); });
+$('#btn-again').addEventListener('click', async () => { if (replayBlocked() || resultGuarded()) return; haptic(12); if (game?.taboo) { quick(); return; } if (game && game.mode === 'daily') { quick(); return; } audio.ui(); autoPopCancelled = true; skipResult(); hideTalismanTip(); if (!(await enter(game ? game.mode : 'normal'))) focusMain(); });
+$('#btn-same-seed').addEventListener('click', () => {
+  if (replayBlocked()) return;
+  leave(() => {
+    if (game?.taboo) {
+      startTaboo(game.taboo, game.seed, game._fairChallenge ? { fair: true, goal: safePosInt(game._challengeGoal) } : null);
+    } else if (game?._fairChallenge) {
+      startChallenge({
+        seed: game.seed,
+        guardian: game.guardian,
+        stake: game.stake,
+        pact: game.pact?.id || 'none',
+        goal: safePosInt(game._challengeGoal),
+        ver: RULE_VER,
+        fair: true,
+      });
+    } else {
+      startRun(game.mode, game.seed, game);
+    }
+  })();
+});
 $('#btn-to-title').addEventListener('click', () => { if (replayBlocked() || resultGuarded()) return; leave(() => openTitle())(); });
 /** 첫 런을 마친 정산에서 보너스패 가게가 처음 열린다 */
 function drawBonusBtn() { const on = bonusOpen(meta), b = $('#btn-result-bonus'), c = $('#result-menu').classList; b.hidden = !on; c.toggle('has-bonus', on); c.toggle('first', on && bonusFirst()); if (on) b.innerHTML = bonusFirst() ? '보너스패 선물<small>한 장 무료 선택</small>' : bonusBtn(); }

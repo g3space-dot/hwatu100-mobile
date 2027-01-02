@@ -1,41 +1,42 @@
-import { groupTitle } from '../data/relics.js?v=r350';
-import { openShrine } from './shrine.js?v=r350';
-import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r350';
+import { groupTitle } from '../data/relics.js?v=r351';
+import { openShrine } from './shrine.js?v=r351';
+import { collected, DRAW_COST, LABELS, preference } from '../shrine.js?v=r351';
 // 판 밖의 것 — 영구 강화, 매일 복권, 도감, 놀이법, 설정
-import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, isReducedMotion, isDemoNoSave, toast, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin, wireScrollEnd } from '../core.js?v=r350';
-import { CARD_SKINS } from '../skins.js?v=r350';
-import { resetMeta } from '../profile.js?v=r350';
-import { markHints } from '../battle/view.js?v=r350';
-import { hideOverlays, spinReels } from '../battle/overlays.js?v=r350';
-import { syncYeomraP2, cancelYeomraConfirm } from '../battle/yeomraDuel.js?v=r350';
-import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r350';
-import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r350';
-import { isYeomraAutoBusy } from '../battle/events.js?v=r350';
-import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r350';
-import { openResult } from './result.js?v=r350';
-import { spatial, wayOf, setOf } from './shop.js?v=r350';
-import { talismanCard } from './talisman.js?v=r350';
-import { guardianPic, isOpen } from './guardian.js?v=r350';
-import { veil } from './veil.js?v=r350';
-import { asked, rested } from './again.js?v=r350';
-import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r350';
-import { drawBonus, bonusCount } from './bonus.js?v=r350';
-import { bonusCard } from './bonuscard.js?v=r350';
-import { BOSS_RUMOR } from '../data/stories.js?v=r350';
-import { BONUS } from '../data/bonus.js?v=r350';
-import { RELEASE_TAG } from '../qa-beta.js?v=r350';
-import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r350';
-import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r350';
-import { CHAIN } from '../data/bonus.js?v=r350';
-import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r350';
-import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r350';
-import { GOALS, trialNumber } from '../trials.js?v=r350';
-import { SINMUL, BOOKS } from '../data/growth.js?v=r350';
-import { bookLevel } from '../growth.js?v=r350';
-import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r350';
+import { $, $$, el, fmt, mount, whenReady, scale, META_KEY, meta, saveMeta, applySettings, isFull, toggleFull, isMobile, isReducedMotion, isDemoNoSave, toast, audio, vfx, haptic, game, busy, spd, sleep, art, pick, stage, activeCardSkin, setCardSkin, wireScrollEnd } from '../core.js?v=r351';
+import { CARD_SKINS } from '../skins.js?v=r351';
+import { resetMeta } from '../profile.js?v=r351';
+import { markHints } from '../battle/view.js?v=r351';
+import { hideOverlays, spinReels, armConfirmGuard } from '../battle/overlays.js?v=r351';
+import { syncYeomraP2, cancelYeomraConfirm } from '../battle/yeomraDuel.js?v=r351';
+import { syncTrueYeomra, cancelTrueConfirm } from '../battle/trueYeomra.js?v=r351';
+import { syncYeomraEnemyTray } from '../battle/yeomraCards.js?v=r351';
+import { isYeomraAutoBusy } from '../battle/events.js?v=r351';
+import { DAILY, dailyReels, dailyTier, ATTEND_DAYS, attendanceState } from './dailylotto.js?v=r351';
+import { openResult } from './result.js?v=r351';
+import { spatial, wayOf, setOf } from './shop.js?v=r351';
+import { talismanCard } from './talisman.js?v=r351';
+import { guardianPic, isOpen } from './guardian.js?v=r351';
+import { veil } from './veil.js?v=r351';
+import { asked, rested } from './again.js?v=r351';
+import { drawDeeds, deedCount, deedCount48 } from './deeds.js?v=r351';
+import { drawBonus, bonusCount } from './bonus.js?v=r351';
+import { bonusCard } from './bonuscard.js?v=r351';
+import { BOSS_RUMOR } from '../data/stories.js?v=r351';
+import { BONUS } from '../data/bonus.js?v=r351';
+import { RELEASE_TAG } from '../qa-beta.js?v=r351';
+import { bonusOpen, owned as ownedBonus } from './bonusbook.js?v=r351';
+import { CFG, Game, dailySeed, goMult } from '../engine.js?v=r351';
+import { CHAIN } from '../data/bonus.js?v=r351';
+import { CARDS, SPECIAL_CARDS, SPECIAL_BY_ID, MONTH_NAMES, cardDef } from '../data/cards.js?v=r351';
+import { GHOSTS, FINALISTS, ALL_BOSSES as BOSSES, portraitPath } from '../data/ghosts.js?v=r351';
+import { GOALS, trialNumber } from '../trials.js?v=r351';
+import { SINMUL, BOOKS } from '../data/growth.js?v=r351';
+import { bookLevel } from '../growth.js?v=r351';
+import { termify, termGroups, TERMS, FIRST } from './terms.js?v=r351';
 export { termify };
-import * as RD from '../data/relics.js?v=r350';
-import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r350';
+import * as RD from '../data/relics.js?v=r351';
+import { TALISMANS, TALISMAN_BY_ID, RARITY, EDITIONS, PERMA, TV } from '../data/relics.js?v=r351';
+import { SEAL_DEFS, sealsOf, sealSummary } from '../seals.js?v=r351';
 
 mount('#dialogs', `
 <dialog id="dlg-codex" tabindex="-1" class="dlg frame wide" aria-labelledby="codex-title">
@@ -206,6 +207,7 @@ $('#btn-dlotto-spin').addEventListener('click', async () => {
   renderStreak(tier, attendanceState(meta, today), true);
   audio.seal?.(); haptic(att.day === 7 ? 20 : 10, att.day === 7 ? 2 : 1);
   $('#btn-dlotto-spin').disabled = true; $('#dlotto-result').textContent = '광패가 돌아간다…'; await spinReels($('#dlotto-reels'), reels, (n, r, k) => { if (r.hit && $('#dlg-lotto').open) { haptic(10, 1); sparks($('#dlg-lotto'), $('#dlotto-reels').offsetLeft + n.offsetLeft + n.offsetWidth / 2, 280, 8 + k * 5); } }); if (!$('#dlg-lotto').open) { refreshMerit(); return; }
+  armConfirmGuard($('#dlg-lotto .x'), 220);
   $('#dlotto-title').textContent = hits ? `${att.day}일차 출석 + 점괘 ${['', '소길!', '대길!!', '초대길!!!'][hits]}` : `${att.day}일차 출석 완료!`; $('#dlotto-result').innerHTML = hits ? `시주함 <b>+${fmt(win)}냥</b>${meta.vault > v0 ? ` · 업적 상금 <b>+${fmt(meta.vault - v0)}냥</b>` : ''} · 공덕 <b>+${merit}</b>` : `출석 보너스 <b>+${fmt(bonusNy)}냥</b> · 공덕 <b>+${merit}</b> 지급!`;
   $$('#dlotto-table .dl').forEach((n) => n.classList.toggle('won', hits > 0 && n.classList.contains('r' + hits))); $('#btn-dlotto-spin').textContent = '내일 다시'; $('#dlotto-desc .g').textContent = fmt(meta.vault) + '냥';
   const lb = $('#btn-lotto'); if (lb) lb.innerHTML = '출석 · 오늘의 점괘';
@@ -276,7 +278,7 @@ function seeTab(tab) { const f = freshIn(tab); const s = (stamps[tab] ||= new Se
 export const codexNew = () => Object.keys(FOUND).reduce((n, t) => n + freshIn(t).length, 0);
 // 몸주신은 엔진의 data/guardians.js 가 있을 때만 탭이 생긴다
 let GODS = [];
-import('../data/guardians.js?v=r350').then((m) => {
+import('../data/guardians.js?v=r351').then((m) => {
   GODS = Array.isArray(m.GUARDIANS) ? m.GUARDIANS : Object.values(m.GUARDIANS || {}); if (!GODS.length) return;
   count.gods = () => [GODS.filter((g) => isOpen(g)).length, GODS.length]; TABS.splice(TABS.length - 1, 0, ['gods', '몸주신']); baseline('gods'); if ($('#dlg-codex').open && $('#unbox').hidden) openCodex(codexTab);
 }).catch(() => { /* 아직 없다 */ });
@@ -310,7 +312,9 @@ function drawTalis(body) {
   const left = el('div', 'tx-filter'), grid = el('div', 'tx-grid'), side = el('div', 'tx-side tex'); body.append(left, grid, side);
   grid.dataset.q = [filt.r, filt.g, filt.lock].join(); const list = TALISMANS.filter((t) => (!filt.r || t.rarity === filt.r) && (!filt.g || t.group === filt.g) && (!filt.lock || !unlockedT(t))).sort((a, b) => a.rarity - b.rarity || a.n - b.n);
   const chip = (name, on, set, cls = '', set2 = TALISMANS) => { const got = set2.filter(unlockedT).length; const b = el('button', cls + (on ? ' on' : ''), `<span>${name}</span><em>${got}/${set2.length}</em>`); b.dataset.f = 'r' + (cls || 'q0'); b.setAttribute('aria-pressed', String(!!on)); b.addEventListener('click', () => { audio.ui(); set(); openCodex('talis'); }); return b; };
-  left.appendChild(el('h4', '', '등급')); left.appendChild(chip('전부', !filt.r, () => { filt.r = 0; })); for (const r of [1, 2, 3, 4]) left.appendChild(chip(RARITY[r].name, filt.r === r, () => { filt.r = r; }, 'q' + r, TALISMANS.filter((t) => t.rarity === r)));
+  const ss = sealSummary(meta);
+  left.appendChild(el('h4', 'tx-h4-seal', `<span>등급</span><span class="tx-seal-sum" title="부적 각인첩: 100부적 × 5도장 (완전 각인 ${ss.mastered}종)">각인 <b>${ss.earned}/${ss.total}</b></span>`));
+  left.appendChild(chip('전부', !filt.r, () => { filt.r = 0; })); for (const r of [1, 2, 3, 4]) left.appendChild(chip(RARITY[r].name, filt.r === r, () => { filt.r = r; }, 'q' + r, TALISMANS.filter((t) => t.rarity === r)));
   left.appendChild(el('h4', '', '갈래')); const gs = el('div', 'tx-groups'); left.appendChild(gs); for (const g of ['', ...new Set(TALISMANS.map((t) => t.group))]) { const b = el('button', filt.g === g ? 'on' : '', groupTitle(g) || '전부'); b.dataset.f = 'g' + g; b.setAttribute('aria-pressed', String(filt.g === g)); b.addEventListener('click', () => { audio.ui(); filt.g = g; openCodex('talis'); }); gs.appendChild(b); }
   const lk = el('button', 'tx-lock' + (filt.lock ? ' on' : ''), `<i class="ic ic-lock"></i>잠긴 것만`); lk.dataset.f = 'lock'; lk.setAttribute('aria-pressed', String(!!filt.lock)); lk.addEventListener('click', () => { audio.ui(); filt.lock = !filt.lock; openCodex('talis'); }); left.appendChild(lk);
   const draw = el('button', 'tx-vault tx-draw', '부적 뽑기 · 편성<b>' + fmt(meta.vault) + '냥</b>');
@@ -318,8 +322,9 @@ function drawTalis(body) {
   left.appendChild(draw);
   if (!list.length) grid.appendChild(el('p', 'tx-none', '여기에는 부적이 없다.'));
   for (const t of list) {
-    const open = unlockedT(t), b = el('button', `tc r${t.rarity}${open ? '' : ' shut'}${!open && t.unlock && meta.vault >= DRAW_COST ? ' can' : ''}`); b.dataset.id = t.id; b.appendChild(talismanCard(t.id, { size: 'l', name: false, locked: !open }));
+    const open = unlockedT(t), tSeals = open ? sealsOf(meta, t.id) : [], b = el('button', `tc r${t.rarity}${open ? '' : ' shut'}${!open && t.unlock && meta.vault >= DRAW_COST ? ' can' : ''}`); b.dataset.id = t.id; b.appendChild(talismanCard(t.id, { size: 'l', name: false, locked: !open }));
     b.appendChild(el('span', 'tn', t.name)); if (isNew('talis')(t.id)) b.appendChild(el('b', 'newmark', '새')); if (!open) b.appendChild(el('span', 'tl', t.unlock?'뽑기':'승리')); else if (preference(meta,t).stored) b.appendChild(el('span', 'tl', '보관')); else if (meta.seen.relics[t.id]) b.appendChild(el('i', 'tseal'));
+    if (tSeals.length) b.appendChild(el('span', 'tc-seals', SEAL_DEFS.map((sd) => `<i class="${tSeals.includes(sd.id) ? 'on' : ''}"></i>`).join('')));
     b.addEventListener('click', () => { audio.ui(); choose(t); if (b.matches(':focus-visible')) $('button:not(:disabled)', side)?.focus({ focusVisible: true }); }); b.addEventListener('pointerenter', (ev) => { if (ev.pointerType !== 'touch') audio.hover(); }); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) choose(t); }); grid.appendChild(b);
   }
   const choose = (t) => { picked = t.id; for (const n of grid.children) { const on = n.dataset.id === t.id; n.classList.toggle('on', on); n.setAttribute('aria-pressed', on ? 'true' : 'false'); } drawPicked(side, t); fit(); };
@@ -328,7 +333,9 @@ function drawTalis(body) {
 }
 function drawPicked(side, t) {
   const open = unlockedT(t); side.innerHTML = ''; const box = el('div', 'ts-card r' + t.rarity); box.appendChild(talismanCard(t.id, { size: 'l', name: false, locked: !open })); side.appendChild(box);
-  side.appendChild(el('div', 'ts-text', `<h3>${t.name}</h3><div class="ts-tag"><b class="q${t.rarity}">${RARITY[t.rarity].name}</b><b>${termify(`${groupTitle(t.group)} 갈래`)}</b></div><p>${termify(t.desc)}</p>${((s) => (s ? `<p class="ts-way"><b>${groupTitle(t.group)} 부적 ${s.n}장을 모으면</b> <span class="wset" data-short="${s.short}">${s.desc}</span></p>` : ''))(setOf(t.group))}${((w) => (w ? `<p class="ts-way"><b>${w.n ? `${groupTitle(t.group)} ${w.n}장을 모으면` : `${groupTitle(t.group)} 갈래의 길`}</b> ${setOf(t.group) && w.short ? w.short : termify(w.desc || w.short)}</p>` : ''))(wayOf(t.group, t.id))}`));
+  const gotSeals = sealsOf(meta, t.id);
+  const sealStrip = `<div class="ts-seals" aria-label="부적 각인 ${gotSeals.length}/5"><span class="tss-lbl">각인 <b>${gotSeals.length}/5</b></span>${SEAL_DEFS.map((sd) => `<em class="${gotSeals.includes(sd.id) ? 'on' : ''}" title="${sd.name}: ${sd.desc}">${sd.name}</em>`).join('')}</div>`;
+  side.appendChild(el('div', 'ts-text', `<h3>${t.name}</h3><div class="ts-tag"><b class="q${t.rarity}">${RARITY[t.rarity].name}</b><b>${termify(`${groupTitle(t.group)} 갈래`)}</b></div>${sealStrip}<p>${termify(t.desc)}</p>${((s) => (s ? `<p class="ts-way"><b>${groupTitle(t.group)} 부적 ${s.n}장을 모으면</b> <span class="wset" data-short="${s.short}">${s.desc}</span></p>` : ''))(setOf(t.group))}${((w) => (w ? `<p class="ts-way"><b>${w.n ? `${groupTitle(t.group)} ${w.n}장을 모으면` : `${groupTitle(t.group)} 갈래의 길`}</b> ${setOf(t.group) && w.short ? w.short : termify(w.desc || w.short)}</p>` : ''))(wayOf(t.group, t.id))}`));
   const p = preference(meta, t);
   const price = game && game.bok == null ? fmt(t.price) + '냥' : fmt(Game.bokPrice(t.price, game?.perma || meta.perma)) + '복전';
   const foot = el('div', 'ts-foot', open ? '<span>굿당 기본가 <b>' + price + '</b> · ' + (p.stored ? '보관 중' : LABELS[2 + p.level]) + '</span>' : (t.unlock?'<span>뽑기 전용 · 중복 없이 한 장</span>':'<span>한 판 승리 시 무작위 해금</span>'));
@@ -436,7 +443,7 @@ export const HELP = () => [
       step(I('icons/i03'), '스톱 예고', `${CFG.ghostStopScore}점을 채우면 붉게 뜬다. 내가 고를 외친 뒤에는 <b>예고 없이</b> 멈춘다.`, 'bad'), step(I('icons/i15'), '백귀의 고', '멈추지 않고 고를 부르기도 한다. 그놈이 나면 <b>벌금이 커진다</b>.', 'bad'), step(I('icons/i14'), '고박 잡기', '이승 일반판은 마지막 고를 부른 백귀가 지면 내 몫도 낸다. 저승길에서는 내가 나면 고를 부른 백귀 모두 고박이다.'))],
   ['부적', `<h3>부적으로 판을 짠다</h3><div class="lead">부적은 <b>왼쪽부터 차례로</b> 발동한다. ${setOf('피') ? `같은 <b>갈래 ${setOf('피').n}장</b>을 모으면 판의 룰이 하나 바뀐다.` : '순서가 곧 점수다.'}</div>`
     + tiles('t', step(`<span class="hcalc"><b>10점 × 2배</b>${T('heartdrum')}<em>+${plusV}배</em>${T('kingseal')}<em>×${xV}</em><b class="g">= ${10 * (2 + plusV) * xV}점</b></span>`, '', `<b>+배</b>는 왼쪽, <b>×배</b>는 오른쪽. 뒤집으면 ${10 * (2 * xV + plusV)}점이다.`),
-      step(`<span class="hts">${T('loom', 'knot', 'kingseal', 'darkmoon')}</span>`, '네 등급', '일반 · 희귀 · 전설 · 금기. 금기는 세지만 대가가 있다.'), step(`<span class="heds">${Object.values(EDITIONS).map((e) => `<span><b class="ed-${e.id}">${e.name}</b>${e.desc.replace(/^점수를 셀 때 /, '').replace(/\.$/, '')}</span>`).join('')}</span>`, '빛을 입은 부적', ''))],
+      step(`<span class="hts">${T('loom', 'knot', 'kingseal', 'darkmoon')}</span>`, '네 등급', '일반 · 희귀 · 전설 · 금기. 금기는 세지만 대가가 있다.'), step(`<span class="heds">${Object.values(EDITIONS).filter((e) => !e.altar).map((e) => `<span><b class="ed-${e.id}">${e.name}</b>${e.desc.replace(/^점수를 셀 때 /, '').replace(/\.$/, '')}</span>`).join('')}</span>`, '빛을 입은 부적', ''))],
   ['굿당과 보스', (selectedStake() ? trialIntro() : hunting() ? `<h3>수금을 쌓아 염라를 부른다</h3><div class="lead">판마다 <b>백귀 아흔아홉</b>이 새로 앉는다. 스톱으로 거둔 <b>수금</b>이 쌓이면 보스가 열리고, <b>염라</b>를 쓰러뜨리면 이긴다.</div>` : `<h3>결승에서 모두 없앤다</h3><div class="lead"><b>${ORD[CFG.finalRound] || CFG.finalRound}째 판, 결승</b>이 끝날 때 한 명도 없으면 이긴다. 그 전에 쓰러진 놈들은 빚을 내서 돌아온다.</div>`)
     + tiles(6, step(I('relics/r04'), '굿당 · 자릿세', !game || game.bok != null ? '부적·비법·단지는 <b>복전</b>. 요괴패·덱 손질·<b>자릿세</b>는 냥이다.' : '판이 끝나면 들른다. 다음 판 <b>자릿세</b>가 없으면 파산이다.'), bossLesson(), step(I('icons/i03'), '저승 단계', CFG.stakeSlots?.[5] ? '오를수록 모두 독해진다. 5단계는 부적 칸도 하나 적다.' : '오를수록 자릿세도 백귀도 보스도 독해진다.'),
       step(I('icons/i14') + I('icons/i16'), '시주함 · 공덕', '시주함에서 부적을 뽑고 공덕으로 영구 강화를 올린다.'), step(I('guardians/g_sansin'), '몸주신', '도전마다 한 분을 모신다. 선택한 몸주신의 능력만 적용된다.'),

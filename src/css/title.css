@@ -157,3 +157,70 @@ html.low-spec #btn-continue { transition: none !important; }
   #btn-start, #btn-continue { transition: none !important; }
   #btn-start:active, #btn-continue:active { transform: none; }
 }
+
+/* Wave 2: 타이틀 연승·무속 칭호/설욕전 배지 + 족자첩 상태 바 단추 */
+#btn-scroll-album { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+#btn-scroll-album:hover b { color: #fff4c8; text-decoration: underline; }
+#title-streak {
+  position: absolute;
+  left: 50%;
+  top: 264px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 16px 3px;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #f6e7c8;
+  text-shadow: 0 1px 0 #000;
+  z-index: 3;
+  pointer-events: none;
+}
+#title-streak[hidden] { display: none; }
+#title-streak .ic { width: 18px; height: 18px; margin: 0; }
+#title-streak[data-kind="streak"] b { color: #ffd96a; }
+#title-streak[data-kind="nemesis"] b { color: #ff8e7a; }
+.first #title-streak { display: none; }
+.title-challenge-bar {
+  position: absolute;
+  left: 50%;
+  top: 298px;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-width: 10px;
+  --frame-w: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #f6e7c8;
+  white-space: nowrap;
+}
+.title-challenge-bar b { color: #ffe284; }
+.title-challenge-bar code { font-family: Consolas, monospace; color: #fff2be; background: rgba(16, 6, 8, .85); padding: 1px 6px; border: 1px solid #967238; }
+.title-challenge-bar .tcb-btns { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.title-challenge-bar .btn { height: 34px; min-height: 0; padding: 0 12px 2px; font-size: 13.5px; }
+/* Wave 5c (KEI M-1 / Muse M-1): 667x375(배율 0.521) 도전장 배너 전 텍스트 >= 22px(11.46px), 전 버튼 >= 85px(44.3px), 겹침·잘림 0 */
+html.is-mobile .title-challenge-bar {
+  top: 234px;
+  max-width: 1180px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  font-size: 22px;
+  line-height: 28px;
+  white-space: normal;
+  text-align: center;
+}
+html.is-mobile .title-challenge-bar code { font-size: 22px; }
+html.is-mobile .title-challenge-bar .btn {
+  height: auto;
+  min-height: 85px;
+  min-width: 110px;
+  padding: 6px 18px;
+  font-size: 22px;
+}

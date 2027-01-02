@@ -1,5 +1,6 @@
 // 저승길 10판 누적 수금 목표 (CloverPit식 기한제). 주머니·공덕·시주함과 따로 저장한다.
 export const MAX_PANS = 10;
+export const maxPansOf = (g) => g?.taboo?.fx?.maxPans || MAX_PANS;
 export const GOALS = [0, 500_000_000, 3_500_000_000, 50_000_000_000, 220_000_000_000, 380_000_000_000];
 export function trialNumber(value) {
   return value && value % 10000 === 0 ? choiceMoney(value) : value.toLocaleString('ko-KR');
@@ -30,9 +31,10 @@ export function progress(g, add = 0) {
   const base = GOALS[g.stake], target = base + heatStep(g) * g.trial.heat;
   const cash = g.trial.cash + add, left = Math.max(0, target - cash);
   const gates = g.stake === 5 ? Math.min(left ? 2 : 3, Math.floor(cash / (base / 3))) : 0;
-  const pan = Math.min(MAX_PANS, Math.max((g.stats?.pans || 0) - (g.trial.pan0 || 0), g.round ? g.round + (g.overtime || 0) : 0));
-  const pansLeft = Math.max(0, MAX_PANS - pan);
-  return { target, cash, left, gates, clock: g.trial.clock, won: left === 0, pan, maxPans: MAX_PANS, pansLeft };
+  const maxP = maxPansOf(g);
+  const pan = Math.min(maxP, Math.max((g.stats?.pans || 0) - (g.trial.pan0 || 0), g.round ? g.round + (g.overtime || 0) : 0));
+  const pansLeft = Math.max(0, maxP - pan);
+  return { target, cash, left, gates, clock: g.trial.clock, won: left === 0, pan, maxPans: maxP, pansLeft };
 }
 export const sealing = g => !!g.trial && g.isFinal && !g.isTrueYeomra && (g.stake === 3 || (g.stake === 5 && g.overtime >= 1));
 export const burning = g => !!g.trial && g.isFinal && !g.isTrueYeomra && (g.stake === 4 || (g.stake === 5 && g.overtime >= 2));

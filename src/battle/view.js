@@ -1,38 +1,41 @@
-import { groupTitle } from '../data/relics.js?v=r350';
-import { fullOpening } from '../openingOdds.js?v=r350';
-import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r350';
-import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r350';
-import { bossCue } from '../bossCue.js?v=r350';
-import { signature as spellStyle } from '../rites.js?v=r350';
-import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r350';
-import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r350';
-import { chooseCoveredBomb } from '../ui/bomb.js?v=r350';
-import { installTactics } from '../ui/tactics.js?v=r350';
-import { showSouls, renderTalk } from '../ui/people.js?v=r350';
-import { soul } from '../people.js?v=r350';
+import { groupTitle } from '../data/relics.js?v=r351';
+import { fullOpening } from '../openingOdds.js?v=r351';
+import { arrivalLine, lossReason, ledgerCount } from '../seatReview.js?v=r351';
+import { trialPair, trialNumber, ferryCandidates, heatStep, burning } from '../trials.js?v=r351';
+import { bossCue } from '../bossCue.js?v=r351';
+import { signature as spellStyle } from '../rites.js?v=r351';
+import { setProgress, setFinish, setNeed, charmMoveCue } from '../lesson-sets.js?v=r351';
+import { aimForPreview, bombFactor, sameBombPi, coveredBombCards, covered, publicTable } from './compare.js?v=r351';
+import { chooseCoveredBomb } from '../ui/bomb.js?v=r351';
+import { installTactics } from '../ui/tactics.js?v=r351';
+import { showSouls, renderTalk } from '../ui/people.js?v=r351';
+import { soul } from '../people.js?v=r351';
 // 전투 화면 그리기 — 백귀 그리드, 부적 줄, 바닥, 손패, 점수판, 안내판
-import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r350';
-import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r350';
-import { onPlay } from './events.js?v=r350';
-import { finishScore } from './overlays.js?v=r350';
-import { syncGo } from './gut.js?v=r350';
-import { CFG, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r350';
-import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r350';
-import * as REL from '../data/relics.js?v=r350';
-import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r350';
-import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r350';
-import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r350';
-import { bonusCard } from '../ui/bonuscard.js?v=r350';
-import { lendBadge } from '../ui/lend.js?v=r350';
-import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r350';
-import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r350';
+import { DG_FAINT, oddsTxt, pctTxt } from './odds.js?v=r351';
+import { $, $$, el, fmt, walletText, mount, stage, meta, saveMeta, audio, vfx, game, busy, scale, spd, lrect, stageRect, toast, saveRun, art, missing, QA, isMobile, isReducedMotion, params, onSkinChanged, activeCardSkin, haptic } from '../core.js?v=r351';
+import { onPlay } from './events.js?v=r351';
+import { finishScore } from './overlays.js?v=r351';
+import { syncGo } from './gut.js?v=r351';
+import { CFG, SAFE, calcScore, cardPiValue, piCount, piPoints, botPickCard, gwangPoints } from '../engine.js?v=r351';
+import { overkillInfo } from '../overkill.js?v=r351';
+import { setLines, repeatExample, repeatHint, linkOf, linksWith, setWith, setSay } from '../ui/links.js?v=r351';
+import * as REL from '../data/relics.js?v=r351';
+import { MONTH_NAMES, CARDS, cardDef } from '../data/cards.js?v=r351';
+import { portraitPath, ghostOf, BOSSES, BOSS_BY_ID } from '../data/ghosts.js?v=r351';
+import { BONUS, BONUS_BY_ID, isSplitBonus, WHEN, DO, LEAD_RULE, CHAIN } from '../data/bonus.js?v=r351';
+import { bonusCard } from '../ui/bonuscard.js?v=r351';
+import { lendBadge } from '../ui/lend.js?v=r351';
+import { talismanCard, talismanSlot, showTalismanTip, hideTalismanTip } from '../ui/talisman.js?v=r351';
+import { noted, termify, termList, trimTerms } from '../ui/terms.js?v=r351';
 const { TV, TALISMAN_BY_ID } = REL;
 
 mount('#scr-battle', `
 <header id="hud" class="frame">
   <div id="table-wager" role="status" aria-live="polite"></div>
   <div id="hud-left">할머니의 비밀 화투방: 100인 백귀야행 고스톱</div>
+  <span id="hud-pact" hidden></span>
   <span id="hud-oracle" hidden></span>
+  <span id="bak-warn" class="bak-warn tex" role="status" aria-live="polite" hidden></span>
   <div id="watch-seat" hidden></div>
   <span id="lotto-goal">광값은 스톱 수금에서 제외</span>
   <button type="button" id="btn-inspect" aria-pressed="false" title="고·스톱 결정 전 패 보기 (I)"><span>바닥과 손패 보기</span><strong>고·스톱으로 돌아가기</strong><span class="kb-only">　[I]</span> ›</button>
@@ -44,7 +47,7 @@ mount('#scr-battle', `
     <span class="hud-item hi-rank"><i class="ic ic-medal"></i><span id="hud-rank-label">순위</span> <b id="hud-rank">1위</b></span>
     <span class="hud-item"><i class="ic ic-coin"></i><b id="hud-nyang">0</b>냥</span>
     <span class="hud-item hi-deck" title="남은 덱"><i class="ic ic-deck"></i><b id="hud-deck"></b>/<span id="hud-deck-total"></span></span>
-    <button type="button" class="hud-btn hud-speed" id="btn-battle-speed" title="연출 속도 전환">1×</button>
+    <button type="button" class="hud-btn hud-speed" id="btn-battle-speed" title="연출 속도 전환" aria-label="연출 속도 1×">1×</button>
     <button type="button" class="hud-btn" id="btn-battle-menu" title="설정" aria-label="설정">☰</button>
   </div>
 </header>
@@ -76,9 +79,12 @@ mount('#scr-battle', `
 </div>
 <div id="bonus-pile" hidden><i class="bc-back"></i><i class="bc-back"></i><i class="bc-back"></i><b>0</b><span>보너스</span><em></em></div>
 <div id="hand"></div>
+<div id="drag-cancel" class="drag-cancel" hidden aria-hidden="true"><span>여기로 내려 취소</span></div>
+<div id="context-toast" class="context-toast frame" role="status" aria-live="polite" hidden></div>
 <div id="more-play" hidden>한 장 더!</div>
 <div id="hint-tip" hidden></div>
 <div id="score-plate">
+  <div id="overkill-badge" hidden aria-live="polite"></div>
   <div id="skulls"><i class="sk"><u></u><u></u></i><i class="sk"><u></u><u></u></i><i class="sk"><u></u><u></u></i></div>
   <div id="storm-score"></div><div id="score-live"><span class="chip chip-pts"><span class="base-caption">기본</span><b id="score-base">0</b><i>점</i></span><em>×</em><span class="chip chip-mult"><b id="score-mult">1</b><i>배</i></span></div>
   <div id="score-text"><i class="ic ic-coin"></i><span id="score-label">판 점수</span> <b id="score-num">0</b>점<span id="score-go"></span></div>
@@ -98,7 +104,7 @@ export const isBonus = (c) => !!c && (!!c.bonus || (!c.month && c.type === 'pi' 
 /** 내 보너스패의 바탕. 앞면은 가게·도감과 같은 부품(bonusCard)이 그 위에 그린다 */
 const bonusFace = (b) => (missing.has(b.img) ? '' : `url('${b.img}'), `) + `url('${art('assets/cards/back.png')}')`;
 /** 손에서 겹쳐도 읽히는 보너스패의 효과 한마디. 두 글자 폭을 넘지 않는다 */
-const WORD = { auto: '자동', toss: '자동', draw: '뽑기', seek: '찾기', flip: '뒤집', until: '뒤집', flipDraw: '뒤집', gather: '모음', card: '화투', steal: '강탈', strip: '뜯기', back: '회수', twin: '두번', ear: '이음', nextPi: (d) => `피×${d.x}`, plus: (d) => `+${d.n}배`, chainPlus: (d) => `+${d.n}배`, x: (d) => `×${d.x}`, nyang: '냥', calm: '재움' };
+const WORD = { auto: '자동', toss: '자동', draw: '뽑기', seek: '찾기', flip: '뒤집', until: '뒤집', flipDraw: '뒤집', gather: '모음', card: '화투', steal: '강탈', strip: '뜯기', back: '회수', twin: '두번', ear: '이음', split: '폭탄', nextPi: (d) => `피×${d.x}`, plus: (d) => `+${d.n}배`, chainPlus: (d) => `+${d.n}배`, x: (d) => `×${d.x}`, nyang: '냥', calm: '재움' };
 /** 그 패가 하는 일 모두: 늘 하는 것과 조건이 맞을 때 하는 것 */
 const actsOf = (b) => [...(b.base || []), ...b.do];
 const bonusWord = (b) => { const d = actsOf(b)[0], w = d && WORD[d.act]; return !d ? `피 ${b.pi}` : typeof w === 'function' ? w(d) : w || DO[d.act].name; };
@@ -176,7 +182,7 @@ const sift = (l) => (l || []).filter((d) => game.ghosts[d.i]?.state === 'alive')
 const dgFresh = () => !game.dangers || (dg.fn === game.dangers && dg.key === dangerKey());
 /** 한 번 셈하는 데 50~100ms 라 패를 낼 차례의 셈은 따로 도는 일꾼이 한다. 일꾼을 못 쓰는 곳에서는 손이 빌 때 여기서 한다 */
 let dgW; function dangerWorker() {
-  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r350', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
+  if (dgW !== undefined) return dgW; try { dgW = new Worker(new URL('./danger-worker.js?v=r351', import.meta.url), { type: 'module' }); } catch { return (dgW = null); }
   dgW.onmessage = ({ data: d }) => {
     if (d.pick) { gotIf(d); return; }
     if (d.run === true && d.bad) { if (d.key === riskAsk) riskAsk = ''; try { dgW?.terminate(); } catch {} dgW = null; iff.sent = iff.next = null; if (dg.ask) askDanger(dg.ask); return; }
@@ -911,8 +917,10 @@ function handAt(x, y) {
     const a = (-parseFloat(e.style.getPropertyValue('--r')) || 0) * Math.PI / 180, dx = x - HX - parseFloat(e.style.left) - 37 - (focusU != null ? e._sx || 0 : 0), dy = y - HY - parseFloat(e.style.top) - 133.2 + (e.classList.contains('best') ? 15 : 0); // 화살표로 든 패 옆은 비켜선 자리가 보이는 자리다
     const px = dx * Math.cos(a) - dy * Math.sin(a), py = dx * Math.sin(a) + dy * Math.cos(a) + 133.2; return Math.abs(px) <= half && py >= -up && py <= 111 + down;
   };
-  const e = l.find((n) => box(n, 0.8, 0.8, 37.8)); if (e) return +e.dataset.uid; const top = litU ?? focusU; if (top != null && raised(top, x, y)) return top;
-  const t = l.find((n) => { const g = n.querySelector('.tag'); return box(n, 2, 30, 39) || (g && box(n, 24, 0, Math.max(37, g.offsetWidth / 2 + 1))); }); return t ? +t.dataset.uid : null; // 테두리 1픽셀과 이름표, 패 밑동까지 받아 준다
+  const wide = $('#hand')?.classList.contains('sparse') && !$('#hand .card.mybonus');
+  const half = wide ? (l.length <= 2 ? 47 : 45) : 37.8;
+  const e = l.find((n) => box(n, 0.8, 0.8, half)); if (e) return +e.dataset.uid; const top = litU ?? focusU; if (top != null && raised(top, x, y)) return top;
+  const t = l.find((n) => { const g = n.querySelector('.tag'); return box(n, 2, 30, Math.max(39, half)) || (g && box(n, 24, 0, Math.max(37, g.offsetWidth / 2 + 1))); }); return t ? +t.dataset.uid : null; // 테두리 1픽셀과 이름표, 패 밑동까지 받아 준다
 }
 const drawn = { v: null, c: new MessageChannel() }; drawn.c.port1.onmessage = () => { seenU = drawn.v; }; // 그리기 바로 다음에 온다
 // 올린 패: 커서 쪽으로 기울고 빛이 한 번 스친다. 기울기는 화면 흔들림을, 빛은 번쩍임을 끄면 없다
@@ -984,7 +992,13 @@ function dragCard(e, uid, ev, wasLit = null) {
   if (e?._spring) { e._spring.cancel(); e._spring = null; }
   const id = ev.pointerId, x0 = ev.clientX, y0 = ev.clientY, isTouch = ev.pointerType === 'touch', can = !!(game && game.pan && game.pan.phase === 'play');
   const tableEl = $('#table');
-  let moved = false, over = false, cachedPairs = null, cachedOptsRef = null, prevDx = 0, prevDy = 0, velX = 0, velY = 0, dragRot = 0, curMagX = 0, curMagY = 0, magNode = null, dragMiss = false; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const cancelEl = $('#drag-cancel');
+  const startY = stageXY(ev)[1]; let moved = false, over = false, inCancel = false, cancelReady = startY < 612, cachedPairs = null, cachedOptsRef = null, prevDx = 0, prevDy = 0, velX = 0, velY = 0, dragRot = 0, curMagX = 0, curMagY = 0, magNode = null, dragMiss = false; press = uid; try { e.setPointerCapture(id); } catch (err) { /* 이미 뗀 손 */ }
+  const hideCancelZone = () => {
+    inCancel = false;
+    e.classList.remove('drag-canceling');
+    if (cancelEl) { cancelEl.hidden = true; cancelEl.classList.remove('armed', 'onboarding'); const sp = $('span', cancelEl); if (sp) sp.textContent = '여기로 내려 취소'; }
+  };
   const clearMag = () => { if (magNode) { magNode.classList.remove('mag-lock'); magNode = null; } };
   const pairHit = (x, y) => {
     if (!PK.opts) return -1;
@@ -1005,6 +1019,10 @@ function dragCard(e, uid, ev, wasLit = null) {
       moved = true; prevDx = dx; prevDy = dy; velX = 0; velY = 0; dragRot = 0; curMagX = 0; curMagY = 0; clearTimeout(PK.t); if (PK.uid !== uid) hoverCard(uid, e, true);
       e.style.removeProperty('--tx'); e.style.removeProperty('--ty');
       e.classList.add('drag');
+      if (cancelEl) {
+        cancelEl.hidden = false;
+        cancelEl.classList.toggle('onboarding', (meta.stats?.runs || 0) < 3 && (game?.round || 1) <= 3);
+      }
       cachedOptsRef = PK.opts;
       cachedPairs = PK.opts ? PK.opts.map((o) => { const pe = pairEl(o); return pe ? lrect(pe) : null; }) : null;
       const dragPv = game ? publicTable(game).preview(uid, { odds: false }) : null;
@@ -1018,6 +1036,20 @@ function dragCard(e, uid, ev, wasLit = null) {
     if (isTouch && nextOver && !over) haptic(6);
     over = nextOver; e.classList.toggle('drag-ready', over); tableEl?.classList.toggle('dropon', over);
     tableEl?.classList.toggle('drop-miss', over && dragMiss);
+    // Grok R26 TOP 3: 화면 하단 15%(y >= 612) 드래그 취소 영역 — 진입 시 황동 점선 강조 + 축소 + 1회 선택 햅틱
+    // 취소 영역은 손패 아래쪽과 겹친다: 영역 안에서 잡은 패는 한 번 벗어나거나 20px(무대 끝 가까이에서는 10px) 더 내려야 켜진다
+    if (!cancelReady && (y < 612 || y >= startY + 20 || (y >= 692 && y >= startY + 10))) cancelReady = true;
+    const nextCancel = !over && cancelReady && y >= 612;
+    if (nextCancel !== inCancel) {
+      inCancel = nextCancel;
+      e.classList.toggle('drag-canceling', inCancel);
+      if (cancelEl) {
+        cancelEl.classList.toggle('armed', inCancel);
+        const sp = $('span', cancelEl);
+        if (sp) sp.textContent = inCancel ? '놓으면 취소' : '여기로 내려 취소';
+      }
+      if (inCancel) { haptic(6, 0); audio.hover?.(); }
+    }
     // Fresh QA #10 M3: 모바일 엄지 위 오프셋(-56px)·데스크톱(-34px) 시각 위치와 바닥 짝 히트박스를 정렬
     const hitY = y - (isTouch ? 48 : 24);
     const k = pairHit(x, hitY); if (k !== PK.at && PK.opts && !PK.ask) { PK.at = k; paintPairs(); }
@@ -1046,7 +1078,7 @@ function dragCard(e, uid, ev, wasLit = null) {
     if (ended || m.pointerId !== id) return;
     if (m.type === 'pointerup') { move(m); if (ended) return; }
     ended = true;
-    for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon', 'drop-miss'); clearMag();
+    for (const [t, f] of on) window.removeEventListener(t, f, true); tableEl?.classList.remove('dropon', 'drop-miss'); clearMag(); hideCancelZone();
     const [x, y] = stageXY(m); press = null; ptr.x = x; ptr.y = y; ptr.on = m.pointerType === 'mouse' && handAt(x, y) != null;
     if (!moved) {
       if (m.type === 'pointerup' && can) {
@@ -1921,6 +1953,42 @@ function showMadeHands(s) {
     txt(out,text);out.hidden=!text;
   }
 }
+let _lastOkPan = null, _lastOkTier = 0;
+function syncOverkillPlate(total) {
+  const sp = $('#score-plate'), badge = $('#overkill-badge');
+  if (!sp || !badge) return;
+  const pan = game?.pan;
+  if (_lastOkPan !== pan) { _lastOkPan = pan; _lastOkTier = 0; }
+  const active = !!(pan && pan.phase !== 'ended');
+  const ok = active ? overkillInfo(game, total) : { tier: 0, pct: 0, short: '', nearNext: false, nextLabel: '' };
+  // Muse M-1/M-2/L-4: Tier1(150%)은 조용한 색온도만(배지 소음 0), Tier2+(250%+)부터 배지 표시, 근접(85~92%) vs 임박!(93~99%) 2단 분리
+  const effTier = active ? Math.max(_lastOkTier, ok.tier) : 0;
+  sp.dataset.overkill = String(effTier);
+  sp.dataset.overkillNear = active && ok.nearStage > 0 ? String(ok.nearStage) : '0';
+  const showNear = active && ok.nearStage > 0 && effTier >= 1;
+  if (effTier >= 2) {
+    badge.hidden = false;
+    badge.dataset.tier = String(effTier);
+    const lbl = showNear && ok.nextLabel
+      ? `${ok.nextLabel} ${ok.nearStage >= 2 ? '임박!' : '근접'}`
+      : `${ok.pct}% ${ok.short || (effTier >= 3 ? '한계돌파!' : '백귀 술렁')}`;
+    txt(badge, lbl);
+    if (effTier > _lastOkTier && !isReducedMotion()) {
+      badge.classList.remove('ok-pop');
+      void badge.offsetWidth;
+      badge.classList.add('ok-pop');
+      setTimeout(() => badge.classList.remove('ok-pop'), 260);
+    }
+  } else if (showNear && ok.nextLabel) {
+    badge.hidden = false;
+    badge.dataset.tier = 'near';
+    txt(badge, `${ok.nextLabel} ${ok.nearStage >= 2 ? '임박!' : '근접'}`);
+  } else {
+    badge.hidden = true;
+    delete badge.dataset.tier;
+  }
+  _lastOkTier = effTier;
+}
 export function renderScore(sc = null) {
   const s = sc || game.score(); const pan = game.pan; lastScore = s; $('#score-plate').classList.remove('pre', 'up', 'down', 'hot'); txt($('#score-label'), '판 점수'); paintScore(s.base, s.mult, s.total); renderSkulls(); paintPiPts();
   showMadeHands(s);
@@ -1928,6 +1996,7 @@ export function renderScore(sc = null) {
   const w = $('#stop-why'); paintWhy(stopWhy(s)); if (w.hidden !== !w.textContent) w.hidden = !w.textContent;
   const cl = $('#scr-battle').classList; cl.toggle('go3', pan.go >= 5); cl.toggle('go2', pan.go >= 3 && pan.go < 5); cl.toggle('go1', pan.go >= 1 && pan.go < 3);
   const on = pan.phase !== 'ended'; vfx.setScoreAnchor?.({ x: 1006, y: 625, w: 252, h: 60 }); vfx.scoreFire?.(on ? fireLevel(s.total) : 0); vfx.heat?.(on ? Math.min(3, pan.go) : 0);
+  syncOverkillPlate(s.total);
 }
 /** 날 자격 한 줄. 고를 외쳐 스톱이 잠긴 동안에는 짧고 크게 */
 function paintWhy(why) { const w = $('#stop-why'), lock = why && game.pan && game.pan.go > 0 && !$('#score-plate').classList.contains('pre') ? stopLock() : ''; $('#score-plate').classList.toggle('locked', !!lock); const bar = !lock && lastScore ? stopBar(lastScore) : ''; w.classList.toggle('bar', !!bar); if (bar) { putBar(w, bar); pour(w, lastScore.own); } else say(w, lock ? (askNeed()>ownOf(lastScore) ? `족보 ${fmt(ownOf(lastScore))}점 · ${fmt(askNeed()-ownOf(lastScore))}점 더 따면 ${game.needGo()>game.pan.go?'고':'다시 선택'}` : `스톱 잠김 · ${lock}`) : why); }
@@ -2093,6 +2162,7 @@ export function setLiveScore(base, mult, { rolling = false, hot = false, total =
     }
   }
   vfx.scoreFire?.(fireLevel(sum));
+  syncOverkillPlate(sum);
 }
 
 // ───────────────────────── 위 막대 · 라운드 · 추격 ─────────────────────────
@@ -2103,7 +2173,8 @@ const put = (node, html) => { if (node._h !== html) { node._h = html; node.inner
 const displayedWager = () => game.pan?.phase === 'ended' ? lastWager.get(game.pan) : null;
 const roundName = () => {
   const stamp = displayedWager(), extra = stamp?.extra ?? game.overtime, round = stamp?.round ?? game.round;
-  if (round >= CFG.finalRound) return extra ? `${extra >= CFG.overtimeMax ? '마지막' : '결승'} 연장 ${extra}/${CFG.overtimeMax}차` : '결승 백귀야행';
+  const otCap = game.overtimeMax ?? CFG.overtimeMax;
+  if (round >= CFG.finalRound) return extra ? `${extra >= otCap ? '마지막' : '결승'} 연장 ${extra}/${otCap}차` : '결승 백귀야행';
   return game.hunt ? `${Math.max(1, game.handNo)}번째 판${round === 4 ? ' · 중간 보스' : ''}` : `${round}/${CFG.finalRound}라운드`;
 };
 /** 지금 보스가 쓰는 룰들. 저승 단계가 높으면 둘째 룰(extra)이 붙는다 */
@@ -2300,6 +2371,34 @@ export function renderHud() {
     head.removeAttribute('aria-label');
     head.classList.remove('hunt'); head.textContent = '할머니의 비밀 화투방: 100인 백귀야행 고스톱'; head.title = '';
   }
+  const pactEl = $('#hud-pact');
+  if (pactEl) {
+    const hasTaboo = !!game.taboo;
+    const hasPact = !!(game.pact && game.pact.id !== 'none');
+    const hasGate = !!(game.activeGate && game.activeGate.id !== 'calm');
+    const aura = game.ghostAura | 0;
+    const echo = game.altarEcho || 0;
+    const showPact = !!(pan?.phase !== 'ended' && (hasTaboo || hasPact || hasGate || aura > 0 || echo > 0));
+    pactEl.hidden = !showPact;
+    if (showPact) {
+      const parts = [];
+      const tips = [];
+      if (hasTaboo) { parts.push(`금기·${game.taboo.name.replace(/\s*의\s*밤$/, '')}`); tips.push(`금기의 밤 [${game.taboo.name}] 규칙: ${game.taboo.rule} / 보정: ${game.taboo.bonus}`); }
+      if (hasPact) {
+        const setN = Math.min(3, (game.setInfo?.() || []).filter((x) => x.on).length);
+        const resTag = setN >= 2 ? `★대각성×${setN}` : setN === 1 ? '★각성' : '';
+        const resVal = Math.round((game.pact.grand ? 1.0 : 0.7) * setN * 10) / 10;
+        parts.push(`${game.pact.name.replace(/\s*의\s*대?서약$/, '')}${resTag}`);
+        tips.push(`서약 [${game.pact.name}] 축복: ${game.pact.bless} / 대가: ${game.pact.cost}${setN > 0 ? ` · ★${setN >= 2 ? `서약 대각성(${setN}세트)` : '서약 각성'} 발동(배수 +${resVal})` : ''}`);
+      }
+      if (hasGate) { parts.push(game.activeGate.name); tips.push(`귀문 [${game.activeGate.name}] 위험: ${game.activeGate.risk} / 보상: ${game.activeGate.reward}`); }
+      if (aura > 0) { parts.push(`귀기${aura}`); tips.push(`귀기 ${aura}/5 누적 공명`); }
+      if (echo > 0) { parts.push(`+${echo}배`); tips.push(`소지의 제단 영구 잔향: 배수 +${echo}`); }
+      txt(pactEl, parts.join(' · '));
+      pactEl.title = tips.join('\n');
+      pactEl.dataset.grand = (hasTaboo || (hasPact && game.pact.grand)) ? '1' : '0';
+    }
+  }
   const oraEl = $('#hud-oracle'), ora = pan?.oracle;
   if (oraEl) {
     const hasOra = !!(ora && ora.id !== 'calm');
@@ -2336,12 +2435,128 @@ export function renderHud() {
   const wallet=$('#hud-nyang');
   // 연출 종료 뒤 남아 있는 프레임이 확정한 잔액을 다시 덮지 않게 한다.
   if(!busy && wallet._roll) wallet._roll++;
-  txt(wallet, walletText(Math.floor(game.nyang)));
+  const flooredNyang = Math.floor(game.nyang);
+  txt(wallet, walletText(flooredNyang));
+  const atCap = flooredNyang >= SAFE;
+  wallet.classList.toggle('wallet-cap', atCap);
+  if (atCap && !game._walletCapNotified) {
+    game._walletCapNotified = true;
+    toast('보유금이 최대 상한(2,252조 냥)에 도달했다!', 3200);
+  }
   txt($('#hud-deck'), pan ? pan.deck.length : 0); txt($('#hud-deck-total'), pan ? pan.total : CFG.sets * 48);
   renderRound(); renderThreat(); renderRead(); renderDeck(); firstLook();
   const peek = $('#deck-peek');
   const next = pan && game.has('mirror') && pan.phase === 'play' ? (game.deckTop ? game.deckTop()?.id : pan.deck.at(-1)) : null; if (next) { peek.hidden = false; peek.style.backgroundImage = `url('${art(cardDef(next).img)}')`; } else peek.hidden = true;
+  syncBakRisk();
 }
+
+// Grok R26 TOP 2: 연장전·파산 직전·피박 위험 0.5초 판단 시그널 (.bak-warn + .danger-card)
+let _lastBakPan = null, _lastBakKind = null, _ackedDangerUids = new Set();
+export function computeBakRisk(g = game) {
+  const empty = { kind: null, label: '', need: 0, rescueUids: new Set() };
+  if (!g || !g.pan || g.pan.phase === 'ended' || g.over) return empty;
+  const pan = g.pan;
+  const myPi = piCount(pan);
+  const piLine = g.piBakLine ? g.piBakLine(true) : CFG.pibakPi;
+  const th = g.threat?.();
+  const thLeft = th ? Math.max(0, th.need - th.score) : 99;
+  const rent = !g.isFinal && g.rentBase ? g.rentBase(g.nextRound) : 0;
+  const floorMonths = new Set((pan.floor || []).filter((c) => c && !c.hidden && !c.faceless && c.month).map((c) => c.month));
+  const handMonths = new Set((pan.hand || []).filter((c) => c && !c.hidden && !c.faceless && c.month).map((c) => c.month));
+  // 엔진의 실제 정산(ghostPay)과 같은 기준: 피로 날 수 있는 백귀가 있을 때만 피박을 경고한다
+  // 앞선 셋 밖에서도 스톱할 수 있으니 예고가 떴거나 스톱까지 2점 이내인 백귀도 본다
+  const front = g.rivals?.() || [];
+  const piThreat = (g.alive || front).some((x) => (front.includes(x) || x.warn > 0 || x.score >= g.ghostNeed(x) - 2) && g.ghostPay(x, true).pibak);
+  if (piThreat && piLine > 0 && myPi < piLine && ((piLine - myPi) <= 2 || (thLeft <= 2 && pan.turn >= 1))) {
+    const need = Math.max(1, piLine - myPi);
+    const rescueUids = new Set();
+    for (const c of pan.hand || []) {
+      if (!c || c.hidden || c.faceless) continue;
+      if (isBonus(c) || ((c.type === 'pi' || (c.piValue || 0) >= 1) && (!c.month || floorMonths.has(c.month)))) rescueUids.add(c.uid);
+    }
+    for (const c of pan.floor || []) {
+      if (!c || c.hidden || c.faceless) continue;
+      if ((c.type === 'pi' || (c.piValue || 0) >= 1) && (!c.month || handMonths.has(c.month))) rescueUids.add(c.uid);
+    }
+    return { kind: 'pibak', label: `피박 위험 · 피 ${need}장`, need, rescueUids };
+  }
+  // 광박은 백귀만 무는 벌금이다(ghostPay·용어집). 플레이어에게 경고하지 않는다
+  if (rent > 0 && g.nyang < rent * 1.2 && pan.turn >= 1) {
+    return { kind: 'rent', label: '자릿세 위험', need: Math.max(1, Math.ceil(rent - g.nyang)), rescueUids: new Set() };
+  }
+  return empty;
+}
+export function syncBakRisk() {
+  const badge = $('#bak-warn');
+  const risk = computeBakRisk(game);
+  if (game?.pan !== _lastBakPan) {
+    _lastBakPan = game?.pan || null;
+    _lastBakKind = null;
+    _ackedDangerUids.clear();
+  }
+  if (badge) {
+    badge.hidden = !risk.kind;
+    if (risk.kind) {
+      badge.dataset.kind = risk.kind;
+      txt(badge, risk.label);
+    } else {
+      delete badge.dataset.kind;
+    }
+  }
+  for (const elCard of $$('#hand .card, #floor .card')) {
+    const uid = +elCard.dataset.uid;
+    const hit = !!(risk.kind && risk.rescueUids.has(uid) && !_ackedDangerUids.has(uid));
+    elCard.classList.toggle('danger-card', hit);
+  }
+  if (risk.kind && risk.kind !== _lastBakKind && !QA && !document.hidden) {
+    _lastBakKind = risk.kind;
+    const quiet = !!(meta.settings.lowSpec || isReducedMotion());
+    audio.tack?.(1);
+    haptic(quiet ? 6 : [10, 18, 10], 1);
+  } else if (!risk.kind) {
+    _lastBakKind = null;
+  }
+}
+$('#scr-battle').addEventListener('pointerdown', (ev) => {
+  const dc = ev.target?.closest?.('.card.danger-card');
+  if (dc) {
+    dc.classList.remove('danger-card');
+    const uid = +dc.dataset.uid;
+    if (Number.isFinite(uid)) _ackedDangerUids.add(uid);
+  }
+}, true);
+
+// Grok R26 TOP 3: 중단 후 포그라운드 복귀 컨텍스트 토스트 (2초 자동 소멸 · 부드러운 황동 클릭 · 무햅틱)
+let _ctxToastT = 0;
+export function showResumeContextToast() {
+  const box = $('#context-toast');
+  if (!box || !game?.pan || game.pan.phase === 'ended' || $('#scr-battle')?.hidden) return false;
+  const parts = [
+    game.isFinal ? '결승' : `${game.round || 1}판째`,
+    game.pan.go > 0 ? `고 ${game.pan.go}회` : null,
+    `남은 패 ${game.pan.hand.length}장`,
+  ].filter(Boolean);
+  txt(box, parts.join(' · '));
+  box.hidden = false;
+  box.classList.add('on');
+  audio.tack?.(2);
+  clearTimeout(_ctxToastT);
+  _ctxToastT = setTimeout(() => {
+    box.classList.remove('on');
+    box.hidden = true;
+    _ctxToastT = 0;
+  }, 2000);
+  return true;
+}
+window.addEventListener('hwatu:app-resume', () => {
+  if (!QA) showResumeContextToast();
+});
+window.addEventListener('hwatu:lifecycle-hide', () => {
+  const cancelEl = $('#drag-cancel');
+  if (cancelEl) { cancelEl.hidden = true; cancelEl.classList.remove('armed', 'onboarding'); }
+  const box = $('#context-toast');
+  if (box) { clearTimeout(_ctxToastT); _ctxToastT = 0; box.classList.remove('on'); box.hidden = true; }
+});
 const eul = (s) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 ? '을' : '를');
 const ga = (s) => s + ((s.charCodeAt(s.length - 1) - 0xac00) % 28 ? '이' : '가');
 // ── 앞선 세 명의 판 ── (game.rivals 가 없는 엔진이면 예전처럼 한 명만 보인다)

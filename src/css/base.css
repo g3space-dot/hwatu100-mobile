@@ -227,10 +227,11 @@ html.low-spec #scr-battle #table.dropon #floor .card.target:not(.ty-chained)::af
   white-space: nowrap;
 }
 
-/* r324 Cycle 59 + r344 Cycle 79 Grok R19: OS 동작 줄이기 및 저사양 전역 무한 애니·피로도 비네트/와이프 완전 준수 */
+/* r324 Cycle 59 + r344 Cycle 79 Grok R19 + r351 low-spec raster hygiene: OS 동작 줄이기 및 저사양 전역 무한 애니·풀스크린 블러·피로도 비네트/와이프 완전 준수 */
 html.low-spec :is(.btn.pulse, #scr-battle.fever-on #fever-rim, #btn-shop-next.ready-go, #wipe.go) {
   animation: none !important;
 }
+html.low-spec #stage-wrap::before { filter: brightness(.24) saturate(.75) !important; }
 html.low-spec #hurt.go { animation-duration: .12s; opacity: .25; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

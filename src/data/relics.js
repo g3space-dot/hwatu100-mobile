@@ -3,8 +3,8 @@
 // → 수치를 고치면 설명과 실제 동작이 함께 바뀐다. 고친 뒤에는 `node _work/sim_export.mjs` 로 설계표(JSON)를 맞춘다.
 // 아이콘: assets/relics/r01.png ~ r101.png (4번은 덱 압축)
 
-import { SINMUL } from './growth.js?v=r350';
-import { DO, linkOf } from './bonus.js?v=r350';
+import { SINMUL } from './growth.js?v=r351';
+import { DO, linkOf } from './bonus.js?v=r351';
 
 const f = (n) => Number(n).toLocaleString('ko-KR');
 const pc = (r) => `${Math.round(r * 1000) / 10}%`;
@@ -219,11 +219,13 @@ export const TALISMAN_BY_ID = Object.fromEntries([...TALISMANS, ...SINMUL].map((
 
 export const RARITY = { 1: { name: '일반' }, 2: { name: '희귀' }, 3: { name: '전설' }, 4: { name: '금기' }, 5: { name: '신물' } };
 
-/** 변형: 부적이 발동한 바로 뒤에 한 번 더 얹힌다. p = 진열될 확률 */
+/** 변형: 부적이 발동한 바로 뒤에 한 번 더 얹힌다. p = 진열될 확률 (금간·피칠은 p: 0으로 소지의 제단 전용 각인) */
 export const EDITIONS = {
   foil: { id: 'foil', name: '금박', pts: 15, p: 0.08, price: 3000, desc: '점수를 셀 때 +15점을 더 얹는다.' },
   holo: { id: 'holo', name: '오방빛', plus: 4, p: 0.05, price: 6000, desc: '본래 효과를 계산한 뒤 배수 +4 · 3배 → 7배.' },
   jusa: { id: 'jusa', name: '주사', x: 1.5, p: 0.03, price: 8000, desc: '점수를 셀 때 배수를 1.5배 더 곱한다.' },
+  geum: { id: 'geum', name: '금간', x: 2.2, p: 0, price: 0, altar: true, desc: '점수를 셀 때 배수를 2.2배 더 곱한다. 3판 뒤 금이 가 부서진다. (제단 각인)' },
+  pichil: { id: 'pichil', name: '피칠', x: 1.8, p: 0, price: 0, altar: true, desc: '점수를 셀 때 배수를 1.8배 더 곱한다. 판이 끝날 때마다 복전 2를 바친다. (부족하면 냥 최대 5% · 제단 각인)' },
 };
 
 /** 덱 손질 — 부적이 아니라 굿당에서 그 자리에 치르는 의식 */

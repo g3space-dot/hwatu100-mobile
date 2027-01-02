@@ -49,6 +49,30 @@
 #shop-nyang { display: inline-block; }
 #shop-bar {white-space:nowrap;gap:10px;}
 #shop-bar.wide-wallet {gap:6px;font-size:17px;}
+#shop-pact.shop-pact-pill {
+  max-width: 196px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 10px 4px;
+  border: 1.5px solid #c8a248;
+  background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat;
+  color: #ffe59e;
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 #000;
+  cursor: help;
+}
+#shop-pact.shop-pact-pill.grand {
+  background-image: url('../../assets/ui/btn_red.png');
+  border-color: #ffe08a;
+  color: #fff3c4;
+}
+#shop-pact.shop-pact-pill[hidden] { display: none; }
+#shop-bar.wide-wallet #shop-pact.shop-pact-pill { max-width: 126px; font-size: 12.5px; padding: 2px 7px 3px; }
+/* KEI W4 H-3: 667x375(배율 0.521) 굿당 서약 인장 11px+(22px) 가독성 보정 */
+html.is-mobile #shop-pact.shop-pact-pill { font-size: 22px; line-height: 25px; max-width: 256px; padding: 3px 10px 4px; }
+html.is-mobile #shop-bar.wide-wallet #shop-pact.shop-pact-pill { font-size: 22px; line-height: 25px; max-width: 196px; padding: 2px 8px 3px; }
 #shop-bar #shop-nyang {font-variant-numeric:tabular-nums;letter-spacing:-.03em;}
 #shop-nyang.hit-down { animation: nyhit .42s ease-out 1; } #shop-nyang.hit-up { animation: nyhitup .42s ease-out 1; }
 @keyframes nyhit { 0% { transform: scale(1.35); color: #ff5a4a; } 40% { transform: scale(.94); color: #ff7a6a; } 100% { transform: none; } }
@@ -521,4 +545,27 @@ html.low-spec #scr-shop[data-omen='4'] #shop-air { animation: none !important; }
   #btn-reroll.pity-arm,
   #scr-shop[data-omen='3'] #shop-air,
   #scr-shop[data-omen='4'] #shop-air { animation: none !important; }
+}
+
+/* Grok R26 TOP 1: 신줏단지 3택 리빌 황동 스냅-락(.snap-lock / .brass-pulse) + 220ms 오탭 가드(.jar-arming) */
+@keyframes jar-snap-lock {
+  0% { transform: scale(.98); }
+  55% { transform: scale(1.02); filter: brightness(1.12); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes jar-brass-pulse {
+  0% { filter: brightness(1); }
+  50% { filter: brightness(1.14) drop-shadow(0 0 12px rgba(200, 162, 72, .75)); }
+  100% { filter: none; }
+}
+#jar.jar-arming .jc { pointer-events: none; }
+#jar .jc.snap-lock .jc-card { animation: jar-snap-lock .08s ease-out 1; }
+#jar .jc.brass-pulse .jc-card { animation: jar-brass-pulse .18s ease-out 1; }
+html.low-spec #jar .jc.snap-lock .jc-card,
+html.low-spec #jar .jc.brass-pulse .jc-card { animation: none !important; }
+html.low-spec #jar .jc.brass-pulse .jc-card { box-shadow: 0 0 0 2px var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  #jar .jc.snap-lock .jc-card,
+  #jar .jc.brass-pulse .jc-card { animation: none !important; }
+  #jar .jc.brass-pulse .jc-card { box-shadow: 0 0 0 2px var(--gold); }
 }

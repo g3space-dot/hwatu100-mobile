@@ -1,13 +1,13 @@
-import { displayPath, setArtSkin } from './load-art.js?v=r350';
-import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r350';
-import { legacyWins, keepWins } from './shrine.js?v=r350';
-import { previousGuardians } from './data/guardians.js?v=r350';
+import { displayPath, setArtSkin } from './load-art.js?v=r351';
+import { normalizeSkin, defaultCardSkin, cardBackPath } from './skins.js?v=r351';
+import { legacyWins, keepWins } from './shrine.js?v=r351';
+import { previousGuardians } from './data/guardians.js?v=r351';
 // 공용 바탕 — 상태, 도우미, 소리, 이펙트. 총괄만 고친다.
 // game·busy 는 읽기 전용으로 가져다 쓰고, 바꿀 때는 setGame / setBusy 를 부른다.
-import { Vfx } from './vfx.js?v=r350';
-import { AudioSys } from './audio.js?v=r350';
-import { facesFromKinds } from './data/ghosts.js?v=r350';
-import { readMeta, writeMeta, onNotice } from './profile.js?v=r350';
+import { Vfx } from './vfx.js?v=r351';
+import { AudioSys } from './audio.js?v=r351';
+import { facesFromKinds } from './data/ghosts.js?v=r351';
+import { readMeta, writeMeta, onNotice } from './profile.js?v=r351';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -49,18 +49,19 @@ const _rmMQ = typeof window !== 'undefined' && typeof window.matchMedia === 'fun
   : null;
 const calmOS = !!_rmMQ?.matches;
 export const isReducedMotion = () => !!meta.settings?.lowSpec || !!_rmMQ?.matches;
-export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
-  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, lowSpec: false, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{},  talismanPrefs: {}, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
+export const defMeta = () => ({ merit: 0, perma: {}, stats: { runs: 0, wins: 0, winStreak: 0, winStreakMinStake: 0, bestWinStreak: 0, bestScore: 0, maxSteal: 0, bestGo: 0, bankrupt: 0, bestLoop: 0, bestRound: 0, bestBust: 0, bestStakeWin: -1, dailyBest: null }, seen: { cards: {}, relics: {}, jokbo: {}, kinds: {}, bosses: {}, specials: {} },
+  settings: { bgm: 55, sfx: 80, speed: 1, shake: true, flash: !calmOS, hint: true, bigText: false, rumble: true, monthTags: true, lowSpec: false, cardSkin: defaultCardSkin() }, vault: 0, unlocked: {}, wonTalismans:{}, talismanPrefs: {}, talismanSeals: {}, tabooWins: {}, recentPacts: [], pactStats: {}, viralStats: { saves: 0, copies: 0, challengesAccepted: 0 }, pendingChallenge: null, guardianLegacy: {}, stakeMax: 0, guardian: 'halmi', guardians: {}, heirloom: null, nemesis: null, scrollAlbum: [], deeds: {}, deedSets: {}, deedStat: {}, seenNew: {}, tutSeen: {}, tutorialDone: false, dailyLotto: '', bonusNyang: 0, save: null });
 export let meta = defMeta();
 let bootRecoverMsg = '';
 {
   const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const clampNum = (v, def, min, max) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def; };
+  // Duet W4 H-1: 끝난 판(d.over)도 유효 저장본으로 유지해 연출 중 새로고침 시 app.js가 정산·보상·연승을 정상 1회 복구하도록 보장 (타이틀 이어하기는 peekSave()가 d.over를 별도 제외)
   const validSave = (sv) => {
     if (!sv) return null;
     try {
       const d = typeof sv === 'string' ? JSON.parse(sv) : sv;
-      if (!d || typeof d !== 'object' || Array.isArray(d) || d.over) return null;
+      if (!d || typeof d !== 'object' || Array.isArray(d)) return null;
       if (!Array.isArray(d.ghosts) || d.ghosts.length === 0) return null;
       if (!Number.isFinite(Number(d.nyang))) return null;
       if (d.pan && (!Array.isArray(d.pan.hand) || !Array.isArray(d.pan.floor))) return null;
@@ -89,6 +90,18 @@ let bootRecoverMsg = '';
     if (m.fixedStats !== undefined) out.fixedStats = obj(m.fixedStats);
     out.wonTalismans = m.wonTalismans==null ? legacyWins() : obj(m.wonTalismans);
     out.talismanPrefs = obj(m.talismanPrefs);
+    out.talismanSeals = obj(m.talismanSeals);
+    out.tabooWins = obj(m.tabooWins);
+    out.recentPacts = Array.isArray(m.recentPacts) ? m.recentPacts.filter((x) => typeof x === 'string').slice(0, 6) : [];
+    out.pactStats = obj(m.pactStats);
+    const vs = obj(m.viralStats);
+    out.viralStats = { saves: Math.floor(clampNum(vs.saves, 0, 0, 1e9)), copies: Math.floor(clampNum(vs.copies, 0, 0, 1e9)), challengesAccepted: Math.floor(clampNum(vs.challengesAccepted, 0, 0, 1e9)) };
+    out.pendingChallenge = m.pendingChallenge && typeof m.pendingChallenge === 'object' && m.pendingChallenge.seed ? m.pendingChallenge : null;
+    out.scrollAlbum = Array.isArray(m.scrollAlbum) ? m.scrollAlbum.filter((x) => x && typeof x === 'object' && x.seed).slice(0, 12) : [];
+    out.nemesis = m.nemesis && typeof m.nemesis === 'object' && m.nemesis.name ? m.nemesis : null;
+    out.stats.winStreak = Math.floor(clampNum(out.stats.winStreak, 0, 0, 1e6));
+    out.stats.winStreakMinStake = Math.floor(clampNum(out.stats.winStreakMinStake, 0, 0, 5));
+    out.stats.bestWinStreak = Math.floor(clampNum(out.stats.bestWinStreak, 0, 0, 1e6));
     out.guardianLegacy = m.guardianLegacy == null ? previousGuardians(out) : obj(m.guardianLegacy);
     return out;
   };
@@ -104,8 +117,8 @@ let bootRecoverMsg = '';
       if (hasProg) { meta = recovered; bootRecoverMsg = '저장본을 백업에서 복구했습니다.'; }
     }
   } catch (e) {
-    // 손상 원본 보관 후 직전 정상 백업(_bak)으로 자동 복구 시도
-    try { if (raw && !isDemoNoSave()) localStorage.setItem(`${META_KEY}_corrupt_${Date.now()}`, raw); } catch {}
+    // 손상 원본 보관 (단일 _corrupt_latest 키로 용량 누적 차단 · Duet M-1) 후 직전 정상 백업(_bak)으로 자동 복구 시도
+    try { if (raw && !isDemoNoSave()) localStorage.setItem(`${META_KEY}_corrupt_latest`, raw); } catch {}
     try {
       const bak = localStorage.getItem(META_BAK_KEY);
       const recovered = parseMeta(bak);
@@ -139,7 +152,8 @@ export const saveMeta = () => {
   let ok = false;
   try {
     const payload = JSON.stringify(meta);
-    writeMeta(META_KEY, payload);
+    const wrote = writeMeta(META_KEY, payload);
+    if (wrote === false) throw new Error('storage write failed');
     // 빈 초기 기록으로 건강한 직전 백업(_bak)을 덮어쓰지 않도록 보호
     const hasProgress = (meta.stats?.runs | 0) > 0 || (meta.merit | 0) > 0 || (meta.vault | 0) > 0 || Object.keys(meta.perma || {}).length > 0 || !!meta.save;
     try {
@@ -262,7 +276,9 @@ export function applySettings() {
   const spBtn = $('#btn-battle-speed');
   if (spBtn) {
     const v = +s.speed || 1;
-    spBtn.textContent = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+    const lbl = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+    spBtn.textContent = lbl;
+    spBtn.setAttribute('aria-label', `연출 속도 ${lbl}`);
     spBtn.classList.toggle('fast', v > 1.1);
   }
   if (low !== _lastLow) { _lastLow = low; for (const fn of lowSpecListeners) fn(low); }
@@ -416,14 +432,22 @@ const cleanupTransientUi = () => {
   }
   window.dispatchEvent(new CustomEvent('hwatu:lifecycle-hide'));
 };
+let _hiddenAt = 0;
 const markAppResume = () => {
   window.__hwatuResumeAt = performance.now();
   resetStageScroll();
   if (audio.unlocked) audio.wake();
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) cleanupTransientUi();
-  else markAppResume();
+  if (document.hidden) {
+    _hiddenAt = performance.now();
+    cleanupTransientUi();
+  } else {
+    const hiddenMs = _hiddenAt ? Math.max(0, performance.now() - _hiddenAt) : 0;
+    _hiddenAt = 0;
+    markAppResume();
+    if (hiddenMs >= 3000) window.dispatchEvent(new CustomEvent('hwatu:app-resume', { detail: { hiddenMs } }));
+  }
 });
 window.addEventListener('blur', cleanupTransientUi);
 window.addEventListener('pageshow', markAppResume);
@@ -497,7 +521,7 @@ export function wireScrollEnd(dlg, root) {
       clearTimeout(hideT);
       hideT = setTimeout(() => { if (seal) { seal.classList.remove('on', 'pop'); seal.hidden = true; } }, 1500);
     }
-  }, true);
+  }, { capture: true, passive: true });
   dlg.addEventListener('close', clearSeal);
 }
 window.addEventListener('keydown', () => audio.unlock(), { capture: true });
@@ -507,7 +531,9 @@ whenReady(() => {
     const SPEEDS = [1, 1.6, 2.4];
     const syncSp = () => {
       const v = +meta.settings.speed || 1;
-      spBtn.textContent = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+      const lbl = v >= 2.2 ? '2.4×' : v >= 1.4 ? '1.6×' : '1×';
+      spBtn.textContent = lbl;
+      spBtn.setAttribute('aria-label', `연출 속도 ${lbl}`);
       spBtn.classList.toggle('fast', v > 1.1);
     };
     syncSp();
@@ -547,9 +573,40 @@ audio.onAudioStuck = (stuck) => {
     stage.appendChild(chip);
   }
 };
+const CH_DISMISS_KEY = 'hwatu100_ch_dismissed';
+/** Wave 6d/6e (Duet L-6, W6e L-3 / KEI L-4): 확인한 공정 도전장 링크 키 목록(최근 10건, g|st|p 포함)을 sessionStorage에 단일 진실원천으로 보관 */
+export function challengeDismissKey(sp) {
+  if (!sp) return '';
+  const raw = sp.get('cb') || sp.get('challenge') || '';
+  if (!raw) return '';
+  return `${raw}|${sp.get('goal') || ''}|${sp.get('v') || ''}|${sp.get('tb') || ''}|${sp.get('g') || ''}|${sp.get('st') || ''}|${sp.get('p') || ''}`;
+}
+function readDismissedChallenges() {
+  try {
+    const raw = sessionStorage.getItem(CH_DISMISS_KEY);
+    if (!raw) return [];
+    if (raw.startsWith('[')) {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x) : [];
+    }
+    return [raw];
+  } catch { return []; }
+}
+export function markChallengeDismissed(key) {
+  if (!key) return;
+  try {
+    const list = [key, ...readDismissedChallenges().filter((k) => k !== key)].slice(0, 10);
+    sessionStorage.setItem(CH_DISMISS_KEY, JSON.stringify(list));
+  } catch {}
+}
+export function isChallengeDismissed(key) {
+  if (!key) return false;
+  return readDismissedChallenges().includes(key);
+}
+
 // 모바일 뒤로가기 버튼 오조작 이탈 방지: 열린 창 닫기 또는 이탈 전 1회 확인 (Chrome Android 사용자 제스처 후 pushState 보강)
 if (isMobile && typeof history?.pushState === 'function') {
-  let backArmed = 0, guardPushed = false;
+  let backArmed = -1e9, guardPushed = false;
   const armBackGuard = () => {
     if (guardPushed && history.state?.hwatuGuard === 1) return;
     guardPushed = true;
@@ -558,9 +615,22 @@ if (isMobile && typeof history?.pushState === 'function') {
       if (history.state?.hwatuGuard !== 1) history.pushState({ hwatuGuard: 1 }, '');
     } catch {}
   };
+  const cleanDismissedChallengeUrl = () => {
+    try {
+      const cur = new URL(location.href);
+      const key = challengeDismissKey(cur.searchParams);
+      if (!key || !isChallengeDismissed(key)) return;
+      for (const k of ['challenge', 'cb', 'goal', 'g', 'st', 'p', 'v', 'tb']) {
+        cur.searchParams.delete(k);
+        params.delete(k);
+      }
+      history.replaceState(history.state, '', cur.pathname + (cur.searchParams.toString() ? '?' + cur.searchParams.toString() : ''));
+    } catch {}
+  };
   armBackGuard();
   window.addEventListener('pointerdown', armBackGuard, { once: true, capture: true });
   window.addEventListener('popstate', () => {
+    cleanDismissedChallengeUrl();
     const openDlg = $$('dialog[open]').pop();
     if (openDlg) {
       if (openDlg.id === 'dlg-codex') {

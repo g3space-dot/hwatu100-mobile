@@ -276,6 +276,7 @@ html.low-spec #scr-result.lose #result-menu :is(#btn-quick-again, #btn-again).in
 }
 #btn-quick-again, #btn-again { position: relative; }
 html.is-mobile #btn-quick-again::before { content: ''; position: absolute; inset: -4px -6px; }
+#scr-result #result-menu :is(#btn-quick-again, #btn-again).rematch-hook,
 #btn-quick-again.rematch-hook, #btn-again.rematch-hook {
   animation: rematch-hook-pop .22s ease-out 1;
 }
@@ -303,4 +304,20 @@ html.low-spec #btn-quick-again.marathon-on::after { animation: none !important; 
   #btn-quick-again.rematch-hook,
   #btn-again.rematch-hook,
   #btn-quick-again.marathon-on::after { animation: none !important; }
+}
+#btn-scroll-card.scroll-hot {
+  position: relative;
+  box-shadow: 0 0 0 2px #ffe496, 0 0 14px rgba(242, 193, 78, .65);
+}
+#btn-scroll-card .sc-new {
+  position: absolute;
+  right: -6px;
+  top: -10px;
+  padding: 1px 6px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff6d4;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 1px var(--gold), 0 2px 6px rgba(0, 0, 0, .85);
 }

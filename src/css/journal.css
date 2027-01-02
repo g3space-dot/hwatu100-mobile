@@ -14,7 +14,7 @@
 #dlg-journal header nav button:not(.x,.btn):is([aria-pressed="true"],[aria-current="true"]) {border:0;background:url('../../assets/ui/btn_red.png') center/100% 100% no-repeat;color:#ffe39d;}
 #dlg-journal button:disabled{opacity:.65;color:#d2cabd;cursor:default;}
 #jr-main {display:flex;gap:22px;height:470px;}
-.jr-rail {flex:0 0 212px;overflow:auto;padding-right:8px;}
+.jr-rail {flex:0 0 212px;overflow-y:auto;overflow-x:hidden;padding-right:8px;}
 #dlg-journal .jr-rail button {width:100%;text-align:left;display:block;padding:10px 13px;margin:0 0 6px;}
 .jr-rail b,.jr-rail span{display:block;}
 .jr-rail b {color:#ffdc87;font-size:19px;font-variant-numeric:tabular-nums;margin-top:5px;}

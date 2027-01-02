@@ -1,14 +1,15 @@
-import { collected } from '../shrine.js?v=r350';
-import { groupTitle } from '../data/relics.js?v=r350';
+import { collected } from '../shrine.js?v=r351';
+import { groupTitle } from '../data/relics.js?v=r351';
 // 부적 카드 한 장 — 전투의 부적 줄, 굿당, 도감, 정산이 함께 쓰는 부품. 총괄만 고친다.
 // 부적 = 등급 종이 + 그림 + 변형 겹침. 그림이 아직 없으면 대신 그림으로 바꾼다.
-import { $, el, fmt, stage, lrect, art, missing, meta, game } from '../core.js?v=r350';
-import { TALISMANS, TALISMAN_BY_ID as TB, RARITY, EDITIONS } from '../data/relics.js?v=r350';
-import { SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r350';
-import { explain, trimTerms } from './terms.js?v=r350';
-import { millFood } from '../talismans.js?v=r350';
-import { echoState, echoMove } from '../echoGuide.js?v=r350';
-import { TV, equippedDesc } from '../data/relics.js?v=r350';
+import { $, el, fmt, stage, lrect, art, missing, meta, game } from '../core.js?v=r351';
+import { TALISMANS, TALISMAN_BY_ID as TB, RARITY, EDITIONS } from '../data/relics.js?v=r351';
+import { SINMUL, SINMUL_BY_ID } from '../data/growth.js?v=r351';
+import { explain, trimTerms } from './terms.js?v=r351';
+import { millFood } from '../talismans.js?v=r351';
+import { echoState, echoMove } from '../echoGuide.js?v=r351';
+import { TV, equippedDesc } from '../data/relics.js?v=r351';
+import { masteryTier, sealsOf } from '../seals.js?v=r351';
 
 const TALISMAN_BY_ID = { ...SINMUL_BY_ID, ...TB };
 
@@ -33,13 +34,21 @@ export const talismanArt = () => [...TALISMANS.map((t) => t.img), ...SINMUL.map(
  */
 export function talismanCard(t, { size = 's', name = size === 'l', locked = false, equipped = null } = {}) {
   const o = typeof t === 'string' ? { id: t } : t; const d = TALISMAN_BY_ID[o.id];
-  const e = el('div', `tali tali-${size} r${d.rarity}${o.ed ? ' ed-' + o.ed : ''}${o.asleep ? ' asleep' : ''}${locked ? ' locked' : ''}`);
+  const mt = !locked ? masteryTier(meta, o.id) : 0;
+  const e = el('div', `tali tali-${size} r${d.rarity}${o.ed ? ' ed-' + o.ed : ''}${o.asleep ? ' asleep' : ''}${locked ? ' locked' : ''}${mt >= 5 ? ' tali-master5' : mt >= 3 ? ' tali-master3' : ''}`);
   if (o.uid != null) e.dataset.uid = o.uid; e.dataset.id = o.id;
   e.style.backgroundImage = `url('${paper(d.rarity)}')`;
   const pic = el('i', 'tali-pic'); pic.style.backgroundImage = `url('${art(d.img)}')`; e.appendChild(pic);
   if (name) e.appendChild(el('span', 'tali-name', locked ? '???' : d.name));
-  if (o.ed) { const ov = el('i', 'tali-ed'); const p = `assets/talismans/ed_${o.ed}.png`; if (!missing.has(p)) ov.style.backgroundImage = `url('${p}')`; e.appendChild(ov); }
+  if (o.ed) {
+    if (EDITIONS[o.ed]?.altar) {
+      e.appendChild(el('span', `tali-ed-tag ed-${o.ed}`, o.ed === 'geum' ? `금간·${o.left ?? 3}` : '피칠'));
+    } else {
+      const ov = el('i', 'tali-ed'); const p = `assets/talismans/ed_${o.ed}.png`; if (!missing.has(p)) ov.style.backgroundImage = `url('${p}')`; e.appendChild(ov);
+    }
+  }
   const grow = talismanGrowth(o).replace(/^(지금|배수)\s*/, '').split(' · ')[0]; if (grow && !/^(\+0(?![.\d])|[×x]1(?![.\d]))/.test(grow)) e.appendChild(el('b', 'tali-n', grow));
+  if (mt >= 3) e.appendChild(el('i', `tali-seal-pip m${mt}`));
   if (o.asleep) e.appendChild(el('b', 'tali-zz', '잠듦'));
   if (equipped && o.id==='echo' && !o.asleep && !locked) {
     const state=echoState(equipped,equipped.indexOf(o));
@@ -115,8 +124,10 @@ export function talismanText(t, { sell = null } = {}) {
     (final?'최종 점수 ':pts?'점수 ':'배수 ') + fmt(initial) + (s.kind==='x'?' x': ' +') + fmt(s.v) + ' → ' + fmt(final?s.total:pts?s.base:s.mult) + '</div>' : '';
   const desc=echo?(echo.target<0?'복제할 때만 메아리 배수 ×'+TV.echo.x+'가 붙는다.':'오른쪽 부적의 효과를 한 번 더 낸다. 발동 조건은 그대로다.'):
     active&&!o.asleep&&d.chain?equippedDesc(d,game.talismanChainLimit(d.id)):d.desc;
+  const sealN = sealsOf(meta, o.id).length;
   return `<div class="tt-head r${d.rarity}"><b>${d.name}</b><em>${RARITY[d.rarity]?.name || '신물'}</em></div><div class="tt-desc">${ruleLines(desc)}</div>`
-    + receipt + calc + (pos && (!echo || pos.startsWith('주의')) && (o.id!=='millstone' || pos.startsWith('주의')) ? '<div class="tt-calc'+(pos.startsWith('주의')?' bad':'')+'">'+pos+'</div>' : '') + (ed ? `<div class="tt-ed ed-${o.ed}"><b>${ed.name}</b> ${ed.desc}</div>` : '') + (talismanGrowth(o) ? `<div class="tt-n">${talismanGrowth(o)}</div>` : '')
+    + receipt + calc + (pos && (!echo || pos.startsWith('주의')) && (o.id!=='millstone' || pos.startsWith('주의')) ? '<div class="tt-calc'+(pos.startsWith('주의')?' bad':'')+'">'+pos+'</div>' : '') + (ed ? `<div class="tt-ed ed-${o.ed}"><b>${ed.name}</b> ${ed.desc}${o.ed === 'geum' ? ` (남은 ${o.left ?? 3}판)` : ''}</div>` : '') + (talismanGrowth(o) ? `<div class="tt-n">${talismanGrowth(o)}</div>` : '')
+    + (sealN > 0 ? `<div class="tt-seal">명예 각인 <b>${sealN}/5</b>${sealN >= 5 ? ' · 완전 각인' : ''}</div>` : '')
     + (o.asleep ? '<div class="tt-zz">홀려서 잠들었다. 지금은 발동하지 않는다.</div>' : '') + sellLine;
 }
 

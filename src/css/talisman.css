@@ -7,6 +7,12 @@
 .tali.ed-foil { filter: drop-shadow(0 0 6px rgba(255,205,90,.85)); }
 .tali.ed-holo { filter: drop-shadow(0 0 6px rgba(130,220,255,.85)); }
 .tali.ed-jusa { filter: drop-shadow(0 0 6px rgba(255,60,50,.9)); }
+.tali.ed-geum { box-shadow: inset 0 0 0 2px #ffbf48; filter: drop-shadow(0 0 6px rgba(255,180,55,.9)); }
+.tali.ed-pichil { box-shadow: inset 0 0 0 2px #d92828; filter: drop-shadow(0 0 6px rgba(215,32,32,.95)); }
+.tali-ed-tag { position: absolute; left: 50%; transform: translateX(-50%); top: 3%; padding: 1px 4px; font-size: 11px; font-weight: 900; line-height: 1.1; white-space: nowrap; pointer-events: none; border: 1px solid #d4af37; text-shadow: 0 1px 0 #000; }
+.tali-ed-tag.ed-geum { background: rgba(46, 26, 6, .94); color: #ffe284; border-color: #f2b84b; }
+.tali-ed-tag.ed-pichil { background: rgba(78, 10, 12, .95); color: #ffb4a8; border-color: #e6463c; }
+html.is-mobile .tali-ed-tag { font-size: 22px; line-height: 1.05; padding: 0 3px; top: -5px; z-index: 4; letter-spacing: -0.07em; }
 .tali.ed-holo .tali-ed { animation: tali-holo 3.4s linear infinite; }
 @keyframes tali-holo { 0% { filter: hue-rotate(0deg); } 100% { filter: hue-rotate(360deg); } }
 .tali-n { position: absolute; right: 4%; top: 5%; font-size: 12px; font-weight: 900; line-height: 1; padding: 1px 3px; color: #ffe9a3; background: rgba(10,4,6,.86); border: 1px solid #7a5a2a; }
@@ -56,7 +62,7 @@
 .tt-head b { font-size: 17px; font-weight: 900; color: #fff; }
 .tt-head em { font-style: normal; font-size: 12px; font-weight: 900; padding: 1px 9px 2px; color: #fff; background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat; text-shadow: 0 1px 0 #000; white-space: nowrap; }
 .tt-head.r2 em { background-image: url('../../assets/ui/btn_red.png'); } .tt-head.r3 em { background-image: url('../../assets/ui/btn_gold.png'); color: #2a1300; text-shadow: 0 1px 0 rgba(255,240,180,.8); } .tt-head.r4 em { background-image: url('../../assets/ui/btn_red.png'); filter: hue-rotate(-88deg) brightness(.98); color: #eedcff; }
-.tt-ed { margin-top: 4px; font-size: 13px; color: #ffe9a3; } .tt-ed.ed-holo { color: #a8ecff; } .tt-ed.ed-jusa { color: #ff9a8a; }
+.tt-ed { margin-top: 4px; font-size: 13px; color: #ffe9a3; } .tt-ed.ed-holo { color: #a8ecff; } .tt-ed.ed-jusa { color: #ff9a8a; } .tt-ed.ed-geum { color: #ffd470; } .tt-ed.ed-pichil { color: #ff8c80; }
 .tt-n, .tt-sell { margin-top: 3px; font-size: 13px; color: #d9c8a8; } .tt-n b, .tt-sell b { color: var(--gold); }
 .tt-zz { margin-top: 3px; font-size: 13px; color: #c9b6ff; }
 .tt-syn { margin-top: 5px; padding-top: 4px; border-top: 1px solid rgba(190,150,90,.35); font-size: 13px; line-height: 1.4; }
@@ -70,3 +76,26 @@
 /* Cycle 79: 홀로 부적 무한 색조 회전 lowSpec/reduced-motion 차단 */
 html.low-spec .tali.ed-holo .tali-ed { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .tali.ed-holo .tali-ed { animation: none !important; } }
+
+/* Wave 3: 부적 각인 마스터리 시각 테두리 (순수 명예 각인 · 성능 무영향) */
+.tali.tali-master3 { box-shadow: inset 0 0 0 2px rgba(242, 193, 78, .85); }
+.tali.tali-master5 { box-shadow: inset 0 0 0 2.5px #ffe998, 0 0 10px rgba(255, 204, 72, .72); }
+.tali-seal-pip {
+  position: absolute;
+  left: 4%;
+  top: 5%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff6c8, #d4af37 65%, #7a4b12);
+  border: 1px solid #2b0906;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .85);
+  pointer-events: none;
+}
+.tali-seal-pip.m5 {
+  background: radial-gradient(circle at 35% 35%, #ffffff, #ffdf6e 50%, #d93829);
+  box-shadow: 0 0 6px rgba(255, 210, 82, .95);
+}
+.tt-seal { margin-top: 3px; font-size: 13px; color: #ffe08a; font-weight: 800; }
+.tt-seal b { color: #fff2b8; }
+html.low-spec .tali.tali-master5 { box-shadow: inset 0 0 0 2px #f2c14e; }

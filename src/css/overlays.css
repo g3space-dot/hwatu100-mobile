@@ -70,8 +70,8 @@
 #ov-gostop .btn.huge small b { font-size: 19px; }
 #ov-gostop #btn-go small b { color: #ffe27a; }
 #ov-gostop #btn-stop small b { color: #7a0c06; }
-#ov-gostop #btn-stop:disabled { filter:grayscale(1) brightness(.96); color:#140f0b; text-shadow:0 1px 1px #fff9de; }
-#ov-gostop #btn-stop:disabled small, #ov-gostop #btn-stop:disabled small b { color:#130d08; font-weight:900; }
+#ov-gostop #btn-stop:disabled { filter:grayscale(1) brightness(.96); color:#140f0b; text-shadow:0 1px 1px #fff9de; padding-bottom: 10px; }
+#ov-gostop #btn-stop:disabled small, #ov-gostop #btn-stop:disabled small b { color:#130d08; font-weight:900; font-size: 15.5px; line-height: 1.12; }
 #ov-gostop #btn-stop:disabled kbd { color:#fff; text-shadow:none; }
 @keyframes gsrise { from { transform: translateY(34px); opacity: 0; } }
 /* 고/스톱을 고르는 동안만: 병풍 앞의 할머니와 촛불 다섯 */
@@ -837,9 +837,349 @@ html.low-spec #ov-gate.flip i { transition-duration: .01ms !important; }
   box-shadow: 0 0 0 2px var(--gold);
   animation: clutch-rim-in .22s ease-out 1;
 }
+#ov-gostop.clutch-enter #btn-go:not(:disabled).brass-tension,
+#ov-gostop.clutch-enter #btn-stop:not(:disabled).brass-tension {
+  animation: clutch-rim-in .22s ease-out 1, brass-tension .48s ease-out 2;
+}
 html.low-spec #ov-gostop.clutch-enter #btn-go,
 html.low-spec #ov-gostop.clutch-enter #btn-stop { animation: none !important; }
+html.low-spec .reel .strip { filter: none !important; }
 @media (prefers-reduced-motion: reduce) {
   #ov-gostop.clutch-enter #btn-go,
   #ov-gostop.clutch-enter #btn-stop { animation: none !important; }
+}
+
+/* Grok R26 TOP 1: 슬롯 릴(.slot-reel) 확정 직전 1회 황동 펄스(.brass-pulse) + 스냅-락(.snap-lock) + 220ms 오탭 가드 */
+@keyframes brass-lock-pulse {
+  0% { box-shadow: 0 0 0 1px rgba(200, 162, 72, .35); }
+  55% { box-shadow: 0 0 0 3px var(--gold), 0 0 16px 2px rgba(200, 162, 72, .78); }
+  100% { box-shadow: 0 0 0 2px rgba(200, 162, 72, .55); }
+}
+@keyframes snap-lock-settle {
+  0% { transform: scale(.98); box-shadow: inset 0 0 0 2px rgba(200, 162, 72, .82); }
+  55% { transform: scale(1.02); box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px rgba(200, 162, 72, .62); }
+  100% { transform: scale(1); box-shadow: inset 0 0 0 1px rgba(200, 162, 72, .42); }
+}
+.reel.brass-pulse { animation: brass-lock-pulse .18s ease-out 1; }
+.reel.snap-lock { animation: snap-lock-settle .08s ease-out 1; }
+.btn.confirm-arming { opacity: .88; }
+html.low-spec .reel.brass-pulse,
+html.low-spec .reel.snap-lock { animation: none !important; }
+html.low-spec .reel.brass-pulse { box-shadow: 0 0 0 2px var(--gold); }
+@media (prefers-reduced-motion: reduce) {
+  .reel.brass-pulse,
+  .reel.snap-lock { animation: none !important; }
+  .reel.brass-pulse { box-shadow: 0 0 0 2px var(--gold); }
+}
+
+/* Wave 2: 정산 한계돌파 의식 (Buckshot 0.42s 정적 + 옻칠·황동 낙관 인장 · lowSpec/reduced 안전) */
+@keyframes overkill-stamp-in {
+  0% { transform: translateX(-50%) scale(1.75) rotate(-7deg); opacity: 0; }
+  55% { transform: translateX(-50%) scale(.95) rotate(-2deg); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 1; }
+}
+#count-board.overkill-silence {
+  filter: brightness(.68) contrast(1.16) saturate(.82);
+  transition: filter .12s ease-out;
+}
+#count-board[data-overkill="3"] { box-shadow: 0 0 0 2px #f2c14e, 0 0 28px rgba(235, 58, 32, .85); }
+#count-board[data-overkill="4"] { box-shadow: 0 0 0 3px #ffe696, 0 0 36px rgba(255, 168, 42, .95); }
+#count-overkill.count-overkill {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%) rotate(-2deg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 18px 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 8;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 2px var(--gold), 0 6px 16px rgba(0, 0, 0, .88);
+  animation: overkill-stamp-in .26s cubic-bezier(.2, 1.5, .35, 1) 1 both;
+}
+#count-overkill.count-overkill em {
+  font-style: normal;
+  font-size: 17px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffe58a;
+  text-shadow: 0 1px 0 #000;
+}
+#count-overkill.count-overkill b {
+  font-family: var(--brush);
+  font-size: 24px;
+  line-height: 28px;
+  color: #fff6d4;
+  text-shadow: 0 2px 0 #2a0404, 0 0 10px rgba(255, 148, 42, .85);
+}
+#count-overkill.count-overkill[data-tier="4"] {
+  background-image: url('../../assets/ui/btn_gold.png');
+  box-shadow: 0 0 0 2.5px #ff4c2e, 0 8px 22px rgba(0, 0, 0, .92);
+}
+#count-overkill.count-overkill[data-tier="4"] em { color: #6e0e08; text-shadow: 0 1px 0 rgba(255, 240, 190, .8); }
+#count-overkill.count-overkill[data-tier="4"] b { color: #2a0604; text-shadow: 0 1px 0 rgba(255, 244, 200, .85); }
+html.low-spec #count-overkill.count-overkill,
+html.low-spec #count-board.overkill-silence { animation: none !important; transition: none !important; filter: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #count-overkill.count-overkill,
+  #count-board.overkill-silence { animation: none !important; transition: none !important; }
+}
+
+/* Wave 2 Grok C-2: 400%+ 전체 화면 숨 참기 비네팅 + 700%+ 흑백 정지 임팩트 + 할머니 붓글씨 대사 슬램 */
+@keyframes overkill-breath-in {
+  0% { opacity: 0; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes overkill-slam-pop {
+  0% { transform: translate(-50%, -50%) scale(1.55); opacity: 0; }
+  45% { transform: translate(-50%, -50%) scale(.96); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+#stage.overkill-breath::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 59;
+  pointer-events: none;
+  background: radial-gradient(ellipse 56% 52% at 50% 48%, rgba(0, 0, 0, 0) 35%, rgba(8, 0, 2, .72) 82%, rgba(2, 0, 0, .92) 100%);
+  animation: overkill-breath-in .68s ease-in 1 forwards;
+}
+#stage.overkill-impact {
+  filter: grayscale(1) contrast(1.42) brightness(1.08);
+}
+#overkill-granny-slam {
+  position: absolute;
+  left: 50%;
+  top: 575px;
+  transform: translate(-50%, -50%);
+  z-index: 66;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 22px 8px 14px;
+  pointer-events: none;
+  white-space: nowrap;
+  border-width: 12px;
+  --frame-w: 12px;
+  box-shadow: 0 0 0 2px #ffe496, 0 10px 28px rgba(0, 0, 0, .92);
+  animation: overkill-slam-pop .28s cubic-bezier(.18, 1.5, .36, 1) 1 both;
+}
+#overkill-granny-slam img { width: 52px; height: 52px; image-rendering: pixelated; border: 2px solid var(--gold); }
+#overkill-granny-slam span {
+  font-family: var(--brush);
+  font-size: 32px;
+  line-height: 36px;
+  color: #ffe9a8;
+  text-shadow: 0 3px 0 #2c0404, 0 0 14px rgba(255, 140, 42, .85);
+}
+#count-overkill.count-overkill.overflow {
+  padding: 4px 24px 6px;
+  box-shadow: 0 0 0 3px #ffe89e, 0 0 28px rgba(255, 92, 36, .95), 0 10px 26px rgba(0, 0, 0, .95);
+}
+#count-overkill.count-overkill.overflow b { font-size: 28px; line-height: 32px; }
+#overkill-granny-slam.overflow {
+  box-shadow: 0 0 0 3px #ffe89e, 0 0 32px rgba(255, 96, 36, .9), 0 12px 32px rgba(0, 0, 0, .95);
+}
+#overkill-granny-slam.overflow span { font-size: 37px; line-height: 41px; color: #fff4c2; }
+html.low-spec #stage.overkill-breath::after { animation: none !important; display: none !important; }
+html.low-spec #stage.overkill-impact { filter: none !important; }
+html.low-spec #overkill-granny-slam { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #stage.overkill-breath::after,
+  #overkill-granny-slam { animation: none !important; }
+  #stage.overkill-impact { filter: none !important; }
+}
+
+/* Wave 3: 첫 굿판 서약 (#pact-screen) & 귀문 삼갈래 + 소지의 제단 (#gate-screen) — 옻칠·황동 질감 UI */
+#pact-screen, #gate-screen {
+  z-index: 95;
+  background: radial-gradient(ellipse 68% 68% at 50% 48%, rgba(14, 4, 7, .94), rgba(3, 1, 4, .98));
+}
+html.is-mobile .pact-keys, html.is-mobile .gate-keys { display: none; }
+body:has(#pact-screen:not([hidden]), #gate-screen:not([hidden]), #title-challenge-bar) #beta-fb-btn { visibility: hidden !important; pointer-events: none !important; }
+.pact-panel, .gate-panel {
+  width: 1020px;
+  max-width: 1180px;
+  padding: 16px 26px 18px;
+  border-width: 16px;
+  --frame-w: 16px;
+  background: rgba(16, 6, 9, .95);
+  background-clip: padding-box;
+  text-align: center;
+  box-sizing: border-box;
+}
+.pact-head em, .gate-head em {
+  display: inline-block;
+  font-style: normal;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .04em;
+  padding: 2px 14px 3px;
+  color: #ffe49c;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  text-shadow: 0 1px 0 #000;
+}
+.pact-head h2, .gate-head h2 {
+  margin: 6px 0 4px;
+  font-family: var(--brush);
+  font-size: 36px;
+  line-height: 1.15;
+  color: #ffe9b2;
+  text-shadow: 0 3px 0 #1e0404, 0 0 14px rgba(212, 175, 55, .45);
+}
+#pact-sub {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #d9c5a0;
+}
+.pact-cards, .gate-doors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 12px 0 14px;
+  text-align: left;
+}
+.pact-card, .gate-door {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  min-height: 236px;
+  border-width: 12px;
+  --frame-w: 12px;
+  cursor: pointer;
+  color: #f4e6c8;
+  transition: transform .15s ease-out, filter .15s ease-out;
+  box-sizing: border-box;
+}
+.pact-card:hover, .gate-door:hover { transform: translateY(-4px); filter: brightness(1.12); }
+.pact-card.sel, .gate-door.sel {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow: 0 0 0 3px #f2c14e, 0 12px 24px rgba(0, 0, 0, .86);
+  filter: brightness(1.16);
+}
+.pact-card.grand { box-shadow: inset 0 0 24px rgba(218, 48, 32, .32), 0 0 0 1.5px #d4af37; }
+.pact-card.grand.sel { box-shadow: inset 0 0 26px rgba(218, 48, 32, .42), 0 0 0 3px #ffe284, 0 14px 28px rgba(0, 0, 0, .9); }
+.pc-top, .gd-top { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; }
+.pc-fam, .gd-kind { padding: 1px 8px 2px; background: rgba(44, 18, 14, .9); border: 1px solid #8a6432; color: #e8cfa0; }
+.pc-grand { padding: 1px 8px 2px; background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat; color: #ffe698; text-shadow: 0 1px 0 #000; }
+.pc-syn { margin-left: auto; padding: 1px 7px 2px; background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; color: #2a0a00; }
+.pc-name, .gd-name {
+  margin: 2px 0 4px;
+  font-family: var(--head);
+  font-size: 22px;
+  line-height: 1.2;
+  color: #fff2cc;
+  text-shadow: 0 2px 0 #000;
+}
+.pc-row, .gd-row {
+  padding: 7px 9px;
+  background: rgba(14, 5, 8, .78);
+  border-left: 3px solid #967238;
+}
+.pc-row.bless, .gd-row.reward { border-left-color: #7ee08f; }
+.pc-row.cost, .gd-row.risk { border-left-color: #e85848; }
+.pc-row em, .gd-row em {
+  display: block;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.pc-row.bless em, .gd-row.reward em { color: #9cf0ab; }
+.pc-row.cost em, .gd-row.risk em { color: #ff8e7a; }
+.pc-row p, .gd-row p {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.38;
+  color: #f6e8cc;
+  word-break: keep-all;
+}
+.pact-foot, .gate-foot, .ga-foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 6px;
+}
+#btn-pact-none { height: 52px; padding: 0 18px; font-size: 15px; line-height: 1.2; }
+#btn-pact-none small { display: block; font-size: 12px; color: #c7b594; font-weight: 700; }
+#btn-pact-ok, #btn-gate-go { min-width: 280px; height: 54px; font-size: 20px; }
+.ga-foot { flex-wrap: wrap; gap: 10px; }
+#btn-ga-burn, #btn-ga-geum, #btn-ga-pichil { min-width: 210px; height: 52px; font-size: 17px; padding: 0 14px; }
+#btn-ga-cancel { height: 52px; padding: 0 16px; font-size: 16px; }
+.pact-keys, .gate-keys { margin-top: 10px; font-size: 13px; font-weight: 700; color: #c5b292; }
+
+/* 귀기(Ghost Aura) 바 + 소지의 제단 희생 선택기 */
+.gate-aura-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px auto 4px;
+  padding: 5px 16px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #e6d3b0;
+  background: rgba(20, 7, 10, .86);
+  border: 1.5px solid #8a6432;
+}
+.gab-meter b { color: #ff9c78; font-size: 15px; }
+.gab-desc em { font-style: normal; color: #ffe08a; }
+.gab-echo { padding: 1px 8px; background: rgba(112, 24, 18, .88); border: 1px solid #d4af37; color: #ffe498; }
+.gate-door.kind-safe .gd-kind { color: #a8f0b8; border-color: #4f8c5c; }
+.gate-door.kind-risk .gd-kind { color: #ff9c86; border-color: #a83c32; }
+.gate-door.kind-altar .gd-kind { color: #ffe08a; border-color: #d4af37; background: rgba(92, 22, 16, .92); }
+.gate-altar[hidden], .gate-doors[hidden], .gate-foot[hidden] { display: none; }
+.ga-lead { margin: 8px 0 12px; font-size: 15.5px; font-weight: 800; color: #f4e4c2; }
+.ga-lead b { color: #ffe284; }
+.ga-talis {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.ga-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 294px;
+  padding: 8px 12px;
+  border-width: 10px;
+  --frame-w: 10px;
+  background: rgba(22, 8, 11, .94);
+  background-clip: padding-box;
+  text-align: left;
+  cursor: pointer;
+  color: #f6e7c8;
+  transition: transform .14s, filter .14s;
+}
+.ga-item:hover { transform: translateY(-3px); filter: brightness(1.12); }
+.ga-item.sel { box-shadow: 0 0 0 3px #ff6e48, 0 8px 20px rgba(0, 0, 0, .88); filter: brightness(1.18); }
+.ga-meta { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ga-meta b { font-size: 16px; color: #fff2cc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ga-meta span { font-size: 13px; color: #cbb794; font-weight: 700; }
+.ga-meta em { font-style: normal; font-size: 13px; font-weight: 900; color: #ff9c78; white-space: nowrap; }
+/* KEI W4 H-3: 667x375(배율 0.521) 제단 보상 11px+(22px) 가독성 & 주요 확인 버튼 44px+(85px) 터치 영역 보장 */
+html.is-mobile .ga-meta em { font-size: 22px; line-height: 26px; }
+html.is-mobile .ga-item { width: 356px; }
+html.is-mobile #btn-pact-none,
+html.is-mobile #btn-ga-cancel { height: auto; min-height: 85px; font-size: 22px; padding: 4px 16px; }
+html.is-mobile #btn-pact-none small { font-size: 22px; }
+html.is-mobile #btn-pact-ok,
+html.is-mobile #btn-gate-go,
+html.is-mobile #btn-ga-burn { height: auto; min-height: 85px; font-size: 22px; }
+html.is-mobile #btn-ga-burn,
+html.is-mobile #btn-ga-geum,
+html.is-mobile #btn-ga-pichil { height: auto; min-height: 85px; min-width: 220px; font-size: 22px; padding: 4px 14px; }
+html.low-spec .pact-card, html.low-spec .gate-door, html.low-spec .ga-item { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .pact-card, .gate-door, .ga-item { transition: none !important; }
 }

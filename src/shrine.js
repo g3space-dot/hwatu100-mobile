@@ -1,5 +1,5 @@
 // 시주함에서 영구 소장한 부적과 다음 도전의 굿당 진열 설정.
-import { TALISMANS } from './data/relics.js?v=r350';
+import { TALISMANS } from './data/relics.js?v=r351';
 
 export const DRAW_COST = 10_000_000;
 export const LABELS = ['잘 안 나옴', '조금 덜 나옴', '보통', '조금 더 나옴', '자주 나옴'];

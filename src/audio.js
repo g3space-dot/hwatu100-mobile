@@ -1741,6 +1741,34 @@ export class AudioSys {
     }, dim);
   }
 
+  /** Wave 4 (Grok W3 H-1): 한계돌파 400%/750%/1200%+ 무음 진공 해제 직후 스튜디오 실녹음 폭발 멀티레이어 SFX */
+  overkillDetonate(tier = 3, overflow = false) {
+    if (!this._ok() || this._busy('okDet', 320)) return;
+    const z = Math.sqrt(this._spd());
+    this._via(() => {
+      if (tier >= 4) {
+        this._sample('cineExplosion', { rate: 0.94, g: 1.05 });
+        this._sample('cineQuake', { rate: 0.88, g: 0.85, when: 0.03 });
+        this._sample('daebuk', { rate: 0.62, g: 1.15 });
+        this._sample('jing', { rate: 0.72, g: 1.05 });
+        this._sample('jing', { rate: 0.76, g: 0.7, when: 0.045 });
+        this._sample('kkwaeng', { rate: 0.88, g: 0.55, when: 0.07 });
+        if (this.buf.crowdGasp) this._sample('crowdGasp', { rate: 0.95, g: 0.65, when: 0.14 / z });
+        this._gaya(588, { g: 0.65, dur: 1.1, when: 0.06 });
+        this._gaya(882, { g: 0.62, dur: 1.3, when: 0.12 });
+        if (overflow) {
+          this._sample('trueThunder', { rate: 0.95, g: 0.9, when: 0.18 / z });
+          this._sample('jing', { rate: 0.58, g: 0.95, when: 0.28 / z });
+        }
+      } else {
+        this._sample('daebuk', { rate: 0.76, g: 1.0 });
+        this._sample('jing', { rate: 0.84, g: 0.92 });
+        if (this.buf.cineFireBlast) this._sample('cineFireBlast', { rate: 1.04, g: 0.78, when: 0.02 });
+        this._gaya(588, { g: 0.52, dur: 0.85, when: 0.05 });
+      }
+    });
+  }
+
   // ── 효과음: 화면 (삼각파·사각파 뿅뿅음 완전 폐기 → 나무패·실녹음 폴리) ──
   ui() { if (!this._ok()) return; const v = rnd(0.96, 1.05); if (!this._sample('cineWoodClick', { rate: 1.18 * v, g: 0.42, cut: 0.1 })) this._sample('tok', { rate: 1.42 * v, g: 0.45, cut: 0.07 }); }
   /** 올려놓기: 실녹음 패 스침 소리 (고역 백색잡음 치익음 제거) */

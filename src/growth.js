@@ -1,5 +1,6 @@
 // 런 안에서 키우는 것들의 규칙. Game 을 받아 움직이는 순수 함수만 둔다. engine.js 가 갈고리를 걸어 쓴다. (DOM 없음)
-import { GV as V, BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from './data/growth.js?v=r350';
+import { GV as V, BOOKS, BOOK_BY_ID, JARS, SINMUL, SINMUL_BY_ID } from './data/growth.js?v=r351';
+import { EDITIONS } from './data/relics.js?v=r351';
 
 // ── 할머니 비법 ──
 export const newBooks = () => Object.fromEntries(BOOKS.map((b) => [b.id, 0]));
@@ -62,23 +63,28 @@ export function skullInfo(game) { const have = game.stats.bankrupt || 0, n = sku
 export const fusePrice = (game) => game.priceOf(V.fuse);
 /** 지금 바로 할 수 있는 합굿: [{ id, a, b, price }] (a, b 는 부적 uid) */
 export function fusions(game) {
-  const at = (id) => game.talismans.find((t) => t.id === id); const out = [];
-  for (const x of SINMUL) { const a = at(x.from[0]), b = at(x.from[1]); if (a && b && !at(x.id)) out.push({ id: x.id, a: a.uid, b: b.uid, price: fusePrice(game) }); }
+  if (game?.taboo?.fx?.commonOnly) return [];
+  const at = (id) => game.talismans.find((t) => t.id === id && !EDITIONS[t.ed]?.altar); const out = [];
+  for (const x of SINMUL) { const a = at(x.from[0]), b = at(x.from[1]); if (a && b && !game.talismans.some((t) => t.id === x.id)) out.push({ id: x.id, a: a.uid, b: b.uid, price: fusePrice(game) }); }
   return out;
 }
 /** 진열된 부적 id 를 사면 되는 합굿. 짝을 이미 붙이고 있을 때만 { id, with } */
 export function fuseHint(game, id) {
-  for (const x of SINMUL) { const i = x.from.indexOf(id); if (i >= 0 && !game.talismans.some((t) => t.id === x.id) && game.talismans.some((t) => t.id === x.from[1 - i])) return { id: x.id, with: x.from[1 - i] }; }
+  if (game?.taboo?.fx?.commonOnly) return null;
+  for (const x of SINMUL) { const i = x.from.indexOf(id); if (i >= 0 && !game.talismans.some((t) => t.id === x.id) && game.talismans.some((t) => t.id === x.from[1 - i] && !EDITIONS[t.ed]?.altar)) return { id: x.id, with: x.from[1 - i] }; }
   return null;
 }
 const ED = { foil: 1, holo: 2, jusa: 3 };
 export function fuse(game, id) {
+  if (game?.taboo?.fx?.commonOnly) return { ok: false, reason: '평민 부적의 밤에는 합굿할 수 없다' };
   const f = fusions(game).find((x) => x.id === id); if (!f) return { ok: false, reason: '두 부적이 다 있어야 한다' };
   if (game.nyang < f.price) return { ok: false, reason: '냥이 모자라다' };
   const list = game.talismans, i = list.findIndex((t) => t.uid === f.a), j = list.findIndex((t) => t.uid === f.b), A = list[i], B = list[j];
+  if (EDITIONS[A.ed]?.altar || EDITIONS[B.ed]?.altar) return { ok: false, reason: '제단 각인 부적은 합굿할 수 없다' };
   game.nyang -= f.price;
   const ed = (ED[A.ed] || 0) >= (ED[B.ed] || 0) ? A.ed : B.ed; // 더 귀한 변형을 물려받는다
-  const t = { uid: game.uidN++, id, ed: ed || null, paid: (A.paid || 0) + (B.paid || 0) + (game.bok==null ? f.price : 0), n: Math.max(A.n || 0, B.n || 0) };
+  const age = Math.max(A.age | 0, B.age | 0);
+  const t = { uid: game.uidN++, id, ed: ed || null, paid: (A.paid || 0) + (B.paid || 0) + (game.bok==null ? f.price : 0), n: Math.max(A.n || 0, B.n || 0), boughtPan: Math.max(A.boughtPan | 0, B.boughtPan | 0), ...(age > 0 ? { age } : {}) };
   const rest = list.filter((x) => x !== A && x !== B); rest.splice(Math.min(i, j), 0, t); game.talismans = rest;
   return { ok: true, talisman: t, used: [f.a, f.b] };
 }

@@ -1,29 +1,30 @@
-import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r350';
-import { pendingAttack } from '../bossCue.js?v=r350';
-import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r350';
-import { actualPaid, missedStop } from '../stopReview.js?v=r350';
-import { goComparison } from '../goReview.js?v=r350';
-import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r350';
+import { trialNumber, trialPair, choiceMoney, sealIndex, burning, heatStep } from '../trials.js?v=r351';
+import { pendingAttack } from '../bossCue.js?v=r351';
+import { firstPoints, pointText, paidFactor, firstBak, firstSeats } from '../firstReceipt.js?v=r351';
+import { actualPaid, missedStop } from '../stopReview.js?v=r351';
+import { goComparison } from '../goReview.js?v=r351';
+import { gateChoice, gateWords, gatePace } from '../gateChoice.js?v=r351';
 // 전투 위에 뜨는 것 — 현판, 출전/광팔이, 고·스톱, 정산 카운팅, 로또, 판 종료
-import { reelSteps,lastRise } from './reel.js?v=r350';
-import { params } from '../core.js?v=r350';
-import { rivalOdds, displayRiskP } from './odds.js?v=r350';
-import { openCredits } from '../ui/credits.js?v=r350';
-import { openJournal } from '../ui/journal.js?v=r350';
-import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, isMobile, isReducedMotion, haptic } from '../core.js?v=r350';
+import { reelSteps,lastRise } from './reel.js?v=r351';
+import { params } from '../core.js?v=r351';
+import { rivalOdds, displayRiskP } from './odds.js?v=r351';
+import { openCredits } from '../ui/credits.js?v=r351';
+import { openJournal } from '../ui/journal.js?v=r351';
+import { $, $$, el, fmt, walletText, QA, stage, art, mount, meta, vfx, audio, game, busy, spd, sleep, lrect, shake, flash, hitstop, floatNum, pick, saveRun, isMobile, isReducedMotion, haptic } from '../core.js?v=r351';
 export { haptic };
-import { granny, josa, hushGranny, pastLine } from '../granny.js?v=r350';
-import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r350';
-import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r350';
-import { openShop, shopSay } from '../ui/shop.js?v=r350';
-import { maybeTut, tutOn } from '../ui/tutorial.js?v=r350';
-import { hurtFlash, snap, afterTurn } from './events.js?v=r350';
-import { CFG, PLANS } from '../engine.js?v=r350';
-import * as REL from '../data/relics.js?v=r350';
-import { cardDef } from '../data/cards.js?v=r350';
-import { TALISMAN_BY_ID } from '../data/relics.js?v=r350';
-import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r350';
-import { buildPanRecap } from '../grannyDual.js?v=r350';
+import { granny, josa, hushGranny, pastLine, FACE } from '../granny.js?v=r351';
+import { cardImg, ghostImg, gEls, stampGhost, reviveGhost, setPendingBack, updateGhosts, renderHud, renderBattle, fireTalisman, setLiveScore } from './view.js?v=r351';
+import { heldOpening, ghostPt, run, bgmBattle, bgmLayer } from './events.js?v=r351';
+import { openShop, shopSay } from '../ui/shop.js?v=r351';
+import { maybeTut, tutOn } from '../ui/tutorial.js?v=r351';
+import { hurtFlash, snap, afterTurn } from './events.js?v=r351';
+import { CFG, PLANS } from '../engine.js?v=r351';
+import { overkillInfo, pickOverkillGrannyLine } from '../overkill.js?v=r351';
+import * as REL from '../data/relics.js?v=r351';
+import { cardDef } from '../data/cards.js?v=r351';
+import { TALISMAN_BY_ID } from '../data/relics.js?v=r351';
+import { victoryOffer, firstCharmReceipt } from '../victoryOffer.js?v=r351';
+import { buildPanRecap } from '../grannyDual.js?v=r351';
 
 /** 현판과 두루마리의 그림. 붙들어 두지 않으면 브라우저가 버리고, 창이 뜰 때 460KB 를 다시 받아 푸느라 글자만 먼저 뜬다 */
 const KEEP = ['banner_gold', 'banner_scroll', 'banner_ink', 'panel', 'btn_red', 'btn_gold'].map((n) => { const im = new Image(); im.src = `assets/ui/${n}.png`; return im; });
@@ -310,7 +311,7 @@ $('#btn-sell').addEventListener('click', (ev) => { commitChoice(ev.currentTarget
 export function focusBtn(b) { for (const x of $$('.btn.kfocus')) x.classList.remove('kfocus'); if (b) b.classList.add('kfocus'); }
 
 // ── 낱말 풀이 ── 피박·광박·고박·독박 같은 말에 점선을 긋고 뜻을 붙인다. 숫자 칸은 붙들고 굴리므로 글만 든 요소에만 쓴다
-let termify = null; import('../ui/terms.js?v=r350').then((m) => { termify = m.termify || null; }).catch(() => {});
+let termify = null; import('../ui/terms.js?v=r351').then((m) => { termify = m.termify || null; }).catch(() => {});
 const terms = (...ns) => { if (termify) for (const n of ns) n.innerHTML = termify(n.innerHTML); };
 
 // ── 고 / 스톱 ──
@@ -536,14 +537,18 @@ function fillGoStop(e) {
   const previous=e.canStop&&pan.go>0&&earlier?.go===pan.go&&Number.isSafeInteger(earlier.sum)?earlier:null;
   // 한 값이라도 한글 단위로 쓰기 길면 세 값 모두 냥 단위로 맞춘다.
   const digits=!!(teaching||previous||[pv.sum,goSum,Math.abs(goSum-pv.sum)].some(n=>(choiceMoney(n)+'냥').length>15));
-  const goLine = yFinisher ? '누르면 <b>3고!</b> · 고속 오토 연쇄·역살 개방!!'
+  const noGo = !!game.taboo?.fx?.noGo;
+  const goLine = noGo ? '잠김 · <b>무고의 밤</b> (고 불가)'
+    : yFinisher ? '누르면 <b>3고!</b> · 고속 오토 연쇄·역살 개방!!'
     : lock ? '누르면 <b>'+(pan.go+1)+'고</b> · '+(lock>1?'고 '+(lock-1)+'번 더 필요':'다음 선택에 스톱 가능')
     : '<b'+(cutSum?' class="less"':'')+'>+'+(digits?exactCash(goSum):choiceCash(goSum))+'</b>';
+  $('#btn-go').disabled = noGo;
   $('#btn-go').classList.toggle('two',!!goLine);
-  $('#btn-go').classList.toggle('has-count',!lock);
+  $('#btn-go').classList.toggle('has-count',!lock && !noGo);
   const moneyLine='<span class="fit gs-sum">'+goLine+'</span>';
   const multiplierLine='<span class="fit">배수'+(sc.mult>=1e4||next.mult>=1e4?' 약':'')+' x'+mulNum(sc.mult)+' → <b'+(next.mult<sc.mult?' class="less"':'')+'>x'+mulNum(next.mult)+'</b></span>';
-  $('#go-sub').innerHTML = lock ? multiplierLine + moneyLine : intro
+  $('#go-sub').innerHTML = noGo ? moneyLine + '<span class="fit gs-change">지금 스톱으로 승부하라</span>'
+    : lock ? multiplierLine + moneyLine : intro
     ? moneyLine+'<span class="fit gs-change">족보 +'+fmt(gp.more)+'점 뒤 스톱 기준</span>'
     : moneyLine+'<span class="fit gs-change">'+goDifference(pv.sum,goSum,digits)+'</span>'+optionStats(next.mult,goN,true,next.mult<sc.mult);
   // 스톱은 이번 판만 끝낸다. 결승에서는 이번 선택으로 도전까지 끝나는지도 같이 보여 준다.
@@ -555,7 +560,8 @@ function fillGoStop(e) {
   const clears = trueP1 || (e.canStop && !game.isTrueYeomra && ((deciding && (y1Win || sweep)) || !!pv.finalGoal?.won));
   const toTrue = !!(clears && !trueP1 && !y1Win && game.stake === 5 && game.mode === 'normal' && !game.trueYeomraMode);
   const expires = deciding && !clears && lastOvertime() && !pan.revived;
-  const nextExtra = Math.min(game.overtime + 1, CFG.overtimeMax);
+  const otCap = game.overtimeMax ?? CFG.overtimeMax;
+  const nextExtra = Math.min(game.overtime + 1, otCap);
   const outcome = clears ? 'win' : !deciding ? '' : expires ? 'loss' : 'extra';
   ov.dataset.finish = outcome;
   // 한 번 더 고를 불렀을 때의 추정치와 지금 받을 돈을 분리한다. 잠김과 마지막 연장 패배는 확정으로 쓰지 않는다.
@@ -570,7 +576,7 @@ function fillGoStop(e) {
       : toTrue ? '저승 5단계 목표 달성 · 스톱하면 진 염라 강림'
       : clears ? (sweep ? '전원 파산' : '수금 목표 달성') + ' · 스톱하면 제패!'
       : expires ? '마지막 연장 · 지금 스톱하면 패배'
-      : '스톱하면 연장 ' + nextExtra + '차' + (nextExtra === CFG.overtimeMax ? ' · 마지막 기회' : '');
+      : '스톱하면 연장 ' + nextExtra + '차' + (nextExtra === otCap ? ' · 마지막 기회' : '');
     $('#gostop-title').textContent = title;
   }
   const short = budget.state==='short';
@@ -702,8 +708,8 @@ function fillGoStop(e) {
     : (gp.fatal || doom || gobRisk || riskVal >= 0.22 ? 'danger' : (riskVal >= 0.08 || severeLoss) ? 'tense' : 'safe');
   const pillText = trueP1Any ? (judged ? (pillCls === 'danger' ? '고박 즉사' : '고박 주의') : '지면 끝')
     : (pillCls === 'danger' ? '고박 위험' : pillCls === 'tense' ? (severeLoss && riskVal < 0.08 ? '고손실 주의' : '쫄깃') : '안전');
-  const pillHtml = `<span id="gs-pill" class="risk-pill ${pillCls}"><i class="rp-dot" aria-hidden="true"></i>${pillText}</span>`;
-  risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${first}${urge&&!teaching ? far : ''}</span>${teaching?'':stray}<div class="brief">${comparison}${nextRisk.length ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
+  const pillHtml = `<span id="gs-pill" class="risk-pill ${noGo ? 'safe' : pillCls}"><i class="rp-dot" aria-hidden="true"></i>${noGo ? '무고 스톱' : pillText}</span>`;
+  risk.innerHTML = `${pillHtml}<span class="fit first" data-s="27" data-w="442">${noGo ? '<span class="calm">금기의 밤 · 무고 — 지금 스톱으로 수금 확정</span>' : (first + (urge && !teaching ? far : ''))}</span>${teaching||noGo?'':stray}<div class="brief">${noGo ? '' : comparison}${nextRisk.length && !noGo ? `<span class="fit trial-next" data-s="17" data-w="545">${nextRisk.join(" · ")}</span>` : ''}${noGo ? '' : gobLine}</div><div class="more"><div class="risk-pane">${teaching?stray:''}${chance}${det.filter(Boolean).map(detailLine).join('')}</div><div class="sum-pane" tabindex="0" aria-label="수금 세부 내역">${numbers.map(detailLine).join('')}</div><ol id="risk-proof" tabindex="0" aria-label="현재 배수 계산 순서" hidden>${proof}</ol><button type="button" id="risk-switch" aria-pressed="false">배수와 세부 내역<span class="kb-only">　[D]</span></button>${proof?'<button type="button" id="risk-calc" aria-controls="risk-proof" aria-expanded="false">배수 '+times.length+'단계 보기</button>':''}</div><span class="gs-tip"><kbd>탭</kbd><em></em></span>`;
   // 같은 판에서 두 선택을 비교할 때만 각 버튼 바로 아래에 입장 잔액을 둔다.
   const wallet=$('.gs-wallet',risk);
   if(wallet&&!intro)risk.prepend($('.brief',risk));
@@ -753,7 +759,7 @@ function fillGoStop(e) {
   risk.classList.add('fitting');
   const ledgerEl = $('#go-ledger');
   if (ledgerEl) {
-    const showLedger = !!(e.canStop && !lock && !intro && !trueP1Any && !yFinisher);
+    const showLedger = !!(e.canStop && !lock && !intro && !trueP1Any && !yFinisher && !noGo);
     ledgerEl.hidden = !showLedger;
     if (showLedger) {
       const stopTxt = choiceMoney(pv.sum);
@@ -829,7 +835,7 @@ export function openGoStop(e) {
     ov.classList.add('clutch-enter');
     if (!QA && !window.__REPLAYING__) { haptic([10, 20, 10], 1); audio.gong?.(0.25); }
   }
-  focusBtn(first1 ? $('#btn-stop') : null);
+  focusBtn(first1 || game.taboo?.fx?.noGo ? $('#btn-stop') : null);
   if (!meta.settings.lowSpec && !isReducedMotion()) {
     const btns = [$('#btn-go'), $('#btn-stop')].filter((b) => b && !b.disabled);
     for (const b of btns) { b.classList.remove('brass-tension'); void b.offsetWidth; b.classList.add('brass-tension'); }
@@ -875,7 +881,7 @@ $('#gostop-risk').addEventListener('click', e=>{
   b.setAttribute('aria-pressed',String(on));b.blur();
 });
 const decide = (fn) => async () => { if (stage.classList.contains('inspect-board') || busy || $('#ov-gostop').hidden || !game || !game.pan || game.pan.phase !== 'gostop') return; if (!QA && !window.__REPLAYING__ && performance.now() - goStopOpenedAt < 320) return; stopPour(); vfx.keepOut?.('threat', null); vfx.flames.length = 0; audio.heartbeat(0); audio.holdDuck(1); bgmLayer(game.pan.go); focusBtn(null); const evs = fn(); await run(evs); afterTurn(evs); };
-$('#btn-go').addEventListener('click', decide(() => { const goN = game.pan?.go || 0; haptic(goN >= 2 ? [36, 18, 56, 18, 72] : [26, 14, 42], 1); snap(); return game.go(); })); // 고 뒤에 미뤄 둔 백귀 차례가 이어질 수 있다
+$('#btn-go').addEventListener('click', decide(() => { if (game.taboo?.fx?.noGo) return []; const goN = game.pan?.go || 0; haptic(goN >= 2 ? [36, 18, 56, 18, 72] : [26, 14, 42], 1); snap(); return game.go(); })); // 고 뒤에 미뤄 둔 백귀 차례가 이어질 수 있다
 $('#btn-stop').addEventListener('click', decide(() => { haptic([20, 14, 34], 1); snap(); return game.stop(); }));
 
 // ── 정산 카운팅 (타닥 → 타닥 → 팡!!) ──
@@ -944,11 +950,12 @@ export async function countCascade(e) {
   const ov = $('#ov-count'), board = $('#count-board'), nums = $('#count-nums'), baseEl = $('#count-base'), multEl = $('#count-mult'); const cols = { pts: $('#count-pts'), mul: $('#count-muls') };
   // 줄 수에 맞춰 줄 높이와 판의 크기를 미리 정한다. 줄이 적으면 글씨와 그림이 커지고, 남는 자리는 판이 줄어든다
   const rowsN = Math.min(8, Math.max(1, [...steps, ...finals].filter((s) => s.kind !== 'x' && s.kind !== 'plus').length, steps.filter((s) => s.kind === 'x' || s.kind === 'plus').length)), rowH = [0, 52, 52, 48, 39, 31, 26, 24, 22][rowsN]; board.style.setProperty('--rh', rowH + 'px'); board.style.setProperty('--colh', rowH * rowsN + 'px'); $('#count-cols').classList.toggle('solo', !steps.some((s) => s.kind === 'x' || s.kind === 'plus'));
-  cols.pts.innerHTML = cols.mul.innerHTML = ''; $('#count-sum').textContent = document.documentElement.classList.contains('is-mobile') && steps.length >= 6 ? '화면을 탭해 빠르게 ▶▶' : ''; baseEl.textContent = '0'; multEl.textContent = '1'; baseEl.style.fontSize = multEl.style.fontSize = ''; board.className = 'frame'; $('#count-over')?.remove(); board.style.setProperty('--hot', 0); nums.className = '';
+  cols.pts.innerHTML = cols.mul.innerHTML = ''; $('#count-sum').textContent = document.documentElement.classList.contains('is-mobile') && steps.length >= 6 ? '화면을 탭해 빠르게 ▶▶' : ''; baseEl.textContent = '0'; multEl.textContent = '1'; baseEl.style.fontSize = multEl.style.fontSize = ''; board.className = 'frame'; $('#count-over')?.remove(); $('#count-overkill')?.remove(); board.style.setProperty('--hot', 0); nums.className = '';
   $('#count-title').textContent = e.gobak ? '고박 — 동아줄로 절반만 건진다' : e.auto ? `${autoWhy()} 저절로 스톱!` : '스톱! 족보 정산'; terms($('#count-title'));
   for (const f of $$('.float-num, .tb-pop')) f.remove(); vfx.clear(); vfx.setEmbers(0.05); ov.hidden = false; stage.classList.remove('landed'); stage.classList.add('counting'); audio.stopGong();
   try {
   await P.wait(260);
+  try {
   const nr = lrect(nums); const plateTop = { x: nr.x + 46, y: nr.y + 8, w: nr.w - 92, h: 70 }; const br = lrect(board); vfx.setScoreAnchor?.(plateTop);
   const pBase = { x: lrect(baseEl).cx, y: nr.cy }, pMult = { x: lrect(multEl).cx, y: nr.cy };
   const gukUsed = !game.pan?.wine && game.pan?.cap?.yeol ? Math.max(0, game.pan.cap.yeol.length - (sc.lines?.find((l) => l.key === 'yeol')?.label.match(/(\d+)장/) ? +sc.lines.find((l) => l.key === 'yeol').label.match(/(\d+)장/)[1] : game.pan.cap.yeol.length)) : 0;
@@ -996,17 +1003,97 @@ export async function countCascade(e) {
     if (goN) await goBlast(goN, s, pMult, P); else await P.wait(spun?Math.min(T[i],118):T[i]);
   }
   if (sc.mult >= 40) granny('talismanBig', 'shock', 3000, { n: sc.mult }, 3);
-  // 숨을 한 번 죽였다가 두 숫자가 맞부딪친다 (SUSU §1-3: T2/T3 대형 잭팟 직전 무음 진공으로 휴대폰 스피커 다이내믹 대비 극대화)
+  const ok = overkillInfo(game, sc.total, e.sum || 0);
+  if (game?.stats && ok.pct > 0) {
+    game.stats.bestOverkillPct = Math.max(game.stats.bestOverkillPct || 0, ok.pct);
+    game.stats.bestOverkillTier = Math.max(game.stats.bestOverkillTier || 0, ok.tier);
+  }
+  // Muse W4 H-2 / W5 L-4 + Grok W4 M-1: 첫 런(runs===0) 2R+ 첫 스톱 1회성 맛보기 폭발 보장(점수 무변동, <150%면 숫자 숨김) + 결승 승리 시 최소 3단 피날레 보장
+  const firstSpark = (meta.stats?.runs | 0) === 0 && !game._firstSparkDone && !e.gobak && (game.round | 0) >= 2 && (ok.pct >= 120 || (e.sum || 0) > 0) && ok.tier < 3;
+  const finalClimax = !!(game?.isFinal && game?.over?.win && !e.gobak && ok.tier < 3);
+  const fxTier = firstSpark || finalClimax ? 3 : ok.tier;
+  if (firstSpark) game._firstSparkDone = true;
+  // 숨을 한 번 죽였다가 두 숫자가 맞부딪친다 (SUSU §1-3 + 한계돌파 400%+ 무음 진공 의식 · Duet M-5 런당 페이싱 + Grok W3 H-1/L-1 4단 대폭발)
+  const useSilence = fxTier >= 3 && P.fast === 1 && !QA && !isReducedMotion();
+  const silenceDur = fxTier >= 4 ? ok.silenceMs : (!game._okFullDone ? (ok.silenceMs || 740) : 260);
   const preDuck = tier >= 3 ? 0.02 : tier >= 2 ? 0.06 : 0.15;
-  if (P.fast === 1) audio.holdDuck(preDuck, tier >= 2 ? 0.02 : 0.04, true); board.classList.add('hush'); await P.wait([130, 210, 280, 360][tier]);
-  board.classList.remove('hush', 'rattle'); nums.classList.add('smash'); await P.wait(120);
+  if (P.fast === 1) audio.holdDuck(preDuck, tier >= 2 ? 0.02 : 0.04, true);
+  if (useSilence) {
+    game._okFullDone = true;
+    audio.holdDuck(0.01, 0.015, true);
+    stage.classList.add('overkill-breath');
+  }
+  board.classList.add('hush');
+  if (useSilence) board.classList.add('overkill-silence');
+  await P.wait(useSilence ? silenceDur : [130, 210, 280, 360][tier]);
+  stage.classList.remove('overkill-breath');
+  board.classList.remove('hush', 'rattle', 'overkill-silence');
+  // 750%+ 최고 단계: 전체 화면 흑백+고대비 180ms 정지 프레임 → 전방위 폭발 (Grok C-2 / W3 H-1 · KEI M-5 번쩍임 끄기 존중)
+  if (useSilence && fxTier >= 4 && ok.impactFreezeMs > 0 && P.fast === 1 && meta.settings?.flash !== false) {
+    stage.classList.add('overkill-impact');
+    await P.wait(ok.impactFreezeMs);
+    stage.classList.remove('overkill-impact');
+  }
+  nums.classList.add('smash'); await P.wait(120);
   stage.classList.add('landed'); fireAt({ x: br.x + 40, y: br.y + 12, w: br.w - 80, h: 60 }, { x: 500, w: 280 }, fireLevel(sc.total)); const total = $('#count-final'), product = sc.total - (sc.final || 0); board.classList.add('landed', 't' + tier); const size = [58, 72, 88, 104][tier];
   const land = (n, last) => { total.textContent = reelFace(n); fitText(total, 500, size); kick($('#count-total'), 'slam'); if (!meta.settings.lowSpec && !isReducedMotion()) kick(board, 'count-ring'); setLiveScore(sc.base, sc.mult, { hot: tier >= 1, total: n }); if (last) { audio.holdDuck(1); audio.pang(tier === 0 ? 1 : 2, k); if (tier >= 2) haptic([24, 24, 48], 3); else if (tier >= 1) haptic(18, 2); else haptic(10, 1); if (tier >= 1) shake(tier >= 2); if (tier >= 2) flash(false); vfx.scoreFire?.(fireLevel(n)); const L = br.x + 6, X = br.x + br.w - 6, y = nr.cy; if (tier >= 1) { vfx.burst(L, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.burst(X, y, 8 + tier * 8, 'coin', 18 + tier * 3); vfx.ring?.(640, y + 60, 620 + tier * 120, tier >= 2 ? 'gold' : 'red'); } if (tier >= 2) { vfx.explosion(L, y, 250 + tier * 40); setTimeout(() => vfx.explosion(X, y, 250 + tier * 40), 80 / spd()); } if (tier >= 3) setTimeout(() => { vfx.explosion(L + 40, br.y + br.h - 20, 300); vfx.explosion(X - 40, br.y + br.h - 20, 300); shake(true); }, 210 / spd()); } };
   land(product, !finals.length);
   if (finals.length) { audio.pang(1, k++); shake(); await P.wait(260); let sum = product; for (const [i, s] of finals.entries()) { const p = fireTalisman(s.tuid, opText(s), 'pts big'); vfx.talismanFire?.(p.x, p.y, { rarity: 3, big: true }); vfx.stream('coin', p, { x: 640, y: nr.cy }, { dur: 200, size: 20, clear: false }); audio.talisman?.(k++); row(cols.pts, s); await P.wait(200); sum = Math.min(sc.total, sum + s.v); land(sum, i === finals.length - 1); await P.wait(120); } }
   $('#count-over')?.remove(); if (sc.capped) { await P.wait(180); const o = el('b', 'slam', '저승 장부가 넘쳤다'); o.id = 'count-over'; board.appendChild(o); audio.stamp(); audio.gong(2); shake(true); vfx.ring?.(640, nr.cy + 60, 420, 'red'); granny('capped', 'shock', 3600, {}, 4); await P.wait(520); }
+  $('#count-overkill')?.remove();
+  $('#overkill-granny-slam')?.remove();
+  if ((ok.tier >= 2 || fxTier >= 3) && !e.gobak) {
+    const lblText = finalClimax && ok.tier < 3 ? '결승 피날레!!' : firstSpark ? '굿판 대폭발!!' : ok.label;
+    const pctHtml = (finalClimax || firstSpark) && ok.pct < 150 ? '' : `<em>${ok.pct}%</em>`;
+    const seal = el('div', `count-overkill${ok.overflow ? ' overflow' : ''}`, `${pctHtml}<b>${lblText}</b>`);
+    seal.id = 'count-overkill';
+    seal.dataset.tier = String(fxTier);
+    board.appendChild(seal);
+    board.dataset.overkill = String(fxTier);
+    if (fxTier >= 3 && P.fast === 1) {
+      audio.overkillDetonate?.(fxTier, ok.overflow);
+      const allowFx = !isReducedMotion();
+      const allowShake = allowFx && meta.settings?.shake !== false;
+      const allowFlash = allowFx && meta.settings?.flash !== false;
+      const allowRumble = allowFx && meta.settings?.rumble !== false;
+      if (allowFx) {
+        if (allowShake) shake(true);
+        if (fxTier >= 4) {
+          if (allowFlash) flash(true);
+          if (allowShake) setTimeout(() => shake(true), 190 / spd());
+          vfx.explosion?.(220, 210, 340);
+          vfx.explosion?.(1060, 210, 340);
+          setTimeout(() => {
+            vfx.explosion?.(260, 520, 280);
+            vfx.explosion?.(1020, 520, 280);
+          }, 130 / spd());
+          vfx.burst?.(240, 210, 22, 'coin', 24);
+          vfx.burst?.(1040, 210, 22, 'coin', 24);
+          vfx.burst?.(640, 180, 26, 'soul', 22);
+        }
+        vfx.ring?.(640, nr.cy + 40, fxTier >= 4 ? 860 : 720, 'gold');
+        vfx.ring?.(640, nr.cy + 40, fxTier >= 4 ? 620 : 520, 'red');
+        if (allowRumble) haptic(fxTier >= 4 ? [36, 20, 54, 24, 72] : [24, 24, 48], 3);
+      }
+      const gLine = pickOverkillGrannyLine(fxTier);
+      if (gLine) {
+        if (fxTier >= 4 && !QA) {
+          const slam = el('div', `overkill-granny-slam frame${ok.overflow ? ' overflow' : ''}`, `<img src="${FACE.laugh}" alt=""><span>“${gLine}”</span>`);
+          slam.id = 'overkill-granny-slam';
+          stage.appendChild(slam);
+          setTimeout(() => slam.remove(), (ok.overflow ? 1900 : 1650) / spd());
+        } else {
+          const gb = $('#granny-text'), wrap = $('#granny-bubble');
+          if (gb && wrap) { gb.textContent = gLine; wrap.classList.add('on'); }
+        }
+      }
+    }
+  } else {
+    delete board.dataset.overkill;
+  }
   $('#count-sum').innerHTML = e.pays.length ? `백귀 <b>${e.pays.length}명</b> · 수금 <b>+${choiceMoney(e.sum)}냥</b>` : '';
-  await P.wait([330, 420, 480, 500][tier]);
+  await P.wait(ok.tier >= 4 && P.fast === 1 && !QA ? 780 : [330, 420, 480, 500][tier]);
+  } finally { stage.classList.remove('overkill-breath', 'overkill-impact'); }
   } finally { P.end(); audio.holdDuck(1); }
   board.classList.add('off'); setTimeout(() => { ov.hidden = true; stage.classList.remove('counting', 'landed'); }, 170 / spd()); vfx.scoreFire?.(0);
   await collect(e, tier);
@@ -1068,10 +1155,22 @@ async function collect(e, tier) {
 const GW = ['c01_1', 'c03_1', 'c08_1', 'c11_1', 'c12_1'];
 export const GW_NAME = { c01_1: '1월\n송학광', c03_1: '3월\n벚꽃광', c08_1: '8월\n공산광', c11_1: '11월\n오동광', c12_1: '12월\n비광', sp_magnet: '자석\n광패', sp_timebomb: '만능\n광' };
 /** 릴을 돌려 왼쪽부터 세운다. 앞의 둘이 맞으면 마지막 하나는 천천히 기어가다 멎는다. 굿당 밖 '매일 복권'도 쓴다 */
+/** Grok R26 TOP 1: 슬롯/보상 리빌 직후 오탭 방어 220ms 확정 가드 */
+export function armConfirmGuard(btn, ms = 220) {
+  if (!btn) return;
+  btn.dataset.guardUntil = String(performance.now() + ms);
+  btn.classList.add('confirm-arming');
+  const prevDis = btn.disabled;
+  if (!prevDis) btn.disabled = true;
+  setTimeout(() => {
+    btn.classList.remove('confirm-arming');
+    if (!prevDis && btn.isConnected) btn.disabled = false;
+  }, ms);
+}
 export async function spinReels(wrap, reels, onStop, lv = 0) {
   wrap.innerHTML = ''; wrap.classList.remove('tense'); const url = (id) => `url('${art(cardDef(id).img)}')`;
   const reduced = !!meta.settings?.lowSpec || !!(typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const nodes = reels.map((r, k) => { const n = el('div', 'reel spin'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = reduced ? null : s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
+  const nodes = reels.map((r, k) => { const n = el('div', 'reel spin slot-reel'); const s = el('div', 'strip'); for (let j = 0; j < 6; j++) { const c = el('i'); c.style.backgroundImage = url(GW[(j + k * 2) % 5]); s.appendChild(c); } s.lastChild.style.backgroundImage = s.firstChild.style.backgroundImage; n.appendChild(s); wrap.appendChild(n); n._a = reduced ? null : s.animate([{ transform: 'translateY(-83.333%)' }, { transform: 'translateY(0)' }], { duration: 420 / spd(), iterations: Infinity }); return n; });
   let ticks = 0, beat = 0; const dlgHost = wrap.closest?.('dialog'); const dead = () => !wrap.isConnected || !nodes[0]?.isConnected || (dlgHost && !dlgHost.open);
   const iv = setInterval(() => { if (dead()) { clearInterval(iv); return; } const left = nodes.filter((n) => n.classList.contains('spin')).length; if (left) audio.reel([560, 700, 900, 1200][left] || 700); ticks++; }, 84 / Math.min(2, spd()));
   try {
@@ -1088,15 +1187,20 @@ export async function spinReels(wrap, reels, onStop, lv = 0) {
         }
       }
       if (dead()) return;
-      // 마지막 한 칸: 다른 광이 걸친 채 올라가고 진짜 패가 내려온다
+      // 마지막 한 칸: 다른 광이 걸친 채 올라가고 진짜 패가 내려온다 (Grok R26 TOP 1: 정지 직전 1회 황동 펄스 + 확정 스냅-락)
       n._a?.cancel(); strip.className = 'strip two'; const other = GW.filter((id) => id !== r.card.id); strip.innerHTML = ''; const a = el('i'), b = el('i'); a.style.backgroundImage = `url('${cardImg(r.card)}')`; b.style.backgroundImage = url(pick(other)); strip.append(a, b);
       if (reduced) { strip.style.transform = 'translateY(0)'; }
-      else if (tense) { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
-      else { strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); if (dead()) return; }
-      n.classList.remove('spin', 'last'); n.innerHTML = ''; n.style.backgroundImage = `url('${cardImg(r.card)}')`; n.classList.add(r.hit ? 'hit' : 'miss'); if (r.hit) n.appendChild(el('span', 'rname', (GW_NAME[r.card.id] || r.card.name).replace('\n', ' '))); wrap.classList.remove('tense');
-      audio.reelStop(r.hit); haptic(last && tense && !r.hit ? [24, 18, 36] : r.hit ? 10 : 6, last && tense && !r.hit ? 1 : 0); if (!reduced) shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
+      else if (tense) { n.classList.add('brass-pulse'); haptic(6, 0); strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(-27%)' }], { duration: 620 / spd(), easing: 'cubic-bezier(.1,.6,.3,1)', fill: 'forwards' }); await sleep(620); if (dead()) return; audio.heartbeat(0); await sleep(430); if (dead()) return; strip.animate([{ transform: 'translateY(-27%)' }, { transform: 'translateY(0)' }], { duration: 130 / spd(), easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'forwards' }); await sleep(130); if (dead()) return; audio.holdDuck(1); if (lv > 1 && !last) audio.heartbeat(100); }
+      else { n.classList.add('brass-pulse'); strip.animate([{ transform: 'translateY(-50%)' }, { transform: 'translateY(3%)', offset: 0.75 }, { transform: 'translateY(0)' }], { duration: 230 / spd(), easing: 'ease-out', fill: 'forwards' }); await sleep(230); if (dead()) return; }
+      n.classList.remove('spin', 'last'); n.classList.remove('slot-reel', 'brass-pulse'); n.innerHTML = ''; n.style.backgroundImage = `url('${cardImg(r.card)}')`; n.classList.add(r.hit ? 'hit' : 'miss');
+      if (reduced) { n.classList.add('brass-pulse'); setTimeout(() => n.classList.remove('brass-pulse'), 180); }
+      else { n.classList.add('snap-lock'); setTimeout(() => n.classList.remove('snap-lock'), 140); }
+      if (r.hit) n.appendChild(el('span', 'rname', (GW_NAME[r.card.id] || r.card.name).replace('\n', ' '))); wrap.classList.remove('tense');
+      audio.reelStop(r.hit); haptic(reduced ? (r.hit ? 8 : 0) : (last && tense && !r.hit ? [24, 18, 36] : r.hit ? 12 : 6), last && tense && !r.hit ? 1 : 0);
+      if (r.hit) { audio.tack?.(6); if (!reduced && k > 0) audio.gong?.(0.25); }
+      if (!reduced) shake((r.hit && k > 0) || (last && tense && !r.hit)); if (last && tense && !r.hit) pop('아차! 한 끗 차!!', 640, 290, 'jokbo big'); if (onStop) onStop(n, r, k);
     }
-  } finally { clearInterval(iv); clearInterval(beat); for (const n of nodes) { n._a?.cancel(); n.classList.remove('spin', 'last'); } wrap.classList.remove('tense'); audio.heartbeat(0); audio.holdDuck(1); }
+  } finally { clearInterval(iv); clearInterval(beat); for (const n of nodes) { n._a?.cancel(); n.classList.remove('spin', 'last'); n.classList.remove('slot-reel', 'brass-pulse'); } wrap.classList.remove('tense'); audio.heartbeat(0); audio.holdDuck(1); }
 }
 
 // ── 판 종료 요약 ──
@@ -1107,7 +1211,7 @@ export const purseSum = () => game.alive.reduce((a, g) => a + g.nyang, 0);
 export function raised() { const p = game.pan; if (!p || !(p.go > 0) || p.lastGoScore == null) return false; const sc = game.score(); return (sc.own ?? sc.jokbo) > p.lastGoScore; }
 /** 마지막 연장에서 실타래로 되살아나 같은 연장을 다시 치는가. 같은 번호의 연장 소식이 한 번 더 오면 켜진다 */
 let replay = 0; export const setReplay = (n) => { replay = n; }; export const replaying = () => replay > 0 && replay === game.overtime;
-export const lastOvertime = () => game.overtime > 0 && game.overtime >= (CFG.overtimeMax ?? Infinity);
+export const lastOvertime = () => game.overtime > 0 && game.overtime >= (game.overtimeMax ?? CFG.overtimeMax ?? Infinity);
 const overBook = (sc) => `장부 끝(${fmt(sc.total)})에서 멈춤`;
 /** 접어 둔 셈: 점수 × 배수 한 줄 */
 const howShort = (sc) => { const f = sc.final || 0, more = [f ? `${f < 0 ? '-' : '+'} <b>${fmt(Math.abs(f))}점</b>` : '', sc.capped ? overBook(sc) : ''].filter(Boolean).join(' · '); return `<b>${fmt(sc.base)}점</b> × <b>${fmt(sc.mult)}배</b>${more ? '<br>' + more : ''}`; };

@@ -32,6 +32,8 @@
 #hud-nyang { display: inline-block; transition: transform .15s; }
 #hud-nyang.rolling { transform: scale(1.35); color: #fff3b0; text-shadow: 0 0 10px #ffb13b, 0 2px 0 #000; }
 #hud-nyang.losing { color: #ff5a4a; }
+#hud-nyang.wallet-cap { color: #fff2a8; text-shadow: 0 0 8px rgba(255, 200, 74, .75), 0 1px 0 #000; }
+#hud-nyang.wallet-cap::after { content: ' 상한'; font-size: 11px; font-weight: 900; color: #ffcf72; margin-left: 2px; }
 /* Grok R3 TOP 1~3 마이크로 인터랙션 (저사양·동작축소 자동 무해화, 무한 애니메이션 0) */
 @keyframes purse-rattle {
   0%, 100% { transform: translateX(0); }
@@ -556,7 +558,7 @@ html.low-spec #hand .card.drag { transition: none !important; box-shadow: 0 10px
 /* ── 많이 쥔 손패 ── 겹쳐도 달 이름과 보너스패의 이름·효과, 깨기 표가 제 폭 안에 다 보인다 */
 #hand.tight .card .mon { left: 1px; bottom: 7px; padding: 0 1px; border: 0; font-size: 16px; line-height: 18px; letter-spacing: -.1em; text-align: center; white-space: nowrap; } #hand.tight .card:not(.lit, .focus) .mon { box-sizing: border-box; width: min(18px, calc(var(--strip, 74px) - 6px)); padding: 0; } #hand.tight .card:not(.lit, .focus) .mon u { display: none; }
 #hand.tight .no { left: 1px; min-width: 14px; padding: 0 1px; } #hand.tight .card:not(.lit, .focus) .ssang { left: 1px; width: 14px; max-width: none; padding: 0; font-size: 13px; line-height: 13px; text-align: center; white-space: normal; word-break: break-all; }
-.card .bdo { display: none; } #hand .card .bdo { display: block; position: absolute; left: 0; bottom: 8px; width: 28px; font-size: 13px; font-weight: 900; line-height: 17px; letter-spacing: -.1em; text-align: center; white-space: nowrap; color: #2a1300; background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; }
+.card .bdo { display: none; } #hand .card .bdo { display: block; position: absolute; left: 0; bottom: 8px; width: 28px; overflow: hidden; font-size: 13px; font-weight: 900; line-height: 17px; letter-spacing: -.1em; text-align: center; white-space: nowrap; color: #2a1300; background: url('../../assets/ui/btn_gold.png') center / 100% 100% no-repeat; }
 #hand .card.mybonus:not(.ready) .bdo { color: #d8cdb4; background-image: url('../../assets/ui/btn_dark.png'); } #hand .card .bname { left: 1px; width: 25px; bottom: 25px; line-height: 25px; } #hand .card .bname.long { font-size: 12px; } #hand .no[hidden] { display: none; } #hand .card.nokey.nokey .bname { padding-top: 6px; }
 /* 내면 백귀의 족보가 깨지는 패 */
 .card .brk { position: absolute; z-index: 1; left: 1px; top: 23px; width: 15px; padding: 1px 0 2px; font-size: 13px; font-weight: 900; line-height: 13px; text-align: center; word-break: break-all; color: #b9f59c; text-shadow: 0 1px 0 #000; background: url('../../assets/ui/btn_dark.png') center / 100% 100% no-repeat; box-shadow: 0 0 0 1px #7fd05c; } #hand .card .ssang ~ .brk { top: 50px; }
@@ -1216,21 +1218,21 @@ html.low-spec #scr-battle .gcell.goer:not(.out) { transition: none !important; }
 }
 #talisman-bar .tali .tb-ord {
   position: absolute;
-  left: -3px;
-  top: -3px;
+  left: -5px;
+  top: -5px;
   z-index: 4;
-  min-width: 14px;
-  height: 14px;
-  padding: 0 2px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 3px;
   box-sizing: border-box;
   font-style: normal;
-  font-size: 9px;
+  font-size: 15px;
   font-weight: 900;
-  line-height: 12px;
+  line-height: 18px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: var(--gold-hi);
-  background: rgba(18, 10, 8, .92);
+  background: rgba(18, 10, 8, .94);
   border: 1px solid var(--gold);
   pointer-events: none;
 }
@@ -1286,7 +1288,191 @@ html.low-spec #cap-row .cap-box.tap-ack { animation: none !important; }
   #cap-row .cap-box.tap-ack { animation: none !important; }
 }
 
-/* Grok R25 TOP 1: 가로 모바일 손패 선택 시각 위계(비선택 패 0.84) + 2px 황동 포커스 링 (lowSpec/reduced 안전) */
-html.is-mobile #scr-battle:not(.choosing-pair) #hand:has(.card.lit) .card:not(.lit):not(.drag) { opacity: .84; }
+/* Grok R25 TOP 1 + DUET r350 L-3/L-5: 가로 모바일 손패 선택 시각 위계(비투명 brightness 디밍 · 저사양 무필터) + 3px 황동 포커스 링 */
+html.is-mobile:not(.low-spec) #scr-battle:not(.choosing-pair) #hand:has(.card.lit) .card:not(.lit):not(.drag) { filter: brightness(.78); }
+html.is-mobile:not(.low-spec) #scr-battle:not(.choosing-pair) #hand:has(.card.lit) .card.dim:not(.lit):not(.drag) { filter: brightness(.68) saturate(.75); }
+html.is-mobile:not(.low-spec) #scr-battle:not(.choosing-pair) #hand:has(.card.lit) .card.charm-warn:not(.lit):not(.drag) { filter: saturate(.82) brightness(.72); }
 #hand .card:focus-visible,
-#hud-right .hud-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+#hud-right .hud-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Grok R26 TOP 2 & TOP 3: 피박·자릿세 0.5초 위험 시그널(.bak-warn / .danger-card) + 하단 드래그 취소 영역(.drag-cancel) + 복귀 컨텍스트 토스트(.context-toast) */
+@keyframes danger-lacquer-sweep {
+  0% { opacity: 0; transform: translateY(100%); }
+  35% { opacity: .92; }
+  100% { opacity: 0; transform: translateY(-100%); }
+}
+@keyframes context-toast-in {
+  0% { opacity: 0; transform: translate(-50%, -6px); }
+  100% { opacity: 1; transform: translate(-50%, 0); }
+}
+#bak-warn.bak-warn {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 10px 2px;
+  max-width: 176px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--paper);
+  background-color: rgba(46, 12, 14, .94);
+  box-shadow: inset 0 0 0 1px rgba(179, 18, 29, .85), 0 0 0 1px rgba(200, 162, 72, .72);
+  text-shadow: 0 1px 0 #000;
+  z-index: 4;
+}
+#stage:is(.deciding, .collecting, .linking) #bak-warn.bak-warn { display: none !important; }
+html.is-mobile #bak-warn.bak-warn { max-width: 142px; font-size: 11px; padding: 1px 7px 2px; }
+#bak-warn.bak-warn[data-kind="rent"] { color: var(--gold-hi); }
+#hand .card.danger-card,
+#floor .card.danger-card {
+  box-shadow: inset 0 0 0 2px #b3121d, 0 0 0 2px var(--gold);
+}
+#hand .card.danger-card::before,
+#floor .card.danger-card::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 2px solid #b3121d;
+  pointer-events: none;
+  z-index: 5;
+  animation: danger-lacquer-sweep .6s ease-out 1 both;
+}
+#drag-cancel.drag-cancel {
+  position: absolute;
+  left: 220px;
+  right: 220px;
+  bottom: 0;
+  height: 108px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 12px;
+  background: linear-gradient(180deg, rgba(16, 10, 12, 0) 0%, rgba(20, 11, 14, .82) 55%, rgba(26, 11, 14, .94) 100%);
+  border-top: 2px dashed rgba(200, 162, 72, .62);
+  pointer-events: none;
+  z-index: 38;
+}
+#drag-cancel.drag-cancel.onboarding { height: 122px; }
+#drag-cancel.drag-cancel span {
+  padding: 2px 12px 3px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--gold-hi);
+  background: rgba(18, 10, 12, .9);
+  border: 1px dashed var(--gold);
+  text-shadow: 0 1px 0 #000;
+}
+#drag-cancel.drag-cancel.armed {
+  border-top-color: var(--gold);
+  background: linear-gradient(180deg, rgba(36, 12, 14, 0) 0%, rgba(48, 14, 16, .88) 52%, rgba(62, 14, 18, .96) 100%);
+}
+#drag-cancel.drag-cancel.armed span { color: var(--paper); border-style: solid; }
+#hand .card.drag.drag-canceling { transform: translateY(-34px) scale(.9) !important; opacity: .82; }
+html.is-mobile #hand .card.drag.drag-canceling { transform: translateY(-56px) scale(.9) !important; }
+#context-toast.context-toast {
+  position: absolute;
+  left: 50%;
+  top: 84px;
+  transform: translateX(-50%);
+  padding: 5px 18px 6px;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-hi);
+  background-color: rgba(18, 11, 16, .95);
+  text-shadow: 0 2px 0 #000;
+  pointer-events: none;
+  z-index: 58;
+}
+#context-toast.context-toast.on { animation: context-toast-in .18s ease-out 1; }
+html.low-spec #hand .card.danger-card::before,
+html.low-spec #floor .card.danger-card::before { animation: none !important; opacity: .72; transform: none; }
+html.low-spec #context-toast.context-toast.on { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #hand .card.danger-card::before,
+  #floor .card.danger-card::before { animation: none !important; opacity: .72; transform: none; }
+  #context-toast.context-toast.on { animation: none !important; }
+}
+
+/* Wave 2: 한계돌파 옻칠 화염 의식 실시간 점수판 점화 (#score-plate[data-overkill] + #overkill-badge · lowSpec/reduced 안전) */
+@keyframes overkill-badge-pop {
+  0% { transform: translateX(-50%) scale(.72) translateY(4px); opacity: 0; }
+  55% { transform: translateX(-50%) scale(1.14) translateY(-2px); opacity: 1; }
+  100% { transform: translateX(-50%); opacity: 1; }
+}
+#overkill-badge {
+  position: absolute;
+  left: 50%;
+  top: 12px;
+  transform: translateX(-50%);
+  padding: 1px 11px 2px;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 18px;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #ffe9a8;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 1px var(--gold), 0 3px 8px rgba(0, 0, 0, .85);
+  text-shadow: 0 1px 0 #000;
+  pointer-events: none;
+  z-index: 8;
+}
+#overkill-badge[data-tier="near"] { color: #ffe8a8; background-image: url('../../assets/ui/btn_dark.png'); box-shadow: 0 0 0 1px #d4af37, 0 2px 8px rgba(0, 0, 0, .82); }
+#overkill-badge[data-tier="1"] { color: #ffe6a0; }
+#score-plate[data-overkill-near="1"] { filter: drop-shadow(0 0 6px rgba(242, 193, 78, .48)); }
+#score-plate[data-overkill-near="2"] { filter: drop-shadow(0 0 11px rgba(255, 196, 72, .82)) drop-shadow(0 0 5px rgba(235, 68, 36, .62)); }
+html.low-spec #score-plate[data-overkill-near="1"],
+html.low-spec #score-plate[data-overkill-near="2"] { filter: none !important; }
+#overkill-badge[data-tier="2"] { color: #ffcf72; box-shadow: 0 0 0 1.5px #f2c14e, 0 0 12px rgba(235, 92, 38, .72); }
+#overkill-badge[data-tier="3"] { color: #fff2b8; box-shadow: 0 0 0 2px #ffe07a, 0 0 16px rgba(255, 76, 36, .92); }
+#overkill-badge[data-tier="4"] { color: #fff9d6; background-image: url('../../assets/ui/btn_gold.png'); color: #3a0804; text-shadow: 0 1px 0 rgba(255, 240, 190, .8); box-shadow: 0 0 0 2px #ff5a36, 0 0 20px rgba(255, 190, 56, .95); }
+#overkill-badge.ok-pop { animation: overkill-badge-pop .24s cubic-bezier(.2, 1.4, .35, 1) 1; }
+#stage:is(.deciding, .counting, .collecting) #overkill-badge { display: none !important; }
+#score-plate[data-overkill="1"] { filter: drop-shadow(0 0 7px rgba(212, 175, 55, .45)); }
+#score-plate[data-overkill="2"] { filter: drop-shadow(0 0 12px rgba(235, 96, 36, .68)); }
+#score-plate[data-overkill="3"] { filter: drop-shadow(0 0 16px rgba(255, 68, 32, .88)) drop-shadow(0 0 8px rgba(255, 206, 84, .65)); }
+#score-plate[data-overkill="4"] { filter: drop-shadow(0 0 22px rgba(255, 184, 52, .95)) drop-shadow(0 0 10px rgba(255, 48, 28, .92)); }
+html.low-spec #overkill-badge.ok-pop { animation: none !important; }
+html.low-spec #score-plate[data-overkill="1"],
+html.low-spec #score-plate[data-overkill="2"],
+html.low-spec #score-plate[data-overkill="3"],
+html.low-spec #score-plate[data-overkill="4"] { filter: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #overkill-badge.ok-pop { animation: none !important; }
+}
+
+/* Wave 3: 전투 HUD 서약·귀문·귀기 황동 인장 (#hud-pact) */
+#hud-pact {
+  flex: 0 0 auto;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px 3px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #ffe6a8;
+  background: url('../../assets/ui/btn_red.png') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 1px #c89b44, 0 2px 6px rgba(0, 0, 0, .75);
+  text-shadow: 0 1px 0 #000;
+  cursor: help;
+}
+#hud-pact[hidden] { display: none; }
+#hud-pact[data-grand="1"] {
+  background-image: url('../../assets/ui/btn_gold.png');
+  color: #2e0604;
+  text-shadow: 0 1px 0 rgba(255, 240, 190, .85);
+  box-shadow: 0 0 0 1.5px #ff5a36, 0 2px 8px rgba(0, 0, 0, .82);
+}
+/* KEI W4 H-3: 667x375(배율 0.521) 실제 글자 11px+(22px) 가독성 보정 */
+html.is-mobile #hud-pact { font-size: 22px; line-height: 25px; max-width: 248px; padding: 2px 9px 3px; }
+html.is-mobile #overkill-badge { font-size: 22px; line-height: 26px; padding: 2px 12px 3px; }
